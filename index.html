@@ -71,14 +71,12 @@
     overflow: hidden;
     overscroll-behavior: none;
     -webkit-touch-callout: none;
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
     background: radial-gradient(circle at 50% 24%, #1e232d 0%, #0b0d12 100%);
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 12px;
+    padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
   }
 
   .ipod {
@@ -374,6 +372,20 @@
     height: 13px;
   }
 
+  .pin-wrap { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: linear-gradient(180deg, #1b1f2a, #0d1018); color: #f3ead2; }
+  .pin-title { font: 600 12px Georgia, serif; letter-spacing: .14em; text-transform: uppercase; color: #d9b45a; }
+  .pin-row { display: flex; gap: 8px; }
+  .pin-box { width: 30px; height: 38px; border-radius: 6px; border: 1px solid rgba(217,180,90,.35); background: rgba(255,255,255,.04); display: flex; align-items: center; justify-content: center; font: 700 20px Georgia, serif; color: rgba(243,234,210,.55); }
+  .pin-box.cur { border-color: #f5d36b; color: #fff; box-shadow: 0 0 10px rgba(245,211,107,.45); background: rgba(245,211,107,.12); }
+  .pin-box.done { color: #d9b45a; }
+  .pin-hint { font-size: 9px; opacity: .55; }
+  .comic-wrap { position: relative; width: 100%; height: 100%; background: #0b0c0f; overflow: hidden; }
+  .comic-scroll { width: 100%; height: 100%; overflow: auto; display: flex; justify-content: center; align-items: flex-start; scrollbar-width: none; touch-action: pan-y; }
+  .comic-scroll::-webkit-scrollbar { display: none; }
+  .comic-scroll img { max-width: 100%; max-height: 100%; object-fit: contain; margin: auto; user-select: none; -webkit-user-drag: none; }
+  .comic-wrap.zoom .comic-scroll img { max-height: none; width: 100%; height: auto; margin: 0; }
+  .comic-hud { position: absolute; left: 6px; right: 6px; bottom: 5px; background: rgba(15,23,42,.78); color: #fff; border-radius: 4px; padding: 3px 6px; font-size: 9.5px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+  .comic-hud span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .fs-expanded {
     position: fixed !important;
     inset: 0 !important;
@@ -730,6 +742,25 @@
     opacity: 1;
   }
 
+  .splash {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: linear-gradient(180deg, #f4f7fb 0%, #cdd8e8 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    opacity: 1;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+  }
+  .splash.hide { opacity: 0; }
+  .splash-title { font-size: 30px; font-weight: 800; letter-spacing: -1px; color: #141921; }
+  .splash-sub { font-size: 11px; color: #465466; font-weight: 600; }
+  .splash-author { font-size: 10px; color: #5b697c; margin-top: 8px; letter-spacing: 0.4px; }
+
   .info-box {
     padding: 6px 10px;
     font-size: 11px;
@@ -963,6 +994,11 @@
         </header>
         <div class="screen-body" id="screenBody" role="main" aria-label="Содержимое экрана"></div>
         <div class="toast-overlay" id="toastOverlay" role="status" aria-live="assertive"></div>
+        <div class="splash" id="splash" aria-hidden="true">
+          <div class="splash-title">iPod</div>
+          <div class="splash-sub">Click Wheel φ</div>
+          <div class="splash-author">Ted Goldberg</div>
+        </div>
         <div class="vol-overlay" id="volOverlay" role="status" aria-live="polite" aria-label="Громкость">
           <span class="vol-ico" aria-hidden="true">
             <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
@@ -1028,6 +1064,8 @@
   const ASSETS = { fallbackCoverBase64: '' };
 
   const ICONS = {
+    lock: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a3.2 3.2 0 0 0-3.2 3.2V6H4a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-.8V4.7A3.2 3.2 0 0 0 8 1.5zm-1.7 3.2a1.7 1.7 0 0 1 3.4 0V6H6.3V4.7zM8 8.4a1.1 1.1 0 0 1 .6 2v1.4H7.4v-1.4a1.1 1.1 0 0 1 .6-2z"/></svg>',
+    book: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2.5h5a1.5 1.5 0 0 1 1 .4 1.5 1.5 0 0 1 1-.4h5v10.2H9.3a1 1 0 0 0-.8.4h-1a1 1 0 0 0-.8-.4H2V2.5z"/></svg>',
     music: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M13 2v8.2a2.3 2.3 0 1 1-1.5-2.15V4.8L6 6v5.2A2.3 2.3 0 1 1 4.5 9.05V3.8L13 2z"/></svg>',
     kids: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5l1.9 4.1 4.5.6-3.2 3.1.8 4.5L8 11.6l-4 2.2.8-4.5L1.6 6.2l4.5-.6L8 1.5z"/></svg>',
     vinyl: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zm0 2a4.5 4.5 0 0 1 4.5 4.5h-1.2A3.3 3.3 0 0 0 8 4.7V3.5zm0 3.2a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z"/></svg>',
@@ -1106,8 +1144,105 @@
     cfFlipped: false,
     cfMode: 'music',
 
-    activeGame: 'bricks'
+    activeGame: 'bricks',
+    scores: {},
+    gyroWanted: false,
+    gyroPending: false,
+    adultPin: '0000',
+    adultUnlocked: false,
+    currentComic: null
   };
+
+  const IA_AUDIO = {
+    classicalPD: {
+      menu: 'Симфоническая и камерная', loading: 'Ищу симфонии и камерную музыку...',
+      q: 'mediatype:audio AND (symphony OR sonata OR concerto OR quartet OR nocturne OR prelude OR fugue) AND licenseurl:*publicdomain*',
+      color: 'linear-gradient(135deg, #1e3a8a, #0f172a)', badge: 'PD'
+    },
+    baroque: {
+      menu: 'Барокко и клавир', loading: 'Ищу барокко...',
+      q: 'mediatype:audio AND (baroque OR bach OR vivaldi OR handel OR harpsichord OR "well-tempered") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)',
+      color: 'linear-gradient(135deg, #92400e, #451a03)', badge: 'PD'
+    },
+    opera78: {
+      menu: 'Оперные пластинки 78', loading: 'Ищу оперные пластинки...',
+      q: 'collection:78rpm AND mediatype:audio AND (opera OR aria OR caruso OR chaliapin OR melba OR "Gigli")',
+      color: 'linear-gradient(135deg, #7f1d1d, #1c0a0a)', badge: '78'
+    },
+    librivox: {
+      menu: 'Аудиокниги LibriVox', loading: 'Открываю библиотеку LibriVox...',
+      q: 'collection:librivoxaudio AND mediatype:audio', sort: true,
+      color: 'linear-gradient(135deg, #065f46, #134e4a)', badge: 'LV'
+    },
+    otr: {
+      menu: 'Радиотеатр', loading: 'Ищу радиоспектакли...',
+      q: 'collection:oldtimeradio AND mediatype:audio', sort: true,
+      color: 'linear-gradient(135deg, #78350f, #1c1917)', badge: 'OTR'
+    },
+    otrCrime: {
+      menu: 'Радиотеатр: детективы', loading: 'Ищу детективы и триллеры...',
+      q: 'collection:oldtimeradio AND mediatype:audio AND (suspense OR "inner sanctum" OR "the shadow" OR "sam spade" OR "johnny dollar" OR "lights out" OR "quiet please" OR "escape")', sort: true,
+      color: 'linear-gradient(135deg, #1c1917, #7f1d1d)', badge: 'OTR'
+    },
+    dostoevsky: {
+      menu: 'Достоевский', loading: 'Открываю Достоевского...',
+      q: 'collection:librivoxaudio AND mediatype:audio AND (dostoyevsky OR dostoevsky OR karamazov OR "crime and punishment" OR "notes from underground" OR "the idiot")', sort: true,
+      color: 'linear-gradient(135deg, #292524, #44403c)', badge: 'LV'
+    },
+    poelovecraft: {
+      menu: 'По и Лавкрафт', loading: 'Открываю мрачную классику...',
+      q: 'collection:librivoxaudio AND mediatype:audio AND ("edgar allan poe" OR lovecraft OR "call of cthulhu" OR "fall of the house of usher" OR dracula OR "dr jekyll")', sort: true,
+      color: 'linear-gradient(135deg, #1e1b4b, #020617)', badge: 'LV'
+    },
+    heavy: {
+      menu: 'Вагнер, Малер, Шостакович', loading: 'Ищу тяжёлую классику...',
+      q: 'mediatype:audio AND (wagner OR mahler OR bruckner OR shostakovich OR parsifal OR "ring cycle" OR gotterdammerung) AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:78rpm)', sort: true,
+      color: 'linear-gradient(135deg, #450a0a, #0c0a09)', badge: 'PD'
+    },
+    cylinders: {
+      menu: 'Восковые цилиндры', loading: 'Ищу цилиндры Эдисона...',
+      q: 'collection:(cylinder OR cylinders OR cylinder_archive) AND mediatype:audio', sort: true,
+      color: 'linear-gradient(135deg, #713f12, #292524)', badge: 'CYL'
+    }
+  };
+  const IA_VIDEO = {
+    cartoons: { menu: 'Ретро-мультфильмы', loading: 'Загрузка мультфильмов...', q: 'mediatype:movies AND collection:classic_cartoons' },
+    silent: { menu: 'Немое кино', loading: 'Загрузка немого кино...', q: 'mediatype:movies AND collection:silent_films' },
+    noir: { menu: 'Кино-нуар', loading: 'Загрузка нуара...', q: 'mediatype:movies AND collection:film_noir', sort: true },
+    features: { menu: 'Полнометражное кино', loading: 'Загрузка фильмов...', q: 'mediatype:movies AND collection:feature_films', sort: true },
+    opera: {
+      menu: 'Опера, балет, оркестр', loading: 'Ищу записи спектаклей...',
+      q: 'mediatype:movies AND (opera OR ballet OR symphony OR philharmonic OR concerto OR "string quartet") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)', sort: true
+    },
+    classictv: { menu: 'Классическое ТВ', loading: 'Загрузка ТВ-архива...', q: 'mediatype:movies AND collection:classic_tv', sort: true },
+    prelinger: { menu: 'Хроника Prelinger', loading: 'Загрузка хроники...', q: 'mediatype:movies AND collection:prelinger', sort: true },
+    nasa: { menu: 'NASA: космос', loading: 'Загрузка архива NASA...', q: 'mediatype:movies AND collection:nasa', sort: true },
+    folkstreams: { menu: 'Фолк-документалки', loading: 'Загрузка Folkstreams...', q: 'mediatype:movies AND collection:folkstreams', sort: true },
+    scifi: { menu: 'Фантастика и ужасы', loading: 'Загрузка фантастики...', q: 'mediatype:movies AND collection:SciFi_Horror', sort: true }
+  };
+  const IA_COMICS = {
+    classics: {
+      menu: 'Газетные ленты', loading: 'Открываю газетные ленты...',
+      q: 'mediatype:texts AND ("little nemo" OR "krazy kat" OR "winsor mccay" OR "george herriman")'
+    },
+    crime: {
+      menu: 'Криминал и ужасы 40–50-х', loading: 'Ищу золотой век...',
+      q: 'mediatype:texts AND (subject:comics OR subject:"comic books" OR collection:comics) AND (crime OR horror OR mystery OR weird OR "tales of")'
+    },
+    scifi: {
+      menu: 'Фантастика 40–50-х', loading: 'Ищу фантастику...',
+      q: 'mediatype:texts AND (subject:comics OR subject:"comic books" OR collection:comics) AND (science OR space OR "weird fantasy" OR planet OR rocket)'
+    }
+  };
+  const RB_TAGS = {
+    classical: { tag: 'classical', menu: 'Эфир: классика', loading: 'Ищу классические станции...', color: 'linear-gradient(135deg, #7f1d1d, #1e1b4b)' },
+    jazz: { tag: 'jazz', menu: 'Эфир: джаз', loading: 'Ищу джазовые станции...', color: 'linear-gradient(135deg, #1e3a8a, #0f172a)' },
+    opera: { tag: 'opera', menu: 'Эфир: опера', loading: 'Ищу оперные станции...', color: 'linear-gradient(135deg, #991b1b, #450a0a)' }
+  };
+  Object.keys(IA_AUDIO).forEach(k => { state['ia_' + k + 'Status'] = 'idle'; state['ia_' + k + 'Tracks'] = []; });
+  Object.keys(IA_VIDEO).forEach(k => { state['v_' + k + 'Status'] = 'idle'; state['v_' + k + 'List'] = []; });
+  Object.keys(IA_COMICS).forEach(k => { state['cm_' + k + 'Status'] = 'idle'; state['cm_' + k + 'List'] = []; });
+  Object.keys(RB_TAGS).forEach(k => { state['rbx_' + k + 'Status'] = 'idle'; state['rbx_' + k + 'List'] = []; });
 
   try {
     const saved = JSON.parse(localStorage.getItem('ipod_phi_v3') || 'null');
@@ -1117,13 +1252,36 @@
       if (typeof saved.backlight === 'boolean') state.backlight = saved.backlight;
       if (typeof saved.vinylCrackle === 'boolean') state.vinylCrackle = saved.vinylCrackle;
       if (typeof saved.vizMode === 'number') state.vizMode = saved.vizMode % 3;
+      if (saved.scores && typeof saved.scores === 'object') state.scores = saved.scores;
+      if (saved.gyroWanted === true) { state.gyroWanted = true; state.gyroPending = true; }
       if (typeof saved.shuffle === 'boolean') state.shuffle = saved.shuffle;
       if (['off', 'all', 'one'].includes(saved.repeat)) state.repeat = saved.repeat;
       if (['classic', 'graphite', 'u2'].includes(saved.theme)) state.theme = saved.theme;
       if (typeof saved.volume === 'number') state.volume = Math.max(0, Math.min(1, saved.volume));
       if (Array.isArray(saved.customStations)) state.customStations = saved.customStations;
+      if (typeof saved.adultPin === 'string' && /^\d{4}$/.test(saved.adultPin)) state.adultPin = saved.adultPin;
     }
   } catch (e) {}
+
+  function submitScore(kind, sc) {
+    sc = Math.floor(sc);
+    if (sc > (state.scores[kind] || 0)) {
+      state.scores[kind] = sc;
+      saveState();
+      showToast('Новый рекорд: ' + sc);
+      return true;
+    }
+    return false;
+  }
+  function scoreMeta(kind, fallback) {
+    return state.scores[kind] ? '★ ' + state.scores[kind] : fallback;
+  }
+
+  function saveLastTrack(tr) {
+    try {
+      localStorage.setItem('ipod_last_v1', JSON.stringify(tr));
+    } catch (e) {}
+  }
 
   function saveState() {
     try {
@@ -1136,7 +1294,11 @@
         repeat: state.repeat,
         theme: state.theme,
         volume: state.volume,
-        customStations: state.customStations
+        vizMode: state.vizMode,
+        scores: state.scores,
+        gyroWanted: state.gyroWanted,
+        customStations: state.customStations,
+        adultPin: state.adultPin
       }));
     } catch (e) {}
   }
@@ -1676,6 +1838,52 @@
     }
   ];
 
+  // ---------- Curated public, non-commercial classical / jazz / culture radio (HTTPS only) ----------
+  const RF = n => 'https://icecast.radiofrance.fr/' + n + '-midfi.mp3?id=radiofrance';
+  const mkSt = (id, title, artist, url, codec, color) => ({ id, sourceType: 'radio', title, artist, codec, url, color });
+  const G = (a, b) => 'linear-gradient(135deg, ' + a + ', ' + b + ')';
+
+  const CLASSICAL_STATIONS = [
+    mkSt('cl-rsc-de', 'Radio Swiss Classic', 'Без рекламы • Швейцария (DE)', 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128', 'MP3 • 128 kbps', G('#7f1d1d', '#1c1917')),
+    mkSt('cl-rsc-fr', 'Radio Swiss Classic FR', 'Без рекламы • Швейцария (FR)', 'https://stream.srg-ssr.ch/m/rsc_fr/mp3_128', 'MP3 • 128 kbps', G('#9f1239', '#1c1917')),
+    mkSt('cl-fm', 'France Musique', 'Классика и современность • Париж', RF('francemusique'), 'MP3 • 128 kbps', G('#be123c', '#4c1d95')),
+    mkSt('cl-fm-baroque', 'France Musique Baroque', 'Барокко, старинная музыка', RF('francemusiquebaroque'), 'MP3 • 128 kbps', G('#92400e', '#451a03')),
+    mkSt('cl-fm-plus', 'France Musique Classique Plus', 'Классика без ведущих', RF('francemusiqueclassiqueplus'), 'MP3 • 128 kbps', G('#1e3a8a', '#0f172a')),
+    mkSt('cl-fm-concerts', 'France Musique Concerts', 'Концерты Radio France', RF('francemusiqueconcertsradiofrance'), 'MP3 • 128 kbps', G('#4338ca', '#0f172a')),
+    mkSt('cl-fm-easy', 'France Musique Easy Classique', 'Мягкая классика', RF('francemusiqueeasyclassique'), 'MP3 • 128 kbps', G('#0f766e', '#134e4a')),
+    mkSt('cl-fm-contemp', 'France Musique La Contemporaine', 'Музыка XX–XXI веков', RF('francemusiquelacontemporaine'), 'MP3 • 128 kbps', G('#334155', '#020617')),
+    mkSt('cl-fm-opera', 'France Musique Opéra', 'Опера круглосуточно', RF('francemusiqueopera'), 'MP3 • 128 kbps', G('#991b1b', '#450a0a')),
+    mkSt('cl-wqxr', 'WQXR 105.9', 'Нью-Йорк • общественное радио', 'https://stream.wqxr.org/wqxr', 'MP3 • 128 kbps', G('#0f172a', '#1d4ed8')),
+    mkSt('cl-crb', 'CRB Classical', 'Бостон • общественное радио', 'https://wgbh-live.streamguys1.com/classical-hi', 'MP3 • HQ', G('#7c2d12', '#1c1917')),
+    mkSt('cl-wfmt', 'WFMT Chicago', 'Чикаго • классика и опера', 'https://wfmt.streamguys1.com/main-source', 'MP3 • HQ', G('#3730a3', '#1e1b4b')),
+    mkSt('cl-wbjc', 'WBJC Baltimore', 'Балтимор • некоммерческое', 'https://ice64.securenetsystems.net/WBJC', 'MP3 • HQ', G('#115e59', '#042f2e')),
+    mkSt('cl-kusc', 'Classical California', 'Калифорния • некоммерческое', 'https://14103.live.streamtheworld.com/KUSCAAC96.aac', 'AAC • 96 kbps', G('#b45309', '#78350f')),
+    mkSt('cl-rco', 'RCO Live', 'Concertgebouw, Амстердам', 'https://ice.cr1.streamzilla.xlcdn.com:8000/sz=RCOLiveWebradio=mp3-192', 'MP3 • 192 kbps', G('#1e40af', '#172554')),
+    mkSt('cl-bruzane', 'Bru Zane Radio', 'Французский романтизм', 'https://uk2.streamingpulse.com/ssl/bzr', 'MP3', G('#86198f', '#3b0764')),
+    mkSt('cl-brk', 'BR-Klassik', 'Bayerischer Rundfunk', 'https://dispatcher.rndfnk.com/br/brklassik/live/mp3/mid', 'MP3 • 128 kbps', G('#1d4ed8', '#1e293b')),
+    mkSt('cl-wdr3', 'WDR 3', 'Кёльн • классика и культура', 'https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/128/stream.mp3', 'MP3 • 128 kbps', G('#0369a1', '#0c4a6e')),
+    mkSt('cl-dlfk', 'Deutschlandfunk Kultur', 'Музыка и слово • Германия', 'https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3', 'MP3 • 128 kbps', G('#475569', '#0f172a')),
+    mkSt('cl-oe1', 'Ö1', 'ORF • Вена', 'https://orf-live.ors-shoutcast.at/oe1-q2a', 'MP3', G('#b91c1c', '#7f1d1d')),
+    mkSt('cl-npo4', 'NPO Radio 4', 'Нидерланды • классика', 'https://icecast.omroep.nl/radio4-bb-mp3', 'MP3 • 192 kbps', G('#ea580c', '#7c2d12'))
+  ];
+
+  const JAZZ_STATIONS = [
+    mkSt('jz-rsj', 'Radio Swiss Jazz', 'Без рекламы • Швейцария', 'https://stream.srg-ssr.ch/m/rsj/mp3_128', 'MP3 • 128 kbps', G('#1e3a8a', '#0f172a')),
+    mkSt('jz-fmjazz', 'France Musique La Jazz', 'Джаз • Париж', RF('francemusiquelajazz'), 'MP3 • 128 kbps', G('#0c4a6e', '#082f49')),
+    mkSt('jz-fipjazz', 'FIP Jazz', 'Джаз, блюз, соул', RF('fipjazz'), 'MP3 • 128 kbps', G('#1d4ed8', '#0f172a')),
+    mkSt('jz-wbgo', 'WBGO 88.3', 'Ньюарк • джаз и блюз', 'https://ais-sa8.cdnstream1.com/3629_128.mp3', 'MP3 • 128 kbps', G('#7c2d12', '#1c1917')),
+    mkSt('jz-j24', 'Jazz24', 'Сиэтл • KNKX', 'https://knkx-live-a.edge.audiocdn.com/6285_256k', 'MP3 • 256 kbps', G('#78350f', '#292524')),
+    mkSt('jz-cz', 'Concertzender Jazz', 'Некоммерческое • Нидерланды', 'https://streams.greenhost.nl:8006/jazz', 'MP3', G('#4d7c0f', '#1a2e05'))
+  ];
+
+  const WORLD_STATIONS = [
+    mkSt('wd-ocora', 'Ocora Monde', 'Традиционные музыки мира', RF('francemusiqueocoramonde'), 'MP3 • 128 kbps', G('#b45309', '#7f1d1d')),
+    mkSt('wd-fipworld', 'FIP World', 'Музыка мира', RF('fipworld'), 'MP3 • 128 kbps', G('#be185d', '#7c2d12')),
+    mkSt('wd-fipnew', 'FIP Nouveautés', 'Новинки по вкусу FIP', RF('fipnouveautes'), 'MP3 • 128 kbps', G('#7c3aed', '#1e1b4b')),
+    mkSt('wd-labo', 'France Musique Labo', 'Эксперимент, электроакустика', RF('francemusiquelabo'), 'MP3 • 128 kbps', G('#0f766e', '#1e293b')),
+    mkSt('wd-fculture', 'France Culture', 'Радио-слово, лекции, радиодрама', RF('franceculture'), 'MP3 • 128 kbps', G('#334155', '#0f172a'))
+  ];
+
   const htmlAudio = new Audio();
   htmlAudio.preload = 'none';
   htmlAudio.volume = state.volume;
@@ -1733,6 +1941,7 @@
     state.queue = queue;
     state.queueIndex = Math.max(0, Math.min(queue.length - 1, index));
     const tr = currentTrack();
+    if (tr.sourceType !== 'local') saveLastTrack(tr);
 
     stopSynthLoop();
     stopHtmlAudio();
@@ -1852,6 +2061,7 @@
     } else {
       if (state.playing) {
         htmlAudio.volume = state.volume;
+        if (!htmlAudio.getAttribute('src') && tr.url) htmlAudio.src = tr.url;
         htmlAudio.play().catch(() => {
           state.playing = false;
           state.streamError = 'Не удалось возобновить поток';
@@ -2061,9 +2271,11 @@
 
   async function loadRadioBrowserStations(tag = '') {
     const isVinyl = tag === 'vinyl';
-    const cacheKey = isVinyl ? 'rb_vinyl' : 'rb_main';
-    const statusKey = isVinyl ? 'vinylRbStatus' : 'rbStatus';
-    const listKey = isVinyl ? 'vinylRbStations' : 'rbStations';
+    const extra = RB_TAGS[tag] || null;
+    const cacheKey = extra ? 'rbx_' + tag : (isVinyl ? 'rb_vinyl' : 'rb_main');
+    const statusKey = extra ? 'rbx_' + tag + 'Status' : (isVinyl ? 'vinylRbStatus' : 'rbStatus');
+    const listKey = extra ? 'rbx_' + tag + 'List' : (isVinyl ? 'vinylRbStations' : 'rbStations');
+    const menuName = extra ? 'rbx_' + tag : (isVinyl ? 'vinyl_rb' : 'rb_catalog');
 
     if (state[statusKey] === 'loading') return;
     state[statusKey] = 'loading';
@@ -2076,27 +2288,28 @@
         s.lastcheckok === 1 &&
         /^(mp3|aac|aac\+|ogg)/i.test((s.codec || '').trim())
       )
-      .slice(0, 12)
+      .slice(0, extra ? 20 : 12)
       .map((s, idx) => ({
-        id: (isVinyl ? 'vrb-' : 'rb-') + idx,
+        id: (extra ? 'rbx-' + tag + '-' : (isVinyl ? 'vrb-' : 'rb-')) + idx,
         sourceType: 'radio',
         title: (s.name || 'Station').trim(),
         artist: (s.country || s.tags || (isVinyl ? 'Vinyl / Lo-Fi' : 'Radio Browser')).split(',')[0].trim(),
         codec: (s.codec || 'STREAM').toUpperCase() + (s.bitrate ? ' • ' + s.bitrate + ' kbps' : ''),
         url: s.url_resolved,
-        color: isVinyl ? 'linear-gradient(135deg, #78350f, #92400e)' : 'linear-gradient(135deg, #0369a1, #4f46e5)',
+        color: extra ? extra.color : (isVinyl ? 'linear-gradient(135deg, #78350f, #92400e)' : 'linear-gradient(135deg, #0369a1, #4f46e5)'),
         fromCache: false
       }));
 
     let mapped = null;
     let fromCache = false;
 
-    // Try live endpoints in order
     for (const base of RB_ENDPOINTS) {
       try {
-        const path = isVinyl
-          ? '/json/stations/search?tag=lofi&limit=30&order=votes&reverse=true&hidebroken=true&is_https=true'
-          : '/json/stations/search?limit=30&order=votes&reverse=true&hidebroken=true&is_https=true';
+        const path = extra
+          ? '/json/stations/search?tag=' + encodeURIComponent(extra.tag) + '&limit=60&order=votes&reverse=true&hidebroken=true&is_https=true'
+          : isVinyl
+            ? '/json/stations/search?tag=lofi&limit=30&order=votes&reverse=true&hidebroken=true&is_https=true'
+            : '/json/stations/search?limit=30&order=votes&reverse=true&hidebroken=true&is_https=true';
         const res = await fetch(base + path, { signal: makeTimeoutSignal(8000) });
         if (!res.ok) continue;
         const data = await res.json();
@@ -2108,7 +2321,6 @@
       } catch (e) { /* try next */ }
     }
 
-    // Fallback to cache
     if (!mapped || !mapped.length) {
       const cached = cacheGet(cacheKey);
       if (cached && cached.length) {
@@ -2125,10 +2337,29 @@
       state[statusKey] = 'error';
     }
 
-    if (state.currentMenu === (isVinyl ? 'vinyl_rb' : 'rb_catalog')) render();
+    if (state.currentMenu === menuName) render();
+  }
+
+  // Fetch item metadata in parallel (much faster than one-by-one).
+  async function iaFetchMetas(docs, limit) {
+    const out = await Promise.all(docs.slice(0, limit).map(async doc => {
+      try {
+        const mRes = await fetch('https://archive.org/metadata/' + encodeURIComponent(doc.identifier), { signal: makeTimeoutSignal(8000) });
+        if (!mRes.ok) return null;
+        const mJson = await mRes.json();
+        return { doc, files: mJson.files || [] };
+      } catch (e) { return null; }
+    }));
+    return out.filter(Boolean);
+  }
+  function iaSearchUrl(q, sort, rows) {
+    return 'https://archive.org/advancedsearch.php?q=' + encodeURIComponent(q) +
+      '&fl[]=identifier,title,creator&rows=' + rows + '&page=1&output=json' +
+      (sort ? '&sort%5B%5D=downloads+desc' : '');
   }
 
   async function loadArchiveAudio(mode = 'general') {
+    const extra = IA_AUDIO[mode] || null;
     const statusMap = {
       kids: ['kidsArchiveStatus', 'kidsArchiveTracks', 'kids_archive'],
       vinyl78: ['vinyl78Status', 'vinyl78Tracks', 'vinyl_78'],
@@ -2136,7 +2367,9 @@
       vinylSoul: ['vinylSoulStatus', 'vinylSoulTracks', 'vinyl_soul'],
       general: ['archiveStatus', 'archiveTracks', 'archive']
     };
-    const [stKey, listKey, menuName] = statusMap[mode] || statusMap.general;
+    const [stKey, listKey, menuName] = extra
+      ? ['ia_' + mode + 'Status', 'ia_' + mode + 'Tracks', 'ia_' + mode]
+      : (statusMap[mode] || statusMap.general);
     const cacheKey = 'ia_audio_' + mode;
     if (state[stKey] === 'loading') return;
     state[stKey] = 'loading';
@@ -2154,41 +2387,39 @@
     let fromCache = false;
 
     try {
-      const query = queries[mode] || queries.general;
-      const searchUrl = `https://archive.org/advancedsearch.php?q=${query}&fl[]=identifier,title,creator&rows=8&page=1&output=json`;
+      const searchUrl = extra
+        ? iaSearchUrl(extra.q, extra.sort, 16)
+        : `https://archive.org/advancedsearch.php?q=${queries[mode] || queries.general}&fl[]=identifier,title,creator&rows=8&page=1&output=json`;
       const sRes = await fetch(searchUrl, { signal: makeTimeoutSignal(10000) });
       if (!sRes.ok) throw new Error('Search error');
       const sJson = await sRes.json();
       const docs = (sJson.response && sJson.response.docs) || [];
+      const metas = await iaFetchMetas(docs, extra ? 12 : 6);
 
-      for (const doc of docs.slice(0, 6)) {
-        try {
-          const mRes = await fetch('https://archive.org/metadata/' + encodeURIComponent(doc.identifier), { signal: makeTimeoutSignal(6000) });
-          if (!mRes.ok) continue;
-          const mJson = await mRes.json();
-          const files = mJson.files || [];
-          const audioFile =
-            files.find(f => /\.mp3$/i.test(f.name)) ||
-            files.find(f => /\.ogg$/i.test(f.name)) ||
-            files.find(f => /\.flac$/i.test(f.name));
-          if (audioFile) {
-            tracks.push({
-              id: `ia-${mode}-${doc.identifier}`,
-              sourceType: 'archive',
-              title: audioFile.title || doc.title || doc.identifier,
-              artist: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || (mode.startsWith('vinyl') ? 'Vinyl Archive' : 'Internet Archive')),
-              codec: (mode.startsWith('vinyl') ? 'LP • ' : '') + detectFormatFromNameOrMime(audioFile.name, ''),
-              duration: parseFloat(audioFile.length) || 0,
-              url: 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + encodeURIComponent(audioFile.name),
-              color: mode === 'kids'
-                ? 'linear-gradient(135deg, #38bdf8, #34d399)'
-                : mode.startsWith('vinyl')
-                  ? 'linear-gradient(135deg, #451a03, #78350f)'
-                  : 'linear-gradient(135deg, #374151, #1e3a8a)',
-              fromCache: false
-            });
-          }
-        } catch (inner) { /* skip broken item */ }
+      for (const { doc, files } of metas) {
+        const audioFile =
+          files.find(f => /\.mp3$/i.test(f.name)) ||
+          files.find(f => /\.ogg$/i.test(f.name)) ||
+          files.find(f => /\.flac$/i.test(f.name));
+        if (!audioFile) continue;
+        const creator = Array.isArray(doc.creator) ? doc.creator[0] : doc.creator;
+        tracks.push({
+          id: `ia-${mode}-${doc.identifier}`,
+          sourceType: 'archive',
+          title: extra ? (doc.title || audioFile.title || doc.identifier) : (audioFile.title || doc.title || doc.identifier),
+          artist: creator || (mode.startsWith('vinyl') ? 'Vinyl Archive' : 'Internet Archive'),
+          codec: (extra ? extra.badge + ' • ' : (mode.startsWith('vinyl') ? 'LP • ' : '')) + detectFormatFromNameOrMime(audioFile.name, ''),
+          duration: parseFloat(audioFile.length) || 0,
+          url: 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + encodeURIComponent(audioFile.name),
+          color: extra
+            ? extra.color
+            : mode === 'kids'
+              ? 'linear-gradient(135deg, #38bdf8, #34d399)'
+              : mode.startsWith('vinyl')
+                ? 'linear-gradient(135deg, #451a03, #78350f)'
+                : 'linear-gradient(135deg, #374151, #1e3a8a)',
+          fromCache: false
+        });
       }
 
       if (tracks.length) cacheSet(cacheKey, tracks);
@@ -2215,10 +2446,11 @@
   }
 
   async function loadArchiveVideo(mode = 'cartoons') {
-    const isSilent = mode === 'silent';
-    const stKey = isSilent ? 'videoSilentStatus' : 'videoCartoonsStatus';
-    const listKey = isSilent ? 'videoSilent' : 'videoCartoons';
-    const menuName = isSilent ? 'video_silent' : 'video_cartoons';
+    const def = IA_VIDEO[mode];
+    if (!def) return;
+    const stKey = 'v_' + mode + 'Status';
+    const listKey = 'v_' + mode + 'List';
+    const menuName = 'v_' + mode;
     const cacheKey = 'ia_video_' + mode;
     if (state[stKey] === 'loading') return;
     state[stKey] = 'loading';
@@ -2228,32 +2460,23 @@
     let fromCache = false;
 
     try {
-      const q = isSilent
-        ? 'mediatype%3Amovies+AND+collection%3Asilent_films'
-        : 'mediatype%3Amovies+AND+collection%3Aclassic_cartoons';
-      const searchUrl = `https://archive.org/advancedsearch.php?q=${q}&fl[]=identifier,title,creator&rows=8&page=1&output=json`;
-      const sRes = await fetch(searchUrl, { signal: makeTimeoutSignal(10000) });
+      const sRes = await fetch(iaSearchUrl(def.q, def.sort, 16), { signal: makeTimeoutSignal(10000) });
       if (!sRes.ok) throw new Error('Video search error');
       const sJson = await sRes.json();
       const docs = (sJson.response && sJson.response.docs) || [];
+      const metas = await iaFetchMetas(docs, 12);
 
-      for (const doc of docs.slice(0, 6)) {
-        try {
-          const mRes = await fetch('https://archive.org/metadata/' + encodeURIComponent(doc.identifier), { signal: makeTimeoutSignal(6000) });
-          if (!mRes.ok) continue;
-          const mJson = await mRes.json();
-          const files = mJson.files || [];
-          const vidFile = files.find(f => /\.mp4$/i.test(f.name) && !/_512kb/i.test(f.name)) || files.find(f => /\.mp4$/i.test(f.name));
-          if (vidFile) {
-            videos.push({
-              id: `vid-${mode}-${doc.identifier}`,
-              title: doc.title || doc.identifier,
-              creator: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || 'Internet Archive'),
-              url: 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + encodeURIComponent(vidFile.name),
-              fromCache: false
-            });
-          }
-        } catch (inner) { /* skip */ }
+      for (const { doc, files } of metas) {
+        const mp4s = files.filter(f => /\.mp4$/i.test(f.name));
+        const vidFile = mp4s.find(f => !/_512kb/i.test(f.name)) || mp4s[0];
+        if (!vidFile) continue;
+        videos.push({
+          id: `vid-${mode}-${doc.identifier}`,
+          title: doc.title || doc.identifier,
+          creator: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || 'Internet Archive'),
+          url: 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + encodeURIComponent(vidFile.name),
+          fromCache: false
+        });
       }
       if (videos.length) cacheSet(cacheKey, videos);
     } catch (e) {
@@ -2275,6 +2498,45 @@
     } else {
       state[stKey] = 'error';
     }
+    if (state.currentMenu === menuName) render();
+  }
+
+  async function loadComics(mode) {
+    const def = IA_COMICS[mode];
+    if (!def) return;
+    const stKey = 'cm_' + mode + 'Status', listKey = 'cm_' + mode + 'List', menuName = 'cm_' + mode;
+    const cacheKey = 'ia_comics_' + mode;
+    if (state[stKey] === 'loading') return;
+    state[stKey] = 'loading';
+    render();
+    let list = [];
+    let fromCache = false;
+    try {
+      const sRes = await fetch(iaSearchUrl(def.q, true, 20), { signal: makeTimeoutSignal(10000) });
+      if (!sRes.ok) throw new Error('Comics search error');
+      const docs = ((await sRes.json()).response || {}).docs || [];
+      const out = await Promise.all(docs.slice(0, 14).map(async doc => {
+        try {
+          const r = await fetch('https://archive.org/metadata/' + encodeURIComponent(doc.identifier), { signal: makeTimeoutSignal(8000) });
+          if (!r.ok) return null;
+          const m = await r.json();
+          const pages = parseInt((m.metadata || {}).imagecount, 10) || 0;
+          if (pages < 2) return null;
+          return { id: 'cm-' + doc.identifier, identifier: doc.identifier, title: doc.title || doc.identifier, creator: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || ''), pages };
+        } catch (e) { return null; }
+      }));
+      list = out.filter(Boolean);
+      if (list.length) cacheSet(cacheKey, list);
+    } catch (e) { list = []; }
+    if (!list.length) {
+      const cached = cacheGet(cacheKey);
+      if (cached && cached.length) { list = cached; fromCache = true; }
+    }
+    if (list.length) {
+      state[listKey] = list;
+      state[stKey] = fromCache ? 'cached' : 'ready';
+      if (fromCache) showToast('Из кэша');
+    } else state[stKey] = 'error';
     if (state.currentMenu === menuName) render();
   }
 
@@ -2338,9 +2600,11 @@
         { label: 'Музыка', icon: ICONS.music, arrow: true, action: () => openMenu('music') },
         { label: 'Видео', icon: ICONS.video, arrow: true, action: () => openMenu('video') },
         { label: 'Игры', icon: ICONS.game, arrow: true, action: () => openMenu('games') },
+        { label: 'Комиксы', icon: ICONS.book, arrow: true, action: () => openMenu('comics') },
         { label: 'Винил', icon: ICONS.vinyl, arrow: true, action: () => openMenu('vinyl') },
         { label: 'Детская музыка', icon: ICONS.kids, arrow: true, action: () => openMenu('kids_music') },
         { label: 'Радио', icon: ICONS.radio, arrow: true, action: () => openMenu('radio') },
+        { label: 'Взрослое', icon: ICONS.lock, arrow: true, action: () => startPin('unlock') },
         { label: 'Открытые каталоги', icon: ICONS.archive, arrow: true, action: () => openMenu('catalogs') },
         { label: 'Сейчас играет', icon: ICONS.play, arrow: true, action: () => openView('nowPlaying') },
         { label: 'Настройки', icon: ICONS.settings, arrow: true, action: () => openMenu('settings') },
@@ -2348,45 +2612,68 @@
       ];
     }
 
-    if (menuId === 'video') {
+    if (menuId === 'comics') {
+      return [{
+        label: IA_COMICS.classics.menu, icon: ICONS.book, arrow: true,
+        action: () => { openMenu('cm_classics'); if (state.cm_classicsStatus === 'idle') loadComics('classics'); }
+      }];
+    }
+
+    if (menuId === 'adult') {
+      const go = (menu, loader) => () => { openMenu(menu); loader && loader(); };
+      const lazy = (key, fn) => () => { if (state[key] === 'idle') fn(); };
       return [
-        {
-          label: 'Ретро-мультфильмы',
-          icon: ICONS.video,
-          arrow: true,
-          action: () => {
-            openMenu('video_cartoons');
-            if (state.videoCartoonsStatus === 'idle') loadArchiveVideo('cartoons');
-          }
-        },
-        {
-          label: 'Немое кино',
-          icon: ICONS.video,
-          arrow: true,
-          action: () => {
-            openMenu('video_silent');
-            if (state.videoSilentStatus === 'idle') loadArchiveVideo('silent');
-          }
-        },
-        { label: 'Визуализаторы', icon: ICONS.viz, arrow: true, action: () => openMenu('visualizers') }
+        { label: 'Кино-нуар', icon: ICONS.video, arrow: true, action: go('v_noir', lazy('v_noirStatus', () => loadArchiveVideo('noir'))) },
+        { label: 'Фантастика и ужасы', icon: ICONS.video, arrow: true, action: go('v_scifi', lazy('v_scifiStatus', () => loadArchiveVideo('scifi'))) },
+        { label: 'Мрачные документалки', icon: ICONS.video, arrow: true, action: go('v_prelinger', lazy('v_prelingerStatus', () => loadArchiveVideo('prelinger'))) },
+        { label: 'Folkstreams', icon: ICONS.video, arrow: true, action: go('v_folkstreams', lazy('v_folkstreamsStatus', () => loadArchiveVideo('folkstreams'))) },
+        { label: 'Радиотеатр: детективы', icon: ICONS.archive, arrow: true, action: go('ia_otrCrime', lazy('ia_otrCrimeStatus', () => loadArchiveAudio('otrCrime'))) },
+        { label: 'Достоевский', icon: ICONS.archive, arrow: true, action: go('ia_dostoevsky', lazy('ia_dostoevskyStatus', () => loadArchiveAudio('dostoevsky'))) },
+        { label: 'По и Лавкрафт', icon: ICONS.archive, arrow: true, action: go('ia_poelovecraft', lazy('ia_poelovecraftStatus', () => loadArchiveAudio('poelovecraft'))) },
+        { label: 'Вагнер, Малер, Шостакович', icon: ICONS.archive, arrow: true, action: go('ia_heavy', lazy('ia_heavyStatus', () => loadArchiveAudio('heavy'))) },
+        { label: 'Опера в эфире', icon: ICONS.radio, arrow: true, action: go('rbx_opera', lazy('rbx_operaStatus', () => loadRadioBrowserStations('opera'))) },
+        { label: 'Комиксы: криминал и ужасы', icon: ICONS.book, arrow: true, action: go('cm_crime', lazy('cm_crimeStatus', () => loadComics('crime'))) },
+        { label: 'Комиксы: фантастика', icon: ICONS.book, arrow: true, action: go('cm_scifi', lazy('cm_scifiStatus', () => loadComics('scifi'))) },
+        { label: 'Сменить код', icon: ICONS.lock, action: () => startPin('set') },
+        { label: 'Заблокировать', icon: ICONS.lock, action: () => { while (state.currentMenu !== 'root' && state.menuStack.length) goBack(); } }
       ];
     }
 
-    if (menuId === 'video_cartoons') {
-      if (state.videoCartoonsStatus === 'loading') return [{ label: 'Загрузка мультфильмов...' }];
-      if (state.videoCartoonsStatus === 'error') return [{ label: 'Повторить поиск', action: () => loadArchiveVideo('cartoons') }];
-      return state.videoCartoons.map(v => ({
-        label: v.title,
-        icon: ICONS.video,
-        meta: 'MP4',
-        action: () => startVideoPlayer(v)
+    if (menuId.startsWith('cm_') && IA_COMICS[menuId.slice(3)]) {
+      const id = menuId.slice(3);
+      const stt = state['cm_' + id + 'Status'];
+      if (stt === 'loading') return [{ label: IA_COMICS[id].loading }];
+      if (stt === 'error') return [{ label: 'Не нашлось. Повторить', action: () => loadComics(id) }];
+      return state['cm_' + id + 'List'].map(c => ({
+        label: c.title,
+        icon: ICONS.book,
+        meta: c.pages + ' стр.',
+        action: () => startComicReader(c)
       }));
     }
 
-    if (menuId === 'video_silent') {
-      if (state.videoSilentStatus === 'loading') return [{ label: 'Загрузка немого кино...' }];
-      if (state.videoSilentStatus === 'error') return [{ label: 'Повторить поиск', action: () => loadArchiveVideo('silent') }];
-      return state.videoSilent.map(v => ({
+    if (menuId === 'video') {
+      const order = ['opera', 'silent', 'features', 'classictv', 'cartoons', 'prelinger', 'nasa'];
+      const items = order.map(id => ({
+        label: IA_VIDEO[id].menu,
+        icon: ICONS.video,
+        arrow: true,
+        action: () => {
+          openMenu('v_' + id);
+          if (state['v_' + id + 'Status'] === 'idle') loadArchiveVideo(id);
+        }
+      }));
+      items.push({ label: 'Визуализаторы', icon: ICONS.viz, arrow: true, action: () => openMenu('visualizers') });
+      return items;
+    }
+
+    if (menuId.startsWith('v_') && IA_VIDEO[menuId.slice(2)]) {
+      const id = menuId.slice(2);
+      const def = IA_VIDEO[id];
+      const st = state['v_' + id + 'Status'];
+      if (st === 'loading') return [{ label: def.loading }];
+      if (st === 'error') return [{ label: 'Повторить поиск', action: () => loadArchiveVideo(id) }];
+      return state['v_' + id + 'List'].map(v => ({
         label: v.title,
         icon: ICONS.video,
         meta: 'MP4',
@@ -2577,11 +2864,18 @@
 
     if (menuId === 'games') {
       return [
-        { label: 'Кирпичики', icon: ICONS.game, meta: 'Колесо', action: () => startGame('bricks') },
-        { label: 'Тетрис', icon: ICONS.game, meta: 'Колесо', action: () => startGame('tetris') },
-        { label: 'Змейка', icon: ICONS.game, meta: 'Колесо', action: () => startGame('snake') },
-        { label: 'Виу-Виу', icon: ICONS.game, meta: '3 полосы', action: () => startGame('viuviu') },
-        { label: 'Франческа (Итан)', icon: ICONS.game, meta: '3.5+', action: () => startGame('francesca') }
+        { label: 'Шахматы', icon: ICONS.game, meta: scoreMeta('chess', 'Против ИИ'), action: () => startGame('chess') },
+        { label: 'Косынка', icon: ICONS.game, meta: scoreMeta('solitaire', 'Карты'), action: () => startGame('solitaire') },
+        { label: 'Кирпичики', icon: ICONS.game, meta: scoreMeta('bricks', 'Колесо'), action: () => startGame('bricks') },
+        { label: 'Тетрис', icon: ICONS.game, meta: scoreMeta('tetris', 'Колесо'), action: () => startGame('tetris') },
+        { label: 'Змейка', icon: ICONS.game, meta: scoreMeta('snake', 'Колесо'), action: () => startGame('snake') },
+        { label: 'Pong', icon: ICONS.game, meta: scoreMeta('pong', 'Колесо'), action: () => startGame('pong') },
+        { label: '2048', icon: ICONS.game, meta: scoreMeta('g2048', 'Свайп'), action: () => startGame('g2048') },
+        { label: 'Сапёр', icon: ICONS.game, meta: scoreMeta('mines', 'Мины'), action: () => startGame('mines') },
+        { label: 'Мемори (кошки)', icon: ICONS.game, meta: scoreMeta('memory', 'Пары'), action: () => startGame('memory') },
+        { label: 'Захватчики', icon: ICONS.game, meta: scoreMeta('invaders', 'Колесо'), action: () => startGame('invaders') },
+        { label: 'Виу-Виу', icon: ICONS.game, meta: scoreMeta('viuviu', '3 полосы'), action: () => startGame('viuviu') },
+        { label: 'Франческа (Итан)', icon: ICONS.game, meta: scoreMeta('francesca', ''), action: () => startGame('francesca') }
       ];
     }
 
@@ -2636,6 +2930,27 @@
 
     if (menuId === 'radio') {
       const items = [
+        { label: 'Классика и опера', icon: ICONS.radio, arrow: true, action: () => openMenu('radio_classical') },
+        { label: 'Джаз без суеты', icon: ICONS.radio, arrow: true, action: () => openMenu('radio_jazz') },
+        { label: 'Мир, культура, эксперимент', icon: ICONS.radio, arrow: true, action: () => openMenu('radio_world') },
+        {
+          label: 'Эфир: классика (поиск)',
+          icon: ICONS.archive,
+          arrow: true,
+          action: () => {
+            openMenu('rbx_classical');
+            if (state.rbx_classicalStatus === 'idle') loadRadioBrowserStations('classical');
+          }
+        },
+        {
+          label: 'Эфир: опера (поиск)',
+          icon: ICONS.archive,
+          arrow: true,
+          action: () => {
+            openMenu('rbx_opera');
+            if (state.rbx_operaStatus === 'idle') loadRadioBrowserStations('opera');
+          }
+        },
         { label: 'Radio France FIP', icon: ICONS.radio, arrow: true, action: () => openMenu('fip') },
         { label: 'Radio Paradise (Hi-Fi)', icon: ICONS.radio, arrow: true, action: () => openMenu('radioparadise') },
         { label: 'SomaFM (Кураторское)', icon: ICONS.radio, arrow: true, action: () => openMenu('somafm') },
@@ -2659,6 +2974,30 @@
         });
       });
       return items;
+    }
+
+    if (menuId === 'radio_classical' || menuId === 'radio_jazz' || menuId === 'radio_world') {
+      const list = menuId === 'radio_classical' ? CLASSICAL_STATIONS : menuId === 'radio_jazz' ? JAZZ_STATIONS : WORLD_STATIONS;
+      return list.map((st, idx) => ({
+        label: st.title,
+        icon: ICONS.radio,
+        meta: st.codec.split('•')[0].trim(),
+        action: () => playQueueItem(list, idx, true)
+      }));
+    }
+
+    if (menuId.startsWith('rbx_') && RB_TAGS[menuId.slice(4)]) {
+      const t = menuId.slice(4);
+      const stt = state['rbx_' + t + 'Status'];
+      if (stt === 'loading') return [{ label: RB_TAGS[t].loading }];
+      if (stt === 'error') return [{ label: 'Повторить загрузку', action: () => loadRadioBrowserStations(t) }];
+      const lst = state['rbx_' + t + 'List'];
+      return lst.map((st, idx) => ({
+        label: st.title,
+        icon: ICONS.radio,
+        meta: st.codec.split('•')[0].trim(),
+        action: () => playQueueItem(lst, idx, true)
+      }));
     }
 
     if (menuId === 'fip') {
@@ -2710,6 +3049,15 @@
             if (state.archiveStatus === 'idle') loadArchiveAudio('general');
           }
         },
+        ...['classicalPD', 'baroque', 'opera78', 'librivox', 'otr', 'cylinders'].map(id => ({
+          label: IA_AUDIO[id].menu,
+          icon: id === 'opera78' || id === 'cylinders' ? ICONS.vinyl : ICONS.archive,
+          arrow: true,
+          action: () => {
+            openMenu('ia_' + id);
+            if (state['ia_' + id + 'Status'] === 'idle') loadArchiveAudio(id);
+          }
+        })),
         {
           label: 'Пластинки 78 RPM',
           icon: ICONS.vinyl,
@@ -2720,6 +3068,20 @@
           }
         }
       ];
+    }
+
+    if (menuId.startsWith('ia_') && IA_AUDIO[menuId.slice(3)]) {
+      const id = menuId.slice(3);
+      const stt = state['ia_' + id + 'Status'];
+      if (stt === 'loading') return [{ label: IA_AUDIO[id].loading }];
+      if (stt === 'error') return [{ label: 'Повторить поиск', action: () => loadArchiveAudio(id) }];
+      const lst = state['ia_' + id + 'Tracks'];
+      return lst.map((tr, idx) => ({
+        label: tr.title,
+        icon: ICONS.track,
+        meta: IA_AUDIO[id].badge,
+        action: () => playQueueItem(lst, idx, true)
+      }));
     }
 
     if (menuId === 'archive') {
@@ -2740,8 +3102,8 @@
         {
           label: 'Гироскоп',
           icon: ICONS.gyro,
-          meta: state.gyroEnabled ? 'Вкл' : 'Выкл',
-          action: () => toggleGyroscope()
+          meta: state.gyroEnabled ? 'Вкл' : (state.gyroPending ? 'Тап' : 'Выкл'),
+          action: () => { state.gyroPending = false; toggleGyroscope(); }
         },
         {
           label: 'Треск винила',
@@ -2823,8 +3185,13 @@
       root: 'iPod',
       music: 'Музыка',
       video: 'Видео',
-      video_cartoons: 'Мультфильмы',
-      video_silent: 'Немое кино',
+      comics: 'Комиксы',
+      adult: 'Взрослое',
+      radio_classical: 'Классика и опера',
+      radio_jazz: 'Джаз',
+      radio_world: 'Мир и культура',
+      rbx_classical: 'Эфир: классика',
+      rbx_opera: 'Эфир: опера',
       visualizers: 'Визуализаторы',
       vinyl: 'Винил',
       vinyl_curated: 'Винил Станции',
@@ -2843,11 +3210,14 @@
       radioparadise: 'Radio Paradise',
       somafm: 'SomaFM',
       rb_catalog: 'Radio Browser',
-      catalogs: 'Каталоги',
+      catalogs: 'Открытые каталоги',
       archive: 'Internet Archive',
       games: 'Игры',
       settings: 'Настройки'
     };
+    if (menuId.startsWith('ia_') && IA_AUDIO[menuId.slice(3)]) return IA_AUDIO[menuId.slice(3)].menu;
+    if (menuId.startsWith('v_') && IA_VIDEO[menuId.slice(2)]) return IA_VIDEO[menuId.slice(2)].menu;
+    if (menuId.startsWith('cm_') && IA_COMICS[menuId.slice(3)]) return IA_COMICS[menuId.slice(3)].menu;
     return titles[menuId] || 'iPod';
   }
 
@@ -2874,8 +3244,11 @@
     render();
   }
 
+  const isInputView = () => state.view === 'game' || state.view === 'pin' || state.view === 'comic';
+
   function goBack() {
     if (state.view === 'game') stopGame();
+    if (state.view === 'pin' || state.view === 'comic') gameInputHandler = null;
     if (state.view === 'visualizer') stopVisualizer();
     if (state.view === 'videoPlayer') stopVideoPlayer();
     exitFullscreenIfAny();
@@ -2885,6 +3258,7 @@
       state.selectedIndex = prev.index;
       state.scrollOffset = prev.offset;
       state.view = 'menu';
+      if (prev.menu === 'root') state.adultUnlocked = false;
       render();
     } else {
       haptic([8, 18, 8]);
@@ -2937,12 +3311,14 @@
     if (state.view === 'menu') statusTitle.textContent = getMenuTitle(state.currentMenu);
     else if (state.view === 'nowPlaying') statusTitle.textContent = 'Сейчас играет';
     else if (state.view === 'game') {
-      const names = { bricks: 'Кирпичики', tetris: 'Тетрис', snake: 'Змейка', viuviu: 'Виу-Виу', francesca: 'Франческа' };
+      const names = { bricks: 'Кирпичики', tetris: 'Тетрис', snake: 'Змейка', viuviu: 'Виу-Виу', francesca: 'Франческа', solitaire: 'Косынка', pong: 'Pong', g2048: '2048', mines: 'Сапёр', memory: 'Мемори', invaders: 'Захватчики', chess: 'Шахматы' };
       statusTitle.textContent = names[state.activeGame] || 'Игра';
     } else if (state.view === 'videoPlayer') statusTitle.textContent = state.currentVideo ? state.currentVideo.title : 'Видео';
     else if (state.view === 'visualizer') statusTitle.textContent = ['Осциллограф', 'Спектр', 'Винил'][state.vizMode] || 'Визуал';
     else if (state.view === 'coverflow') statusTitle.textContent = state.cfMode === 'vinyl' ? 'Cover Flow • Винил' : 'Cover Flow';
     else if (state.view === 'codecs') statusTitle.textContent = 'Кодеки';
+    else if (state.view === 'pin') statusTitle.textContent = 'Код доступа';
+    else if (state.view === 'comic') statusTitle.textContent = state.currentComic ? state.currentComic.title : 'Комикс';
     else if (state.view === 'about') statusTitle.textContent = 'О плеере';
 
     statusPlay.innerHTML = state.playing
@@ -3293,7 +3669,8 @@
           <div class="info-row"><span>Пропорция</span><strong>1 : ${PHI.toFixed(3)}</strong></div>
           <div class="info-row"><span>Треков / Детских</span><strong>${state.localTracks.length} / ${state.kidsTracks.length}</strong></div>
           <div class="info-row"><span>Винил и Радио</span><strong>${VINYL_CURATED_STATIONS.length + FIP_STATIONS.length + RP_STATIONS.length + SOMAFM_STATIONS.length + state.customStations.length} ст.</strong></div>
-          <div class="info-row"><span>Игр в памяти</span><strong>5</strong></div>
+          <div class="info-row"><span>Игр в памяти</span><strong>11</strong></div>
+          <div class="info-row"><span>Автор</span><strong>Ted Goldberg</strong></div>
         </div>
       `;
     }
@@ -3405,6 +3782,99 @@
       fsBtnEl = null;
     }
   });
+
+  function startPin(mode) {
+    openView('pin');
+    const P = { d: [0, 0, 0, 0], pos: 0 };
+    const draw = () => {
+      screenBody.innerHTML = `
+        <div class="pin-wrap">
+          <div class="pin-title">${mode === 'set' ? 'Новый код' : 'Введите код'}</div>
+          <div class="pin-row">${P.d.map((n, i) => `<div class="pin-box ${i === P.pos ? 'cur' : ''} ${i < P.pos ? 'done' : ''}">${i < P.pos ? '•' : n}</div>`).join('')}</div>
+          <div class="pin-hint">Колесо — цифра • Центр — далее • ⏮ — назад</div>
+        </div>`;
+    };
+    const finish = () => {
+      const code = P.d.join('');
+      if (mode === 'set') {
+        state.adultPin = code;
+        saveState();
+        gameInputHandler = null;
+        goBack();
+        showToast('Код сохранён');
+      } else if (code === state.adultPin) {
+        gameInputHandler = null;
+        goBack();
+        state.adultUnlocked = true;
+        openMenu('adult');
+      } else {
+        haptic([20, 40, 20]);
+        showToast('Неверный код');
+        P.d = [0, 0, 0, 0]; P.pos = 0;
+        draw();
+      }
+    };
+    gameInputHandler = (ev, val) => {
+      if (ev === 'wheel') { P.d[P.pos] = (P.d[P.pos] + (val > 0 ? 1 : 9)) % 10; draw(); }
+      else if (ev === 'center') { P.pos++; if (P.pos >= 4) finish(); else { P.d[P.pos] = 0; draw(); } }
+      else if (ev === 'prev') { if (P.pos > 0) { P.pos--; draw(); } }
+    };
+    draw();
+  }
+
+  function startComicReader(c) {
+    state.currentComic = c;
+    openView('comic');
+    const C = { page: 0, zoom: false };
+    const url = i => 'https://archive.org/download/' + encodeURIComponent(c.identifier) + '/page/n' + i + '_w1000.jpg';
+    screenBody.innerHTML = `
+      <div class="comic-wrap" id="comicWrap">
+        <div class="comic-scroll" id="comicScroll"><img id="comicImg" alt="" draggable="false"></div>
+        <button class="fs-btn" id="comicFsBtn" title="На весь экран">${ICONS.fsExpand}</button>
+        <div class="comic-hud"><span>${escapeHtml(c.title)}</span><span id="comicPg"></span></div>
+      </div>`;
+    const wrap = document.getElementById('comicWrap');
+    const scroll = document.getElementById('comicScroll');
+    const img = document.getElementById('comicImg');
+    const pg = document.getElementById('comicPg');
+    const fsBtn = document.getElementById('comicFsBtn');
+    img.addEventListener('error', () => showToast('Страница недоступна'));
+    const show = () => {
+      img.src = url(C.page);
+      pg.textContent = (C.page + 1) + ' / ' + c.pages;
+      scroll.scrollTop = 0;
+      if (C.page + 1 < c.pages) { const pre = new Image(); pre.src = url(C.page + 1); }
+    };
+    const turn = d => {
+      const n = C.page + d;
+      if (n < 0 || n >= c.pages) { haptic([6, 18, 6]); return; }
+      C.page = n;
+      show();
+    };
+    const toggleZoom = () => { C.zoom = !C.zoom; wrap.classList.toggle('zoom', C.zoom); scroll.scrollTop = 0; };
+    gameInputHandler = (ev, val) => {
+      if (ev === 'wheel') { if (C.zoom) scroll.scrollTop += val * 70; else turn(val); }
+      else if (ev === 'next') turn(1);
+      else if (ev === 'prev') turn(-1);
+      else if (ev === 'center') toggleZoom();
+    };
+    // touch: swipe to turn, tap edges to turn, tap middle to zoom
+    let sx = 0, sy = 0;
+    scroll.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+    scroll.addEventListener('pointerup', e => {
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) > 40 && Math.abs(dy) < 40 && !C.zoom) { turn(dx < 0 ? 1 : -1); return; }
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+        const r = scroll.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+        if (x < 0.3) turn(-1); else if (x > 0.7) turn(1); else toggleZoom();
+      }
+    });
+    if (fsBtn) {
+      fsBtn.addEventListener('pointerup', e => e.stopPropagation());
+      fsBtn.addEventListener('click', e => { e.stopPropagation(); toggleContainerFullscreen(wrap, fsBtn, null); });
+    }
+    show();
+  }
 
   let activeVideoEl = null;
   function startVideoPlayer(videoObj) {
@@ -3628,11 +4098,16 @@
         return;
       }
       state.gyroEnabled = true;
+      state.gyroWanted = true;
+      saveState();
       window.addEventListener('deviceorientation', handleOrientation);
       window.addEventListener('devicemotion', handleMotion);
       showToast('Гироскоп включён');
     } else {
       state.gyroEnabled = false;
+      state.gyroWanted = false;
+      state.gyroPending = false;
+      saveState();
       window.removeEventListener('deviceorientation', handleOrientation);
       window.removeEventListener('devicemotion', handleMotion);
       const body = document.querySelector('.ipod');
@@ -3655,14 +4130,23 @@
     const gctx = canvas.getContext('2d');
     const w = canvas.clientWidth || 280;
     const h = canvas.clientHeight || 160;
-    canvas.width = w;
-    canvas.height = h;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     if (kind === 'bricks') initBricks(w, h, gctx);
     else if (kind === 'tetris') initTetris(w, h, gctx);
     else if (kind === 'snake') initSnake(w, h, gctx);
     else if (kind === 'viuviu') initViuViu(w, h, gctx, canvas);
     else if (kind === 'francesca') initFrancesca(w, h, gctx, canvas);
+    else if (kind === 'solitaire') initSolitaire(w, h, gctx, canvas);
+    else if (kind === 'pong') initPong(w, h, gctx, canvas);
+    else if (kind === 'g2048') initG2048(w, h, gctx, canvas);
+    else if (kind === 'mines') initMines(w, h, gctx, canvas);
+    else if (kind === 'memory') initMemory(w, h, gctx, canvas);
+    else if (kind === 'invaders') initInvaders(w, h, gctx, canvas);
+    else if (kind === 'chess') initChess(w, h, gctx);
   }
 
   function stopGame() {
@@ -3740,6 +4224,7 @@
           haptic([20, 25, 20]);
           if (g.lives <= 0) {
             g.over = true;
+            submitScore('bricks', g.score);
             playGameTone(140, 0.25, 'sawtooth', 0.08);
           } else {
             g.bx = g.w / 2;
@@ -3847,6 +4332,7 @@
       t.py = 0;
       if (collides(t.cur.m, t.px, t.py)) {
         t.over = true;
+        submitScore('tetris', t.score);
         playGameTone(130, 0.25, 'sawtooth', 0.08);
       }
     }
@@ -4108,6 +4594,7 @@
         if (head.x < 0 || head.x >= cols || head.y < 0 || head.y >= rows ||
             s.body.some(seg => seg.x === head.x && seg.y === head.y)) {
           s.over = true;
+          submitScore('snake', s.score);
           playGameTone(140, 0.25, 'sawtooth', 0.08);
           haptic([25, 25, 25]);
         } else {
@@ -4290,7 +4777,7 @@
               v.inv = 1.2;
               playGameTone(160, 0.18, 'sawtooth', 0.08);
               haptic([20, 20, 20]);
-              if (v.lives <= 0) v.over = true;
+              if (v.lives <= 0) { v.over = true; submitScore('viuviu', v.score); }
             }
           } else if (!o.hit && o.z <= -18) {
             o.hit = true;
@@ -4475,7 +4962,7 @@
               f.lives--;
               f.inv = 1.4;
               playKidsSound('boom');
-              if (f.lives <= 0) f.over = true;
+              if (f.lives <= 0) { f.over = true; submitScore('francesca', f.score); }
             }
           }
 
@@ -4497,7 +4984,7 @@
                 f.inv = 1.4;
                 playKidsSound('boom');
                 haptic([20, 20, 20]);
-                if (f.lives <= 0) f.over = true;
+                if (f.lives <= 0) { f.over = true; submitScore('francesca', f.score); }
               }
             }
           }
@@ -4572,6 +5059,1414 @@
     gameRaf = requestAnimationFrame(tick);
   }
 
+  // =====================================================================
+  // НОВЫЕ ИГРЫ: Косынка, Pong, 2048, Сапёр, Мемори (кошки), Захватчики
+  // =====================================================================
+  function initSolitaire(w, h, gctx, canvas) {
+    const SUITS = ['♠', '♣', '♥', '♦'];
+    const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    const ORDER = ['stock', 'waste', 't0', 't1', 't2', 't3', 't4', 't5', 't6', 'f0', 'f1', 'f2', 'f3'];
+    // Crisp rendering: draw at device pixel ratio, work in logical units.
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const GAP = 2;
+    const cw = Math.floor((w - 8 - GAP * 6) / 7);
+    const ch = Math.round(cw * 1.32); // real playing-card proportions, not squashed
+    const MX = Math.floor((w - (7 * cw + 6 * GAP)) / 2);
+    const colX = i => MX + i * (cw + GAP);
+    const topY = 3;
+    const tabTop = topY + ch + 4;
+    const UP_STEP = 11, DOWN_STEP = 3;
+    const R = Math.max(2, Math.round(cw * 0.09));
+    const C = {
+      ink: '#14171d', oxblood: '#a8212c', ivory: '#f7f2e6', ivoryShade: '#e6dcc4',
+      gold: '#d9b45a', goldSoft: 'rgba(217,180,90,0.38)',
+      feltIn: '#1f6a45', feltOut: '#0b3321', backA: '#1d2c52', backB: '#0e1a36',
+      cursor: '#f5d36b', select: '#5eead4'
+    };
+    const S = { stock: [], waste: [], found: [[], [], [], []], tab: [[], [], [], [], [], [], []], cur: 2, ci: 0, sel: null, score: 0, won: false };
+
+    function pileOf(id) {
+      if (id === 'stock') return S.stock;
+      if (id === 'waste') return S.waste;
+      if (id[0] === 't') return S.tab[+id[1]];
+      return S.found[+id[1]];
+    }
+    function fixCi() {
+      const id = ORDER[S.cur];
+      S.ci = id[0] === 't' ? Math.max(0, pileOf(id).length - 1) : 0;
+    }
+    function deal() {
+      const deck = [];
+      for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) deck.push({ s, r, up: false });
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      S.tab = [[], [], [], [], [], [], []];
+      for (let c = 0; c < 7; c++) {
+        for (let k = 0; k <= c; k++) {
+          const cd = deck.pop();
+          cd.up = (k === c);
+          S.tab[c].push(cd);
+        }
+      }
+      S.stock = deck;
+      S.waste = [];
+      S.found = [[], [], [], []];
+      S.sel = null;
+      S.cur = 2;
+      S.score = 0;
+      S.won = false;
+      fixCi();
+    }
+    const isRed = c => c.s >= 2;
+    function canPlaceTab(card, pile) {
+      if (!pile.length) return card.r === 13;
+      const top = pile[pile.length - 1];
+      return top.up && isRed(top) !== isRed(card) && top.r === card.r + 1;
+    }
+    function canPlaceFound(card, pile) {
+      if (!pile.length) return card.r === 1;
+      const top = pile[pile.length - 1];
+      return top.s === card.s && card.r === top.r + 1;
+    }
+    function checkWin() {
+      if (S.found.reduce((a, p) => a + p.length, 0) === 52) {
+        S.won = true;
+        submitScore('solitaire', S.score + 200);
+        playKidsSound('sparkle');
+      }
+    }
+    function moveCards(fromId, ci, toId) {
+      if (fromId === toId) return false;
+      const from = pileOf(fromId), to = pileOf(toId);
+      let cards;
+      if (fromId === 'waste' || fromId[0] === 'f') {
+        if (!from.length) return false;
+        cards = [from[from.length - 1]];
+      } else if (fromId[0] === 't') {
+        if (ci < 0 || ci >= from.length || !from[ci].up) return false;
+        cards = from.slice(ci);
+      } else return false;
+      if (toId[0] === 't') { if (!canPlaceTab(cards[0], to)) return false; }
+      else if (toId[0] === 'f') { if (cards.length !== 1 || !canPlaceFound(cards[0], to)) return false; }
+      else return false;
+      from.splice(from.length - cards.length, cards.length);
+      to.push(...cards);
+      if (toId[0] === 'f') S.score += 10;
+      else if (fromId === 'waste') S.score += 5;
+      if (fromId[0] === 't' && from.length && !from[from.length - 1].up) {
+        from[from.length - 1].up = true;
+        S.score += 5;
+      }
+      playGameTone(520, 0.05, 'sine', 0.05);
+      haptic(8);
+      checkWin();
+      return true;
+    }
+    function autoFound(fromId) {
+      if (fromId === 'stock' || fromId[0] === 'f') return false;
+      const from = pileOf(fromId);
+      if (!from.length) return false;
+      for (let i = 0; i < 4; i++) {
+        if (moveCards(fromId, from.length - 1, 'f' + i)) return true;
+      }
+      return false;
+    }
+    function drawStock() {
+      if (S.stock.length) {
+        const c = S.stock.pop(); c.up = true; S.waste.push(c);
+      } else if (S.waste.length) {
+        while (S.waste.length) { const c = S.waste.pop(); c.up = false; S.stock.push(c); }
+      }
+      playWheelClick(1.3);
+    }
+    function activate() {
+      if (S.won) { deal(); return; }
+      const id = ORDER[S.cur];
+      if (S.sel) {
+        const s = S.sel;
+        S.sel = null;
+        if (s.id === id || id === 'stock' || id === 'waste') return;
+        moveCards(s.id, s.ci, id);
+        return;
+      }
+      if (id === 'stock') { drawStock(); return; }
+      const p = pileOf(id);
+      if (!p.length) return;
+      if (id[0] === 't') {
+        if (!p[S.ci] || !p[S.ci].up) return;
+        S.sel = { id, ci: S.ci };
+      } else {
+        S.sel = { id, ci: p.length - 1 };
+      }
+    }
+    function colYs(i) {
+      const p = S.tab[i];
+      const avail = h - tabTop - ch - 1;
+      let need = 0;
+      for (let k = 0; k < p.length - 1; k++) need += p[k].up ? UP_STEP : DOWN_STEP;
+      const f = need > avail ? avail / need : 1;
+      const ys = [];
+      let y = tabTop;
+      for (let k = 0; k < p.length; k++) {
+        ys.push(y);
+        y += (p[k].up ? UP_STEP : DOWN_STEP) * f;
+      }
+      return ys;
+    }
+
+    gameInputHandler = (ev, val) => {
+      if (S.won) { if (ev === 'center') deal(); return; }
+      if (ev === 'wheel') {
+        S.cur = (S.cur + (val > 0 ? 1 : -1) + ORDER.length) % ORDER.length;
+        fixCi();
+      } else if (ev === 'prev' || ev === 'next') {
+        const id = ORDER[S.cur];
+        if (id[0] === 't') {
+          const p = pileOf(id);
+          const n = S.ci + (ev === 'next' ? 1 : -1);
+          if (n >= 0 && n < p.length && p[n].up) S.ci = n;
+        }
+      } else if (ev === 'center') {
+        activate();
+      } else if (ev === 'play') {
+        if (S.sel) { autoFound(S.sel.id); S.sel = null; }
+        else autoFound(ORDER[S.cur]);
+      }
+    };
+
+    canvas.addEventListener('pointerdown', e => {
+      if (checkHoldGuard()) return;
+      getAudioCtx();
+      const r = canvas.getBoundingClientRect();
+      const px = (e.clientX - r.left) * (w / r.width);
+      const py = (e.clientY - r.top) * (h / r.height);
+      if (S.won) { deal(); return; }
+      const col = Math.floor((px - MX + GAP / 2) / (cw + GAP));
+      if (col < 0 || col > 6) return;
+      if (py < tabTop) {
+        const map = [0, 1, -1, 9, 10, 11, 12];
+        if (map[col] < 0) return;
+        S.cur = map[col];
+        fixCi();
+        activate();
+      } else {
+        const p = S.tab[col];
+        S.cur = 2 + col;
+        if (!p.length) { S.ci = 0; activate(); return; }
+        const ys = colYs(col);
+        let found = -1;
+        for (let k = p.length - 1; k >= 0; k--) {
+          if (py >= ys[k] && py <= ys[k] + ch) { found = k; break; }
+        }
+        if (found < 0) return;
+        S.ci = found;
+        activate();
+      }
+    });
+
+    // ---------- vector drawing helpers ----------
+    function rr(x, y, w2, h2, r) {
+      gctx.beginPath();
+      gctx.moveTo(x + r, y);
+      gctx.arcTo(x + w2, y, x + w2, y + h2, r);
+      gctx.arcTo(x + w2, y + h2, x, y + h2, r);
+      gctx.arcTo(x, y + h2, x, y, r);
+      gctx.arcTo(x, y, x + w2, y, r);
+      gctx.closePath();
+    }
+    // suit glyph in a unit box (-1..1), s: 0 spade, 1 club, 2 heart, 3 diamond
+    function suitPath(s, cx, cy, r) {
+      const g = gctx;
+      g.beginPath();
+      if (s === 2) {
+        g.moveTo(cx, cy + r * 0.92);
+        g.bezierCurveTo(cx - r * 1.25, cy + r * 0.05, cx - r * 0.95, cy - r * 0.95, cx, cy - r * 0.35);
+        g.bezierCurveTo(cx + r * 0.95, cy - r * 0.95, cx + r * 1.25, cy + r * 0.05, cx, cy + r * 0.92);
+      } else if (s === 0) {
+        g.moveTo(cx, cy - r);
+        g.bezierCurveTo(cx - r * 1.3, cy - r * 0.05, cx - r * 0.95, cy + r * 0.85, cx - r * 0.12, cy + r * 0.42);
+        g.quadraticCurveTo(cx - r * 0.1, cy + r * 0.8, cx - r * 0.42, cy + r);
+        g.lineTo(cx + r * 0.42, cy + r);
+        g.quadraticCurveTo(cx + r * 0.1, cy + r * 0.8, cx + r * 0.12, cy + r * 0.42);
+        g.bezierCurveTo(cx + r * 0.95, cy + r * 0.85, cx + r * 1.3, cy - r * 0.05, cx, cy - r);
+      } else if (s === 3) {
+        g.moveTo(cx, cy - r);
+        g.quadraticCurveTo(cx + r * 0.25, cy - r * 0.25, cx + r * 0.72, cy);
+        g.quadraticCurveTo(cx + r * 0.25, cy + r * 0.25, cx, cy + r);
+        g.quadraticCurveTo(cx - r * 0.25, cy + r * 0.25, cx - r * 0.72, cy);
+        g.quadraticCurveTo(cx - r * 0.25, cy - r * 0.25, cx, cy - r);
+      } else {
+        const rad = r * 0.42;
+        g.arc(cx, cy - r * 0.45, rad, 0, Math.PI * 2);
+        g.moveTo(cx - r * 0.5 + rad, cy + r * 0.12);
+        g.arc(cx - r * 0.5, cy + r * 0.12, rad, 0, Math.PI * 2);
+        g.moveTo(cx + r * 0.5 + rad, cy + r * 0.12);
+        g.arc(cx + r * 0.5, cy + r * 0.12, rad, 0, Math.PI * 2);
+        g.moveTo(cx, cy + r * 0.05);
+        g.lineTo(cx - r * 0.36, cy + r);
+        g.lineTo(cx + r * 0.36, cy + r);
+        g.closePath();
+      }
+    }
+    function suit(s, cx, cy, r, color) {
+      suitPath(s, cx, cy, r);
+      gctx.fillStyle = color;
+      gctx.fill();
+    }
+    const suitColor = s => (s >= 2 ? C.oxblood : C.ink);
+
+    function crown(cx, cy, w2, color, queen) {
+      const g = gctx, hw = w2 / 2, hh = w2 * 0.42;
+      g.beginPath();
+      g.moveTo(cx - hw, cy + hh);
+      g.lineTo(cx - hw, cy - hh * 0.2);
+      if (queen) {
+        g.lineTo(cx - hw * 0.55, cy + hh * 0.15);
+        g.lineTo(cx - hw * 0.28, cy - hh);
+        g.lineTo(cx, cy + hh * 0.05);
+        g.lineTo(cx + hw * 0.28, cy - hh);
+        g.lineTo(cx + hw * 0.55, cy + hh * 0.15);
+      } else {
+        g.lineTo(cx - hw * 0.5, cy + hh * 0.3);
+        g.lineTo(cx, cy - hh);
+        g.lineTo(cx + hw * 0.5, cy + hh * 0.3);
+      }
+      g.lineTo(cx + hw, cy - hh * 0.2);
+      g.lineTo(cx + hw, cy + hh);
+      g.closePath();
+      g.fillStyle = color;
+      g.fill();
+    }
+
+    // felt background (pre-rendered once, with a fine weave and vignette)
+    const felt = document.createElement('canvas');
+    felt.width = Math.round(w * dpr); felt.height = Math.round(h * dpr);
+    (function paintFelt() {
+      const f = felt.getContext('2d');
+      f.scale(dpr, dpr);
+      const g = f.createRadialGradient(w / 2, h * 0.42, 8, w / 2, h / 2, Math.max(w, h) * 0.75);
+      g.addColorStop(0, C.feltIn); g.addColorStop(1, C.feltOut);
+      f.fillStyle = g; f.fillRect(0, 0, w, h);
+      f.strokeStyle = 'rgba(255,255,255,0.035)'; f.lineWidth = 0.5;
+      for (let i = -h; i < w; i += 3) { f.beginPath(); f.moveTo(i, 0); f.lineTo(i + h, h); f.stroke(); }
+      f.strokeStyle = C.goldSoft; f.lineWidth = 0.75;
+      f.strokeRect(1.5, 1.5, w - 3, h - 3);
+    })();
+
+    function slot(x, y, hl, kind) {
+      rr(x + 0.5, y + 0.5, cw - 1, ch - 1, R);
+      gctx.fillStyle = 'rgba(0,0,0,0.16)';
+      gctx.fill();
+      gctx.strokeStyle = hl ? C.cursor : C.goldSoft;
+      gctx.lineWidth = hl ? 1.8 : 0.8;
+      gctx.setLineDash(hl ? [] : [2.5, 2.5]);
+      gctx.stroke();
+      gctx.setLineDash([]);
+      const cx = x + cw / 2, cy = y + ch / 2;
+      if (typeof kind === 'number') {
+        suitPath(kind, cx, cy, cw * 0.27);
+        gctx.strokeStyle = hl ? C.cursor : 'rgba(217,180,90,0.55)';
+        gctx.lineWidth = 0.9;
+        gctx.stroke();
+      } else if (kind === 'redeal') {
+        gctx.strokeStyle = hl ? C.cursor : 'rgba(217,180,90,0.75)';
+        gctx.lineWidth = 1.6;
+        gctx.beginPath();
+        gctx.arc(cx, cy, cw * 0.22, Math.PI * 0.2, Math.PI * 1.75);
+        gctx.stroke();
+        gctx.fillStyle = gctx.strokeStyle;
+        gctx.beginPath();
+        const ax = cx + Math.cos(Math.PI * 1.75) * cw * 0.22, ay = cy + Math.sin(Math.PI * 1.75) * cw * 0.22;
+        gctx.moveTo(ax - 3, ay - 1.5); gctx.lineTo(ax + 3.5, ay - 2); gctx.lineTo(ax + 1, ay + 3.5);
+        gctx.closePath(); gctx.fill();
+      }
+    }
+
+    function cardBack(x, y, vis) {
+      const g = gctx.createLinearGradient(x, y, x + cw, y + ch);
+      g.addColorStop(0, C.backA); g.addColorStop(1, C.backB);
+      rr(x, y, cw, ch, R);
+      gctx.fillStyle = g; gctx.fill();
+      gctx.save();
+      rr(x, y, cw, ch, R); gctx.clip();
+      if (vis > 12) {
+        // engraved lattice
+        gctx.strokeStyle = 'rgba(217,180,90,0.22)'; gctx.lineWidth = 0.6;
+        for (let i = -ch; i < cw + ch; i += 4) {
+          gctx.beginPath(); gctx.moveTo(x + i, y); gctx.lineTo(x + i + ch, y + ch); gctx.stroke();
+          gctx.beginPath(); gctx.moveTo(x + i, y + ch); gctx.lineTo(x + i + ch, y); gctx.stroke();
+        }
+        gctx.strokeStyle = 'rgba(217,180,90,0.9)'; gctx.lineWidth = 0.8;
+        rr(x + 2.5, y + 2.5, cw - 5, ch - 5, Math.max(1, R - 1.5)); gctx.stroke();
+        // central ornament
+        const cx = x + cw / 2, cy = y + ch / 2;
+        gctx.fillStyle = C.backB;
+        suitPath(3, cx, cy, cw * 0.26); gctx.fill();
+        gctx.strokeStyle = C.gold; gctx.lineWidth = 0.9; gctx.stroke();
+      } else {
+        gctx.strokeStyle = 'rgba(217,180,90,0.5)'; gctx.lineWidth = 0.7;
+        gctx.beginPath(); gctx.moveTo(x + 2, y + 2.5); gctx.lineTo(x + cw - 2, y + 2.5); gctx.stroke();
+      }
+      gctx.restore();
+      rr(x + 0.5, y + 0.5, cw - 1, ch - 1, R);
+      gctx.strokeStyle = 'rgba(0,0,0,0.55)'; gctx.lineWidth = 0.8; gctx.stroke();
+    }
+
+    function cardFace(x, y, c, vis) {
+      const col = suitColor(c.s);
+      rr(x, y, cw, ch, R);
+      const g = gctx.createLinearGradient(x, y, x, y + ch);
+      g.addColorStop(0, '#fffdf7'); g.addColorStop(1, C.ivory);
+      gctx.fillStyle = g; gctx.fill();
+      gctx.save();
+      rr(x, y, cw, ch, R); gctx.clip();
+
+      // corner index: rank + small suit
+      const rank = RANKS[c.r - 1];
+      gctx.fillStyle = col;
+      gctx.font = '700 ' + (rank.length > 1 ? 9 : 10) + 'px Georgia, "Times New Roman", serif';
+      gctx.textAlign = 'left'; gctx.textBaseline = 'top';
+      gctx.fillText(rank, x + 2.5, y + 1);
+      const tw = gctx.measureText(rank).width;
+      suit(c.s, x + 2.5 + tw + 4.2, y + 5.6, 3.1, col);
+
+      // body (only when enough of the card is visible)
+      if (vis > 22) {
+        const cx = x + cw / 2, cy = y + ch * 0.62;
+        if (c.r >= 11) {
+          const fw = cw - 10, fh = ch - 22;
+          rr(cx - fw / 2, cy - fh / 2 + 1, fw, fh, 2);
+          gctx.fillStyle = 'rgba(0,0,0,0.04)'; gctx.fill();
+          gctx.strokeStyle = col; gctx.globalAlpha = 0.55; gctx.lineWidth = 0.7; gctx.stroke();
+          gctx.globalAlpha = 1;
+          if (c.r === 11) {
+            gctx.fillStyle = col;
+            gctx.beginPath(); gctx.arc(cx, cy - 7.2, 2.4, 0, Math.PI * 2); gctx.fill();
+            gctx.beginPath(); gctx.moveTo(cx - 4.6, cy - 2.2); gctx.quadraticCurveTo(cx, cy - 7.4, cx + 4.6, cy - 2.2); gctx.closePath(); gctx.fill();
+            gctx.beginPath(); gctx.moveTo(cx - 1, cy - 9.2); gctx.quadraticCurveTo(cx + 4.5, cy - 12, cx + 4.8, cy - 8.2); gctx.quadraticCurveTo(cx + 2, cy - 9.2, cx - 1, cy - 9.2); gctx.fill();
+          } else {
+            crown(cx, cy - 5.5, 12, col, c.r === 12);
+          }
+          suit(c.s, cx, cy + 5.2, cw * 0.17, col);
+        } else if (c.r === 1) {
+          suit(c.s, cx, cy, cw * 0.34, col);
+        } else {
+          suit(c.s, cx, cy, cw * 0.24, col);
+          gctx.globalAlpha = 0.28;
+          suit(c.s, x + cw - 6, y + ch - 6.5, 2.6, col);
+          gctx.globalAlpha = 1;
+        }
+      }
+      gctx.restore();
+      rr(x + 0.5, y + 0.5, cw - 1, ch - 1, R);
+      gctx.strokeStyle = 'rgba(60,50,30,0.55)'; gctx.lineWidth = 0.8; gctx.stroke();
+    }
+
+    function drawCard(x, y, c, hl, sel, vis) {
+      // soft contact shadow
+      rr(x + 0.5, y + 1, cw, ch, R);
+      gctx.fillStyle = 'rgba(0,0,0,0.28)'; gctx.fill();
+      if (c.up) cardFace(x, y, c, vis == null ? ch : vis);
+      else cardBack(x, y, vis == null ? ch : vis);
+      if (sel || hl) {
+        gctx.save();
+        gctx.shadowColor = sel ? C.select : C.cursor;
+        gctx.shadowBlur = 5;
+        rr(x - 0.5, y - 0.5, cw + 1, ch + 1, R + 0.5);
+        gctx.strokeStyle = sel ? C.select : C.cursor;
+        gctx.lineWidth = 1.8;
+        gctx.stroke();
+        gctx.restore();
+      }
+    }
+
+    deal();
+
+    function tick() {
+      if (state.view !== 'game' || state.activeGame !== 'solitaire') return;
+      const curId = ORDER[S.cur];
+      if (curId[0] === 't') S.ci = Math.min(S.ci, Math.max(0, pileOf(curId).length - 1));
+
+      gctx.drawImage(felt, 0, 0, w, h);
+
+      // stock + waste
+      if (S.stock.length) drawCard(colX(0), topY, { up: false }, curId === 'stock', false);
+      else slot(colX(0), topY, curId === 'stock', S.waste.length ? 'redeal' : '');
+      if (S.waste.length) drawCard(colX(1), topY, S.waste[S.waste.length - 1], curId === 'waste', !!(S.sel && S.sel.id === 'waste'));
+      else slot(colX(1), topY, curId === 'waste', '');
+
+      // foundations
+      for (let i = 0; i < 4; i++) {
+        const p = S.found[i];
+        const id = 'f' + i;
+        if (p.length) drawCard(colX(3 + i), topY, p[p.length - 1], curId === id, !!(S.sel && S.sel.id === id));
+        else slot(colX(3 + i), topY, curId === id, i);
+      }
+
+      // hud
+      gctx.textAlign = 'left';
+      gctx.textBaseline = 'top';
+      gctx.fillStyle = 'rgba(247,242,230,0.55)';
+      gctx.font = '600 7px Georgia, serif';
+      gctx.fillText('ОЧКИ', colX(2) + 3, topY + 4);
+      gctx.fillStyle = C.ivory;
+      gctx.font = '700 13px Georgia, serif';
+      gctx.fillText(String(S.score), colX(2) + 3, topY + 13);
+      if (state.scores.solitaire) {
+        gctx.fillStyle = C.gold;
+        gctx.font = '600 8px Georgia, serif';
+        gctx.fillText('★ ' + state.scores.solitaire, colX(2) + 3, topY + 31);
+      }
+
+      // tableau
+      for (let i = 0; i < 7; i++) {
+        const p = S.tab[i];
+        const id = 't' + i;
+        if (!p.length) { slot(colX(i), tabTop, curId === id, ''); continue; }
+        const ys = colYs(i);
+        for (let k = 0; k < p.length; k++) {
+          const hl = curId === id && k === S.ci;
+          const sel = !!(S.sel && S.sel.id === id && k >= S.sel.ci);
+          const vis = k < p.length - 1 ? ys[k + 1] - ys[k] : ch;
+          drawCard(colX(i), ys[k], p[k], hl && !sel, sel, vis);
+        }
+      }
+
+      if (S.won) {
+        gctx.fillStyle = 'rgba(4, 28, 16, 0.88)';
+        gctx.fillRect(0, 0, w, h);
+        gctx.strokeStyle = C.gold; gctx.lineWidth = 0.8;
+        rr(w / 2 - 96, h / 2 - 30, 192, 60, 5); gctx.stroke();
+        gctx.fillStyle = C.gold;
+        gctx.textAlign = 'center';
+        gctx.textBaseline = 'alphabetic';
+        gctx.font = '700 17px Georgia, serif';
+        gctx.fillText('ПОБЕДА', w / 2, h / 2 - 5);
+        gctx.font = '10px Georgia, serif';
+        gctx.fillStyle = C.ivory;
+        gctx.fillText('Очки ' + (S.score + 200) + ' · Центр — новая раздача', w / 2, h / 2 + 15);
+      }
+      gameRaf = requestAnimationFrame(tick);
+    }
+    gameRaf = requestAnimationFrame(tick);
+  }
+
+  function initPong(w, h, gctx, canvas) {
+    const pw = 5, ph = 36, px = 10, ax = w - 15;
+    const P = { py: h / 2, ay: h / 2, bx: w / 2, by: h / 2, vx: 2.6, vy: 1.2, ps: 0, as: 0, over: false, serve: 45 };
+    const clampPy = () => { P.py = Math.max(ph / 2, Math.min(h - ph / 2, P.py)); };
+    function reset(dir) {
+      P.bx = w / 2; P.by = h / 2;
+      P.vx = 2.6 * dir;
+      P.vy = (Math.random() * 2 - 1) * 1.8;
+      P.serve = 45;
+    }
+    gameInputHandler = (ev, val) => {
+      if (P.over) {
+        if (ev === 'center') { P.ps = 0; P.as = 0; P.over = false; reset(1); }
+        return;
+      }
+      if (ev === 'wheel') P.py += val * 13;
+      else if (ev === 'prev') P.py -= 18;
+      else if (ev === 'next') P.py += 18;
+      clampPy();
+    };
+    function followPointer(e) {
+      const r = canvas.getBoundingClientRect();
+      P.py = (e.clientY - r.top) * (h / r.height);
+      clampPy();
+    }
+    canvas.addEventListener('pointerdown', e => { if (!checkHoldGuard()) { getAudioCtx(); followPointer(e); } });
+    canvas.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') followPointer(e); });
+
+    function tick() {
+      if (state.view !== 'game' || state.activeGame !== 'pong') return;
+      if (!P.over) {
+        // ИИ
+        const aiSpeed = 1.7 + P.ps * 0.08;
+        if (P.by > P.ay + 6) P.ay += aiSpeed;
+        else if (P.by < P.ay - 6) P.ay -= aiSpeed;
+        P.ay = Math.max(ph / 2, Math.min(h - ph / 2, P.ay));
+
+        if (P.serve > 0) P.serve--;
+        else {
+          P.bx += P.vx; P.by += P.vy;
+          if (P.by < 4) { P.by = 4; P.vy = Math.abs(P.vy); playWheelClick(1.4); }
+          if (P.by > h - 4) { P.by = h - 4; P.vy = -Math.abs(P.vy); playWheelClick(1.4); }
+          if (P.vx < 0 && P.bx - 3 <= px + pw && P.bx > px - 4 && Math.abs(P.by - P.py) < ph / 2 + 3) {
+            P.vx = Math.min(6, Math.abs(P.vx) * 1.07);
+            P.vy = Math.max(-3.5, Math.min(3.5, P.vy + (P.by - P.py) / ph * 3));
+            playWheelClick(1.6); haptic(8);
+          }
+          if (P.vx > 0 && P.bx + 3 >= ax && P.bx < ax + pw + 4 && Math.abs(P.by - P.ay) < ph / 2 + 3) {
+            P.vx = -Math.min(6, Math.abs(P.vx) * 1.05);
+            P.vy = Math.max(-3.5, Math.min(3.5, P.vy + (P.by - P.ay) / ph * 3));
+            playWheelClick(1.3);
+          }
+          if (P.bx < -4) { P.as++; reset(1); playGameTone(180, 0.15, 'sawtooth', 0.06); }
+          if (P.bx > w + 4) { P.ps++; reset(-1); playKidsSound('sparkle'); }
+          if (P.ps >= 7 || P.as >= 7) {
+            P.over = true;
+            submitScore('pong', P.ps * 10 + (P.ps > P.as ? 50 : 0));
+          }
+        }
+      }
+      gctx.fillStyle = '#05080f';
+      gctx.fillRect(0, 0, w, h);
+      gctx.fillStyle = 'rgba(255,255,255,0.2)';
+      for (let y = 4; y < h; y += 12) gctx.fillRect(w / 2 - 1, y, 2, 6);
+      gctx.fillStyle = '#60a5fa';
+      gctx.fillRect(px, P.py - ph / 2, pw, ph);
+      gctx.fillStyle = '#f87171';
+      gctx.fillRect(ax, P.ay - ph / 2, pw, ph);
+      gctx.fillStyle = '#ffffff';
+      gctx.fillRect(P.bx - 3, P.by - 3, 6, 6);
+      gctx.font = 'bold 18px sans-serif';
+      gctx.textAlign = 'center';
+      gctx.textBaseline = 'alphabetic';
+      gctx.fillText(String(P.ps), w / 2 - 28, 22);
+      gctx.fillText(String(P.as), w / 2 + 28, 22);
+      if (P.over) {
+        gctx.fillStyle = 'rgba(5, 8, 15, 0.85)';
+        gctx.fillRect(0, 0, w, h);
+        gctx.fillStyle = '#ffffff';
+        gctx.font = 'bold 14px sans-serif';
+        gctx.fillText(P.ps > P.as ? 'ТЫ ПОБЕДИЛ!' : 'ПОБЕДИЛ КОМПЬЮТЕР', w / 2, h / 2 - 8);
+        gctx.font = '11px sans-serif';
+        gctx.fillStyle = '#93c5fd';
+        gctx.fillText(P.ps + ' : ' + P.as + ' • Центр — заново', w / 2, h / 2 + 12);
+      }
+      gameRaf = requestAnimationFrame(tick);
+    }
+    gameRaf = requestAnimationFrame(tick);
+  }
+
+  function initG2048(w, h, gctx, canvas) {
+    const N = 4;
+    const cell = Math.floor(Math.min(h - 14, w - 90) / N);
+    const ox = 10;
+    const oy = Math.floor((h - cell * N) / 2);
+    let G, score, over, lastWheel = 0;
+    const COLORS = { 0: '#1e293b', 2: '#e2e8f0', 4: '#fde68a', 8: '#fdba74', 16: '#fb923c', 32: '#f87171', 64: '#ef4444', 128: '#facc15', 256: '#eab308', 512: '#84cc16', 1024: '#22c55e', 2048: '#06b6d4' };
+
+    function addTile() {
+      const empty = [];
+      for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (!G[i][j]) empty.push([i, j]);
+      if (!empty.length) return;
+      const [i, j] = empty[Math.floor(Math.random() * empty.length)];
+      G[i][j] = Math.random() < 0.9 ? 2 : 4;
+    }
+    function reset() {
+      G = Array.from({ length: N }, () => Array(N).fill(0));
+      score = 0; over = false;
+      addTile(); addTile();
+    }
+    function slideRow(a) {
+      const t = a.filter(v => v);
+      let gained = 0;
+      for (let i = 0; i < t.length - 1; i++) {
+        if (t[i] === t[i + 1]) { t[i] *= 2; gained += t[i]; t.splice(i + 1, 1); }
+      }
+      while (t.length < N) t.push(0);
+      return { row: t, gained };
+    }
+    function canMove() {
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) {
+          if (!G[i][j]) return true;
+          if (j < N - 1 && G[i][j] === G[i][j + 1]) return true;
+          if (i < N - 1 && G[i][j] === G[i + 1][j]) return true;
+        }
+      }
+      return false;
+    }
+    function move(dir) { // 0 влево, 1 вправо, 2 вверх, 3 вниз
+      if (over) return;
+      let moved = false;
+      for (let i = 0; i < N; i++) {
+        const line = [];
+        for (let j = 0; j < N; j++) line.push(dir < 2 ? G[i][j] : G[j][i]);
+        if (dir === 1 || dir === 3) line.reverse();
+        const res = slideRow(line);
+        const row = res.row;
+        if (dir === 1 || dir === 3) row.reverse();
+        for (let j = 0; j < N; j++) {
+          const old = dir < 2 ? G[i][j] : G[j][i];
+          if (row[j] !== old) moved = true;
+          if (dir < 2) G[i][j] = row[j]; else G[j][i] = row[j];
+        }
+        score += res.gained;
+      }
+      if (moved) {
+        addTile();
+        playGameTone(400, 0.04, 'sine', 0.04);
+        haptic(6);
+        if (!canMove()) { over = true; submitScore('g2048', score); }
+      }
+    }
+    reset();
+
+    gameInputHandler = (ev, val) => {
+      if (ev === 'center' && over) { reset(); return; }
+      if (ev === 'prev') move(0);
+      else if (ev === 'next') move(1);
+      else if (ev === 'wheel') {
+        const now = performance.now();
+        if (now - lastWheel < 130) return;
+        lastWheel = now;
+        move(val > 0 ? 3 : 2);
+      } else if (ev === 'play') move(3);
+      else if (ev === 'center') move(2);
+    };
+
+    let sx = 0, sy = 0;
+    canvas.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+    canvas.addEventListener('pointerup', e => {
+      if (checkHoldGuard()) return;
+      if (over) { reset(); return; }
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
+      if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : 0);
+      else move(dy > 0 ? 3 : 2);
+    });
+
+    function tick() {
+      if (state.view !== 'game' || state.activeGame !== 'g2048') return;
+      gctx.fillStyle = '#0f172a';
+      gctx.fillRect(0, 0, w, h);
+      gctx.fillStyle = '#334155';
+      gctx.fillRect(ox - 3, oy - 3, cell * N + 6, cell * N + 6);
+      gctx.textAlign = 'center';
+      gctx.textBaseline = 'middle';
+      for (let i = 0; i < N; i++) {
+        for (let j = 0; j < N; j++) {
+          const v = G[i][j];
+          gctx.fillStyle = COLORS[v] || '#a78bfa';
+          gctx.fillRect(ox + j * cell + 2, oy + i * cell + 2, cell - 4, cell - 4);
+          if (v) {
+            gctx.fillStyle = v <= 4 ? '#0f172a' : '#ffffff';
+            gctx.font = 'bold ' + (v >= 1024 ? 11 : (v >= 128 ? 13 : 16)) + 'px sans-serif';
+            gctx.fillText(String(v), ox + j * cell + cell / 2, oy + i * cell + cell / 2 + 1);
+          }
+        }
+      }
+      const ix = ox + cell * N + 14;
+      gctx.textAlign = 'left';
+      gctx.textBaseline = 'alphabetic';
+      gctx.fillStyle = '#94a3b8';
+      gctx.font = 'bold 9px sans-serif';
+      gctx.fillText('ОЧКИ', ix, oy + 12);
+      gctx.fillStyle = '#ffffff';
+      gctx.font = 'bold 15px sans-serif';
+      gctx.fillText(String(score), ix, oy + 30);
+      gctx.fillStyle = '#94a3b8';
+      gctx.font = 'bold 9px sans-serif';
+      gctx.fillText('РЕКОРД', ix, oy + 52);
+      gctx.fillStyle = '#fde68a';
+      gctx.font = 'bold 13px sans-serif';
+      gctx.fillText(String(Math.max(score, state.scores.g2048 || 0)), ix, oy + 68);
+      gctx.fillStyle = '#64748b';
+      gctx.font = '8.5px sans-serif';
+      gctx.fillText('Свайп или', ix, oy + cell * N - 18);
+      gctx.fillText('колесо/◀ ▶', ix, oy + cell * N - 7);
+      if (over) {
+        gctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+        gctx.fillRect(0, 0, w, h);
+        gctx.textAlign = 'center';
+        gctx.fillStyle = '#ffffff';
+        gctx.font = 'bold 14px sans-serif';
+        gctx.fillText('ХОДОВ НЕТ', w / 2, h / 2 - 8);
+        gctx.font = '11px sans-serif';
+        gctx.fillStyle = '#93c5fd';
+        gctx.fillText('Очки: ' + score + ' • Центр — заново', w / 2, h / 2 + 12);
+      }
+      gameRaf = requestAnimationFrame(tick);
+    }
+    gameRaf = requestAnimationFrame(tick);
+  }
+
+  function initMines(w, h, gctx, canvas) {
+    const cell = 16;
+    const cols = Math.floor((w - 8) / cell);
+    const rows = Math.floor((h - 22) / cell);
+    const ox = Math.floor((w - cols * cell) / 2);
+    const oy = 20;
+    const total = cols * rows;
+    const mineCount = Math.round(total * 0.14);
+    const NUMCOL = ['', '#60a5fa', '#4ade80', '#f87171', '#a78bfa', '#fb923c', '#22d3ee', '#e2e8f0', '#94a3b8'];
+    const M = { cells: [], cur: 0, started: false, over: false, won: false, t0: 0, tEnd: 0 };
+
+    function reset() {
+      M.cells = Array.from({ length: total }, () => ({ m: false, r: false, f: false, n: 0 }));
+      M.started = false; M.over = false; M.won = false; M.t0 = 0; M.tEnd = 0;
+      M.cur = Math.floor(total / 2);
+    }
+    function nbrs(i) {
+      const x = i % cols, y = Math.floor(i / cols);
+      const out = [];
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const nx = x + dx, ny = y + dy;
+          if (nx >= 0 && nx < cols && ny >= 0 && ny < rows) out.push(ny * cols + nx);
+        }
+      }
+      return out;
+    }
+    function place(safe) {
+      const avoid = new Set([safe, ...nbrs(safe)]);
+      let placed = 0;
+      while (placed < mineCount) {
+        const k = Math.floor(Math.random() * total);
+        if (avoid.has(k) || M.cells[k].m) continue;
+        M.cells[k].m = true;
+        placed++;
+      }
+      for (let i = 0; i < total; i++) M.cells[i].n = nbrs(i).filter(j => M.cells[j].m).length;
+    }
+    function reveal(i) {
+      if (M.over || M.won) return;
+      const first = M.cells[i];
+      if (first.r || first.f) return;
+      if (!M.started) { M.started = true; M.t0 = performance.now(); place(i); }
+      const stack = [i];
+      while (stack.length) {
+        const k = stack.pop();
+        const c = M.cells[k];
+        if (c.r || c.f) continue;
+        c.r = true;
+        if (c.m) {
+          M.over = true;
+          M.tEnd = performance.now();
+          M.cells.forEach(cc => { if (cc.m) cc.r = true; });
+          playKidsSound('boom');
+          haptic([25, 25, 25]);
+          return;
+        }
+        if (c.n === 0) nbrs(k).forEach(j => stack.push(j));
+      }
+      playWheelClick(1.4);
+      if (M.cells.every(c => c.m || c.r)) {
+        M.won = true;
+        M.tEnd = performance.now();
+        const secs = Math.floor((M.tEnd - M.t0) / 1000);
+        submitScore('mines', Math.max(1, 999 - secs));
+        playKidsSound('sparkle');
+      }
+    }
+    function flag(i) {
+      if (M.over || M.won) return;
+      const c = M.cells[i];
+      if (c.r) return;
+      c.f = !c.f;
+      playWheelClick(0.9);
+      haptic(10);
+    }
+    reset();
+
+    gameInputHandler = (ev, val) => {
+      if ((M.over || M.won) && ev === 'center') { reset(); return; }
+      if (ev === 'wheel') M.cur = (M.cur + (val > 0 ? 1 : -1) + total) % total;
+      else if (ev === 'prev') M.cur = (M.cur - cols + total) % total;
+      else if (ev === 'next') M.cur = (M.cur + cols) % total;
+      else if (ev === 'center') reveal(M.cur);
+      else if (ev === 'play') flag(M.cur);
+    };
+
+    let pressTimer = null, longFired = false, pressIdx = -1;
+    function idxFromEvent(e) {
+      const r = canvas.getBoundingClientRect();
+      const px = (e.clientX - r.left) * (w / r.width);
+      const py = (e.clientY - r.top) * (h / r.height);
+      const cx = Math.floor((px - ox) / cell), cy = Math.floor((py - oy) / cell);
+      if (cx < 0 || cx >= cols || cy < 0 || cy >= rows) return -1;
+      return cy * cols + cx;
+    }
+    canvas.addEventListener('pointerdown', e => {
+      if (checkHoldGuard()) return;
+      getAudioCtx();
+      if (M.over || M.won) { reset(); return; }
+      pressIdx = idxFromEvent(e);
+      longFired = false;
+      if (pressIdx < 0) return;
+      M.cur = pressIdx;
+      pressTimer = setTimeout(() => { longFired = true; flag(pressIdx); }, 420);
+    });
+    canvas.addEventListener('pointerup', () => {
+      clearTimeout(pressTimer);
+      if (pressIdx >= 0 && !longFired) reveal(pressIdx);
+      pressIdx = -1;
+    });
+    canvas.addEventListener('pointerleave', () => { clearTimeout(pressTimer); pressIdx = -1; });
+
+    function tick() {
+      if (state.view !== 'game' || state.activeGame !== 'mines') return;
+      gctx.fillStyle = '#0f172a';
+      gctx.fillRect(0, 0, w, h);
+      const flags = M.cells.filter(c => c.f).length;
+      const secs = M.started ? Math.floor(((M.over || M.won ? M.tEnd : performance.now()) - M.t0) / 1000) : 0;
+      gctx.fillStyle = '#e2e8f0';
+      gctx.font = 'bold 10px sans-serif';
+      gctx.textAlign = 'left';
+      gctx.textBaseline = 'alphabetic';
+      gctx.fillText('Мины: ' + (mineCount - flags), ox, 13);
+      gctx.textAlign = 'right';
+      gctx.fillText('Время: ' + secs, ox + cols * cell, 13);
+      gctx.textAlign = 'center';
+      gctx.fillStyle = '#64748b';
+      gctx.font = '8.5px sans-serif';
+      gctx.fillText('▶ флаг • тап/центр — открыть', w / 2, 13);
+
+      gctx.textBaseline = 'middle';
+      for (let i = 0; i < total; i++) {
+        const c = M.cells[i];
+        const x = ox + (i % cols) * cell, y = oy + Math.floor(i / cols) * cell;
+        gctx.fillStyle = c.r ? (c.m ? '#7f1d1d' : '#1e293b') : '#475569';
+        gctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+        if (c.r && c.m) {
+          gctx.fillStyle = '#fca5a5';
+          gctx.beginPath(); gctx.arc(x + cell / 2, y + cell / 2, 4, 0, Math.PI * 2); gctx.fill();
+        } else if (c.r && c.n > 0) {
+          gctx.fillStyle = NUMCOL[c.n];
+          gctx.font = 'bold 11px sans-serif';
+          gctx.textAlign = 'center';
+          gctx.fillText(String(c.n), x + cell / 2, y + cell / 2 + 1);
+        } else if (c.f) {
+          gctx.fillStyle = '#ef4444';
+          gctx.beginPath();
+          gctx.moveTo(x + 5, y + 3); gctx.lineTo(x + 12, y + 6.5); gctx.lineTo(x + 5, y + 10);
+          gctx.closePath(); gctx.fill();
+          gctx.fillStyle = '#e2e8f0';
+          gctx.fillRect(x + 4, y + 3, 1.5, 10);
+        }
+      }
+      const cx = ox + (M.cur % cols) * cell, cy = oy + Math.floor(M.cur / cols) * cell;
+      gctx.strokeStyle = '#facc15';
+      gctx.lineWidth = 2;
+      gctx.strokeRect(cx + 1, cy + 1, cell - 2, cell - 2);
+
+      if (M.over || M.won) {
+        gctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+        gctx.fillRect(0, h / 2 - 20, w, 40);
+        gctx.textAlign = 'center';
+        gctx.fillStyle = '#ffffff';
+        gctx.font = 'bold 13px sans-serif';
+        gctx.fillText(M.won ? 'ПОБЕДА! ' + secs + ' сек' : 'ВЗРЫВ!', w / 2, h / 2 - 6);
+        gctx.font = '10px sans-serif';
+        gctx.fillStyle = '#93c5fd';
+        gctx.fillText('Центр — заново', w / 2, h / 2 + 10);
+      }
+      gameRaf = requestAnimationFrame(tick);
+    }
+    gameRaf = requestAnimationFrame(tick);
+  }
+
+  function initMemory(w, h, gctx, canvas) {
+    const FACES = ['🐱', '🐟', '🧶', '🥛', '🐾', '🐭'];
+    const cols = 4, rows = 3, gap = 6;
+    const gx = 8, gy = 20;
+    const cw = Math.floor((w - gx * 2 - (cols - 1) * gap) / cols);
+    const chh = Math.floor((h - gy - 6 - (rows - 1) * gap) / rows);
+    const Mm = { cards: [], cur: 0, first: -1, second: -1, lock: false, until: 0, moves: 0, won: false };
+
+    function reset() {
+      const deck = [...FACES, ...FACES].map(f => ({ f, up: false, done: false }));
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      Mm.cards = deck; Mm.cur = 0; Mm.first = -1; Mm.second = -1; Mm.lock = false; Mm.moves = 0; Mm.won = false;
+    }
+    function flip(i) {
+      if (Mm.lock || Mm.won) return;
+      const c = Mm.cards[i];
+      if (c.up || c.done) return;
+      c.up = true;
+      playGameTone(600 + i * 20, 0.05, 'sine', 0.05);
+      if (Mm.first < 0) { Mm.first = i; return; }
+      Mm.second = i;
+      Mm.moves++;
+      const a = Mm.cards[Mm.first], b = Mm.cards[Mm.second];
+      if (a.f === b.f) {
+        a.done = b.done = true;
+        Mm.first = Mm.second = -1;
+        playKidsSound('sparkle');
+        haptic(12);
+        if (Mm.cards.every(x => x.done)) {
+          Mm.won = true;
+          submitScore('memory', Math.max(1, 100 - Mm.moves * 3));
+        }
+      } else {
+        Mm.lock = true;
+        Mm.until = performance.now() + 800;
+      }
+    }
+    reset();
+
+    gameInputHandler = (ev, val) => {
+      if (Mm.won) { if (ev === 'center') reset(); return; }
+      const n = Mm.cards.length;
+      if (ev === 'wheel') Mm.cur = (Mm.cur + (val > 0 ? 1 : -1) + n) % n;
+      else if (ev === 'next') Mm.cur = (Mm.cur + 1) % n;
+      else if (ev === 'prev') Mm.cur = (Mm.cur - 1 + n) % n;
+      else if (ev === 'center' || ev === 'play') flip(Mm.cur);
+    };
+    canvas.addEventListener('pointerdown', e => {
+      if (checkHoldGuard()) return;
+      getAudioCtx();
+      if (Mm.won) { reset(); return; }
+      const r = canvas.getBoundingClientRect();
+      const px = (e.clientX - r.left) * (w / r.width);
+      const py = (e.clientY - r.top) * (h / r.height);
+      const cx = Math.floor((px - gx) / (cw + gap)), cy = Math.floor((py - gy) / (chh + gap));
+      if (cx < 0 || cx >= cols || cy < 0 || cy >= rows) return;
+      Mm.cur = cy * cols + cx;
+      flip(Mm.cur);
+    });
+
+    function tick(now) {
+      if (state.view !== 'game' || state.activeGame !== 'memory') return;
+      if (Mm.lock && now >= Mm.until) {
+        Mm.cards[Mm.first].up = false;
+        Mm.cards[Mm.second].up = false;
+        Mm.first = Mm.second = -1;
+        Mm.lock = false;
+      }
+      gctx.fillStyle = '#1e1b4b';
+      gctx.fillRect(0, 0, w, h);
+      gctx.fillStyle = '#c7d2fe';
+      gctx.font = 'bold 10px sans-serif';
+      gctx.textAlign = 'left';
+      gctx.textBaseline = 'alphabetic';
+      gctx.fillText('Ходы: ' + Mm.moves, gx, 13);
+      if (state.scores.memory) {
+        gctx.textAlign = 'right';
+        gctx.fillStyle = '#fde68a';
+        gctx.fillText('★ ' + state.scores.memory, w - gx, 13);
+      }
+      gctx.textAlign = 'center';
+      gctx.textBaseline = 'middle';
+      for (let i = 0; i < Mm.cards.length; i++) {
+        const c = Mm.cards[i];
+        const x = gx + (i % cols) * (cw + gap), y = gy + Math.floor(i / cols) * (chh + gap);
+        gctx.fillStyle = c.done ? '#312e81' : (c.up ? '#fef3c7' : '#7c3aed');
+        gctx.fillRect(x, y, cw, chh);
+        if (c.up || c.done) {
+          gctx.globalAlpha = c.done ? 0.5 : 1;
+          gctx.font = Math.floor(chh * 0.55) + 'px serif';
+          gctx.fillText(c.f, x + cw / 2, y + chh / 2 + 2);
+          gctx.globalAlpha = 1;
+        } else {
+          gctx.fillStyle = '#c4b5fd';
+          gctx.font = 'bold ' + Math.floor(chh * 0.45) + 'px sans-serif';
+          gctx.fillText('?', x + cw / 2, y + chh / 2 + 1);
+        }
+        if (i === Mm.cur) {
+          gctx.strokeStyle = '#facc15';
+          gctx.lineWidth = 2;
+          gctx.strokeRect(x + 1, y + 1, cw - 2, chh - 2);
+        }
+      }
+      if (Mm.won) {
+        gctx.fillStyle = 'rgba(30, 27, 75, 0.88)';
+        gctx.fillRect(0, 0, w, h);
+        gctx.fillStyle = '#ffffff';
+        gctx.font = 'bold 15px sans-serif';
+        gctx.fillText('Молодец! 🐱', w / 2, h / 2 - 8);
+        gctx.font = '11px sans-serif';
+        gctx.fillStyle = '#c7d2fe';
+        gctx.fillText('Ходов: ' + Mm.moves + ' • Центр — ещё раз', w / 2, h / 2 + 12);
+      }
+      gameRaf = requestAnimationFrame(tick);
+    }
+    gameRaf = requestAnimationFrame(tick);
+  }
+
+  function initChess(w, h, gctx) {
+    const V = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+    const N8 = [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+    const DG = [[1,1],[1,-1],[-1,1],[-1,-1]], OR = [[1,0],[-1,0],[0,1],[0,-1]];
+    const SH = {
+      p: [3.5,10.5,4.5,6.5,4,5.5,5,5,4.5,4.5,4.7,3.2,6,2.5,7.3,3.2,7.5,4.5,7,5,8,5.5,7.5,6.5,8.5,10.5],
+      r: [3,10.5,3.5,9,4,5.5,3.2,5,3.2,2.5,4.6,2.5,4.6,3.6,5.4,3.6,5.4,2.5,6.6,2.5,6.6,3.6,7.4,3.6,7.4,2.5,8.8,2.5,8.8,5,8,5.5,8.5,9,9,10.5],
+      n: [3.5,10.5,4,8,5.5,6,4,6.2,2.8,7,2.5,5.8,5,2.2,6.2,2.4,8.2,4,8.8,10.5],
+      b: [3.5,10.5,5,8.5,4.3,6.5,4.5,5,5.5,3.8,5.5,2.8,6.5,2.8,6.5,3.8,7.5,5,7.7,6.5,7,8.5,8.5,10.5],
+      q: [3,10.5,3.8,8,2.5,4,4.5,6,5,2.8,6,5,7,2.8,7.5,6,9.5,4,8.2,8,9,10.5],
+      k: [3.5,10.5,3.8,8,3,6,4.2,4.8,5.4,4.4,5.4,3.3,4.5,3.3,4.5,2.5,5.4,2.5,5.4,1.5,6.6,1.5,6.6,2.5,7.5,2.5,7.5,3.3,6.6,3.3,6.6,4.4,7.8,4.8,9,6,8.2,8,8.5,10.5]
+    };
+    const isW = c => c < 'a';
+
+    function start() {
+      const b = 'rnbqkbnr'.split('').concat(Array(8).fill('p'), Array(32).fill(0), Array(8).fill('P'), 'RNBQKBNR'.split(''));
+      return { b, t: 'w', ep: -1, c: 'KQkq' };
+    }
+    function att(S, sq, byW) {
+      const x = sq % 8, y = sq >> 3;
+      const g = (nx, ny) => (nx < 0 || nx > 7 || ny < 0 || ny > 7) ? 0 : S.b[ny * 8 + nx];
+      const is = (c, ch) => c && isW(c) === byW && c.toLowerCase() === ch;
+      const py = byW ? y + 1 : y - 1;
+      if (is(g(x - 1, py), 'p') || is(g(x + 1, py), 'p')) return true;
+      for (const [a, b] of N8) if (is(g(x + a, y + b), 'n')) return true;
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if ((dx || dy) && is(g(x + dx, y + dy), 'k')) return true;
+      for (const [set, p1, p2] of [[DG, 'b', 'q'], [OR, 'r', 'q']]) {
+        for (const [dx, dy] of set) {
+          let nx = x + dx, ny = y + dy;
+          while (nx >= 0 && nx < 8 && ny >= 0 && ny < 8) {
+            const c = S.b[ny * 8 + nx];
+            if (c) { if (is(c, p1) || is(c, p2)) return true; break; }
+            nx += dx; ny += dy;
+          }
+        }
+      }
+      return false;
+    }
+    function gen(S) {
+      const out = [], w = S.t === 'w';
+      for (let i = 0; i < 64; i++) {
+        const c = S.b[i];
+        if (!c || isW(c) !== w) continue;
+        const x = i % 8, y = i >> 3, t = c.toLowerCase();
+        const add = (nx, ny) => {
+          if (nx < 0 || nx > 7 || ny < 0 || ny > 7) return false;
+          const j = ny * 8 + nx, d = S.b[j];
+          if (d && isW(d) === w) return false;
+          out.push({ f: i, t: j });
+          return !d;
+        };
+        if (t === 'p') {
+          const dir = w ? -1 : 1, ny = y + dir, pr = w ? 0 : 7, sr = w ? 6 : 1;
+          const push = j => out.push({ f: i, t: j, pr: ny === pr ? (w ? 'Q' : 'q') : 0 });
+          if (ny < 0 || ny > 7) continue;
+          if (!S.b[ny * 8 + x]) {
+            push(ny * 8 + x);
+            if (y === sr && !S.b[(y + 2 * dir) * 8 + x]) out.push({ f: i, t: (y + 2 * dir) * 8 + x });
+          }
+          for (const dx of [-1, 1]) {
+            const nx = x + dx;
+            if (nx < 0 || nx > 7) continue;
+            const j = ny * 8 + nx, d = S.b[j];
+            if ((d && isW(d) !== w) || j === S.ep) push(j);
+          }
+        } else if (t === 'n') {
+          for (const [a, b] of N8) add(x + a, y + b);
+        } else if (t === 'k') {
+          for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if (dx || dy) add(x + dx, y + dy);
+          const r = w ? 60 : 4;
+          if (i === r && !att(S, r, !w)) {
+            if (S.c.includes(w ? 'K' : 'k') && !S.b[r + 1] && !S.b[r + 2] && !att(S, r + 1, !w)) out.push({ f: i, t: r + 2, cs: 1 });
+            if (S.c.includes(w ? 'Q' : 'q') && !S.b[r - 1] && !S.b[r - 2] && !S.b[r - 3] && !att(S, r - 1, !w)) out.push({ f: i, t: r - 2, cs: 1 });
+          }
+        } else {
+          const dirs = t === 'b' ? DG : t === 'r' ? OR : DG.concat(OR);
+          for (const [dx, dy] of dirs) {
+            let nx = x + dx, ny = y + dy;
+            while (add(nx, ny)) { nx += dx; ny += dy; }
+          }
+        }
+      }
+      return out;
+    }
+    function mk(S, m) {
+      const b = S.b.slice(), c = b[m.f], w = isW(c);
+      let ep = -1, cs = S.c;
+      if (c.toLowerCase() === 'p') {
+        if (m.t === S.ep) b[m.t + (w ? 8 : -8)] = 0;
+        if (Math.abs(m.t - m.f) === 16) ep = (m.f + m.t) / 2;
+      }
+      b[m.t] = m.pr || c; b[m.f] = 0;
+      if (m.cs) {
+        const [a, d] = m.t > m.f ? [m.f + 3, m.f + 1] : [m.f - 4, m.f - 1];
+        b[d] = b[a]; b[a] = 0;
+      }
+      const RT = { 60: 'KQ', 4: 'kq', 63: 'K', 56: 'Q', 7: 'k', 0: 'q' };
+      for (const sq of [m.f, m.t]) if (RT[sq]) cs = cs.split('').filter(k => !RT[sq].includes(k)).join('');
+      return { b, t: w ? 'b' : 'w', ep, c: cs };
+    }
+    const kingSq = (S, w) => S.b.indexOf(w ? 'K' : 'k');
+    const inCheck = S => att(S, kingSq(S, S.t === 'w'), S.t !== 'w');
+    function legal(S) {
+      return gen(S).filter(m => { const N = mk(S, m); return !att(N, kingSq(N, S.t === 'w'), N.t === 'w'); });
+    }
+    function ev(S) {
+      let s = 0;
+      for (let i = 0; i < 64; i++) {
+        const c = S.b[i];
+        if (!c) continue;
+        const t = c.toLowerCase(), wh = isW(c), x = i % 8, y = i >> 3;
+        let v = V[t];
+        if (t === 'p') v += (wh ? 7 - y : y) * 6;
+        else if (t !== 'k') v += (3.5 - Math.max(Math.abs(x - 3.5), Math.abs(y - 3.5))) * 5;
+        s += wh ? v : -v;
+      }
+      return s;
+    }
+    function ab(S, d, a, bt) {
+      const L = legal(S);
+      if (!L.length) return inCheck(S) ? -99999 - d : 0;
+      if (!d) return (S.t === 'w' ? 1 : -1) * ev(S);
+      L.sort((m, n) => (V[(S.b[n.t] || 'p').toLowerCase()] || 0) - (V[(S.b[m.t] || 'p').toLowerCase()] || 0));
+      for (const m of L) {
+        const v = -ab(mk(S, m), d - 1, -bt, -a);
+        if (v >= bt) return bt;
+        if (v > a) a = v;
+      }
+      return a;
+    }
+    function best(S) {
+      let bm = null, bv = -Infinity;
+      for (const m of legal(S)) {
+        const v = -ab(mk(S, m), 2, -Infinity, Infinity) + Math.random() * 4;
+        if (v > bv) { bv = v; bm = m; }
+      }
+      return bm;
+    }
+
+    // --- Interface: units follow the 8 / 13 / 21 scale ---
+    const cell = Math.floor((h - 8) / 8);
+    const ox = 6, oy = Math.floor((h - cell * 8) / 2);
+    const px = ox + cell * 8 + 13;
+    let S, L, mode, opts, idx, sel, last, msg;
+
+    function refresh() {
+      L = legal(S);
+      if (!L.length) {
+        mode = 'over';
+        if (inCheck(S)) {
+          const won = S.t === 'b';
+          msg = won ? 'Мат. Вы победили' : 'Мат. Вы проиграли';
+          if (won) submitScore('chess', (state.scores.chess || 0) + 1);
+        } else msg = 'Пат. Ничья';
+      } else if (S.t === 'w') {
+        mode = 'pick';
+        opts = [...new Set(L.map(m => m.f))];
+        idx = 0;
+        msg = inCheck(S) ? 'Шах! Ваш ход' : 'Ваш ход';
+      }
+      draw();
+    }
+    function reset() { S = start(); sel = -1; last = null; refresh(); }
+    function play(m) {
+      S = mk(S, m); last = m; sel = -1;
+      playGameTone(m.pr ? 660 : 440, 0.06, 'triangle', 0.05);
+      if (S.t === 'b' && legal(S).length) {
+        mode = 'ai'; msg = 'Думаю…'; draw();
+        setTimeout(() => {
+          if (gameInputHandler !== H) return;
+          const r = best(S);
+          if (r) { S = mk(S, r); last = r; playGameTone(330, 0.06, 'triangle', 0.05); }
+          refresh();
+        }, 60);
+      } else refresh();
+    }
+    function cursorSq() { return mode === 'pick' ? opts[idx] : mode === 'dest' ? opts[idx].t : -1; }
+
+    function draw() {
+      gctx.clearRect(0, 0, w, h);
+      const ks = inCheck(S) ? kingSq(S, S.t === 'w') : -1;
+      for (let i = 0; i < 64; i++) {
+        const x = ox + (i % 8) * cell, y = oy + (i >> 3) * cell;
+        gctx.fillStyle = ((i % 8) + (i >> 3)) % 2 ? '#9fb4d0' : '#f4f7fb';
+        gctx.fillRect(x, y, cell, cell);
+        if (last && (i === last.f || i === last.t)) { gctx.fillStyle = 'rgba(31,95,214,0.22)'; gctx.fillRect(x, y, cell, cell); }
+        if (i === ks) { gctx.fillStyle = 'rgba(239,68,68,0.45)'; gctx.fillRect(x, y, cell, cell); }
+        const c = S.b[i];
+        if (c) {
+          const k = cell / 12;
+          gctx.beginPath();
+          const p = SH[c.toLowerCase()];
+          for (let j = 0; j < p.length; j += 2) gctx[j ? 'lineTo' : 'moveTo'](x + p[j] * k, y + (p[j + 1] + 0.5) * k);
+          gctx.closePath();
+          gctx.fillStyle = isW(c) ? '#ffffff' : '#2a3340';
+          gctx.strokeStyle = isW(c) ? '#1d2430' : '#0b0f16';
+          gctx.lineWidth = 1; gctx.lineJoin = 'round';
+          gctx.fill(); gctx.stroke();
+        }
+      }
+      gctx.strokeStyle = '#7d8da6'; gctx.lineWidth = 1;
+      gctx.strokeRect(ox - 0.5, oy - 0.5, cell * 8 + 1, cell * 8 + 1);
+      if (mode === 'dest') {
+        for (const m of opts) {
+          gctx.fillStyle = 'rgba(31,95,214,0.55)';
+          gctx.beginPath(); gctx.arc(ox + (m.t % 8) * cell + cell / 2, oy + (m.t >> 3) * cell + cell / 2, cell / 6, 0, 7); gctx.fill();
+        }
+        const f = sel;
+        gctx.strokeStyle = '#1f5fd6'; gctx.lineWidth = 1.5;
+        gctx.strokeRect(ox + (f % 8) * cell + 1, oy + (f >> 3) * cell + 1, cell - 2, cell - 2);
+      }
+      const cq = cursorSq();
+      if (cq >= 0) {
+        gctx.strokeStyle = '#1f5fd6'; gctx.lineWidth = 2.5;
+        gctx.strokeRect(ox + (cq % 8) * cell + 1.5, oy + (cq >> 3) * cell + 1.5, cell - 3, cell - 3);
+      }
+      let mat = 0;
+      for (const c of S.b) if (c) mat += (isW(c) ? 1 : -1) * V[c.toLowerCase()];
+      mat = Math.round(mat / 100);
+      gctx.textAlign = 'left'; gctx.textBaseline = 'alphabetic';
+      gctx.fillStyle = '#141921'; gctx.font = '700 13px -apple-system, Helvetica, sans-serif';
+      const words = msg.split(' '), lines = [];
+      let ln = '';
+      for (const wd of words) { if ((ln + ' ' + wd).length > 11 && ln) { lines.push(ln); ln = wd; } else ln = ln ? ln + ' ' + wd : wd; }
+      lines.push(ln);
+      lines.forEach((t, i) => gctx.fillText(t, px, oy + 13 + i * 16));
+      gctx.fillStyle = '#5b6678'; gctx.font = '10px -apple-system, Helvetica, sans-serif';
+      const hint = mode === 'over' ? ['Центр — заново'] : mode === 'dest' ? ['Колесо — клетка', 'Центр — ход', '▼ — назад'] : mode === 'pick' ? ['Колесо — фигура', 'Центр — выбрать'] : [];
+      hint.forEach((t, i) => gctx.fillText(t, px, oy + cell * 8 - 8 - (hint.length - 1 - i) * 13 - 21));
+      gctx.fillStyle = mat > 0 ? '#1f5fd6' : '#5b6678'; gctx.font = '600 10px -apple-system, Helvetica, sans-serif';
+      gctx.fillText('Перевес: ' + (mat > 0 ? '+' : '') + mat, px, oy + cell * 8 - 3);
+    }
+
+    const H = (ev, val) => {
+      if (mode === 'ai') return;
+      if (ev === 'center') {
+        if (mode === 'over') reset();
+        else if (mode === 'pick') {
+          sel = opts[idx];
+          opts = L.filter(m => m.f === sel);
+          idx = 0; mode = 'dest'; msg = 'Куда?';
+          draw();
+        } else if (mode === 'dest') play(opts[idx]);
+        return;
+      }
+      if (ev === 'play' && mode === 'dest') { sel = -1; refresh(); return; }
+      const d = ev === 'wheel' ? val : ev === 'next' ? 1 : ev === 'prev' ? -1 : 0;
+      if (d && opts && opts.length && (mode === 'pick' || mode === 'dest')) {
+        idx = (idx + d + opts.length) % opts.length;
+        draw();
+      }
+    };
+    gameInputHandler = H;
+    reset();
+  }
+
+  function initInvaders(w, h, gctx, canvas) {
+    const sp = Math.min(26, (w - 50) / 8);
+    const I = { sx: w / 2, lives: 3, score: 0, over: false, bullets: [], ebul: [], inv: [], dir: 1, spd: 0.35, lastShot: 0, lvl: 1, hurt: 0 };
+    function spawn() {
+      I.inv = [];
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) I.inv.push({ x: 22 + c * sp, y: 24 + r * 15, alive: true, r });
+      I.dir = 1;
+      I.spd = 0.3 + I.lvl * 0.08;
+      I.bullets = []; I.ebul = [];
+    }
+    function restart() {
+      I.sx = w / 2; I.lives = 3; I.score = 0; I.over = false; I.lvl = 1; I.hurt = 0;
+      spawn();
+    }
+    restart();
+    const clampSx = () => { I.sx = Math.max(12, Math.min(w - 12, I.sx)); };
+    gameInputHandler = (ev, val) => {
+      if (I.over) { if (ev === 'center') restart(); return; }
+      if (ev === 'wheel') I.sx += val * 14;
+      else if (ev === 'prev') I.sx -= 20;
+      else if (ev === 'next') I.sx += 20;
+      clampSx();
+    };
+    function follow(e) {
+      const r = canvas.getBoundingClientRect();
+      I.sx = (e.clientX - r.left) * (w / r.width);
+      clampSx();
+    }
+    canvas.addEventListener('pointerdown', e => { if (!checkHoldGuard()) { getAudioCtx(); if (I.over) restart(); else follow(e); } });
+    canvas.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') follow(e); });
+
+    function tick(now) {
+      if (state.view !== 'game' || state.activeGame !== 'invaders') return;
+      const shipY = h - 12;
+      if (!I.over) {
+        if (now - I.lastShot > 420) {
+          I.lastShot = now;
+          I.bullets.push({ x: I.sx, y: shipY - 8 });
+          playGameTone(900, 0.04, 'square', 0.025);
+        }
+        I.bullets.forEach(b => { b.y -= 4; });
+        I.bullets = I.bullets.filter(b => b.y > -4);
+        I.ebul.forEach(b => { b.y += 2 + I.lvl * 0.1; });
+        I.ebul = I.ebul.filter(b => b.y < h + 4);
+
+        const alive = I.inv.filter(v => v.alive);
+        let edge = false;
+        alive.forEach(v => {
+          v.x += I.dir * I.spd;
+          if (v.x > w - 18 || v.x < 8) edge = true;
+        });
+        if (edge) {
+          I.dir *= -1;
+          alive.forEach(v => { v.y += 7; v.x += I.dir * I.spd * 2; });
+        }
+        if (alive.length && Math.random() < 0.018 + I.lvl * 0.004) {
+          const s = alive[Math.floor(Math.random() * alive.length)];
+          I.ebul.push({ x: s.x + 6, y: s.y + 8 });
+        }
+        for (const b of I.bullets) {
+          for (const v of alive) {
+            if (v.alive && b.x > v.x - 1 && b.x < v.x + 13 && b.y > v.y && b.y < v.y + 9) {
+              v.alive = false; b.y = -10; I.score += 10;
+              playGameTone(300, 0.07, 'sawtooth', 0.05);
+              break;
+            }
+          }
+        }
+        if (I.hurt > 0) I.hurt--;
+        for (const b of I.ebul) {
+          if (I.hurt <= 0 && b.y > shipY - 6 && b.y < shipY + 6 && Math.abs(b.x - I.sx) < 10) {
+            b.y = h + 10; I.lives--; I.hurt = 60;
+            playKidsSound('boom'); haptic([20, 20, 20]);
+            if (I.lives <= 0) { I.over = true; submitScore('invaders', I.score); }
+          }
+        }
+        if (alive.some(v => v.alive && v.y > shipY - 14)) { I.over = true; submitScore('invaders', I.score); }
+        if (!I.inv.some(v => v.alive)) { I.lvl++; spawn(); playKidsSound('sparkle'); }
+      }
+
+      gctx.fillStyle = '#02040a';
+      gctx.fillRect(0, 0, w, h);
+      const COLS = ['#f87171', '#fb923c', '#4ade80', '#38bdf8'];
+      for (const v of I.inv) {
+        if (!v.alive) continue;
+        gctx.fillStyle = COLS[v.r];
+        gctx.fillRect(v.x, v.y + 2, 12, 6);
+        gctx.fillRect(v.x + 2, v.y, 8, 2);
+        gctx.fillRect(v.x + 1, v.y + 8, 2, 2);
+        gctx.fillRect(v.x + 9, v.y + 8, 2, 2);
+      }
+      gctx.fillStyle = '#fde047';
+      I.bullets.forEach(b => gctx.fillRect(b.x - 1, b.y, 2, 6));
+      gctx.fillStyle = '#f87171';
+      I.ebul.forEach(b => gctx.fillRect(b.x - 1, b.y, 2, 6));
+      if (I.hurt <= 0 || Math.floor(now / 80) % 2 === 0) {
+        gctx.fillStyle = '#60a5fa';
+        gctx.fillRect(I.sx - 9, shipY, 18, 5);
+        gctx.fillRect(I.sx - 3, shipY - 4, 6, 4);
+      }
+      gctx.fillStyle = '#ffffff';
+      gctx.font = 'bold 10px sans-serif';
+      gctx.textAlign = 'left';
+      gctx.textBaseline = 'alphabetic';
+      gctx.fillText('Очки: ' + I.score, 7, 12);
+      gctx.textAlign = 'right';
+      gctx.fillText('Жизни: ' + I.lives + '  Ур. ' + I.lvl, w - 7, 12);
+      if (I.over) {
+        gctx.fillStyle = 'rgba(2, 4, 10, 0.86)';
+        gctx.fillRect(0, 0, w, h);
+        gctx.textAlign = 'center';
+        gctx.fillStyle = '#ffffff';
+        gctx.font = 'bold 14px sans-serif';
+        gctx.fillText('ВТОРЖЕНИЕ!', w / 2, h / 2 - 8);
+        gctx.font = '11px sans-serif';
+        gctx.fillStyle = '#93c5fd';
+        gctx.fillText('Очки: ' + I.score + ' • Центр — заново', w / 2, h / 2 + 12);
+      }
+      gameRaf = requestAnimationFrame(tick);
+    }
+    gameRaf = requestAnimationFrame(tick);
+  }
+
   function checkHoldGuard() {
     if (state.hold) {
       showToast('Включена блокировка HOLD (H)');
@@ -4612,13 +6507,23 @@
       setVolume(state.volume + dir * 0.05);
     } else if (state.view === 'videoPlayer' && activeVideoEl) {
       activeVideoEl.currentTime = Math.max(0, activeVideoEl.currentTime + dir * 5);
-    } else if (state.view === 'game' && gameInputHandler) {
+    } else if (isInputView() && gameInputHandler) {
       gameInputHandler('wheel', dir);
     }
   }
 
+  function tryGyroResume() {
+    if (state.gyroPending && !state.gyroEnabled) {
+      state.gyroPending = false;
+      toggleGyroscope();
+      return true;
+    }
+    return false;
+  }
+
   function onSelectCenter() {
     if (checkHoldGuard()) return;
+    if (tryGyroResume()) return;
     playButtonClick();
     haptic(16);
     if (state.view === 'menu') {
@@ -4634,7 +6539,7 @@
     } else if (state.view === 'videoPlayer' && activeVideoEl) {
       if (activeVideoEl.paused) activeVideoEl.play();
       else activeVideoEl.pause();
-    } else if (state.view === 'game' && gameInputHandler) {
+    } else if (isInputView() && gameInputHandler) {
       gameInputHandler('center', 1);
     }
   }
@@ -4718,13 +6623,18 @@
 
   function handlePointerUp() {
     if (!pointerActive) return;
+    if (tryGyroResume()) {
+      pointerActive = false; downZone = null;
+      wheelEl.classList.remove('dragging'); clearZonePress();
+      return;
+    }
     if (!pointerMoved && downZone) {
       if (downZone === 'top') onMenuButton();
       else if (downZone === 'bottom') {
         if (!checkHoldGuard()) {
           playButtonClick();
           haptic(15);
-          if (state.view === 'game' && gameInputHandler) gameInputHandler('play', 1);
+          if (isInputView() && gameInputHandler) gameInputHandler('play', 1);
           else if (state.view === 'videoPlayer' && activeVideoEl) {
             if (activeVideoEl.paused) activeVideoEl.play();
             else activeVideoEl.pause();
@@ -4733,13 +6643,13 @@
       } else if (downZone === 'right') {
         if (!checkHoldGuard()) {
           playButtonClick();
-          if (state.view === 'game' && gameInputHandler) gameInputHandler('next', 1);
+          if (isInputView() && gameInputHandler) gameInputHandler('next', 1);
           else nextTrack(true);
         }
       } else if (downZone === 'left') {
         if (!checkHoldGuard()) {
           playButtonClick();
-          if (state.view === 'game' && gameInputHandler) gameInputHandler('prev', -1);
+          if (isInputView() && gameInputHandler) gameInputHandler('prev', -1);
           else prevTrack();
         }
       }
@@ -4833,20 +6743,37 @@
       onMenuButton();
     } else if (e.code === 'ArrowRight') {
       if (!checkHoldGuard()) {
-        if (state.view === 'game' && gameInputHandler) gameInputHandler('next', 1);
+        if (isInputView() && gameInputHandler) gameInputHandler('next', 1);
         else nextTrack(true);
       }
     } else if (e.code === 'ArrowLeft') {
       if (!checkHoldGuard()) {
-        if (state.view === 'game' && gameInputHandler) gameInputHandler('prev', -1);
+        if (isInputView() && gameInputHandler) gameInputHandler('prev', -1);
         else prevTrack();
       }
     }
   });
 
   state.queue = SYNTH_TRACKS;
+  try {
+    const last = JSON.parse(localStorage.getItem('ipod_last_v1') || 'null');
+    if (last && last.id && last.title) {
+      const pools = [SYNTH_TRACKS, KIDS_SYNTH_TRACKS, VINYL_CURATED_STATIONS, FIP_STATIONS, RP_STATIONS, SOMAFM_STATIONS, state.customStations];
+      let done = false;
+      for (const pool of pools) {
+        const idx = pool.findIndex(t => t.id === last.id);
+        if (idx >= 0) { state.queue = pool; state.queueIndex = idx; done = true; break; }
+      }
+      if (!done && last.url) { state.queue = [last]; state.queueIndex = 0; }
+    }
+  } catch (e) {}
   applyTheme();
   render();
+  const splashEl = document.getElementById('splash');
+  if (splashEl) setTimeout(() => {
+    splashEl.classList.add('hide');
+    if (state.gyroPending) showToast('Гироскоп: коснитесь колеса');
+  }, 1700);
 })();
 </script>
 </body>

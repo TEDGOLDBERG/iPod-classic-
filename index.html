@@ -6526,6 +6526,30 @@
     return false;
   }
 
+  // Колесо на экране «Сейчас играет» перематывает трек (на iOS громкость из JS недоступна: audio.volume только для чтения).
+  // Радио-поток не перематывается: для него остаётся регулировка громкости.
+  let lastSeekAt = 0;
+  function seekWheel(dir) {
+    const tr = currentTrack();
+    if (!tr || tr.sourceType === 'radio') return false;
+    const now = Date.now();
+    const step = (now - lastSeekAt < 140 ? 15 : 5) * dir;
+    lastSeekAt = now;
+    if (tr.sourceType === 'synth') {
+      const dur = tr.duration || state.trackDur;
+      if (!(dur > 0)) return false;
+      state.trackPos = Math.max(0, Math.min(dur - 1, state.trackPos + step));
+    } else {
+      const dur = htmlAudio.duration;
+      if (!isFinite(dur) || dur <= 0) return false;
+      const t = Math.max(0, Math.min(dur - 1, (htmlAudio.currentTime || 0) + step));
+      htmlAudio.currentTime = t;
+      state.trackPos = t;
+    }
+    updateNowPlayingUI();
+    return true;
+  }
+
   function onWheelStep(dir) {
     if (checkHoldGuard()) return;
     playWheelClick(dir > 0 ? 1.05 : 0.95);
@@ -6553,6 +6577,8 @@
           haptic([6, 18, 6]);
         }
       }
+    } else if (state.view === 'nowPlaying' && seekWheel(dir)) {
+      // перемотка по треку колесом
     } else if (state.view === 'nowPlaying' || state.view === 'visualizer') {
       setVolume(state.volume + dir * 0.05);
     } else if (state.view === 'videoPlayer' && activeVideoEl) {

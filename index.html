@@ -942,26 +942,26 @@
 </style>
 </head>
 <body class="theme-classic">
-  <main class="ipod" aria-label="iPod Click Wheel">
+  <main class="ipod" role="application" aria-label="iPod Click Wheel">
     <div class="screen-bezel">
-      <div class="screen" id="screen">
-        <header class="status-bar">
+      <div class="screen" id="screen" role="region" aria-live="polite" aria-label="Экран iPod">
+        <header class="status-bar" role="status" aria-label="Строка состояния">
           <div class="status-left">
             <span class="status-title" id="statusTitle">iPod</span>
-            <span class="status-play" id="statusPlay"></span>
+            <span class="status-play" id="statusPlay" aria-hidden="true"></span>
           </div>
           <div class="status-right">
-            <span class="gyro-badge" id="gyroBadge">GYRO</span>
-          <span class="vinyl-badge" id="vinylBadge">LP</span>
-            <span class="hold-badge" id="holdBadge">HOLD</span>
-            <div class="battery" title="Заряд 84%">
+            <span class="gyro-badge" id="gyroBadge" aria-hidden="true">GYRO</span>
+            <span class="vinyl-badge" id="vinylBadge" aria-hidden="true">LP</span>
+            <span class="hold-badge" id="holdBadge" aria-hidden="true">HOLD</span>
+            <div class="battery" title="Заряд 84%" role="img" aria-label="Заряд батареи 84%">
               <div class="battery-fill"></div>
             </div>
           </div>
         </header>
-        <div class="screen-body" id="screenBody"></div>
-        <div class="toast-overlay" id="toastOverlay"></div>
-        <div class="vol-overlay" id="volOverlay">
+        <div class="screen-body" id="screenBody" role="main" aria-label="Содержимое экрана"></div>
+        <div class="toast-overlay" id="toastOverlay" role="status" aria-live="assertive"></div>
+        <div class="vol-overlay" id="volOverlay" role="status" aria-live="polite" aria-label="Громкость">
           <span class="vol-ico" aria-hidden="true">
             <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
               <path d="M2 5.5h3l4-3.5v12l-4-3.5H2v-5zm9.2-.3a4.2 4.2 0 0 1 0 5.6l1.1 1.1a5.7 5.7 0 0 0 0-7.8l-1.1 1.1z"/>
@@ -975,26 +975,26 @@
 
     <div class="wheel-zone">
       <div class="wheel-wrap">
-        <div class="wheel" id="wheel">
-          <div class="wheel-glow" id="wheelGlow"></div>
-          <span class="wheel-btn top">MENU</span>
-          <span class="wheel-btn right" aria-hidden="true">
-            <svg viewBox="0 0 16 16" fill="currentColor">
+        <div class="wheel" id="wheel" role="group" aria-label="Колесо управления. Крутите для навигации, нажимайте зоны для действий">
+          <div class="wheel-glow" id="wheelGlow" aria-hidden="true"></div>
+          <span class="wheel-btn top" aria-label="Меню / Назад">MENU</span>
+          <span class="wheel-btn right" aria-label="Следующий трек">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
               <path d="M2 3.5l5.5 4.5L2 12.5v-9zm6 0L13.5 8 8 12.5v-9zM13.5 3.5H15v9h-1.5v-9z"/>
             </svg>
           </span>
-          <span class="wheel-btn bottom" aria-hidden="true">
-            <svg viewBox="0 0 16 16" fill="currentColor">
+          <span class="wheel-btn bottom" aria-label="Воспроизведение / Пауза">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
               <path d="M2 3.5L8.5 8 2 12.5v-9zm8 0h2v9h-2v-9zm3 0h2v9h-2v-9z"/>
             </svg>
           </span>
-          <span class="wheel-btn left" aria-hidden="true">
-            <svg viewBox="0 0 16 16" fill="currentColor">
+          <span class="wheel-btn left" aria-label="Предыдущий трек">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
               <path d="M1 3.5h1.5v9H1v-9zm7 0L2.5 8 8 12.5v-9zm6 0L8.5 8 14 12.5v-9z"/>
             </svg>
           </span>
         </div>
-        <button class="center-btn" id="centerBtn" aria-label="Выбрать"></button>
+        <button class="center-btn" id="centerBtn" aria-label="Выбрать / Действие"></button>
       </div>
     </div>
   </main>
@@ -1136,6 +1136,41 @@
         volume: state.volume,
         customStations: state.customStations
       }));
+    } catch (e) {}
+  }
+
+  // --- Cache helpers (TTL ~18h) ---
+  const CACHE_TTL_MS = 18 * 60 * 60 * 1000;
+  const RB_ENDPOINTS = [
+    'https://de1.api.radio-browser.info',
+    'https://nl1.api.radio-browser.info',
+    'https://at1.api.radio-browser.info',
+    'https://fr1.api.radio-browser.info'
+  ];
+
+  function makeTimeoutSignal(ms) {
+    if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+      return AbortSignal.timeout(ms);
+    }
+    const c = new AbortController();
+    setTimeout(() => c.abort(), ms);
+    return c.signal;
+  }
+
+  function cacheGet(key) {
+    try {
+      const raw = localStorage.getItem('ipod_cache_' + key);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (!obj || !obj.ts || !Array.isArray(obj.data)) return null;
+      if (Date.now() - obj.ts > CACHE_TTL_MS) return null;
+      return obj.data;
+    } catch (e) { return null; }
+  }
+
+  function cacheSet(key, data) {
+    try {
+      localStorage.setItem('ipod_cache_' + key, JSON.stringify({ ts: Date.now(), data }));
     } catch (e) {}
   }
 
@@ -2024,51 +2059,70 @@
 
   async function loadRadioBrowserStations(tag = '') {
     const isVinyl = tag === 'vinyl';
-    if (isVinyl) {
-      if (state.vinylRbStatus === 'loading') return;
-      state.vinylRbStatus = 'loading';
-    } else {
-      if (state.rbStatus === 'loading') return;
-      state.rbStatus = 'loading';
-    }
+    const cacheKey = isVinyl ? 'rb_vinyl' : 'rb_main';
+    const statusKey = isVinyl ? 'vinylRbStatus' : 'rbStatus';
+    const listKey = isVinyl ? 'vinylRbStations' : 'rbStations';
+
+    if (state[statusKey] === 'loading') return;
+    state[statusKey] = 'loading';
     render();
 
-    try {
-      const url = isVinyl
-        ? 'https://de1.api.radio-browser.info/json/stations/search?tag=lofi&limit=30&order=votes&reverse=true&hidebroken=true&is_https=true'
-        : 'https://de1.api.radio-browser.info/json/stations/search?limit=30&order=votes&reverse=true&hidebroken=true&is_https=true';
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      const mapped = data
-        .filter(s =>
-          s.url_resolved &&
-          s.url_resolved.startsWith('https://') &&
-          s.lastcheckok === 1 &&
-          /^(mp3|aac|aac\+|ogg)/i.test((s.codec || '').trim())
-        )
-        .slice(0, 12)
-        .map((s, idx) => ({
-          id: (isVinyl ? 'vrb-' : 'rb-') + idx,
-          sourceType: 'radio',
-          title: (s.name || 'Station').trim(),
-          artist: (s.country || s.tags || (isVinyl ? 'Vinyl / Lo-Fi' : 'Radio Browser')).split(',')[0].trim(),
-          codec: (s.codec || 'STREAM').toUpperCase() + (s.bitrate ? ' • ' + s.bitrate + ' kbps' : ''),
-          url: s.url_resolved,
-          color: isVinyl ? 'linear-gradient(135deg, #78350f, #92400e)' : 'linear-gradient(135deg, #0369a1, #4f46e5)'
-        }));
+    const mapStations = (data) => data
+      .filter(s =>
+        s.url_resolved &&
+        s.url_resolved.startsWith('https://') &&
+        s.lastcheckok === 1 &&
+        /^(mp3|aac|aac\+|ogg)/i.test((s.codec || '').trim())
+      )
+      .slice(0, 12)
+      .map((s, idx) => ({
+        id: (isVinyl ? 'vrb-' : 'rb-') + idx,
+        sourceType: 'radio',
+        title: (s.name || 'Station').trim(),
+        artist: (s.country || s.tags || (isVinyl ? 'Vinyl / Lo-Fi' : 'Radio Browser')).split(',')[0].trim(),
+        codec: (s.codec || 'STREAM').toUpperCase() + (s.bitrate ? ' • ' + s.bitrate + ' kbps' : ''),
+        url: s.url_resolved,
+        color: isVinyl ? 'linear-gradient(135deg, #78350f, #92400e)' : 'linear-gradient(135deg, #0369a1, #4f46e5)',
+        fromCache: false
+      }));
 
-      if (isVinyl) {
-        state.vinylRbStations = mapped;
-        state.vinylRbStatus = mapped.length ? 'ready' : 'error';
-      } else {
-        state.rbStations = mapped;
-        state.rbStatus = mapped.length ? 'ready' : 'error';
-      }
-    } catch (e) {
-      if (isVinyl) state.vinylRbStatus = 'error';
-      else state.rbStatus = 'error';
+    let mapped = null;
+    let fromCache = false;
+
+    // Try live endpoints in order
+    for (const base of RB_ENDPOINTS) {
+      try {
+        const path = isVinyl
+          ? '/json/stations/search?tag=lofi&limit=30&order=votes&reverse=true&hidebroken=true&is_https=true'
+          : '/json/stations/search?limit=30&order=votes&reverse=true&hidebroken=true&is_https=true';
+        const res = await fetch(base + path, { signal: makeTimeoutSignal(8000) });
+        if (!res.ok) continue;
+        const data = await res.json();
+        mapped = mapStations(data);
+        if (mapped.length) {
+          cacheSet(cacheKey, mapped);
+          break;
+        }
+      } catch (e) { /* try next */ }
     }
+
+    // Fallback to cache
+    if (!mapped || !mapped.length) {
+      const cached = cacheGet(cacheKey);
+      if (cached && cached.length) {
+        mapped = cached.map(s => ({ ...s, fromCache: true }));
+        fromCache = true;
+      }
+    }
+
+    if (mapped && mapped.length) {
+      state[listKey] = mapped;
+      state[statusKey] = fromCache ? 'cached' : 'ready';
+      if (fromCache) showToast('Станции из кэша');
+    } else {
+      state[statusKey] = 'error';
+    }
+
     if (state.currentMenu === (isVinyl ? 'vinyl_rb' : 'rb_catalog')) render();
   }
 
@@ -2081,56 +2135,78 @@
       general: ['archiveStatus', 'archiveTracks', 'archive']
     };
     const [stKey, listKey, menuName] = statusMap[mode] || statusMap.general;
+    const cacheKey = 'ia_audio_' + mode;
     if (state[stKey] === 'loading') return;
     state[stKey] = 'loading';
     render();
 
+    const queries = {
+      kids: 'mediatype%3Aaudio+AND+(children+OR+lullaby+OR+fairytale+OR+audiobook)',
+      vinyl78: 'collection%3A78rpm+AND+mediatype%3Aaudio',
+      vinylJazz: 'collection%3A78rpm+AND+(jazz+OR+blues)+AND+mediatype%3Aaudio',
+      vinylSoul: '(soul+OR+funk+OR+bossa+OR+lounge)+AND+mediatype%3Aaudio+AND+licenseurl%3A*publicdomain*',
+      general: 'mediatype%3Aaudio+AND+licenseurl%3A*publicdomain*'
+    };
+
+    let tracks = [];
+    let fromCache = false;
+
     try {
-      const queries = {
-        kids: 'mediatype%3Aaudio+AND+(children+OR+lullaby+OR+fairytale+OR+audiobook)',
-        vinyl78: 'collection%3A78rpm+AND+mediatype%3Aaudio',
-        vinylJazz: 'collection%3A78rpm+AND+(jazz+OR+blues)+AND+mediatype%3Aaudio',
-        vinylSoul: '(soul+OR+funk+OR+bossa+OR+lounge)+AND+mediatype%3Aaudio+AND+licenseurl%3A*publicdomain*',
-        general: 'mediatype%3Aaudio+AND+licenseurl%3A*publicdomain*'
-      };
       const query = queries[mode] || queries.general;
       const searchUrl = `https://archive.org/advancedsearch.php?q=${query}&fl[]=identifier,title,creator&rows=8&page=1&output=json`;
-      const sRes = await fetch(searchUrl);
+      const sRes = await fetch(searchUrl, { signal: makeTimeoutSignal(10000) });
       if (!sRes.ok) throw new Error('Search error');
       const sJson = await sRes.json();
       const docs = (sJson.response && sJson.response.docs) || [];
-      const tracks = [];
 
       for (const doc of docs.slice(0, 6)) {
-        const mRes = await fetch('https://archive.org/metadata/' + encodeURIComponent(doc.identifier));
-        if (!mRes.ok) continue;
-        const mJson = await mRes.json();
-        const files = mJson.files || [];
-        const audioFile =
-          files.find(f => /\.mp3$/i.test(f.name)) ||
-          files.find(f => /\.ogg$/i.test(f.name)) ||
-          files.find(f => /\.flac$/i.test(f.name));
-        if (audioFile) {
-          tracks.push({
-            id: `ia-${mode}-${doc.identifier}`,
-            sourceType: 'archive',
-            title: audioFile.title || doc.title || doc.identifier,
-            artist: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || (mode.startsWith('vinyl') ? 'Vinyl Archive' : 'Internet Archive')),
-            codec: (mode.startsWith('vinyl') ? 'LP • ' : '') + detectFormatFromNameOrMime(audioFile.name, ''),
-            duration: parseFloat(audioFile.length) || 0,
-            url: 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + encodeURIComponent(audioFile.name),
-            color: mode === 'kids'
-              ? 'linear-gradient(135deg, #38bdf8, #34d399)'
-              : mode.startsWith('vinyl')
-                ? 'linear-gradient(135deg, #451a03, #78350f)'
-                : 'linear-gradient(135deg, #374151, #1e3a8a)'
-          });
-        }
+        try {
+          const mRes = await fetch('https://archive.org/metadata/' + encodeURIComponent(doc.identifier), { signal: makeTimeoutSignal(6000) });
+          if (!mRes.ok) continue;
+          const mJson = await mRes.json();
+          const files = mJson.files || [];
+          const audioFile =
+            files.find(f => /\.mp3$/i.test(f.name)) ||
+            files.find(f => /\.ogg$/i.test(f.name)) ||
+            files.find(f => /\.flac$/i.test(f.name));
+          if (audioFile) {
+            tracks.push({
+              id: `ia-${mode}-${doc.identifier}`,
+              sourceType: 'archive',
+              title: audioFile.title || doc.title || doc.identifier,
+              artist: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || (mode.startsWith('vinyl') ? 'Vinyl Archive' : 'Internet Archive')),
+              codec: (mode.startsWith('vinyl') ? 'LP • ' : '') + detectFormatFromNameOrMime(audioFile.name, ''),
+              duration: parseFloat(audioFile.length) || 0,
+              url: 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + encodeURIComponent(audioFile.name),
+              color: mode === 'kids'
+                ? 'linear-gradient(135deg, #38bdf8, #34d399)'
+                : mode.startsWith('vinyl')
+                  ? 'linear-gradient(135deg, #451a03, #78350f)'
+                  : 'linear-gradient(135deg, #374151, #1e3a8a)',
+              fromCache: false
+            });
+          }
+        } catch (inner) { /* skip broken item */ }
       }
 
-      state[listKey] = tracks;
-      state[stKey] = tracks.length ? 'ready' : 'error';
+      if (tracks.length) cacheSet(cacheKey, tracks);
     } catch (e) {
+      tracks = [];
+    }
+
+    if (!tracks.length) {
+      const cached = cacheGet(cacheKey);
+      if (cached && cached.length) {
+        tracks = cached.map(t => ({ ...t, fromCache: true }));
+        fromCache = true;
+      }
+    }
+
+    if (tracks.length) {
+      state[listKey] = tracks;
+      state[stKey] = fromCache ? 'cached' : 'ready';
+      if (fromCache) showToast('Из кэша');
+    } else {
       state[stKey] = 'error';
     }
     if (state.currentMenu === menuName) render();
@@ -2141,39 +2217,60 @@
     const stKey = isSilent ? 'videoSilentStatus' : 'videoCartoonsStatus';
     const listKey = isSilent ? 'videoSilent' : 'videoCartoons';
     const menuName = isSilent ? 'video_silent' : 'video_cartoons';
+    const cacheKey = 'ia_video_' + mode;
     if (state[stKey] === 'loading') return;
     state[stKey] = 'loading';
     render();
+
+    let videos = [];
+    let fromCache = false;
 
     try {
       const q = isSilent
         ? 'mediatype%3Amovies+AND+collection%3Asilent_films'
         : 'mediatype%3Amovies+AND+collection%3Aclassic_cartoons';
       const searchUrl = `https://archive.org/advancedsearch.php?q=${q}&fl[]=identifier,title,creator&rows=8&page=1&output=json`;
-      const sRes = await fetch(searchUrl);
+      const sRes = await fetch(searchUrl, { signal: makeTimeoutSignal(10000) });
       if (!sRes.ok) throw new Error('Video search error');
       const sJson = await sRes.json();
       const docs = (sJson.response && sJson.response.docs) || [];
-      const videos = [];
 
       for (const doc of docs.slice(0, 6)) {
-        const mRes = await fetch('https://archive.org/metadata/' + encodeURIComponent(doc.identifier));
-        if (!mRes.ok) continue;
-        const mJson = await mRes.json();
-        const files = mJson.files || [];
-        const vidFile = files.find(f => /\.mp4$/i.test(f.name) && !/_512kb/i.test(f.name)) || files.find(f => /\.mp4$/i.test(f.name));
-        if (vidFile) {
-          videos.push({
-            id: `vid-${mode}-${doc.identifier}`,
-            title: doc.title || doc.identifier,
-            creator: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || 'Internet Archive'),
-            url: 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + encodeURIComponent(vidFile.name)
-          });
-        }
+        try {
+          const mRes = await fetch('https://archive.org/metadata/' + encodeURIComponent(doc.identifier), { signal: makeTimeoutSignal(6000) });
+          if (!mRes.ok) continue;
+          const mJson = await mRes.json();
+          const files = mJson.files || [];
+          const vidFile = files.find(f => /\.mp4$/i.test(f.name) && !/_512kb/i.test(f.name)) || files.find(f => /\.mp4$/i.test(f.name));
+          if (vidFile) {
+            videos.push({
+              id: `vid-${mode}-${doc.identifier}`,
+              title: doc.title || doc.identifier,
+              creator: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || 'Internet Archive'),
+              url: 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + encodeURIComponent(vidFile.name),
+              fromCache: false
+            });
+          }
+        } catch (inner) { /* skip */ }
       }
-      state[listKey] = videos;
-      state[stKey] = videos.length ? 'ready' : 'error';
+      if (videos.length) cacheSet(cacheKey, videos);
     } catch (e) {
+      videos = [];
+    }
+
+    if (!videos.length) {
+      const cached = cacheGet(cacheKey);
+      if (cached && cached.length) {
+        videos = cached.map(v => ({ ...v, fromCache: true }));
+        fromCache = true;
+      }
+    }
+
+    if (videos.length) {
+      state[listKey] = videos;
+      state[stKey] = fromCache ? 'cached' : 'ready';
+      if (fromCache) showToast('Из кэша');
+    } else {
       state[stKey] = 'error';
     }
     if (state.currentMenu === menuName) render();
@@ -2877,17 +2974,23 @@
 
       const ul = document.createElement('ul');
       ul.className = 'menu-list';
+      ul.setAttribute('role', 'menu');
+      ul.setAttribute('aria-label', getMenuTitle(state.currentMenu));
       const slice = items.slice(state.scrollOffset, state.scrollOffset + visibleCount);
       slice.forEach((item, i) => {
         const realIdx = state.scrollOffset + i;
         const li = document.createElement('li');
         li.className = 'menu-item' + (realIdx === state.selectedIndex ? ' active' : '');
+        li.setAttribute('role', 'menuitem');
+        li.setAttribute('tabindex', realIdx === state.selectedIndex ? '0' : '-1');
+        if (realIdx === state.selectedIndex) li.setAttribute('aria-current', 'true');
 
         const leftWrap = document.createElement('span');
         leftWrap.className = 'menu-left';
         if (item.icon) {
           const ico = document.createElement('span');
           ico.className = 'menu-ico';
+          ico.setAttribute('aria-hidden', 'true');
           ico.innerHTML = item.icon;
           leftWrap.appendChild(ico);
         }
@@ -2898,6 +3001,7 @@
 
         const right = document.createElement('span');
         right.className = 'meta';
+        right.setAttribute('aria-hidden', 'true');
         if (item.meta) {
           right.textContent = item.meta;
         } else if (item.arrow) {
@@ -4188,17 +4292,18 @@
   function initFrancesca(w, h, gctx, canvas) {
     const groundH = 18;
     const playH = h - groundH;
-    const gap = Math.max(58, playH * 0.44);
+    // Чуть шире проём и мягче для 3.5 лет
+    const gap = Math.max(68, playH * 0.50);
 
     const f = {
       x: w * 0.3,
       y: playH * 0.45,
       vy: 0,
-      r: 8,
+      r: 10,          // крупнее хитбокс
       started: false,
       over: false,
       score: 0,
-      lives: 3,
+      lives: 5,       // больше жизней
       inv: 0,
       pillars: [],
       spawnX: w + 30,
@@ -4207,8 +4312,8 @@
 
     function spawnPillar() {
       const gy = 34 + Math.random() * (playH - 68);
-      f.pillars.push({ x: f.spawnX, w: 18, gy, passed: false });
-      f.spawnX += 115;
+      f.pillars.push({ x: f.spawnX, w: 16, gy, passed: false }); // чуть уже столбы
+      f.spawnX += 125; // больше расстояние
     }
 
     function flap() {
@@ -4218,14 +4323,14 @@
         f.started = false;
         f.over = false;
         f.score = 0;
-        f.lives = 3;
+        f.lives = 5;
         f.inv = 0;
         f.pillars = [];
         f.spawnX = w + 30;
         return;
       }
       f.started = true;
-      f.vy = -2.35;
+      f.vy = -2.85;   // сильнее прыжок
       playKidsSound('jump');
       haptic(8);
     }
@@ -4246,15 +4351,16 @@
       if (!f.over) {
         if (f.inv > 0) f.inv -= dt / 60;
         if (f.started) {
-          f.vy = Math.min(2.6, f.vy + 0.085 * dt);
+          // Мягче гравитация и потолок скорости
+          f.vy = Math.min(2.1, f.vy + 0.068 * dt);
           f.y += f.vy * dt;
-          if (f.y < f.r + 2) { f.y = f.r + 2; f.vy = 0.2; }
+          if (f.y < f.r + 2) { f.y = f.r + 2; f.vy = 0.15; }
           if (f.y > playH - f.r) {
             f.y = playH - f.r;
-            f.vy = -2.0;
+            f.vy = -2.2;
             if (f.inv <= 0) {
               f.lives--;
-              f.inv = 1.1;
+              f.inv = 1.4;
               playKidsSound('boom');
               if (f.lives <= 0) f.over = true;
             }
@@ -4266,7 +4372,7 @@
           }
 
           for (const p of f.pillars) {
-            p.x -= 1.35 * dt;
+            p.x -= 1.15 * dt; // чуть медленнее
             if (!p.passed && p.x + p.w < f.x - f.r) {
               p.passed = true;
               f.score++;
@@ -4275,7 +4381,7 @@
             if (f.inv <= 0 && f.x + f.r > p.x && f.x - f.r < p.x + p.w) {
               if (f.y - f.r < p.gy - gap / 2 || f.y + f.r > p.gy + gap / 2) {
                 f.lives--;
-                f.inv = 1.1;
+                f.inv = 1.4;
                 playKidsSound('boom');
                 haptic([20, 20, 20]);
                 if (f.lives <= 0) f.over = true;

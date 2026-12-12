@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="iPod">
@@ -70,6 +70,7 @@
     height: 100%;
     overflow: hidden;
     overscroll-behavior: none;
+    touch-action: manipulation;
     -webkit-touch-callout: none;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
     background: radial-gradient(circle at 50% 24%, #1e232d 0%, #0b0d12 100%);
@@ -2863,20 +2864,12 @@
     }
 
     if (menuId === 'games') {
-      return [
-        { label: 'Шахматы', icon: ICONS.game, meta: scoreMeta('chess', 'Против ИИ'), action: () => startGame('chess') },
-        { label: 'Косынка', icon: ICONS.game, meta: scoreMeta('solitaire', 'Карты'), action: () => startGame('solitaire') },
-        { label: 'Кирпичики', icon: ICONS.game, meta: scoreMeta('bricks', 'Колесо'), action: () => startGame('bricks') },
-        { label: 'Тетрис', icon: ICONS.game, meta: scoreMeta('tetris', 'Колесо'), action: () => startGame('tetris') },
-        { label: 'Змейка', icon: ICONS.game, meta: scoreMeta('snake', 'Колесо'), action: () => startGame('snake') },
-        { label: 'Pong', icon: ICONS.game, meta: scoreMeta('pong', 'Колесо'), action: () => startGame('pong') },
-        { label: '2048', icon: ICONS.game, meta: scoreMeta('g2048', 'Свайп'), action: () => startGame('g2048') },
-        { label: 'Сапёр', icon: ICONS.game, meta: scoreMeta('mines', 'Мины'), action: () => startGame('mines') },
-        { label: 'Мемори (кошки)', icon: ICONS.game, meta: scoreMeta('memory', 'Пары'), action: () => startGame('memory') },
-        { label: 'Захватчики', icon: ICONS.game, meta: scoreMeta('invaders', 'Колесо'), action: () => startGame('invaders') },
-        { label: 'Виу-Виу', icon: ICONS.game, meta: scoreMeta('viuviu', '3 полосы'), action: () => startGame('viuviu') },
-        { label: 'Франческа (Итан)', icon: ICONS.game, meta: scoreMeta('francesca', ''), action: () => startGame('francesca') }
-      ];
+      return GAMES.map(g => ({
+        label: g.label || g.name,
+        icon: ICONS.game,
+        meta: scoreMeta(g.id, g.meta),
+        action: () => startGame(g.id)
+      }));
     }
 
     if (menuId === 'music') {
@@ -3311,8 +3304,8 @@
     if (state.view === 'menu') statusTitle.textContent = getMenuTitle(state.currentMenu);
     else if (state.view === 'nowPlaying') statusTitle.textContent = 'Сейчас играет';
     else if (state.view === 'game') {
-      const names = { bricks: 'Кирпичики', tetris: 'Тетрис', snake: 'Змейка', viuviu: 'Виу-Виу', francesca: 'Франческа', solitaire: 'Косынка', pong: 'Pong', g2048: '2048', mines: 'Сапёр', memory: 'Мемори', invaders: 'Захватчики', chess: 'Шахматы' };
-      statusTitle.textContent = names[state.activeGame] || 'Игра';
+      const gm = GAMES.find(x => x.id === state.activeGame);
+      statusTitle.textContent = gm ? gm.name : 'Игра';
     } else if (state.view === 'videoPlayer') statusTitle.textContent = state.currentVideo ? state.currentVideo.title : 'Видео';
     else if (state.view === 'visualizer') statusTitle.textContent = ['Осциллограф', 'Спектр', 'Винил'][state.vizMode] || 'Визуал';
     else if (state.view === 'coverflow') statusTitle.textContent = state.cfMode === 'vinyl' ? 'Cover Flow • Винил' : 'Cover Flow';
@@ -4118,11 +4111,37 @@
     render();
   }
 
+  const GAMES = [
+    { id: 'chess', name: 'Шахматы', meta: 'Против ИИ', init: initChess },
+    { id: 'solitaire', name: 'Косынка', meta: 'Карты', init: initSolitaire },
+    { id: 'bricks', name: 'Кирпичики', meta: 'Колесо', init: initBricks },
+    { id: 'tetris', name: 'Тетрис', meta: 'Колесо', init: initTetris },
+    { id: 'snake', name: 'Змейка', meta: 'Колесо', init: initSnake },
+    { id: 'pong', name: 'Pong', meta: 'Колесо', init: initPong },
+    { id: 'g2048', name: '2048', meta: 'Свайп', init: initG2048 },
+    { id: 'mines', name: 'Сапёр', meta: 'Мины', init: initMines },
+    { id: 'memory', name: 'Мемори', label: 'Мемори (кошки)', meta: 'Пары', init: initMemory },
+    { id: 'invaders', name: 'Захватчики', meta: 'Колесо', init: initInvaders },
+    { id: 'viuviu', name: 'Виу-Виу', meta: '3 полосы', init: initViuViu },
+    { id: 'francesca', name: 'Франческа', label: 'Франческа (Итан)', meta: '', init: initFrancesca }
+  ];
   let gameRaf = null;
+  let gameAcc = 0, gameLast = 0;
+  function frame60(cb) {
+    const f = t => {
+      gameAcc += Math.min(t - (gameLast || t), 100);
+      gameLast = t;
+      if (gameAcc < 16) { gameRaf = frame60(f); return; }
+      gameAcc = gameAcc > 50 ? 0 : gameAcc - 16.667;
+      cb(t);
+    };
+    return requestAnimationFrame(f);
+  }
   let gameInputHandler = null;
 
   function startGame(kind = 'bricks') {
     stopGame();
+    gameAcc = 0; gameLast = 0;
     state.activeGame = kind;
     openView('game');
     screenBody.innerHTML = '<canvas id="gameCanvas"></canvas>';
@@ -4135,18 +4154,8 @@
     canvas.height = Math.round(h * dpr);
     gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    if (kind === 'bricks') initBricks(w, h, gctx);
-    else if (kind === 'tetris') initTetris(w, h, gctx);
-    else if (kind === 'snake') initSnake(w, h, gctx);
-    else if (kind === 'viuviu') initViuViu(w, h, gctx, canvas);
-    else if (kind === 'francesca') initFrancesca(w, h, gctx, canvas);
-    else if (kind === 'solitaire') initSolitaire(w, h, gctx, canvas);
-    else if (kind === 'pong') initPong(w, h, gctx, canvas);
-    else if (kind === 'g2048') initG2048(w, h, gctx, canvas);
-    else if (kind === 'mines') initMines(w, h, gctx, canvas);
-    else if (kind === 'memory') initMemory(w, h, gctx, canvas);
-    else if (kind === 'invaders') initInvaders(w, h, gctx, canvas);
-    else if (kind === 'chess') initChess(w, h, gctx);
+    const gm = GAMES.find(x => x.id === kind);
+    if (gm) gm.init(w, h, gctx, canvas);
   }
 
   function stopGame() {
@@ -4287,10 +4296,10 @@
         gctx.textAlign = 'start';
       }
 
-      gameRaf = requestAnimationFrame(tick);
+      gameRaf = frame60(tick);
     }
 
-    gameRaf = requestAnimationFrame(tick);
+    gameRaf = frame60(tick);
   }
 
   function initTetris(w, h, gctx) {
@@ -4513,10 +4522,10 @@
         gctx.textAlign = 'start';
       }
 
-      gameRaf = requestAnimationFrame(tick);
+      gameRaf = frame60(tick);
     }
 
-    gameRaf = requestAnimationFrame(tick);
+    gameRaf = frame60(tick);
   }
 
   function initSnake(w, h, gctx) {
@@ -4645,10 +4654,10 @@
         gctx.textAlign = 'start';
       }
 
-      gameRaf = requestAnimationFrame(tick);
+      gameRaf = frame60(tick);
     }
 
-    gameRaf = requestAnimationFrame(tick);
+    gameRaf = frame60(tick);
   }
 
   function initViuViu(w, h, gctx, canvas) {
@@ -4883,10 +4892,10 @@
         gctx.textAlign = 'start';
       }
 
-      gameRaf = requestAnimationFrame(tick);
+      gameRaf = frame60(tick);
     }
 
-    gameRaf = requestAnimationFrame(tick);
+    gameRaf = frame60(tick);
   }
 
   function initFrancesca(w, h, gctx, canvas) {
@@ -5053,10 +5062,10 @@
         gctx.textAlign = 'start';
       }
 
-      gameRaf = requestAnimationFrame(tick);
+      gameRaf = frame60(tick);
     }
 
-    gameRaf = requestAnimationFrame(tick);
+    gameRaf = frame60(tick);
   }
 
   // =====================================================================
@@ -5552,9 +5561,9 @@
         gctx.fillStyle = C.ivory;
         gctx.fillText('Очки ' + (S.score + 200) + ' · Центр — новая раздача', w / 2, h / 2 + 15);
       }
-      gameRaf = requestAnimationFrame(tick);
+      gameRaf = frame60(tick);
     }
-    gameRaf = requestAnimationFrame(tick);
+    gameRaf = frame60(tick);
   }
 
   function initPong(w, h, gctx, canvas) {
@@ -5642,9 +5651,9 @@
         gctx.fillStyle = '#93c5fd';
         gctx.fillText(P.ps + ' : ' + P.as + ' • Центр — заново', w / 2, h / 2 + 12);
       }
-      gameRaf = requestAnimationFrame(tick);
+      gameRaf = frame60(tick);
     }
-    gameRaf = requestAnimationFrame(tick);
+    gameRaf = frame60(tick);
   }
 
   function initG2048(w, h, gctx, canvas) {
@@ -5786,9 +5795,9 @@
         gctx.fillStyle = '#93c5fd';
         gctx.fillText('Очки: ' + score + ' • Центр — заново', w / 2, h / 2 + 12);
       }
-      gameRaf = requestAnimationFrame(tick);
+      gameRaf = frame60(tick);
     }
-    gameRaf = requestAnimationFrame(tick);
+    gameRaf = frame60(tick);
   }
 
   function initMines(w, h, gctx, canvas) {
@@ -5962,9 +5971,9 @@
         gctx.fillStyle = '#93c5fd';
         gctx.fillText('Центр — заново', w / 2, h / 2 + 10);
       }
-      gameRaf = requestAnimationFrame(tick);
+      gameRaf = frame60(tick);
     }
-    gameRaf = requestAnimationFrame(tick);
+    gameRaf = frame60(tick);
   }
 
   function initMemory(w, h, gctx, canvas) {
@@ -6083,9 +6092,9 @@
         gctx.fillStyle = '#c7d2fe';
         gctx.fillText('Ходов: ' + Mm.moves + ' • Центр — ещё раз', w / 2, h / 2 + 12);
       }
-      gameRaf = requestAnimationFrame(tick);
+      gameRaf = frame60(tick);
     }
-    gameRaf = requestAnimationFrame(tick);
+    gameRaf = frame60(tick);
   }
 
   function initChess(w, h, gctx) {
@@ -6221,7 +6230,7 @@
     function best(S) {
       let bm = null, bv = -Infinity;
       for (const m of legal(S)) {
-        const v = -ab(mk(S, m), 2, -Infinity, Infinity) + Math.random() * 4;
+        const v = -ab(mk(S, m), lvl - 1, -Infinity, Infinity) + Math.random() * [60, 10, 4][lvl - 1];
         if (v > bv) { bv = v; bm = m; }
       }
       return bm;
@@ -6231,43 +6240,70 @@
     const cell = Math.floor((h - 8) / 8);
     const ox = 6, oy = Math.floor((h - cell * 8) / 2);
     const px = ox + cell * 8 + 13;
-    let S, L, mode, opts, idx, sel, last, msg;
+    let S, L, mode, opts, idx, sel, last, msg, hist = [], two = false, lvl = 2, saved = null;
+    const KEY = 'ipod_chess_v1';
+    const save = () => { try { if (mode === 'over') localStorage.removeItem(KEY); else localStorage.setItem(KEY, JSON.stringify({ S, last, two, lvl, hist })); } catch (e) {} };
+    const loadSave = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
+    const menuItems = () => (saved ? ['Продолжить'] : []).concat(['Легко', 'Средне', 'Сложно', 'Вдвоём']);
 
     function refresh() {
       L = legal(S);
       if (!L.length) {
         mode = 'over';
         if (inCheck(S)) {
-          const won = S.t === 'b';
-          msg = won ? 'Мат. Вы победили' : 'Мат. Вы проиграли';
-          if (won) submitScore('chess', (state.scores.chess || 0) + 1);
+          const whiteWon = S.t === 'b';
+          msg = two ? (whiteWon ? 'Мат. Белые победили' : 'Мат. Чёрные победили') : (whiteWon ? 'Мат. Вы победили' : 'Мат. Вы проиграли');
+          if (whiteWon && !two) submitScore('chess', (state.scores.chess || 0) + 1);
         } else msg = 'Пат. Ничья';
-      } else if (S.t === 'w') {
-        mode = 'pick';
-        opts = [...new Set(L.map(m => m.f))];
-        idx = 0;
-        msg = inCheck(S) ? 'Шах! Ваш ход' : 'Ваш ход';
-      }
-      draw();
-    }
-    function reset() { S = start(); sel = -1; last = null; refresh(); }
-    function play(m) {
-      S = mk(S, m); last = m; sel = -1;
-      playGameTone(m.pr ? 660 : 440, 0.06, 'triangle', 0.05);
-      if (S.t === 'b' && legal(S).length) {
-        mode = 'ai'; msg = 'Думаю…'; draw();
+      } else if (S.t === 'b' && !two) {
+        mode = 'ai'; msg = 'Думаю…';
         setTimeout(() => {
           if (gameInputHandler !== H) return;
           const r = best(S);
-          if (r) { S = mk(S, r); last = r; playGameTone(330, 0.06, 'triangle', 0.05); }
+          hist.push({ S, last }); S = mk(S, r); last = r;
+          playGameTone(330, 0.06, 'triangle', 0.05);
           refresh();
         }, 60);
-      } else refresh();
+      } else {
+        mode = 'pick';
+        opts = [...new Set(L.map(m => m.f))];
+        idx = 0;
+        msg = (inCheck(S) ? 'Шах! ' : '') + (two ? (S.t === 'w' ? 'Ход белых' : 'Ход чёрных') : 'Ваш ход');
+      }
+      save(); draw();
+    }
+    function reset() { S = start(); sel = -1; last = null; hist = []; refresh(); }
+    function showMenu() { saved = loadSave(); mode = 'menu'; idx = 0; draw(); }
+    function play(m) {
+      hist.push({ S, last });
+      S = mk(S, m); last = m; sel = -1;
+      playGameTone(m.pr ? 660 : 440, 0.06, 'triangle', 0.05);
+      refresh();
+    }
+    function undo() {
+      const k = two ? 1 : 2;
+      if (hist.length < k) return false;
+      for (let i = 0; i < k; i++) ({ S, last } = hist.pop());
+      sel = -1; refresh();
+      return true;
     }
     function cursorSq() { return mode === 'pick' ? opts[idx] : mode === 'dest' ? opts[idx].t : -1; }
 
     function draw() {
       gctx.clearRect(0, 0, w, h);
+      if (mode === 'menu') {
+        const rows = menuItems(), rh = 21, y0 = Math.round((h - rows.length * rh) / 2);
+        gctx.textAlign = 'center'; gctx.textBaseline = 'middle';
+        gctx.font = '600 13px -apple-system, Helvetica, sans-serif';
+        rows.forEach((t, i) => {
+          const y = y0 + i * rh;
+          if (i === idx) { gctx.fillStyle = '#1f5fd6'; gctx.fillRect(34, y, w - 68, rh - 3); }
+          gctx.fillStyle = i === idx ? '#ffffff' : '#141921';
+          gctx.fillText(t, w / 2, y + rh / 2 - 1);
+        });
+        gctx.textBaseline = 'alphabetic';
+        return;
+      }
       const ks = inCheck(S) ? kingSq(S, S.t === 'w') : -1;
       for (let i = 0; i < 64; i++) {
         const x = ox + (i % 8) * cell, y = oy + (i >> 3) * cell;
@@ -6315,7 +6351,7 @@
       lines.push(ln);
       lines.forEach((t, i) => gctx.fillText(t, px, oy + 13 + i * 16));
       gctx.fillStyle = '#5b6678'; gctx.font = '10px -apple-system, Helvetica, sans-serif';
-      const hint = mode === 'over' ? ['Центр — заново'] : mode === 'dest' ? ['Колесо — клетка', 'Центр — ход', '▼ — назад'] : mode === 'pick' ? ['Колесо — фигура', 'Центр — выбрать'] : [];
+      const hint = mode === 'over' ? ['Центр — меню'] : mode === 'dest' ? ['Колесо — клетка', 'Центр — ход', '▼ — назад'] : mode === 'pick' ? ['Колесо — фигура', 'Центр — выбрать', hist.length ? '▼ — отмена хода' : '▼ — меню'] : [];
       hint.forEach((t, i) => gctx.fillText(t, px, oy + cell * 8 - 8 - (hint.length - 1 - i) * 13 - 21));
       gctx.fillStyle = mat > 0 ? '#1f5fd6' : '#5b6678'; gctx.font = '600 10px -apple-system, Helvetica, sans-serif';
       gctx.fillText('Перевес: ' + (mat > 0 ? '+' : '') + mat, px, oy + cell * 8 - 3);
@@ -6323,8 +6359,19 @@
 
     const H = (ev, val) => {
       if (mode === 'ai') return;
+      const d = ev === 'wheel' ? val : ev === 'next' ? 1 : ev === 'prev' ? -1 : 0;
+      if (mode === 'menu') {
+        const n = menuItems().length;
+        if (d) { idx = (idx + d + n) % n; draw(); }
+        else if (ev === 'center') {
+          const t = menuItems()[idx];
+          if (t === 'Продолжить') { ({ S, last, two, lvl, hist } = saved); sel = -1; refresh(); }
+          else { two = t === 'Вдвоём'; lvl = ['Легко', 'Средне', 'Сложно'].indexOf(t) + 1 || lvl; reset(); }
+        }
+        return;
+      }
       if (ev === 'center') {
-        if (mode === 'over') reset();
+        if (mode === 'over') showMenu();
         else if (mode === 'pick') {
           sel = opts[idx];
           opts = L.filter(m => m.f === sel);
@@ -6333,15 +6380,18 @@
         } else if (mode === 'dest') play(opts[idx]);
         return;
       }
-      if (ev === 'play' && mode === 'dest') { sel = -1; refresh(); return; }
-      const d = ev === 'wheel' ? val : ev === 'next' ? 1 : ev === 'prev' ? -1 : 0;
+      if (ev === 'play') {
+        if (mode === 'dest') { sel = -1; refresh(); }
+        else if (mode === 'pick' && !undo()) showMenu();
+        return;
+      }
       if (d && opts && opts.length && (mode === 'pick' || mode === 'dest')) {
         idx = (idx + d + opts.length) % opts.length;
         draw();
       }
     };
     gameInputHandler = H;
-    reset();
+    S = start(); showMenu();
   }
 
   function initInvaders(w, h, gctx, canvas) {
@@ -6462,9 +6512,9 @@
         gctx.fillStyle = '#93c5fd';
         gctx.fillText('Очки: ' + I.score + ' • Центр — заново', w / 2, h / 2 + 12);
       }
-      gameRaf = requestAnimationFrame(tick);
+      gameRaf = frame60(tick);
     }
-    gameRaf = requestAnimationFrame(tick);
+    gameRaf = frame60(tick);
   }
 
   function checkHoldGuard() {
@@ -6660,54 +6710,41 @@
     clearZonePress();
   }
 
-  wheelEl.addEventListener('mousedown', e => {
+  wheelEl.style.touchAction = 'none';
+  let activePid = null;
+  wheelEl.addEventListener('pointerdown', e => {
+    if (activePid !== null) return;
     e.preventDefault();
+    activePid = e.pointerId;
+    try { wheelEl.setPointerCapture(e.pointerId); } catch (_) {}
     handlePointerDown(e.clientX, e.clientY);
   });
-  window.addEventListener('mousemove', e => handlePointerMove(e.clientX, e.clientY));
-  window.addEventListener('mouseup', handlePointerUp);
-
-  wheelEl.addEventListener('touchstart', e => {
-    e.preventDefault();
-    const t = e.changedTouches[0];
-    handlePointerDown(t.clientX, t.clientY);
-  }, { passive: false });
-  wheelEl.addEventListener('touchmove', e => {
-    e.preventDefault();
-    const t = e.changedTouches[0];
-    handlePointerMove(t.clientX, t.clientY);
-  }, { passive: false });
-  wheelEl.addEventListener('touchend', e => {
-    e.preventDefault();
+  wheelEl.addEventListener('pointermove', e => {
+    if (e.pointerId === activePid) handlePointerMove(e.clientX, e.clientY);
+  });
+  const endPointer = cancelled => e => {
+    if (e.pointerId !== activePid) return;
+    activePid = null;
+    if (cancelled) pointerMoved = true;
     handlePointerUp();
-  }, { passive: false });
+  };
+  wheelEl.addEventListener('pointerup', endPointer(false));
+  wheelEl.addEventListener('pointercancel', endPointer(true));
 
-  centerBtn.addEventListener('mousedown', e => {
-    e.stopPropagation();
-    getAudioCtx();
-    centerBtn.classList.add('pressed');
-  });
-  centerBtn.addEventListener('mouseup', e => {
-    e.stopPropagation();
-    if (centerBtn.classList.contains('pressed')) {
-      centerBtn.classList.remove('pressed');
-      onSelectCenter();
-    }
-  });
-  centerBtn.addEventListener('mouseleave', () => centerBtn.classList.remove('pressed'));
-
-  centerBtn.addEventListener('touchstart', e => {
+  centerBtn.addEventListener('pointerdown', e => {
     e.preventDefault();
     e.stopPropagation();
     getAudioCtx();
     centerBtn.classList.add('pressed');
-  }, { passive: false });
-  centerBtn.addEventListener('touchend', e => {
-    e.preventDefault();
+  });
+  centerBtn.addEventListener('pointerup', e => {
     e.stopPropagation();
+    if (!centerBtn.classList.contains('pressed')) return;
     centerBtn.classList.remove('pressed');
     onSelectCenter();
-  }, { passive: false });
+  });
+  centerBtn.addEventListener('pointerleave', () => centerBtn.classList.remove('pressed'));
+  centerBtn.addEventListener('pointercancel', () => centerBtn.classList.remove('pressed'));
 
   wheelEl.addEventListener('wheel', e => {
     e.preventDefault();
@@ -6715,6 +6752,9 @@
     onWheelStep(e.deltaY > 0 ? 1 : -1);
   }, { passive: false });
 
+  // Arrow/WASD act as the wheel in menus; in games they emulate the bottom and centre buttons.
+  const WHEEL_KEY = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1 };
+  const GAME_KEY = { ArrowDown: 'play', KeyS: 'play', ArrowUp: 'center', KeyW: 'center' };
   window.addEventListener('keydown', e => {
     if (!stationModal.classList.contains('hidden')) {
       if (e.code === 'Escape') closeCustomStationModal();
@@ -6727,14 +6767,10 @@
       return;
     }
     getAudioCtx();
-    if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+    if (e.code in WHEEL_KEY) {
       e.preventDefault();
-      if (state.view === 'game' && gameInputHandler) gameInputHandler('play', 1);
-      else onWheelStep(1);
-    } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
-      e.preventDefault();
-      if (state.view === 'game' && gameInputHandler) gameInputHandler('center', 1);
-      else onWheelStep(-1);
+      if (state.view === 'game' && gameInputHandler) gameInputHandler(GAME_KEY[e.code], 1);
+      else onWheelStep(WHEEL_KEY[e.code]);
     } else if (e.code === 'Enter' || e.code === 'Space') {
       e.preventDefault();
       onSelectCenter();

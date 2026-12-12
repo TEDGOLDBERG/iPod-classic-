@@ -1155,6 +1155,31 @@
   };
 
   const IA_AUDIO = {
+    vajrasattva: {
+      menu: 'Ваджрасатва (100 слогов)', loading: 'Ищу мантру Ваджрасатвы...',
+      q: 'mediatype:audio AND (vajrasattva OR "dorje sempa" OR "100 syllable" OR "100-syllable" OR "hundred syllable")', sort: true,
+      color: 'linear-gradient(135deg, #1e3a8a, #312e81)', badge: 'IA'
+    },
+    mantraTibet: {
+      menu: 'Тибетские мантры', loading: 'Ищу тибетские мантры...',
+      q: 'mediatype:audio AND (mantra OR "om mani" OR vajrasattva OR "green tara" OR "guru rinpoche" OR tibetan OR "buddhist chant") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)',
+      sort: true, color: 'linear-gradient(135deg, #7c2d12, #1e1b4b)', badge: 'CC/PD'
+    },
+    mantraAll: {
+      menu: 'Мантры: весь архив', loading: 'Ищу мантры по всему архиву...',
+      q: 'mediatype:audio AND (mantra OR vajrasattva OR "om mani padme" OR "gayatri" OR "om namah shivaya")', sort: true,
+      color: 'linear-gradient(135deg, #9a3412, #312e81)', badge: 'IA'
+    },
+    kirtan: {
+      menu: 'Киртан и санскрит', loading: 'Ищу киртан и санскритские распевы...',
+      q: 'mediatype:audio AND (kirtan OR bhajan OR "sanskrit chant" OR "vedic chant") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)',
+      sort: true, color: 'linear-gradient(135deg, #b45309, #4c1d95)', badge: 'CC/PD'
+    },
+    meditation: {
+      menu: 'Музыка для медитации', loading: 'Ищу музыку для медитации...',
+      q: 'mediatype:audio AND (meditation OR ambient OR "singing bowl" OR drone) AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)',
+      sort: true, color: 'linear-gradient(135deg, #115e59, #1e293b)', badge: 'CC/PD'
+    },
     classicalPD: {
       menu: 'Симфоническая и камерная', loading: 'Ищу симфонии и камерную музыку...',
       q: 'mediatype:audio AND (symphony OR sonata OR concerto OR quartet OR nocturne OR prelude OR fugue) AND licenseurl:*publicdomain*',
@@ -1236,6 +1261,8 @@
     }
   };
   const RB_TAGS = {
+    meditation: { tag: 'meditation', menu: 'Эфир: медитация', loading: 'Ищу станции для медитации...', color: 'linear-gradient(135deg, #115e59, #1e293b)' },
+    mantra: { tag: 'mantra', menu: 'Эфир: мантры', loading: 'Ищу станции с мантрами...', color: 'linear-gradient(135deg, #9a3412, #312e81)' },
     classical: { tag: 'classical', menu: 'Эфир: классика', loading: 'Ищу классические станции...', color: 'linear-gradient(135deg, #7f1d1d, #1e1b4b)' },
     jazz: { tag: 'jazz', menu: 'Эфир: джаз', loading: 'Ищу джазовые станции...', color: 'linear-gradient(135deg, #1e3a8a, #0f172a)' },
     opera: { tag: 'opera', menu: 'Эфир: опера', loading: 'Ищу оперные станции...', color: 'linear-gradient(135deg, #991b1b, #450a0a)' }
@@ -1885,7 +1912,7 @@
     mkSt('wd-fculture', 'France Culture', 'Радио-слово, лекции, радиодрама', RF('franceculture'), 'MP3 • 128 kbps', G('#334155', '#0f172a'))
   ];
 
-  const htmlAudio = new Audio();
+  let htmlAudio = new Audio();
   htmlAudio.preload = 'none';
   htmlAudio.volume = state.volume;
 
@@ -1983,6 +2010,7 @@
     }
   }
 
+  function bindAudio(htmlAudio) {
   htmlAudio.addEventListener('playing', () => {
     state.buffering = false;
     state.streamError = '';
@@ -2026,10 +2054,149 @@
     if (state.view === 'nowPlaying') render();
   });
 
+  }
+  bindAudio(htmlAudio);
+
+  // ===== Практика медитации: повтор со счётчиком, таймер, колокольчик, затухание =====
+  const PR_KEY = 'ipod_practice_v1';
+  const practice = { target: 0, count: 0, timerEnd: 0, tick: null, bell: 'both', fade: true, bellRunning: false, baseVol: null, gain: null, tainted: false, log: { total: 0, days: {} } };
+  try {
+    const s = JSON.parse(localStorage.getItem(PR_KEY) || 'null');
+    if (s) { practice.target = s.target | 0; practice.bell = s.bell || 'both'; practice.fade = s.fade !== false; practice.log = s.log || practice.log; }
+  } catch (e) {}
+  function savePractice() {
+    try { localStorage.setItem(PR_KEY, JSON.stringify({ target: practice.target, bell: practice.bell, fade: practice.fade, log: practice.log })); } catch (e) {}
+  }
+  function dayKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function logLoop() {
+    practice.log.total++;
+    const k = dayKey();
+    practice.log.days[k] = (practice.log.days[k] || 0) + 1;
+    savePractice();
+  }
+  function fmtMS(ms) {
+    const s = Math.max(0, Math.round(ms / 1000));
+    return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }
+  function practiceLine() {
+    const p = [];
+    if (state.repeat === 'one') p.push('↻ ' + practice.count + (practice.target ? ' из ' + practice.target : ''));
+    if (practice.timerEnd) p.push('⏱ ' + fmtMS(practice.timerEnd - Date.now()));
+    return p.join('  ·  ');
+  }
+  // Синтез поющей чаши в WAV: играет как обычный аудиофайл, поэтому звучит и при заблокированном экране.
+  const bellCache = {};
+  function bellUrl(strikes) {
+    if (bellCache[strikes]) return bellCache[strikes];
+    const sr = 22050, gap = 3.2, n = Math.floor(sr * (gap * (strikes - 1) + 7));
+    const f = new Float32Array(n);
+    const parts = [[196, 1, 5.5], [197.6, 0.7, 5], [525, 0.5, 3.6], [1010, 0.28, 2.4], [1650, 0.14, 1.5]];
+    for (let k = 0; k < strikes; k++) {
+      const o = Math.floor(k * gap * sr);
+      for (let i = 0; o + i < n; i++) {
+        const t = i / sr;
+        let v = 0;
+        for (const [fr, a, d] of parts) v += a * Math.sin(2 * Math.PI * fr * t) * Math.exp(-3 * t / d);
+        f[o + i] += v * Math.min(1, t * 200);
+      }
+    }
+    const buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true);
+    dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) dv.setInt16(44 + i * 2, Math.max(-1, Math.min(1, f[i] * 0.3)) * 32767, true);
+    return (bellCache[strikes] = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
+  }
+  function freshAudio() {
+    const a = new Audio();
+    a.preload = 'none';
+    a.volume = state.volume;
+    bindAudio(a);
+    htmlAudio = a;
+    practice.gain = null;
+    practice.tainted = false;
+  }
+  function restoreVolume() {
+    if (practice.baseVol != null) { state.volume = practice.baseVol; practice.baseVol = null; }
+    try { htmlAudio.volume = state.volume; } catch (e) {}
+    if (practice.gain) practice.gain.gain.value = 1;
+  }
+  function ensureGain() {
+    if (practice.gain) return true;
+    const ctx = getAudioCtx();
+    if (!ctx || ctx.state !== 'running' || !ctx.createMediaElementSource || document.visibilityState !== 'visible') return false;
+    try {
+      const src = ctx.createMediaElementSource(htmlAudio), g = ctx.createGain();
+      src.connect(g); g.connect(ctx.destination);
+      practice.gain = g; practice.tainted = true;
+      return true;
+    } catch (e) { return false; }
+  }
+  // Затухание: громкость элемента (где доступна), синтез через state.volume, на iOS через Web Audio.
+  function doFade(left) {
+    const g = Math.max(0, Math.min(1, left / 20000));
+    if (practice.baseVol == null) practice.baseVol = state.volume;
+    state.volume = practice.baseVol * g;
+    const tr = state.queue.length ? currentTrack() : null;
+    if (!tr || tr.sourceType === 'synth') return;
+    try { htmlAudio.volume = state.volume; } catch (e) {}
+    if (Math.abs(htmlAudio.volume - state.volume) > 0.02 && ensureGain()) practice.gain.gain.value = g;
+  }
+  function endPractice() {
+    clearInterval(practice.tick);
+    practice.tick = null;
+    practice.timerEnd = 0;
+    practice.count = 0;
+    stopSynthLoop();
+    state.playing = false;
+    try { htmlAudio.pause(); } catch (e) {}
+    restoreVolume();
+    syncVinylCrackle();
+    updateStatusBar();
+    showToast('Практика окончена');
+    if (practice.bell === 'off') { if (practice.tainted) freshAudio(); if (state.view === 'nowPlaying') render(); return; }
+    practice.bellRunning = true;
+    htmlAudio.src = bellUrl(3);
+    htmlAudio.currentTime = 0;
+    htmlAudio.play().catch(() => { practice.bellRunning = false; });
+    if (state.view === 'nowPlaying') render();
+  }
+  function afterBell() {
+    practice.bellRunning = false;
+    if (practice.tainted) freshAudio();
+    else { htmlAudio.removeAttribute('src'); htmlAudio.load(); }
+    state.trackPos = 0;
+    if (state.view === 'nowPlaying') render();
+  }
+  function startTimer(min) {
+    clearInterval(practice.tick);
+    practice.tick = null;
+    practice.timerEnd = 0;
+    restoreVolume();
+    if (!min) return;
+    practice.timerEnd = Date.now() + min * 60000;
+    if (practice.bell === 'both') { try { new Audio(bellUrl(1)).play().catch(() => {}); } catch (e) {} }
+    practice.tick = setInterval(() => {
+      const left = practice.timerEnd - Date.now();
+      if (left <= 0) { endPractice(); return; }
+      if (practice.fade && left <= 20000) doFade(left);
+      const el = document.getElementById('npPractice');
+      if (el) el.textContent = practiceLine();
+    }, 500);
+  }
+
   function handleTrackEnded() {
+    if (practice.bellRunning) { afterBell(); return; }
     const tr = currentTrack();
     if (tr.sourceType === 'radio') return;
     if (state.repeat === 'one') {
+      practice.count++;
+      logLoop();
+      if (practice.target && practice.count >= practice.target) { endPractice(); return; }
       playQueueItem(state.queue, state.queueIndex, false);
       return;
     }
@@ -2605,6 +2772,7 @@
         { label: 'Винил', icon: ICONS.vinyl, arrow: true, action: () => openMenu('vinyl') },
         { label: 'Детская музыка', icon: ICONS.kids, arrow: true, action: () => openMenu('kids_music') },
         { label: 'Радио', icon: ICONS.radio, arrow: true, action: () => openMenu('radio') },
+        { label: 'Медитация', icon: ICONS.music, arrow: true, action: () => openMenu('meditation') },
         { label: 'Взрослое', icon: ICONS.lock, arrow: true, action: () => startPin('unlock') },
         { label: 'Открытые каталоги', icon: ICONS.archive, arrow: true, action: () => openMenu('catalogs') },
         { label: 'Сейчас играет', icon: ICONS.play, arrow: true, action: () => openView('nowPlaying') },
@@ -3031,6 +3199,52 @@
       }));
     }
 
+    if (menuId === 'practice') {
+      const cyc = (arr, v) => arr[(arr.indexOf(v) + 1) % arr.length];
+      const today = practice.log.days[dayKey()] || 0;
+      return [
+        { label: 'Повтор', icon: ICONS.settings, meta: state.repeat === 'one' ? (practice.target ? practice.target + ' раз' : '∞') : 'выкл',
+          action: () => {
+            const cur = state.repeat === 'one' ? practice.target : -1;
+            const nx = cyc([-1, 0, 21, 108], cur);
+            state.repeat = nx < 0 ? 'off' : 'one';
+            practice.target = Math.max(0, nx);
+            practice.count = 0;
+            savePractice(); saveState(); render();
+          } },
+        { label: 'Таймер', icon: ICONS.settings, meta: practice.timerEnd ? fmtMS(practice.timerEnd - Date.now()) : 'выкл',
+          action: () => {
+            const cur = practice.timerEnd ? Math.round((practice.timerEnd - Date.now()) / 60000) : 0;
+            const opts = [0, 10, 20, 30, 45, 60];
+            const nx = opts.find(m => m > cur) || 0;
+            startTimer(nx);
+            showToast(nx ? 'Таймер ' + nx + ' мин' : 'Таймер выключен');
+            render();
+          } },
+        { label: 'Колокольчик', icon: ICONS.settings, meta: { both: 'начало и конец', end: 'только конец', off: 'выкл' }[practice.bell],
+          action: () => { practice.bell = cyc(['both', 'end', 'off'], practice.bell); savePractice(); render(); } },
+        { label: 'Затухание', icon: ICONS.settings, meta: practice.fade ? 'вкл' : 'выкл',
+          action: () => { practice.fade = !practice.fade; savePractice(); render(); } },
+        { label: 'Сегодня / всего кругов', icon: ICONS.track, meta: today + ' / ' + practice.log.total },
+        { label: 'Сбросить счёт', icon: ICONS.settings,
+          action: () => { practice.count = 0; practice.log = { total: 0, days: {} }; savePractice(); showToast('Счёт сброшен'); render(); } }
+      ];
+    }
+
+    if (menuId === 'meditation') {
+      return [
+        { label: 'Практика: повтор, таймер', icon: ICONS.settings, arrow: true, action: () => openMenu('practice') },
+        ...['vajrasattva', 'mantraTibet', 'mantraAll', 'kirtan', 'meditation'].map(id => ({
+          label: IA_AUDIO[id].menu, icon: ICONS.archive, arrow: true,
+          action: () => { openMenu('ia_' + id); if (state['ia_' + id + 'Status'] === 'idle') loadArchiveAudio(id); }
+        })),
+        ...['mantra', 'meditation'].map(id => ({
+          label: RB_TAGS[id].menu, icon: ICONS.radio, arrow: true,
+          action: () => { openMenu('rbx_' + id); if (state['rbx_' + id + 'Status'] === 'idle') loadRadioBrowserStations(id); }
+        }))
+      ];
+    }
+
     if (menuId === 'catalogs') {
       return [
         {
@@ -3177,6 +3391,8 @@
     const titles = {
       root: 'iPod',
       music: 'Музыка',
+      practice: 'Практика',
+      meditation: 'Медитация',
       video: 'Видео',
       comics: 'Комиксы',
       adult: 'Взрослое',
@@ -3624,6 +3840,7 @@
               <div class="np-artist">${escapeHtml(tr.artist)}</div>
               <div class="np-codec">${escapeHtml(tr.codec || 'Audio')}</div>
               <div class="np-index">${state.queueIndex + 1} из ${Math.max(1, state.queue.length)} • ${escapeHtml(statusLine)}</div>
+              <div class="np-index" id="npPractice">${practiceLine()}</div>
             </div>
           </div>
           <div class="np-progress-wrap">

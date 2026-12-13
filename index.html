@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1906,15 +1907,204 @@
 
   const rpUrls = prefix => prefix === 'mellow'
     ? [
-        'https://stream.radioparadise.com/mellow-192',
         'https://stream.radioparadise.com/mellow-320',
+        'https://stream.radioparadise.com/mellow-192',
         'https://stream.radioparadise.com/mellow-128'
       ]
     : [
-        'https://stream.radioparadise.com/mp3-192',
+        'https://stream.radioparadise.com/aac-320',
         'https://stream.radioparadise.com/mp3-320',
-        'https://stream.radioparadise.com/mp3-128'
+        'https://stream.radioparadise.com/mp3-192'
       ];
+
+  const HIFI_STATIONS = [
+    {
+      id: 'hifi-rp-main',
+      sourceType: 'radio',
+      title: 'Radio Paradise: Main (FLAC)',
+      artist: 'Lossless Eclectic Hi-Fi',
+      codec: 'FLAC • Lossless',
+      url: 'https://stream.radioparadise.com/flacm',
+      urls: [
+        'https://stream.radioparadise.com/flacm',
+        'https://stream.radioparadise.com/flac',
+        'https://stream.radioparadise.com/aac-320',
+        'https://stream.radioparadise.com/mp3-320'
+      ],
+      color: 'linear-gradient(135deg, #0c4a6e, #065f46)'
+    },
+    {
+      id: 'hifi-rp-mellow',
+      sourceType: 'radio',
+      title: 'Radio Paradise: Mellow (FLAC)',
+      artist: 'Lossless Acoustic & Chill',
+      codec: 'FLAC • Lossless',
+      url: 'https://stream.radioparadise.com/mellow-flacm',
+      urls: [
+        'https://stream.radioparadise.com/mellow-flacm',
+        'https://stream.radioparadise.com/mellow-flac',
+        'https://stream.radioparadise.com/mellow-320',
+        'https://stream.radioparadise.com/mellow-192'
+      ],
+      color: 'linear-gradient(135deg, #0f766e, #312e81)'
+    },
+    {
+      id: 'hifi-rp-rock',
+      sourceType: 'radio',
+      title: 'Radio Paradise: Rock (FLAC)',
+      artist: 'Lossless Classic & Modern Rock',
+      codec: 'FLAC • Lossless',
+      url: 'https://stream.radioparadise.com/rock-flacm',
+      urls: [
+        'https://stream.radioparadise.com/rock-flacm',
+        'https://stream.radioparadise.com/rock-flac',
+        'https://stream.radioparadise.com/rock-320',
+        'https://stream.radioparadise.com/rock-192'
+      ],
+      color: 'linear-gradient(135deg, #7c2d12, #1e1b4b)'
+    },
+    {
+      id: 'hifi-rp-global',
+      sourceType: 'radio',
+      title: 'Radio Paradise: Global (FLAC)',
+      artist: 'Lossless World & Eclectic',
+      codec: 'FLAC • Lossless',
+      url: 'https://stream.radioparadise.com/world-etc-flacm',
+      urls: [
+        'https://stream.radioparadise.com/world-etc-flacm',
+        'https://stream.radioparadise.com/world-etc-flac',
+        'https://stream.radioparadise.com/world-etc-320',
+        'https://stream.radioparadise.com/world-etc-192'
+      ],
+      color: 'linear-gradient(135deg, #047857, #1d4ed8)'
+    },
+    {
+      id: 'hifi-naim-main',
+      sourceType: 'radio',
+      title: 'Naim Radio (FLAC)',
+      artist: 'Audiophile Eclectic 16/44.1',
+      codec: 'FLAC • 16-bit',
+      url: 'https://mscp3.live-streams.nl:8362/flac.flac',
+      urls: [
+        'https://mscp3.live-streams.nl:8362/flac.flac',
+        'https://mscp3.live-streams.nl:8362/high.aac',
+        'https://mscp3.live-streams.nl:8362/low.mp3'
+      ],
+      color: 'linear-gradient(135deg, #111827, #059669)'
+    },
+    {
+      id: 'hifi-naim-class',
+      sourceType: 'radio',
+      title: 'Naim Classical (FLAC)',
+      artist: 'Audiophile Classical 16/44.1',
+      codec: 'FLAC • 16-bit',
+      url: 'https://mscp3.live-streams.nl:8252/class-flac.flac',
+      urls: [
+        'https://mscp3.live-streams.nl:8252/class-flac.flac',
+        'https://mscp3.live-streams.nl:8252/class-high.aac',
+        'https://mscp3.live-streams.nl:8252/class-low.mp3'
+      ],
+      color: 'linear-gradient(135deg, #3b0764, #1e293b)'
+    },
+    {
+      id: 'hifi-naim-jazz',
+      sourceType: 'radio',
+      title: 'Naim Jazz (FLAC)',
+      artist: 'Audiophile Jazz 16/44.1',
+      codec: 'FLAC • 16-bit',
+      url: 'https://mscp3.live-streams.nl:8342/jazz-flac.flac',
+      urls: [
+        'https://mscp3.live-streams.nl:8342/jazz-flac.flac',
+        'https://mscp3.live-streams.nl:8342/jazz-high.aac',
+        'https://mscp3.live-streams.nl:8342/jazz-low.mp3'
+      ],
+      color: 'linear-gradient(135deg, #78350f, #1e293b)'
+    },
+    {
+      id: 'hifi-radioblues',
+      sourceType: 'radio',
+      title: 'Radio Blues FLAC',
+      artist: 'Lossless Blues & Roots',
+      codec: 'FLAC • Lossless',
+      url: 'https://streams.radiomast.io/radioblues-flac',
+      urls: [
+        'https://streams.radiomast.io/radioblues-flac',
+        'https://audio-edge-cmc51.fra.h.radiomast.io/radioblues-flac'
+      ],
+      color: 'linear-gradient(135deg, #1e3a8a, #0f172a)'
+    }
+  ];
+
+  const YT_KEY = 'ipod_yt_v1';
+  const YT_CURATED = {
+    fashion: [
+      { id: '56v1oOLNY3w', title: "Victoria's Secret Fashion Show 2026", meta: 'PINK • 57 мин' },
+      { id: '0u9mDCTeEmg', title: "Victoria's Secret Fashion Show 2016 (4K 60fps)", meta: '4K • 35 мин' },
+      { id: 'ISELFTdQWxs', title: "2018 Victoria's Secret Fashion Show", meta: 'Full • 42 мин' },
+      { id: 'quqBpx_jgpE', title: "Victoria's Secret Fashion Show 2012 (4K 60fps)", meta: '4K • 46 мин' },
+      { id: 'JNx8H6h_mjk', title: "Bella Hadid Opens VS Fashion Show", meta: 'VS • 0:48' }
+    ],
+    cats: [
+      { id: 'KvE92fCMbmc', title: 'Kittens 4K — Cute Kittens Ultra HD', meta: '4K • 69 мин' },
+      { id: 'PzGI-FBzcNE', title: 'Cats & Kittens in 4K + Ambient Piano', meta: '4K • 2 ч' },
+      { id: 'h3u-4RAwZSA', title: 'Playful Kittens on the Grass 4K', meta: '4K • 11 мин' },
+      { id: '0fJyn40rp0k', title: 'Cats & Kittens in 4K (Part 2)', meta: '4K • 2 ч' }
+    ],
+    motivation: [
+      { id: 'jiHZqamCD8c', title: 'Steve Jobs — Stanford 2005 (HD 1080p)', meta: 'Archive • 14 мин' },
+      { id: 'UF8uR6Z6KLc', title: 'Steve Jobs — Stanford Commencement', meta: 'Stanford • 15 мин' },
+      { id: '1i9kcBHX2Nw', title: 'Steve Jobs — Stay Hungry, Stay Foolish', meta: 'Subs • 14 мин' }
+    ],
+    jazz: [
+      { id: 'bXa0VfpxzvQ', title: 'Twilight Jazz Bar Vinyl Set (4K)', meta: '4K • 45 мин' },
+      { id: 'l8vt-YVaPnI', title: 'Mellow Autumn Jazz Vinyl Set (4K)', meta: '4K • 51 мин' },
+      { id: 'E-xXoif7dwo', title: 'Coffee Break Jazz Vinyl Set (4K)', meta: '4K • 48 мин' },
+      { id: 'j0bUsz0FY-A', title: 'Classic Jazz Duet Session (Audiophile)', meta: 'Live • 72 мин' }
+    ]
+  };
+
+  const ARTISTS_YT = {
+    taylor: [
+      { id: 'b1kbLwvqugk', title: 'Anti-Hero (Official Video)', meta: '5:10' },
+      { id: 'e-ORhEE9VVg', title: 'Blank Space (Official Video)', meta: '4:33' },
+      { id: 'ic8j13piAhQ', title: 'Cruel Summer (Official Audio)', meta: '3:00' },
+      { id: 'GrKQvyXpNgc', title: 'Cruel Summer (Music Video)', meta: '3:01' }
+    ],
+    lana: [
+      { id: 'TdrL3QxjyVw', title: 'Summertime Sadness (Official)', meta: '4:26' },
+      { id: 'o_1aF54DO60', title: 'Young and Beautiful', meta: '3:59' },
+      { id: 'Bag1gUxuU0g', title: 'Born To Die', meta: '4:47' },
+      { id: '337kAePCWiM', title: 'Summertime Sadness (4K Live)', meta: '2:34' }
+    ],
+    avril: [
+      { id: '5NPBIwQyPWE', title: 'Complicated (HD Official)', meta: '4:14' },
+      { id: 'TIy3n2b7V9k', title: 'Sk8er Boi (Official)', meta: '3:39' },
+      { id: 's8QYxmpuyxg', title: 'My Happy Ending (Official)', meta: '4:01' },
+      { id: 'Bg59q4puhmg', title: 'Girlfriend (Official)', meta: '3:48' },
+      { id: 'LiaYDPRedWQ', title: 'Hello Kitty (Official)', meta: '3:19' }
+    ],
+    cranberries: [
+      { id: '6Ejga4kJUts', title: 'Zombie (Official Video)', meta: '5:08' },
+      { id: 'Yam5uK6e-bQ', title: 'Dreams (Official Video)', meta: '4:14' },
+      { id: 'Zz-DJr1Qs54', title: 'Ode To My Family (Official)', meta: '4:33' },
+      { id: '6H9XkqlBQ0c', title: 'Dreams (HD Remastered)', meta: '4:13' }
+    ]
+  };
+  function loadCustomYt() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(YT_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveCustomYt(arr) {
+    try { localStorage.setItem(YT_KEY, JSON.stringify(arr)); } catch (e) {}
+  }
+  function parseYtId(raw) {
+    const s = String(raw || '').trim();
+    if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+    const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+  }
 
   const VINYL_CURATED_STATIONS = [
     {
@@ -3723,7 +3913,88 @@
           if (state.v_fashionStatus === 'idle') loadArchiveVideo('fashion');
         })
       });
+      items.unshift({ label: 'YouTube (4K / Шоу)', icon: ICONS.video, arrow: true, action: () => openMenu('yt_root') });
       items.push({ label: 'Визуализаторы', icon: ICONS.viz, arrow: true, action: () => openMenu('visualizers') });
+      return items;
+    }
+
+    if (menuId === 'artists') {
+      return [
+        { label: 'Taylor Swift', icon: ICONS.music, arrow: true, meta: String(ARTISTS_YT.taylor.length), action: () => openMenu('art_taylor') },
+        { label: 'Lana Del Rey', icon: ICONS.music, arrow: true, meta: String(ARTISTS_YT.lana.length), action: () => openMenu('art_lana') },
+        { label: 'Avril Lavigne', icon: ICONS.music, arrow: true, meta: String(ARTISTS_YT.avril.length), action: () => openMenu('art_avril') },
+        { label: 'The Cranberries', icon: ICONS.music, arrow: true, meta: String(ARTISTS_YT.cranberries.length), action: () => openMenu('art_cranberries') },
+        { label: 'Добавить YouTube URL...', icon: ICONS.plus, arrow: true, action: () => openMenu('yt_custom') }
+      ];
+    }
+
+    if (menuId.startsWith('art_') && ARTISTS_YT[menuId.slice(4)]) {
+      const list = ARTISTS_YT[menuId.slice(4)];
+      return list.map(v => ({
+        label: v.title,
+        icon: ICONS.video,
+        meta: v.meta,
+        action: () => startYouTubePlayer(v)
+      }));
+    }
+
+    if (menuId === 'yt_root') {
+      return [
+        { label: "Victoria's Secret", icon: ICONS.lock, arrow: true, action: gated('fashion', () => openMenu('yt_fashion')) },
+        { label: 'Котики 4K', icon: ICONS.video, arrow: true, action: () => openMenu('yt_cats') },
+        { label: 'Мотивация (Steve Jobs)', icon: ICONS.video, arrow: true, action: () => openMenu('yt_motivation') },
+        { label: 'Джаз и винил (4K)', icon: ICONS.video, arrow: true, action: () => openMenu('yt_jazz') },
+        { label: 'Мои YouTube видео', icon: ICONS.plus, arrow: true, action: () => openMenu('yt_custom') }
+      ];
+    }
+
+    if (menuId.startsWith('yt_') && YT_CURATED[menuId.slice(3)]) {
+      const list = YT_CURATED[menuId.slice(3)];
+      return list.map(v => ({
+        label: v.title,
+        icon: ICONS.video,
+        meta: v.meta,
+        action: () => startYouTubePlayer(v)
+      }));
+    }
+
+    if (menuId === 'yt_custom') {
+      const custom = loadCustomYt();
+      const items = [
+        {
+          label: 'Добавить YouTube URL...',
+          icon: ICONS.plus,
+          action: () => {
+            const url = prompt('Вставьте ссылку или ID видео YouTube:');
+            if (!url) return;
+            const vid = parseYtId(url);
+            if (!vid) { showToast('Неверная ссылка YouTube'); return; }
+            const title = (prompt('Название видео (необязательно):') || '').trim() || ('YouTube ' + vid);
+            const arr = loadCustomYt();
+            arr.unshift({ id: vid, title, meta: 'YouTube' });
+            saveCustomYt(arr);
+            showToast('Видео добавлено');
+            render();
+          }
+        }
+      ];
+      custom.forEach((v, idx) => items.push({
+        label: v.title,
+        icon: ICONS.video,
+        meta: v.meta || 'YouTube',
+        action: () => startYouTubePlayer(v)
+      }));
+      if (custom.length) {
+        items.push({
+          label: 'Очистить мои YouTube',
+          icon: ICONS.settings,
+          action: () => {
+            saveCustomYt([]);
+            showToast('Список очищен');
+            render();
+          }
+        });
+      }
       return items;
     }
 
@@ -3937,6 +4208,7 @@
       return [
         { label: 'Избранное ★', icon: ICONS.kids, arrow: true, meta: state.favs.tracks.length ? String(state.favs.tracks.length) : '', action: () => openMenu('fav_tracks') },
         { label: 'Cover Flow', icon: ICONS.coverflow, arrow: true, action: () => openCoverFlow('music') },
+        { label: 'Артисты', icon: ICONS.music, arrow: true, action: () => openMenu('artists') },
         { label: 'Классика', icon: ICONS.music, arrow: true, action: () => openMenu('classical') },
         { label: 'Электронная музыка', icon: ICONS.music, arrow: true, action: () => openMenu('electronic') },
         { label: 'Радио', icon: ICONS.radio, arrow: true, action: () => openMenu('radio') },
@@ -4041,6 +4313,7 @@
 
     if (menuId === 'radio') {
       const items = [
+        { label: 'Элитный звук (FLAC / Hi-Fi)', icon: ICONS.radio, arrow: true, action: () => openMenu('radio_hifi') },
         { label: 'Классика и опера', icon: ICONS.radio, arrow: true, action: () => openMenu('radio_classical') },
         { label: 'Джаз без суеты', icon: ICONS.radio, arrow: true, action: () => openMenu('radio_jazz') },
         { label: 'Мир, культура, эксперимент', icon: ICONS.radio, arrow: true, action: () => openMenu('radio_world') },
@@ -4127,6 +4400,15 @@
         icon: ICONS.radio,
         meta: '128k',
         action: () => playQueueItem(FIP_STATIONS, idx, true)
+      }));
+    }
+
+    if (menuId === 'radio_hifi') {
+      return HIFI_STATIONS.map((st, idx) => ({
+        label: st.title,
+        icon: ICONS.radio,
+        meta: 'FLAC',
+        action: () => playQueueItem(HIFI_STATIONS, idx, true)
       }));
     }
 
@@ -4414,6 +4696,18 @@
       my_del: 'Удалить запись',
       meditation: 'Медитация',
       video: 'Видео',
+      artists: 'Артисты',
+      art_taylor: 'Taylor Swift',
+      art_lana: 'Lana Del Rey',
+      art_avril: 'Avril Lavigne',
+      art_cranberries: 'The Cranberries',
+      yt_root: 'YouTube',
+      yt_fashion: "Victoria's Secret",
+      yt_cats: 'Котики 4K',
+      yt_motivation: 'Мотивация',
+      yt_jazz: 'Джаз и винил (4K)',
+      yt_custom: 'Мои YouTube видео',
+      radio_hifi: 'Элитный звук (FLAC)',
       comics: 'Комиксы',
       adult: 'Взрослое',
       radio_classical: 'Классика и опера',
@@ -4482,6 +4776,7 @@
     if (state.view === 'pin' || state.view === 'comic') gameInputHandler = null;
     if (state.view === 'visualizer') stopVisualizer();
     if (state.view === 'videoPlayer') stopVideoPlayer();
+    if (state.view === 'youtubePlayer') stopYouTubePlayer();
     exitFullscreenIfAny();
     if (state.menuStack.length > 0) {
       const prev = state.menuStack.pop();
@@ -4597,7 +4892,16 @@
 'Нет трека':'Sin pista','Пауза':'Pausa','Играет':'Reproduciendo','В эфире':'En directo','Буфер...':'Búfer...','Буферизация...':'Almacenando en búfer...','Из кэша':'Desde la caché','Станции из кэша':'Emisoras de la caché','Не нашлось. Повторить':'No se encontró. Reintentar','Повторить загрузку':'Reintentar carga','Повторить запрос':'Reintentar solicitud','Повторить поиск':'Repetir búsqueda','Ошибка кодека или сети':'Error de códec o de red','Поток заблокирован или недоступен':'Emisora bloqueada o no disponible','Страница недоступна':'Página no disponible','Не удалось возобновить поток':'No se pudo reanudar la emisora','Аудиофайлы не найдены':'No se encontraron archivos de audio','Чтение тегов...':'Leyendo etiquetas...','Нажмите ▶ / Центр':'Pulsa ▶ / Centro','Центр — выбрать':'Centro: elegir','Продолжить':'Continuar','Куда?':'¿Adónde?','ДАЛЕЕ':'SIGUIENTE','Код доступа':'Código de acceso','Введите код':'Introduce el código','Неверный код':'Código incorrecto','Новый код':'Nuevo código','Код сохранён':'Código guardado','Сменить код':'Cambiar código','Заблокировать':'Bloquear','HOLD: заблокировано':'HOLD: bloqueado','HOLD: разблокировано':'HOLD: desbloqueado','Включена блокировка HOLD (H)':'Bloqueo HOLD activado (H)','Гироскоп включён':'Giroscopio activado','Гироскоп выключен':'Giroscopio desactivado','Гироскоп недоступен':'Giroscopio no disponible','Нет доступа к гироскопу':'Sin acceso al giroscopio','Гироскоп: коснитесь колеса':'Giroscopio: toca la rueda',
 'Змейка':'Serpiente','Тетрис':'Tetris','Сапёр':'Buscaminas','Шахматы':'Ajedrez','Косынка':'Solitario','Мемори':'Memoria','Мемори (кошки)':'Memoria (gatos)','Захватчики':'Invasores','Пары':'Parejas','Кирпичики':'Ladrillos','Мины':'Minas','Мины: ':'Minas: ','Очки: ':'Puntos: ','Очки ':'Puntos ','ОЧКИ':'PUNTOS','Жизни: ':'Vidas: ','ИГРА ОКОНЧЕНА':'FIN DEL JUEGO','ЗМЕЙКА ВРЕЗАЛАСЬ':'LA SERPIENTE CHOCÓ','РЕКОРД':'RÉCORD','Новый рекорд: ':'Nuevo récord: ','ПОБЕДА':'VICTORIA','ПОБЕДА! ':'¡VICTORIA! ','ТЫ ПОБЕДИЛ!':'¡HAS GANADO!','ПОБЕДИЛ КОМПЬЮТЕР':'GANÓ EL ORDENADOR','Ваш ход':'Tu turno','Ход белых':'Mueven blancas','Ход чёрных':'Mueven negras','Шах! ':'¡Jaque! ','Мат. Белые победили':'Jaque mate. Ganan las blancas','Мат. Чёрные победили':'Jaque mate. Ganan las negras','Мат. Вы победили':'Jaque mate. Has ganado','Мат. Вы проиграли':'Jaque mate. Has perdido','Пат. Ничья':'Tablas por ahogado','ХОДОВ НЕТ':'SIN MOVIMIENTOS','Ходов: ':'Movimientos: ','Ходы: ':'Jugadas: ','Думаю…':'Pensando…','Против ИИ':'Contra la IA','Вдвоём':'Dos jugadores','Легко':'Fácil','Средне':'Medio','Сложно':'Difícil','Молодец! 🐱':'¡Bien hecho! 🐱','Крути колесо для поворота':'Gira la rueda para rotar','Свайп':'Desliza','Тап':'Toca','ВЗРЫВ!':'¡BOOM!','ВТОРЖЕНИЕ!':'¡INVASIÓN!','СТОЛКНОВЕНИЕ':'COLISIÓN','Время: ':'Tiempo: ','Перевес: ':'Ventaja: ','Центр — заново':'Centro: reiniciar','Центр — меню':'Centro: menú','Центр — ход':'Centro: mover','• Центр — ещё раз':'• Centro: otra vez','• Центр — заново':'• Centro: de nuevo','• Центр — снова':'• Centro: de nuevo','· Центр — новая раздача':'· Centro: nueva mano','▼ — меню':'▼: menú','▼ — назад':'▼: atrás','▼ — отмена хода':'▼: deshacer','▶ Играет сейчас':'▶ Reproduciendo ahora','Мои записи':'Mis grabaciones','Добавить файлы...':'Añadir archivos...','Удалить запись':'Eliminar grabación','Пока пусто':'Todavía vacío','Загрузка...':'Cargando...','ещё раз':'otra vez','Нажмите ещё раз для удаления':'Pulsa otra vez para eliminar','Запись удалена':'Grabación eliminada','Добавлено: ':'Añadido: ','Не удалось сохранить':'No se pudo guardar','Посвящается Итану Гольдбергу':'Dedicado a Ethan Goldberg','Громкость: кнопками телефона':'Volumen: con los botones del teléfono'
   };
-  const TRI = `Музыка|Music|Musik
+  const TRI = `Артисты|Artists|Künstler
+Элитный звук (FLAC / Hi-Fi)|Elite Sound (FLAC / Hi-Fi)|Elite-Sound (FLAC / Hi-Fi)
+Элитный звук (FLAC)|Elite Sound (FLAC)|Elite-Sound (FLAC)
+YouTube (4K / Шоу)|YouTube (4K / Shows)|YouTube (4K / Shows)
+Котики 4K|Cats 4K|Katzen 4K
+Джаз и винил (4K)|Jazz & Vinyl (4K)|Jazz & Vinyl (4K)
+Мои YouTube видео|My YouTube Videos|Meine YouTube-Videos
+Добавить YouTube URL...|Add YouTube URL...|YouTube-URL hinzufügen...
+Очистить мои YouTube|Clear My YouTube|Meine YouTube-Liste leeren
+Музыка|Music|Musik
 Радио|Radio|Radio
 Винил|Vinyl|Vinyl
 Детская музыка|Kids' music|Kindermusik
@@ -4985,6 +5289,7 @@ Victoria's Secret: показы|Victoria's Secret: shows|Victoria's Secret: Show
       const gm = GAMES.find(x => x.id === state.activeGame);
       statusTitle.textContent = gm ? gm.name : 'Игра';
     } else if (state.view === 'videoPlayer') statusTitle.textContent = state.currentVideo ? state.currentVideo.title : 'Видео';
+    else if (state.view === 'youtubePlayer') statusTitle.textContent = state.currentYt ? state.currentYt.title : 'YouTube';
     else if (state.view === 'visualizer') statusTitle.textContent = ['Осциллограф', 'Спектр', 'Винил'][state.vizMode] || 'Визуал';
     else if (state.view === 'coverflow') statusTitle.textContent = state.cfMode === 'vinyl' ? 'Cover Flow • Винил' : 'Cover Flow';
     else if (state.view === 'codecs') statusTitle.textContent = 'Кодеки';
@@ -5592,6 +5897,51 @@ Victoria's Secret: показы|Victoria's Secret: shows|Victoria's Secret: Show
       activeVideoEl.pause();
       activeVideoEl.src = '';
       activeVideoEl = null;
+    }
+  }
+
+  let activeYtIframe = null;
+  let ytPaused = false;
+  function startYouTubePlayer(ytObj) {
+    if (state.playing) togglePlay();
+    state.currentYt = ytObj;
+    ytPaused = false;
+    openView('youtubePlayer');
+    const originParam = (location.origin && location.origin.startsWith('http')) ? ('&origin=' + encodeURIComponent(location.origin)) : '';
+    const src = 'https://www.youtube.com/embed/' + encodeURIComponent(ytObj.id) + '?enablejsapi=1&playsinline=1&rel=0&autoplay=1' + originParam;
+    screenBody.innerHTML = `
+      <div class="video-wrap" id="ytWrap">
+        <iframe id="ytIframe" class="ipod-video" src="${src}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen style="border:0;width:100%;height:100%;background:#000;"></iframe>
+        <button class="fs-btn" id="ytFsBtn" title="На весь экран">${ICONS.fsExpand}</button>
+      </div>
+    `;
+    if (!location.origin || !location.origin.startsWith('http')) {
+      showToast('Для YouTube открой через HTTPS');
+    }
+    activeYtIframe = document.getElementById('ytIframe');
+    const fsBtn = document.getElementById('ytFsBtn');
+    const wrapEl = document.getElementById('ytWrap');
+    if (fsBtn && wrapEl) {
+      fsBtn.addEventListener('click', () => toggleContainerFullscreen(wrapEl, fsBtn, activeYtIframe));
+    }
+  }
+
+  function toggleYouTubePlay() {
+    if (!activeYtIframe || !activeYtIframe.contentWindow) return;
+    ytPaused = !ytPaused;
+    try {
+      activeYtIframe.contentWindow.postMessage(JSON.stringify({
+        event: 'command',
+        func: ytPaused ? 'pauseVideo' : 'playVideo',
+        args: []
+      }), '*');
+    } catch (e) {}
+  }
+
+  function stopYouTubePlayer() {
+    if (activeYtIframe) {
+      activeYtIframe.src = 'about:blank';
+      activeYtIframe = null;
     }
   }
 
@@ -8410,6 +8760,8 @@ Victoria's Secret: показы|Victoria's Secret: shows|Victoria's Secret: Show
     } else if (state.view === 'videoPlayer' && activeVideoEl) {
       if (activeVideoEl.paused) activeVideoEl.play();
       else activeVideoEl.pause();
+    } else if (state.view === 'youtubePlayer' && activeYtIframe) {
+      toggleYouTubePlay();
     } else if (isInputView() && gameInputHandler) {
       gameInputHandler('center', 1);
     }
@@ -8509,6 +8861,8 @@ Victoria's Secret: показы|Victoria's Secret: shows|Victoria's Secret: Show
           else if (state.view === 'videoPlayer' && activeVideoEl) {
             if (activeVideoEl.paused) activeVideoEl.play();
             else activeVideoEl.pause();
+          } else if (state.view === 'youtubePlayer' && activeYtIframe) {
+            toggleYouTubePlay();
           } else togglePlay();
         }
       } else if (downZone === 'right') {

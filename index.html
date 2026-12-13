@@ -973,6 +973,7 @@
     white-space: nowrap;
     pointer-events: none;
   }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1.6s; }
 </style>
 </head>
 <body class="theme-classic">
@@ -1075,6 +1076,7 @@
     play: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 3l9 5-9 5V3z"/></svg>',
     game: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M2.5 5h11a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 10.5v-4A1.5 1.5 0 0 1 2.5 5zM4 7.5v1H3v1h1v1h1v-1h1v-1H5v-1H4zm7.5.2a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6zm-2 1.2a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6z"/></svg>',
     settings: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M6.8 1.5h2.4l.4 1.7c.4.1.8.3 1.2.5l1.5-.9 1.7 1.7-.9 1.5c.2.4.4.8.5 1.2l1.7.4v2.4l-1.7.4c-.1.4-.3.8-.5 1.2l.9 1.5-1.7 1.7-1.5-.9c-.4.2-.8.4-1.2.5l-.4 1.7H6.8l-.4-1.7c-.4-.1-.8-.3-1.2-.5l-1.5.9-1.7-1.7.9-1.5c-.2-.4-.4-.8-.5-1.2l-1.7-.4V6.8l1.7-.4c.1-.4.3-.8.5-1.2l-.9-1.5 1.7-1.7 1.5.9c.4-.2.8-.4 1.2-.5l.4-1.7zM8 5.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z"/></svg>',
+    globe: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.2"/><ellipse cx="8" cy="8" rx="2.6" ry="6.2"/><path d="M1.8 8h12.4M2.6 5h10.8M2.6 11h10.8"/></svg>',
     info: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zm-.8 3.2h1.6v1.6H7.2V4.7zm0 2.8h1.6v4.3H7.2V7.5z"/></svg>',
     folder: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 3.5h5l1.4 1.5h6.6v7.5h-13v-9z"/></svg>',
     shuffle: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M11 3l3 2.2L11 7.4V6H9.2L5.5 10.8H2V9.3h2.8L8.5 4.5H11V3zm0 5.6l3 2.2-3 2.2v-1.4H8.5L6.8 9.4l1-1.3 1.4 1.9H11V8.6zM2 4.5h3.5l1.3 1.7-1 1.3-1-1.5H2V4.5z"/></svg>',
@@ -1104,7 +1106,8 @@
     hold: false,
     shuffle: false,
     repeat: 'all',
-    theme: 'classic',
+    theme: 'auto',
+    lang: detectLang(),
     volume: 0.72,
     sleepMinutes: 0,
     sleepEndsAt: 0,
@@ -1284,7 +1287,8 @@
       if (saved.gyroWanted === true) { state.gyroWanted = true; state.gyroPending = true; }
       if (typeof saved.shuffle === 'boolean') state.shuffle = saved.shuffle;
       if (['off', 'all', 'one'].includes(saved.repeat)) state.repeat = saved.repeat;
-      if (['classic', 'graphite', 'u2'].includes(saved.theme)) state.theme = saved.theme;
+      if (['auto', 'classic', 'graphite', 'u2'].includes(saved.theme)) state.theme = saved.tv === 2 ? saved.theme : 'auto';
+      if (['ru', 'es', 'en', 'de'].includes(saved.lang)) state.lang = saved.lang;
       if (typeof saved.volume === 'number') state.volume = Math.max(0, Math.min(1, saved.volume));
       if (Array.isArray(saved.customStations)) state.customStations = saved.customStations;
       if (typeof saved.adultPin === 'string' && /^\d{4}$/.test(saved.adultPin)) state.adultPin = saved.adultPin;
@@ -1321,6 +1325,8 @@
         shuffle: state.shuffle,
         repeat: state.repeat,
         theme: state.theme,
+        tv: 2,
+        lang: state.lang,
         volume: state.volume,
         vizMode: state.vizMode,
         scores: state.scores,
@@ -2085,7 +2091,7 @@
     const p = [];
     if (state.repeat === 'one') p.push('↻ ' + practice.count + (practice.target ? ' из ' + practice.target : ''));
     if (practice.timerEnd) p.push('⏱ ' + fmtMS(practice.timerEnd - Date.now()));
-    return p.join('  ·  ');
+    return T(p.join('  ·  '));
   }
   // Синтез поющей чаши в WAV: играет как обычный аудиофайл, поэтому звучит и при заблокированном экране.
   const bellCache = {};
@@ -2764,21 +2770,23 @@
 
   function getMenuItems(menuId) {
     if (menuId === 'root') {
-      return [
+      const items = [
         { label: 'Музыка', icon: ICONS.music, arrow: true, action: () => openMenu('music') },
-        { label: 'Видео', icon: ICONS.video, arrow: true, action: () => openMenu('video') },
-        { label: 'Игры', icon: ICONS.game, arrow: true, action: () => openMenu('games') },
-        { label: 'Комиксы', icon: ICONS.book, arrow: true, action: () => openMenu('comics') },
+        { label: 'Радио', icon: ICONS.radio, arrow: true, action: () => openMenu('radio') },
         { label: 'Винил', icon: ICONS.vinyl, arrow: true, action: () => openMenu('vinyl') },
         { label: 'Детская музыка', icon: ICONS.kids, arrow: true, action: () => openMenu('kids_music') },
-        { label: 'Радио', icon: ICONS.radio, arrow: true, action: () => openMenu('radio') },
         { label: 'Медитация', icon: ICONS.music, arrow: true, action: () => openMenu('meditation') },
-        { label: 'Взрослое', icon: ICONS.lock, arrow: true, action: () => startPin('unlock') },
+        { label: 'Видео', icon: ICONS.video, arrow: true, action: () => openMenu('video') },
+        { label: 'Комиксы', icon: ICONS.book, arrow: true, action: () => openMenu('comics') },
         { label: 'Открытые каталоги', icon: ICONS.archive, arrow: true, action: () => openMenu('catalogs') },
-        { label: 'Сейчас играет', icon: ICONS.play, arrow: true, action: () => openView('nowPlaying') },
+        { label: 'Игры', icon: ICONS.game, arrow: true, action: () => openMenu('games') },
+        { label: 'Взрослое', icon: ICONS.lock, arrow: true, action: () => startPin('unlock') },
         { label: 'Настройки', icon: ICONS.settings, arrow: true, action: () => openMenu('settings') },
-        { label: 'О плеере', icon: ICONS.info, arrow: true, action: () => openView('about') }
+        { label: 'О плеере', icon: ICONS.info, arrow: true, action: () => openView('about') },
+        { label: 'Language', icon: ICONS.globe, arrow: true, action: () => openMenu('language') }
       ];
+      if (state.queue.length) items.unshift({ label: 'Сейчас играет', icon: ICONS.play, arrow: true, action: () => openView('nowPlaying') });
+      return items;
     }
 
     if (menuId === 'comics') {
@@ -3199,6 +3207,13 @@
       }));
     }
 
+    if (menuId === 'language') {
+      return LANGS.map(([code, name]) => ({
+        label: name, icon: ICONS.globe, meta: state.lang === code ? '✓' : '',
+        action: () => { state.lang = code; saveState(); render(); }
+      }));
+    }
+
     if (menuId === 'practice') {
       const cyc = (arr, v) => arr[(arr.indexOf(v) + 1) % arr.length];
       const today = practice.log.days[dayKey()] || 0;
@@ -3304,6 +3319,7 @@
 
     if (menuId === 'settings') {
       const themeNames = { classic: 'Белый', graphite: 'Графит', u2: 'U2 Черн/Красн' };
+      const themeMeta = state.theme === 'auto' ? 'Авто: ' + themeNames[autoThemeName()] : themeNames[state.theme];
       const repeatNames = { off: 'Выкл', all: 'Все', one: 'Один' };
       return [
         {
@@ -3367,9 +3383,9 @@
         },
         {
           label: 'Корпус',
-          meta: themeNames[state.theme],
+          meta: themeMeta,
           action: () => {
-            const order = ['classic', 'graphite', 'u2'];
+            const order = ['auto', 'classic', 'graphite', 'u2'];
             state.theme = order[(order.indexOf(state.theme) + 1) % order.length];
             applyTheme();
             saveState();
@@ -3392,6 +3408,7 @@
       root: 'iPod',
       music: 'Музыка',
       practice: 'Практика',
+      language: 'Language',
       meditation: 'Медитация',
       video: 'Видео',
       comics: 'Комиксы',
@@ -3497,16 +3514,343 @@
 
   let toastTimer = null;
   function showToast(msg) {
-    toastOverlay.textContent = msg;
+    toastOverlay.textContent = T(msg);
     toastOverlay.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastOverlay.classList.remove('show'), 1400);
   }
 
-  function applyTheme() {
-    document.body.classList.remove('theme-classic', 'theme-graphite', 'theme-u2');
-    document.body.classList.add('theme-' + state.theme);
+  // ===== Тема по времени суток (день — белый, вечер — графит, ночь — чёрный/красный) =====
+  const GEO_KEY = 'ipod_geo';
+  function readGeo() { try { return JSON.parse(localStorage.getItem(GEO_KEY) || 'null'); } catch (e) { return null; } }
+  function sunEvents(lat, lon, ms) {
+    const rad = Math.PI / 180, out = [];
+    const n0 = Math.ceil(ms / 864e5 + 2440587.5 - 2451545 + 0.0008);
+    for (let n = n0 - 1; n <= n0 + 1; n++) {
+      const Jx = n - lon / 360, M = (357.5291 + 0.98560028 * Jx) % 360;
+      const C = 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad) + 0.0003 * Math.sin(3 * M * rad);
+      const lam = (M + C + 180 + 102.9372) % 360;
+      const Jt = 2451545 + Jx + 0.0053 * Math.sin(M * rad) - 0.0069 * Math.sin(2 * lam * rad);
+      const dec = Math.asin(Math.sin(lam * rad) * Math.sin(23.44 * rad));
+      const c = (Math.sin(-0.833 * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec));
+      if (Math.abs(c) > 1) return null;
+      const w = Math.acos(c) / rad, toMs = J => (J - 2440587.5) * 864e5;
+      out.push({ rise: toMs(Jt - w / 360), set: toMs(Jt + w / 360) });
+    }
+    return out;
   }
+  function autoThemeName(now = new Date()) {
+    const ms = now.getTime(), h = now.getHours() + now.getMinutes() / 60, g = readGeo();
+    let day = h >= 7 && h < 18.5;
+    if (g) {
+      const ev = sunEvents(g.lat, g.lon, ms);
+      if (ev) day = ev.some(e => ms >= e.rise && ms < e.set - 45 * 60000);
+    }
+    if (day) return 'classic';
+    return (h >= 23 || h < 12) ? 'u2' : 'graphite';
+  }
+  function ensureGeo() {
+    if (state.theme !== 'auto' || !navigator.geolocation) return;
+    const g = readGeo();
+    if (g && Date.now() - g.ts < 7 * 864e5) return;
+    const ask = () => navigator.geolocation.getCurrentPosition(p => {
+      try { localStorage.setItem(GEO_KEY, JSON.stringify({ lat: p.coords.latitude, lon: p.coords.longitude, ts: Date.now() })); } catch (e) {}
+      applyTheme(true);
+    }, () => {}, { timeout: 8000, maximumAge: 864e5 * 7 });
+    if (g && navigator.permissions && navigator.permissions.query) {
+      navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted') ask(); }).catch(() => {});
+    } else if (!g) ask();
+  }
+  function applyTheme(animate) {
+    const name = state.theme === 'auto' ? autoThemeName() : state.theme;
+    const apply = () => {
+      document.body.classList.remove('theme-classic', 'theme-graphite', 'theme-u2');
+      document.body.classList.add('theme-' + name);
+    };
+    if (animate && document.startViewTransition) document.startViewTransition(apply); else apply();
+  }
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (state.theme === 'auto' && Date.now() - hiddenAt > 600000) applyTheme(true);
+  });
+
+  // ===== Язык: русский (по умолчанию) и испанский =====
+  const ES = {
+'Музыка':'Música','Радио':'Radio','Винил':'Vinilo','Детская музыка':'Música infantil','Медитация':'Meditación','Сейчас играет':'Reproduciendo','Видео':'Vídeo','Комиксы':'Cómics','Открытые каталоги':'Catálogos abiertos','Игры':'Juegos','Взрослое':'Adultos','Настройки':'Ajustes','О плеере':'Acerca del reproductor',
+'Практика':'Práctica','Практика: повтор, таймер':'Práctica: repetición y temporizador','Практика окончена':'Práctica terminada','Повтор':'Repetir','Таймер':'Temporizador','Таймер ':'Temporizador ','Таймер выключен':'Temporizador apagado','Колокольчик':'Campana','Затухание':'Desvanecimiento','Сегодня / всего кругов':'Hoy / total de vueltas','Сбросить счёт':'Reiniciar contador','Счёт сброшен':'Contador reiniciado','начало и конец':'inicio y final','только конец':'solo al final',
+'Корпус':'Carcasa','Белый':'Blanco','Графит':'Grafito','U2 Черн/Красн':'U2 Negro/Rojo','Авто':'Auto','Авто: ':'Auto: ','Язык':'Idioma','Выкл':'Apagado','Вкл':'Activado','вкл':'activado','выкл':'apagado','Все':'Todos','Один':'Uno','Перемешать':'Aleatorio','Перемешать все':'Mezclar todo','Подсветка экрана':'Retroiluminación','Вибрация':'Vibración','Щелчки колеса':'Clics de la rueda','Треск винила':'Crujido de vinilo','Треск пластинки':'Crujido de disco','Таймер сна':'Temporizador de sueño','Таймер сна: пауза':'Temporizador de sueño: pausa','Колесо':'Rueda','Гироскоп':'Giroscopio','Поддержка':'Soporte','Аудит кодеков':'Auditoría de códecs','Кодеки':'Códecs','Эквалайзер':'Ecualizador','Моя станция':'Mi emisora','Свой поток':'Emisora propia','Добавить URL потока':'Añadir URL de emisora','Станция добавлена':'Emisora añadida','Нужна ссылка http:// или https://':'Se necesita un enlace http:// o https://',
+'Тибетские мантры':'Mantras tibetanos','Ваджрасатва (100 слогов)':'Vajrasattva (100 sílabas)','Мантры: весь архив':'Mantras: todo el archivo','Киртан и санскрит':'Kirtan y sánscrito','Музыка для медитации':'Música para meditar','Эфир: мантры':'Radio: mantras','Эфир: медитация':'Radio: meditación','Эфир: джаз':'Radio: jazz','Эфир: классика':'Radio: clásica','Эфир: опера':'Radio: ópera',
+'Ищу тибетские мантры...':'Buscando mantras tibetanos...','Ищу мантру Ваджрасатвы...':'Buscando el mantra de Vajrasattva...','Ищу мантры по всему архиву...':'Buscando mantras en todo el archivo...','Ищу киртан и санскритские распевы...':'Buscando kirtan y cantos sánscritos...','Ищу музыку для медитации...':'Buscando música para meditar...','Ищу станции для медитации...':'Buscando emisoras de meditación...','Ищу станции с мантрами...':'Buscando emisoras de mantras...','Ищу джазовые станции...':'Buscando emisoras de jazz...','Ищу классические станции...':'Buscando emisoras de clásica...','Ищу оперные станции...':'Buscando emisoras de ópera...','Поиск в архиве...':'Buscando en el archivo...',
+'Классика и опера':'Clásica y ópera','Джаз без суеты':'Jazz sin prisas','Мир, культура, эксперимент':'Mundo, cultura, experimento','Встроенный синтез':'Síntesis integrada','Колыбельные и классика':'Nanas y clásica','Детская классика':'Clásica infantil','Виниловые станции':'Emisoras de vinilo','Винил Станции':'Emisoras de vinilo','Визуализаторы':'Visualizadores','Выбрать файлы...':'Elegir archivos...','Выбрать папку...':'Elegir carpeta...','Локальный файл':'Archivo local','Локальная папка':'Carpeta local','SomaFM (Кураторское)':'SomaFM (selección)','Музыка мира':'Música del mundo','Мягкая классика':'Clásica suave','Барокко и клавир':'Barroco y clave','Опера в эфире':'Ópera en directo','Джаз':'Jazz','Ранний джаз':'Jazz temprano','Соул и фанк':'Soul y funk',
+'Полнометражное кино':'Largometrajes','Немое кино':'Cine mudo','Классическое ТВ':'TV clásica','NASA: космос':'NASA: espacio','Ретро-мультфильмы':'Dibujos animados retro','Кино-нуар':'Cine negro','Фантастика и ужасы':'Ciencia ficción y terror','Мрачные документалки':'Documentales sombríos','Видео недоступно':'Vídeo no disponible','Загрузка фильмов...':'Cargando películas...','Загрузка немого кино...':'Cargando cine mudo...','Загрузка ТВ-архива...':'Cargando archivo de TV...','Загрузка архива NASA...':'Cargando archivo de la NASA...','Загрузка мультфильмов...':'Cargando dibujos animados...','Загрузка нуара...':'Cargando cine negro...','Загрузка фантастики...':'Cargando ciencia ficción...','Загрузка хроники...':'Cargando noticiarios...','Загрузка Folkstreams...':'Cargando Folkstreams...','Загрузка HTTPS станций...':'Cargando emisoras HTTPS...','Загрузка виниловых станций...':'Cargando emisoras de vinilo...',
+'Нет трека':'Sin pista','Пауза':'Pausa','Играет':'Reproduciendo','В эфире':'En directo','Буфер...':'Búfer...','Буферизация...':'Almacenando en búfer...','Из кэша':'Desde la caché','Станции из кэша':'Emisoras de la caché','Не нашлось. Повторить':'No se encontró. Reintentar','Повторить загрузку':'Reintentar carga','Повторить запрос':'Reintentar solicitud','Повторить поиск':'Repetir búsqueda','Ошибка кодека или сети':'Error de códec o de red','Поток заблокирован или недоступен':'Emisora bloqueada o no disponible','Страница недоступна':'Página no disponible','Не удалось возобновить поток':'No se pudo reanudar la emisora','Аудиофайлы не найдены':'No se encontraron archivos de audio','Чтение тегов...':'Leyendo etiquetas...','Нажмите ▶ / Центр':'Pulsa ▶ / Centro','Центр — выбрать':'Centro: elegir','Продолжить':'Continuar','Куда?':'¿Adónde?','ДАЛЕЕ':'SIGUIENTE','Код доступа':'Código de acceso','Введите код':'Introduce el código','Неверный код':'Código incorrecto','Новый код':'Nuevo código','Код сохранён':'Código guardado','Сменить код':'Cambiar código','Заблокировать':'Bloquear','HOLD: заблокировано':'HOLD: bloqueado','HOLD: разблокировано':'HOLD: desbloqueado','Включена блокировка HOLD (H)':'Bloqueo HOLD activado (H)','Гироскоп включён':'Giroscopio activado','Гироскоп выключен':'Giroscopio desactivado','Гироскоп недоступен':'Giroscopio no disponible','Нет доступа к гироскопу':'Sin acceso al giroscopio','Гироскоп: коснитесь колеса':'Giroscopio: toca la rueda',
+'Змейка':'Serpiente','Тетрис':'Tetris','Сапёр':'Buscaminas','Шахматы':'Ajedrez','Косынка':'Solitario','Мемори':'Memoria','Мемори (кошки)':'Memoria (gatos)','Захватчики':'Invasores','Пары':'Parejas','Кирпичики':'Ladrillos','Мины':'Minas','Мины: ':'Minas: ','Очки: ':'Puntos: ','Очки ':'Puntos ','ОЧКИ':'PUNTOS','Жизни: ':'Vidas: ','ИГРА ОКОНЧЕНА':'FIN DEL JUEGO','ЗМЕЙКА ВРЕЗАЛАСЬ':'LA SERPIENTE CHOCÓ','РЕКОРД':'RÉCORD','Новый рекорд: ':'Nuevo récord: ','ПОБЕДА':'VICTORIA','ПОБЕДА! ':'¡VICTORIA! ','ТЫ ПОБЕДИЛ!':'¡HAS GANADO!','ПОБЕДИЛ КОМПЬЮТЕР':'GANÓ EL ORDENADOR','Ваш ход':'Tu turno','Ход белых':'Mueven blancas','Ход чёрных':'Mueven negras','Шах! ':'¡Jaque! ','Мат. Белые победили':'Jaque mate. Ganan las blancas','Мат. Чёрные победили':'Jaque mate. Ganan las negras','Мат. Вы победили':'Jaque mate. Has ganado','Мат. Вы проиграли':'Jaque mate. Has perdido','Пат. Ничья':'Tablas por ahogado','ХОДОВ НЕТ':'SIN MOVIMIENTOS','Ходов: ':'Movimientos: ','Ходы: ':'Jugadas: ','Думаю…':'Pensando…','Против ИИ':'Contra la IA','Вдвоём':'Dos jugadores','Легко':'Fácil','Средне':'Medio','Сложно':'Difícil','Молодец! 🐱':'¡Bien hecho! 🐱','Крути колесо для поворота':'Gira la rueda para rotar','Свайп':'Desliza','Тап':'Toca','ВЗРЫВ!':'¡BOOM!','ВТОРЖЕНИЕ!':'¡INVASIÓN!','СТОЛКНОВЕНИЕ':'COLISIÓN','Время: ':'Tiempo: ','Перевес: ':'Ventaja: ','Центр — заново':'Centro: reiniciar','Центр — меню':'Centro: menú','Центр — ход':'Centro: mover','• Центр — ещё раз':'• Centro: otra vez','• Центр — заново':'• Centro: de nuevo','• Центр — снова':'• Centro: de nuevo','· Центр — новая раздача':'· Centro: nueva mano','▼ — меню':'▼: menú','▼ — назад':'▼: atrás','▼ — отмена хода':'▼: deshacer','▶ Играет сейчас':'▶ Reproduciendo ahora'
+  };
+  const TRI = `Музыка|Music|Musik
+Радио|Radio|Radio
+Винил|Vinyl|Vinyl
+Детская музыка|Kids' music|Kindermusik
+Медитация|Meditation|Meditation
+Сейчас играет|Now Playing|Aktuelle Wiedergabe
+Видео|Video|Video
+Комиксы|Comics|Comics
+Открытые каталоги|Open catalogs|Offene Kataloge
+Игры|Games|Spiele
+Взрослое|Adults|Erwachsene
+Настройки|Settings|Einstellungen
+О плеере|About|Über den Player
+Практика|Practice|Praxis
+Практика: повтор, таймер|Practice: repeat and timer|Praxis: Wiederholen und Timer
+Практика окончена|Practice finished|Praxis beendet
+Повтор|Repeat|Wiederholen
+Таймер|Timer|Timer
+Таймер |Timer |Timer 
+Таймер выключен|Timer off|Timer aus
+Колокольчик|Bell|Glocke
+Затухание|Fade out|Ausblenden
+Сегодня / всего кругов|Today / total rounds|Heute / Runden gesamt
+Сбросить счёт|Reset counter|Zähler zurücksetzen
+Счёт сброшен|Counter reset|Zähler zurückgesetzt
+начало и конец|start and end|Anfang und Ende
+только конец|end only|nur am Ende
+Корпус|Case|Gehäuse
+Белый|White|Weiß
+Графит|Graphite|Graphit
+U2 Черн/Красн|U2 Black/Red|U2 Schwarz/Rot
+Авто|Auto|Auto
+Авто: |Auto: |Auto: 
+Выкл|Off|Aus
+Вкл|On|An
+вкл|on|an
+выкл|off|aus
+Все|All|Alle
+Один|One|Eins
+Перемешать|Shuffle|Zufall
+Перемешать все|Shuffle all|Alle mischen
+Подсветка экрана|Backlight|Hintergrundbeleuchtung
+Вибрация|Vibration|Vibration
+Щелчки колеса|Wheel clicks|Radklicks
+Треск винила|Vinyl crackle|Vinylknistern
+Треск пластинки|Record crackle|Plattenknistern
+Таймер сна|Sleep timer|Einschlaftimer
+Таймер сна: пауза|Sleep timer: paused|Einschlaftimer: Pause
+Колесо|Wheel|Rad
+Гироскоп|Gyroscope|Gyroskop
+Поддержка|Support|Unterstützung
+Аудит кодеков|Codec audit|Codec-Prüfung
+Кодеки|Codecs|Codecs
+Эквалайзер|Equalizer|Equalizer
+Моя станция|My station|Mein Sender
+Свой поток|Own stream|Eigener Stream
+Добавить URL потока|Add stream URL|Stream-URL hinzufügen
+Станция добавлена|Station added|Sender hinzugefügt
+Нужна ссылка http:// или https://|A http:// or https:// link is required|Ein http://- oder https://-Link ist nötig
+Тибетские мантры|Tibetan mantras|Tibetische Mantras
+Ваджрасатва (100 слогов)|Vajrasattva (100 syllables)|Vajrasattva (100 Silben)
+Мантры: весь архив|Mantras: whole archive|Mantras: ganzes Archiv
+Киртан и санскрит|Kirtan and Sanskrit|Kirtan und Sanskrit
+Музыка для медитации|Meditation music|Meditationsmusik
+Эфир: мантры|Radio: mantras|Radio: Mantras
+Эфир: медитация|Radio: meditation|Radio: Meditation
+Эфир: джаз|Radio: jazz|Radio: Jazz
+Эфир: классика|Radio: classical|Radio: Klassik
+Эфир: опера|Radio: opera|Radio: Oper
+Ищу тибетские мантры...|Searching Tibetan mantras...|Suche tibetische Mantras...
+Ищу мантру Ваджрасатвы...|Searching for the Vajrasattva mantra...|Suche das Vajrasattva-Mantra...
+Ищу мантры по всему архиву...|Searching the whole archive for mantras...|Suche Mantras im ganzen Archiv...
+Ищу киртан и санскритские распевы...|Searching kirtan and Sanskrit chants...|Suche Kirtan und Sanskrit-Gesänge...
+Ищу музыку для медитации...|Searching meditation music...|Suche Meditationsmusik...
+Ищу станции для медитации...|Searching meditation stations...|Suche Meditationssender...
+Ищу станции с мантрами...|Searching mantra stations...|Suche Mantra-Sender...
+Поиск в архиве...|Searching the archive...|Suche im Archiv...
+Классика и опера|Classical and opera|Klassik und Oper
+Джаз без суеты|Unhurried jazz|Jazz ohne Hektik
+Мир, культура, эксперимент|World, culture, experiment|Welt, Kultur, Experiment
+Встроенный синтез|Built-in synth|Integrierter Synthesizer
+Колыбельные и классика|Lullabies and classical|Wiegenlieder und Klassik
+Детская классика|Kids' classical|Kinder-Klassik
+Виниловые станции|Vinyl stations|Vinyl-Sender
+Винил Станции|Vinyl stations|Vinyl-Sender
+Визуализаторы|Visualizers|Visualisierungen
+Выбрать файлы...|Choose files...|Dateien wählen...
+Выбрать папку...|Choose folder...|Ordner wählen...
+Локальный файл|Local file|Lokale Datei
+Локальная папка|Local folder|Lokaler Ordner
+SomaFM (Кураторское)|SomaFM (curated)|SomaFM (kuratiert)
+Музыка мира|World music|Weltmusik
+Мягкая классика|Soft classical|Sanfte Klassik
+Барокко и клавир|Baroque and harpsichord|Barock und Cembalo
+Опера в эфире|Opera on air|Oper im Radio
+Джаз|Jazz|Jazz
+Ранний джаз|Early jazz|Früher Jazz
+Соул и фанк|Soul and funk|Soul und Funk
+Полнометражное кино|Feature films|Spielfilme
+Немое кино|Silent films|Stummfilme
+Классическое ТВ|Classic TV|Klassisches Fernsehen
+NASA: космос|NASA: space|NASA: Weltraum
+Ретро-мультфильмы|Retro cartoons|Retro-Zeichentrick
+Кино-нуар|Film noir|Film noir
+Фантастика и ужасы|Sci-fi and horror|Science-Fiction und Horror
+Мрачные документалки|Grim documentaries|Düstere Dokus
+Видео недоступно|Video unavailable|Video nicht verfügbar
+Загрузка фильмов...|Loading films...|Lade Filme...
+Загрузка немого кино...|Loading silent films...|Lade Stummfilme...
+Загрузка ТВ-архива...|Loading TV archive...|Lade TV-Archiv...
+Загрузка архива NASA...|Loading NASA archive...|Lade NASA-Archiv...
+Загрузка мультфильмов...|Loading cartoons...|Lade Zeichentrick...
+Загрузка нуара...|Loading film noir...|Lade Film noir...
+Загрузка фантастики...|Loading sci-fi...|Lade Science-Fiction...
+Загрузка хроники...|Loading newsreels...|Lade Wochenschauen...
+Загрузка Folkstreams...|Loading Folkstreams...|Lade Folkstreams...
+Загрузка HTTPS станций...|Loading HTTPS stations...|Lade HTTPS-Sender...
+Загрузка виниловых станций...|Loading vinyl stations...|Lade Vinyl-Sender...
+Нет трека|No track|Kein Titel
+Пауза|Paused|Pause
+Играет|Playing|Wiedergabe
+В эфире|On air|Live
+Буфер...|Buffer...|Puffer...
+Буферизация...|Buffering...|Pufferung...
+Из кэша|From cache|Aus dem Cache
+Станции из кэша|Stations from cache|Sender aus dem Cache
+Не нашлось. Повторить|Nothing found. Retry|Nichts gefunden. Erneut versuchen
+Повторить загрузку|Retry loading|Laden wiederholen
+Повторить запрос|Retry request|Anfrage wiederholen
+Повторить поиск|Search again|Erneut suchen
+Ошибка кодека или сети|Codec or network error|Codec- oder Netzwerkfehler
+Поток заблокирован или недоступен|Stream blocked or unavailable|Stream blockiert oder nicht verfügbar
+Страница недоступна|Page unavailable|Seite nicht verfügbar
+Не удалось возобновить поток|Could not resume the stream|Stream konnte nicht fortgesetzt werden
+Аудиофайлы не найдены|No audio files found|Keine Audiodateien gefunden
+Чтение тегов...|Reading tags...|Lese Tags...
+Нажмите ▶ / Центр|Press ▶ / Center|▶ / Mitte drücken
+Центр — выбрать|Center: select|Mitte: wählen
+Продолжить|Continue|Weiter
+Куда?|Where to?|Wohin?
+ДАЛЕЕ|NEXT|WEITER
+Код доступа|Passcode|Zugangscode
+Введите код|Enter code|Code eingeben
+Неверный код|Wrong code|Falscher Code
+Новый код|New code|Neuer Code
+Код сохранён|Code saved|Code gespeichert
+Сменить код|Change code|Code ändern
+Заблокировать|Lock|Sperren
+HOLD: заблокировано|HOLD: locked|HOLD: gesperrt
+HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
+Включена блокировка HOLD (H)|HOLD lock is on (H)|HOLD-Sperre aktiv (H)
+Гироскоп включён|Gyroscope on|Gyroskop an
+Гироскоп выключен|Gyroscope off|Gyroskop aus
+Гироскоп недоступен|Gyroscope unavailable|Gyroskop nicht verfügbar
+Нет доступа к гироскопу|No gyroscope access|Kein Zugriff auf das Gyroskop
+Гироскоп: коснитесь колеса|Gyroscope: touch the wheel|Gyroskop: Rad berühren
+Змейка|Snake|Snake
+Тетрис|Tetris|Tetris
+Сапёр|Minesweeper|Minesweeper
+Шахматы|Chess|Schach
+Косынка|Solitaire|Solitaire
+Мемори|Memory|Memory
+Мемори (кошки)|Memory (cats)|Memory (Katzen)
+Захватчики|Invaders|Invasoren
+Пары|Pairs|Paare
+Кирпичики|Bricks|Ziegel
+Мины|Mines|Minen
+Мины: |Mines: |Minen: 
+Очки: |Score: |Punkte: 
+Очки |Score |Punkte 
+ОЧКИ|SCORE|PUNKTE
+Жизни: |Lives: |Leben: 
+ИГРА ОКОНЧЕНА|GAME OVER|SPIEL VORBEI
+ЗМЕЙКА ВРЕЗАЛАСЬ|THE SNAKE CRASHED|DIE SCHLANGE IST GECRASHT
+РЕКОРД|RECORD|REKORD
+Новый рекорд: |New record: |Neuer Rekord: 
+ПОБЕДА|VICTORY|SIEG
+ПОБЕДА! |VICTORY! |SIEG! 
+ТЫ ПОБЕДИЛ!|YOU WIN!|DU HAST GEWONNEN!
+ПОБЕДИЛ КОМПЬЮТЕР|THE COMPUTER WINS|DER COMPUTER GEWINNT
+Ваш ход|Your move|Du bist dran
+Ход белых|White to move|Weiß am Zug
+Ход чёрных|Black to move|Schwarz am Zug
+Шах! |Check! |Schach! 
+Мат. Белые победили|Checkmate. White wins|Schachmatt. Weiß gewinnt
+Мат. Чёрные победили|Checkmate. Black wins|Schachmatt. Schwarz gewinnt
+Мат. Вы победили|Checkmate. You win|Schachmatt. Du gewinnst
+Мат. Вы проиграли|Checkmate. You lose|Schachmatt. Du verlierst
+Пат. Ничья|Stalemate. Draw|Patt. Remis
+ХОДОВ НЕТ|NO MOVES|KEINE ZÜGE
+Ходов: |Moves: |Züge: 
+Ходы: |Moves: |Züge: 
+Думаю…|Thinking…|Denke nach…
+Против ИИ|Vs. AI|Gegen KI
+Вдвоём|Two players|Zu zweit
+Легко|Easy|Leicht
+Средне|Medium|Mittel
+Сложно|Hard|Schwer
+Молодец! 🐱|Well done! 🐱|Gut gemacht! 🐱
+Крути колесо для поворота|Spin the wheel to rotate|Rad drehen zum Drehen
+Свайп|Swipe|Wischen
+Тап|Tap|Tippen
+ВЗРЫВ!|BOOM!|BUMM!
+ВТОРЖЕНИЕ!|INVASION!|INVASION!
+СТОЛКНОВЕНИЕ|COLLISION|ZUSAMMENSTOSS
+Время: |Time: |Zeit: 
+Перевес: |Advantage: |Vorteil: 
+Центр — заново|Center: restart|Mitte: neu starten
+Центр — меню|Center: menu|Mitte: Menü
+Центр — ход|Center: move|Mitte: ziehen
+• Центр — ещё раз|• Center: again|• Mitte: nochmal
+• Центр — заново|• Center: restart|• Mitte: neu
+• Центр — снова|• Center: again|• Mitte: nochmal
+· Центр — новая раздача|· Center: new deal|· Mitte: neu geben
+▼ — меню|▼: menu|▼: Menü
+▼ — назад|▼: back|▼: zurück
+▼ — отмена хода|▼: undo|▼: Zug zurück
+▶ Играет сейчас|▶ Playing now|▶ Läuft gerade`;
+  const DICT = { es: ES, en: {}, de: {} };
+  TRI.split('\n').forEach(line => {
+    const p = line.split('|');
+    if (p.length !== 3) return;
+    [['en', p[1]], ['de', p[2]]].forEach(([l, v]) => {
+      if (/ $/.test(p[0]) && !/ $/.test(v)) v += ' ';
+      DICT[l][p[0]] = v;
+    });
+  });
+  const TOK = { es: [' de ', 'min', 's', 'veces'], en: [' of ', 'min', 's', 'times'], de: [' von ', 'Min.', 's', 'Mal'] };
+  const PFX = {};
+  const LANGS = [['ru', 'Русский'], ['es', 'Español'], ['en', 'English'], ['de', 'Deutsch']];
+  function detectLang() {
+    const l = ((navigator.language || 'ru') + '').slice(0, 2).toLowerCase();
+    return ['es', 'en', 'de'].includes(l) ? l : 'ru';
+  }
+  function T(s) {
+    const d = DICT[state.lang];
+    if (!d || typeof s !== 'string' || !/[А-Яа-яЁё]/.test(s)) return s;
+    if (d[s]) return d[s];
+    const tr = s.trim();
+    if (tr && d[tr]) return s.replace(tr, d[tr]);
+    const px = PFX[state.lang] || (PFX[state.lang] = Object.keys(d).filter(k => /[ :]$/.test(k)).sort((a, b) => b.length - a.length));
+    const k = TOK[state.lang];
+    const tok = x => x.replace(/ из /g, k[0]).replace(/(\d) мин(?![А-Яа-яЁё])/g, '$1 ' + k[1]).replace(/(\d) сек(?![А-Яа-яЁё])/g, '$1 ' + k[2]).replace(/(\d) раз(?![А-Яа-яЁё])/g, '$1 ' + k[3]);
+    for (const p of px) if (s.startsWith(p)) return d[p] + tok(s.slice(p.length));
+    return tok(s);
+  }
+  function trDOM() {
+    document.documentElement.lang = state.lang;
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
+    });
+    let n;
+    while ((n = w.nextNode())) {
+      if (n._ru === undefined || (n._ru !== n.nodeValue && n._es !== n.nodeValue)) n._ru = n.nodeValue;
+      const v = state.lang === 'ru' ? n._ru : T(n._ru);
+      n._es = v;
+      if (n.nodeValue !== v) n.nodeValue = v;
+    }
+  }
+  if (!CanvasRenderingContext2D.prototype._ftOrig) {
+    CanvasRenderingContext2D.prototype._ftOrig = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (s, ...a) { return this._ftOrig(typeof s === 'string' ? T(s) : s, ...a); };
+  }
+
 
   function formatTime(sec) {
     if (!isFinite(sec) || sec < 0) return '0:00';
@@ -7047,6 +7391,9 @@
     }
   } catch (e) {}
   applyTheme();
+  ensureGeo();
+  const renderOrig = render;
+  render = function () { renderOrig.apply(this, arguments); trDOM(); };
   render();
   const splashEl = document.getElementById('splash');
   if (splashEl) setTimeout(() => {

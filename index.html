@@ -1392,8 +1392,11 @@
   const CACHE_TTL_MS = 18 * 60 * 60 * 1000;
   const RB_ENDPOINTS = [
     'https://de1.api.radio-browser.info',
+    'https://de2.api.radio-browser.info',
     'https://nl1.api.radio-browser.info',
-    'https://at1.api.radio-browser.info'
+    'https://at1.api.radio-browser.info',
+    'https://fr1.api.radio-browser.info',
+    'https://all.api.radio-browser.info'
   ];
 
   function makeTimeoutSignal(ms) {
@@ -1770,6 +1773,36 @@
     `https://ice4.somafm.com/${ch}-128-aac`
   ];
 
+  const rfUrls = n => [
+    `https://icecast.radiofrance.fr/${n}-midfi.mp3?id=radiofrance`,
+    `https://icecast.radiofrance.fr/${n}-hifi.aac?id=radiofrance`,
+    `https://icecast.radiofrance.fr/${n}-lofi.mp3?id=radiofrance`
+  ];
+
+  const srgUrls = ch => [
+    `https://stream.srg-ssr.ch/m/${ch}/mp3_128`,
+    `https://stream.srg-ssr.ch/m/${ch}/aacp_96`,
+    `https://stream.srg-ssr.ch/m/${ch}/aacp_64`
+  ];
+
+  const sslUrls = ch => [
+    `https://stream.sunshine-live.de/${ch}/mp3-192`,
+    `https://stream.sunshine-live.de/${ch}/mp3-128`,
+    `https://stream.sunshine-live.de/${ch}/aac-64`
+  ];
+
+  const rpUrls = prefix => prefix === 'mellow'
+    ? [
+        'https://stream.radioparadise.com/mellow-192',
+        'https://stream.radioparadise.com/mellow-320',
+        'https://stream.radioparadise.com/mellow-128'
+      ]
+    : [
+        'https://stream.radioparadise.com/mp3-192',
+        'https://stream.radioparadise.com/mp3-320',
+        'https://stream.radioparadise.com/mp3-128'
+      ];
+
   const VINYL_CURATED_STATIONS = [
     {
       id: 'vinyl-7soul',
@@ -1828,6 +1861,7 @@
       artist: 'Radio France • Soul / Funk / LP',
       codec: 'MP3 • 128 kbps',
       url: 'https://icecast.radiofrance.fr/fipgroove-midfi.mp3?id=radiofrance',
+      urls: rfUrls('fipgroove'),
       color: 'linear-gradient(135deg, #b45309, #991b1b)'
     },
     {
@@ -1837,6 +1871,7 @@
       artist: 'Classic Jazz & Swing LP',
       codec: 'MP3 • 128 kbps',
       url: 'https://stream.srg-ssr.ch/m/rsj/mp3_128',
+      urls: srgUrls('rsj'),
       color: 'linear-gradient(135deg, #1e3a8a, #0f172a)'
     }
   ];
@@ -1849,6 +1884,7 @@
       artist: 'Eclectic / Paris Curated',
       codec: 'MP3 • 128 kbps',
       url: 'https://icecast.radiofrance.fr/fip-midfi.mp3?id=radiofrance',
+      urls: rfUrls('fip'),
       color: 'linear-gradient(135deg, #db2777, #7c3aed)'
     },
     {
@@ -1858,6 +1894,7 @@
       artist: 'Jazz / Blue Note & Modern',
       codec: 'MP3 • 128 kbps',
       url: 'https://icecast.radiofrance.fr/fipjazz-midfi.mp3?id=radiofrance',
+      urls: rfUrls('fipjazz'),
       color: 'linear-gradient(135deg, #1d4ed8, #0f172a)'
     },
     {
@@ -1867,6 +1904,7 @@
       artist: 'Soul / Funk / Hip-Hop',
       codec: 'MP3 • 128 kbps',
       url: 'https://icecast.radiofrance.fr/fipgroove-midfi.mp3?id=radiofrance',
+      urls: rfUrls('fipgroove'),
       color: 'linear-gradient(135deg, #b45309, #991b1b)'
     },
     {
@@ -1876,6 +1914,7 @@
       artist: 'Indie / Classic Rock',
       codec: 'MP3 • 128 kbps',
       url: 'https://icecast.radiofrance.fr/fiprock-midfi.mp3?id=radiofrance',
+      urls: rfUrls('fiprock'),
       color: 'linear-gradient(135deg, #991b1b, #111827)'
     },
     {
@@ -1885,10 +1924,7 @@
       artist: 'Electro / House / Ambient',
       codec: 'MP3 • 128 kbps',
       url: 'https://icecast.radiofrance.fr/fipelectro-midfi.mp3?id=radiofrance',
-      urls: [
-        'https://icecast.radiofrance.fr/fipelectro-midfi.mp3?id=radiofrance',
-        'https://icecast.radiofrance.fr/fipelectro-hifi.aac?id=radiofrance'
-      ],
+      urls: rfUrls('fipelectro'),
       color: 'linear-gradient(135deg, #0ea5e9, #4f46e5)'
     }
   ];
@@ -1901,6 +1937,7 @@
       artist: 'Eclectic Hi-Fi Mix',
       codec: 'MP3 • 192 kbps',
       url: 'https://stream.radioparadise.com/mp3-192',
+      urls: rpUrls('main'),
       color: 'linear-gradient(135deg, #0369a1, #065f46)'
     },
     {
@@ -1910,6 +1947,7 @@
       artist: 'Warm Acoustic & Chill',
       codec: 'MP3 • 192 kbps',
       url: 'https://stream.radioparadise.com/mellow-192',
+      urls: rpUrls('mellow'),
       color: 'linear-gradient(135deg, #0f766e, #312e81)'
     }
   ];
@@ -2009,19 +2047,19 @@
 
   // ---------- Curated public, non-commercial classical / jazz / culture radio (HTTPS only) ----------
   const RF = n => 'https://icecast.radiofrance.fr/' + n + '-midfi.mp3?id=radiofrance';
-  const mkSt = (id, title, artist, url, codec, color) => ({ id, sourceType: 'radio', title, artist, codec, url, color });
+  const mkSt = (id, title, artist, url, codec, color, urls) => ({ id, sourceType: 'radio', title, artist, codec, url, ...(urls ? { urls } : {}), color });
   const G = (a, b) => 'linear-gradient(135deg, ' + a + ', ' + b + ')';
 
   const CLASSICAL_STATIONS = [
-    mkSt('cl-rsc-de', 'Radio Swiss Classic', 'Без рекламы • Швейцария (DE)', 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128', 'MP3 • 128 kbps', G('#7f1d1d', '#1c1917')),
-    mkSt('cl-rsc-fr', 'Radio Swiss Classic FR', 'Без рекламы • Швейцария (FR)', 'https://stream.srg-ssr.ch/m/rsc_fr/mp3_128', 'MP3 • 128 kbps', G('#9f1239', '#1c1917')),
-    mkSt('cl-fm', 'France Musique', 'Классика и современность • Париж', RF('francemusique'), 'MP3 • 128 kbps', G('#be123c', '#4c1d95')),
-    mkSt('cl-fm-baroque', 'France Musique Baroque', 'Барокко, старинная музыка', RF('francemusiquebaroque'), 'MP3 • 128 kbps', G('#92400e', '#451a03')),
-    mkSt('cl-fm-plus', 'France Musique Classique Plus', 'Классика без ведущих', RF('francemusiqueclassiqueplus'), 'MP3 • 128 kbps', G('#1e3a8a', '#0f172a')),
-    mkSt('cl-fm-concerts', 'France Musique Concerts', 'Концерты Radio France', RF('francemusiqueconcertsradiofrance'), 'MP3 • 128 kbps', G('#4338ca', '#0f172a')),
-    mkSt('cl-fm-easy', 'France Musique Easy Classique', 'Мягкая классика', RF('francemusiqueeasyclassique'), 'MP3 • 128 kbps', G('#0f766e', '#134e4a')),
-    mkSt('cl-fm-contemp', 'France Musique La Contemporaine', 'Музыка XX–XXI веков', RF('francemusiquelacontemporaine'), 'MP3 • 128 kbps', G('#334155', '#020617')),
-    mkSt('cl-fm-opera', 'France Musique Opéra', 'Опера круглосуточно', RF('francemusiqueopera'), 'MP3 • 128 kbps', G('#991b1b', '#450a0a')),
+    mkSt('cl-rsc-de', 'Radio Swiss Classic', 'Без рекламы • Швейцария (DE)', 'https://stream.srg-ssr.ch/m/rsc_de/mp3_128', 'MP3 • 128 kbps', G('#7f1d1d', '#1c1917'), srgUrls('rsc_de')),
+    mkSt('cl-rsc-fr', 'Radio Swiss Classic FR', 'Без рекламы • Швейцария (FR)', 'https://stream.srg-ssr.ch/m/rsc_fr/mp3_128', 'MP3 • 128 kbps', G('#9f1239', '#1c1917'), srgUrls('rsc_fr')),
+    mkSt('cl-fm', 'France Musique', 'Классика и современность • Париж', RF('francemusique'), 'MP3 • 128 kbps', G('#be123c', '#4c1d95'), rfUrls('francemusique')),
+    mkSt('cl-fm-baroque', 'France Musique Baroque', 'Барокко, старинная музыка', RF('francemusiquebaroque'), 'MP3 • 128 kbps', G('#92400e', '#451a03'), rfUrls('francemusiquebaroque')),
+    mkSt('cl-fm-plus', 'France Musique Classique Plus', 'Классика без ведущих', RF('francemusiqueclassiqueplus'), 'MP3 • 128 kbps', G('#1e3a8a', '#0f172a'), rfUrls('francemusiqueclassiqueplus')),
+    mkSt('cl-fm-concerts', 'France Musique Concerts', 'Концерты Radio France', RF('francemusiqueconcertsradiofrance'), 'MP3 • 128 kbps', G('#4338ca', '#0f172a'), rfUrls('francemusiqueconcertsradiofrance')),
+    mkSt('cl-fm-easy', 'France Musique Easy Classique', 'Мягкая классика', RF('francemusiqueeasyclassique'), 'MP3 • 128 kbps', G('#0f766e', '#134e4a'), rfUrls('francemusiqueeasyclassique')),
+    mkSt('cl-fm-contemp', 'France Musique La Contemporaine', 'Музыка XX–XXI веков', RF('francemusiquelacontemporaine'), 'MP3 • 128 kbps', G('#334155', '#020617'), rfUrls('francemusiquelacontemporaine')),
+    mkSt('cl-fm-opera', 'France Musique Opéra', 'Опера круглосуточно', RF('francemusiqueopera'), 'MP3 • 128 kbps', G('#991b1b', '#450a0a'), rfUrls('francemusiqueopera')),
     mkSt('cl-wqxr', 'WQXR 105.9', 'Нью-Йорк • общественное радио', 'https://stream.wqxr.org/wqxr', 'MP3 • 128 kbps', G('#0f172a', '#1d4ed8')),
     mkSt('cl-crb', 'CRB Classical', 'Бостон • общественное радио', 'https://wgbh-live.streamguys1.com/classical-hi', 'MP3 • HQ', G('#7c2d12', '#1c1917')),
     mkSt('cl-wfmt', 'WFMT Chicago', 'Чикаго • классика и опера', 'https://wfmt.streamguys1.com/main-source', 'MP3 • HQ', G('#3730a3', '#1e1b4b')),
@@ -2037,25 +2075,25 @@
   ];
 
   const JAZZ_STATIONS = [
-    mkSt('jz-rsj', 'Radio Swiss Jazz', 'Без рекламы • Швейцария', 'https://stream.srg-ssr.ch/m/rsj/mp3_128', 'MP3 • 128 kbps', G('#1e3a8a', '#0f172a')),
-    mkSt('jz-fmjazz', 'France Musique La Jazz', 'Джаз • Париж', RF('francemusiquelajazz'), 'MP3 • 128 kbps', G('#0c4a6e', '#082f49')),
-    mkSt('jz-fipjazz', 'FIP Jazz', 'Джаз, блюз, соул', RF('fipjazz'), 'MP3 • 128 kbps', G('#1d4ed8', '#0f172a')),
+    mkSt('jz-rsj', 'Radio Swiss Jazz', 'Без рекламы • Швейцария', 'https://stream.srg-ssr.ch/m/rsj/mp3_128', 'MP3 • 128 kbps', G('#1e3a8a', '#0f172a'), srgUrls('rsj')),
+    mkSt('jz-fmjazz', 'France Musique La Jazz', 'Джаз • Париж', RF('francemusiquelajazz'), 'MP3 • 128 kbps', G('#0c4a6e', '#082f49'), rfUrls('francemusiquelajazz')),
+    mkSt('jz-fipjazz', 'FIP Jazz', 'Джаз, блюз, соул', RF('fipjazz'), 'MP3 • 128 kbps', G('#1d4ed8', '#0f172a'), rfUrls('fipjazz')),
     mkSt('jz-wbgo', 'WBGO 88.3', 'Ньюарк • джаз и блюз', 'https://ais-sa8.cdnstream1.com/3629_128.mp3', 'MP3 • 128 kbps', G('#7c2d12', '#1c1917')),
     mkSt('jz-j24', 'Jazz24', 'Сиэтл • KNKX', 'https://knkx-live-a.edge.audiocdn.com/6285_256k', 'MP3 • 256 kbps', G('#78350f', '#292524')),
     mkSt('jz-cz', 'Concertzender Jazz', 'Некоммерческое • Нидерланды', 'https://streams.greenhost.nl:8006/jazz', 'MP3', G('#4d7c0f', '#1a2e05'))
   ];
 
   const WORLD_STATIONS = [
-    mkSt('wd-ocora', 'Ocora Monde', 'Традиционные музыки мира', RF('francemusiqueocoramonde'), 'MP3 • 128 kbps', G('#b45309', '#7f1d1d')),
-    mkSt('wd-fipworld', 'FIP World', 'Музыка мира', RF('fipworld'), 'MP3 • 128 kbps', G('#be185d', '#7c2d12')),
-    mkSt('wd-fipnew', 'FIP Nouveautés', 'Новинки по вкусу FIP', RF('fipnouveautes'), 'MP3 • 128 kbps', G('#7c3aed', '#1e1b4b')),
-    mkSt('wd-labo', 'France Musique Labo', 'Эксперимент, электроакустика', RF('francemusiquelabo'), 'MP3 • 128 kbps', G('#0f766e', '#1e293b')),
-    mkSt('wd-fculture', 'France Culture', 'Радио-слово, лекции, радиодрама', RF('franceculture'), 'MP3 • 128 kbps', G('#334155', '#0f172a'))
+    mkSt('wd-ocora', 'Ocora Monde', 'Традиционные музыки мира', RF('francemusiqueocoramonde'), 'MP3 • 128 kbps', G('#b45309', '#7f1d1d'), rfUrls('francemusiqueocoramonde')),
+    mkSt('wd-fipworld', 'FIP World', 'Музыка мира', RF('fipworld'), 'MP3 • 128 kbps', G('#be185d', '#7c2d12'), rfUrls('fipworld')),
+    mkSt('wd-fipnew', 'FIP Nouveautés', 'Новинки по вкусу FIP', RF('fipnouveautes'), 'MP3 • 128 kbps', G('#7c3aed', '#1e1b4b'), rfUrls('fipnouveautes')),
+    mkSt('wd-labo', 'France Musique Labo', 'Эксперимент, электроакустика', RF('francemusiquelabo'), 'MP3 • 128 kbps', G('#0f766e', '#1e293b'), rfUrls('francemusiquelabo')),
+    mkSt('wd-fculture', 'France Culture', 'Радио-слово, лекции, радиодрама', RF('franceculture'), 'MP3 • 128 kbps', G('#334155', '#0f172a'), rfUrls('franceculture'))
   ];
 
   const ELECTRO_CURATED_STATIONS = [
-    mkSt('el-fip', 'FIP Electro', 'Radio France • Electro / House', 'https://icecast.radiofrance.fr/fipelectro-midfi.mp3?id=radiofrance', 'MP3 • 128 kbps', G('#0ea5e9', '#4f46e5')),
-    mkSt('el-plaza', 'Nightwave Plaza', 'Vaporwave / Chillwave 24/7', 'https://radio.plaza.one/mp3', 'MP3 • 128 kbps', G('#db2777', '#312e81')),
+    mkSt('el-fip', 'FIP Electro', 'Radio France • Electro / House', 'https://icecast.radiofrance.fr/fipelectro-midfi.mp3?id=radiofrance', 'MP3 • 128 kbps', G('#0ea5e9', '#4f46e5'), rfUrls('fipelectro')),
+    mkSt('el-plaza', 'Nightwave Plaza', 'Vaporwave / Chillwave 24/7', 'https://radio.plaza.one/mp3', 'MP3 • 128 kbps', G('#db2777', '#312e81'), ['https://radio.plaza.one/mp3', 'https://radio.plaza.one/mp3_low']),
     mkSt('el-lofi', 'Lofi Girl', 'Lofi Beats / Study & Chill', 'https://stream.zeno.fm/f3wvbbqmdg8uv', 'MP3 • Stream', G('#f59e0b', '#7c2d12')),
     {
       id: 'el-nr-main',
@@ -2107,13 +2145,93 @@
       urls: ['https://stream.nightride.fm/datawave.mp3', 'https://stream.nightride.fm/datawave.m4a'],
       color: G('#0f766e', '#0f172a')
     },
-    mkSt('el-ssl-trance', 'Sunshine Live: Trance', 'Trance / Uplifting', 'https://stream.sunshine-live.de/trance/mp3-192', 'MP3 • 192 kbps', G('#2563eb', '#7c3aed')),
-    mkSt('el-ssl-techno', 'Sunshine Live: Techno', 'Techno / Club', 'https://stream.sunshine-live.de/techno/mp3-192', 'MP3 • 192 kbps', G('#334155', '#020617')),
-    mkSt('el-ssl-house', 'Sunshine Live: House', 'House / Melodic', 'https://stream.sunshine-live.de/house/mp3-192', 'MP3 • 192 kbps', G('#be185d', '#1e1b4b')),
-    mkSt('el-ssl-classics', 'Sunshine Live: Classics', '90s & 2000s Rave / Trance', 'https://stream.sunshine-live.de/classics/mp3-192', 'MP3 • 192 kbps', G('#b45309', '#1e293b')),
-    mkSt('el-ssl-lounge', 'Sunshine Live: Lounge', 'Electronic Lounge / Chill', 'https://stream.sunshine-live.de/lounge/mp3-192', 'MP3 • 192 kbps', G('#0f766e', '#1e3a8a')),
-    mkSt('el-ssl-live', 'Sunshine Live: Main', 'EDM / Electronic Radio', 'https://stream.sunshine-live.de/live/mp3-192', 'MP3 • 192 kbps', G('#dc2626', '#1e1b4b'))
+    mkSt('el-ssl-trance', 'Sunshine Live: Trance', 'Trance / Uplifting', 'https://stream.sunshine-live.de/trance/mp3-192', 'MP3 • 192 kbps', G('#2563eb', '#7c3aed'), sslUrls('trance')),
+    mkSt('el-ssl-techno', 'Sunshine Live: Techno', 'Techno / Club', 'https://stream.sunshine-live.de/techno/mp3-192', 'MP3 • 192 kbps', G('#334155', '#020617'), sslUrls('techno')),
+    mkSt('el-ssl-house', 'Sunshine Live: House', 'House / Melodic', 'https://stream.sunshine-live.de/house/mp3-192', 'MP3 • 192 kbps', G('#be185d', '#1e1b4b'), sslUrls('house')),
+    mkSt('el-ssl-classics', 'Sunshine Live: Classics', '90s & 2000s Rave / Trance', 'https://stream.sunshine-live.de/classics/mp3-192', 'MP3 • 192 kbps', G('#b45309', '#1e293b'), sslUrls('classics')),
+    mkSt('el-ssl-lounge', 'Sunshine Live: Lounge', 'Electronic Lounge / Chill', 'https://stream.sunshine-live.de/lounge/mp3-192', 'MP3 • 192 kbps', G('#0f766e', '#1e3a8a'), sslUrls('lounge')),
+    mkSt('el-ssl-live', 'Sunshine Live: Main', 'EDM / Electronic Radio', 'https://stream.sunshine-live.de/live/mp3-192', 'MP3 • 192 kbps', G('#dc2626', '#1e1b4b'), sslUrls('live'))
   ];
+
+  const byId = (arr, id) => arr.find(s => s.id === id);
+  const RB_FALLBACKS = {
+    downtempo: [
+      byId(SOMAFM_STATIONS, 'soma-groovesalad'),
+      byId(SOMAFM_STATIONS, 'soma-lush'),
+      byId(SOMAFM_STATIONS, 'soma-fluid'),
+      byId(RP_STATIONS, 'rp-mellow'),
+      byId(ELECTRO_CURATED_STATIONS, 'el-nr-chill')
+    ].filter(Boolean),
+    chillout: [
+      byId(SOMAFM_STATIONS, 'soma-groovesalad'),
+      byId(SOMAFM_STATIONS, 'soma-dronezone'),
+      byId(RP_STATIONS, 'rp-mellow'),
+      byId(ELECTRO_CURATED_STATIONS, 'el-plaza'),
+      byId(ELECTRO_CURATED_STATIONS, 'el-lofi')
+    ].filter(Boolean),
+    lounge: [
+      byId(SOMAFM_STATIONS, 'soma-secretagent'),
+      byId(VINYL_CURATED_STATIONS, 'vinyl-illstreet'),
+      byId(ELECTRO_CURATED_STATIONS, 'el-ssl-lounge'),
+      byId(FIP_STATIONS, 'fip-main')
+    ].filter(Boolean),
+    trance: [
+      byId(ELECTRO_CURATED_STATIONS, 'el-ssl-trance'),
+      byId(ELECTRO_CURATED_STATIONS, 'el-ssl-classics'),
+      byId(ELECTRO_CURATED_STATIONS, 'el-nr-space')
+    ].filter(Boolean),
+    techno: [
+      byId(ELECTRO_CURATED_STATIONS, 'el-ssl-techno'),
+      byId(SOMAFM_STATIONS, 'soma-defcon'),
+      byId(ELECTRO_CURATED_STATIONS, 'el-nr-dark')
+    ].filter(Boolean),
+    house: [
+      byId(ELECTRO_CURATED_STATIONS, 'el-ssl-house'),
+      byId(FIP_STATIONS, 'fip-electro'),
+      byId(ELECTRO_CURATED_STATIONS, 'el-ssl-live')
+    ].filter(Boolean),
+    dnb: [
+      byId(ELECTRO_CURATED_STATIONS, 'el-nr-data'),
+      byId(SOMAFM_STATIONS, 'soma-defcon')
+    ].filter(Boolean),
+    classical: [
+      byId(CLASSICAL_STATIONS, 'cl-rsc-de'),
+      byId(CLASSICAL_STATIONS, 'cl-fm'),
+      byId(CLASSICAL_STATIONS, 'cl-fm-plus')
+    ].filter(Boolean),
+    opera: [
+      byId(CLASSICAL_STATIONS, 'cl-fm-opera'),
+      byId(CLASSICAL_STATIONS, 'cl-rsc-fr')
+    ].filter(Boolean),
+    jazz: [
+      byId(JAZZ_STATIONS, 'jz-rsj'),
+      byId(FIP_STATIONS, 'fip-jazz'),
+      byId(JAZZ_STATIONS, 'jz-fmjazz')
+    ].filter(Boolean),
+    meditation: [
+      byId(SOMAFM_STATIONS, 'soma-dronezone'),
+      byId(SOMAFM_STATIONS, 'soma-groovesalad'),
+      byId(RP_STATIONS, 'rp-mellow')
+    ].filter(Boolean),
+    mantra: [
+      byId(SOMAFM_STATIONS, 'soma-goa'),
+      byId(SOMAFM_STATIONS, 'soma-dronezone')
+    ].filter(Boolean),
+    bossanova: [
+      byId(WORLD_STATIONS, 'wd-fipworld'),
+      byId(FIP_STATIONS, 'fip-main'),
+      byId(VINYL_CURATED_STATIONS, 'vinyl-illstreet')
+    ].filter(Boolean),
+    tango: [
+      byId(WORLD_STATIONS, 'wd-fipworld'),
+      byId(FIP_STATIONS, 'fip-main')
+    ].filter(Boolean),
+    vinyl: [
+      byId(SOMAFM_STATIONS, 'soma-7soul'),
+      byId(FIP_STATIONS, 'fip-groove'),
+      byId(JAZZ_STATIONS, 'jz-rsj')
+    ].filter(Boolean)
+  };
 
   let htmlAudio = new Audio();
   htmlAudio.preload = 'none';
@@ -2122,6 +2240,7 @@
   let synthTimer = null;
   let noteStep = 0;
   let streamAttempt = 0;
+  let stationFailStreak = 0;
   let streamWatchdog = null;
   let streamRetryTimer = null;
   let streamStatusNote = '';
@@ -2133,14 +2252,14 @@
 
   function getTrackUrls(tr) {
     if (!tr) return [];
-    if (Array.isArray(tr.urls) && tr.urls.length) return tr.urls;
-    return tr.url ? [tr.url] : [];
+    const list = Array.isArray(tr.urls) && tr.urls.length ? tr.urls : (tr.url ? [tr.url] : []);
+    return [...new Set(list.filter(Boolean))];
   }
 
   function getMaxStreamAttempts(tr) {
     const urls = getTrackUrls(tr);
     if (!urls.length) return 0;
-    if (tr.sourceType === 'radio') return Math.max(urls.length + 2, 4);
+    if (tr.sourceType === 'radio') return urls.length === 1 ? 2 : urls.length + 1;
     return Math.max(urls.length, 2);
   }
 
@@ -2151,17 +2270,26 @@
     if (!urls.length) return;
     const url = urls[streamAttempt % urls.length];
     const maxAttempts = getMaxStreamAttempts(tr);
-    streamStatusNote = streamAttempt > 0 ? `Попытка ${streamAttempt + 1}/${maxAttempts}...` : '';
+    streamStatusNote = streamAttempt > 0 ? `Зеркало ${streamAttempt + 1}/${maxAttempts}...` : '';
     state.buffering = tr.sourceType === 'radio';
     state.streamError = '';
     htmlAudio.volume = state.volume;
-    htmlAudio.pause();
     htmlAudio.src = url;
-    htmlAudio.load();
     armStreamWatchdog(tr);
     htmlAudio.play().catch(err => {
       if (!state.playing) return;
       if (err && err.name === 'AbortError') return;
+      if (err && err.name === 'NotAllowedError') {
+        clearStreamTimers();
+        streamStatusNote = '';
+        state.playing = false;
+        state.buffering = false;
+        state.streamError = 'Нажмите ▶ / Центр';
+        syncVinylCrackle();
+        updateStatusBar();
+        if (state.view === 'nowPlaying') render();
+        return;
+      }
       scheduleStreamRetry('Поток заблокирован или недоступен');
     });
     if (state.view === 'nowPlaying') render();
@@ -2176,13 +2304,21 @@
       streamAttempt++;
       state.buffering = true;
       state.streamError = '';
-      streamStatusNote = `Попытка ${streamAttempt + 1}/${maxAttempts}...`;
+      streamStatusNote = `Зеркало ${streamAttempt + 1}/${maxAttempts}...`;
       if (state.view === 'nowPlaying') render();
       streamRetryTimer = setTimeout(() => {
         if (state.playing && currentTrack() === tr) launchStreamAttempt(tr);
-      }, 650);
+      }, 450);
       return true;
     }
+    if (tr && tr.sourceType === 'radio' && state.queue.length > 1 && stationFailStreak + 1 < Math.min(state.queue.length, 8)) {
+      stationFailStreak++;
+      const nextIdx = (state.queueIndex + 1) % state.queue.length;
+      showToast('Поток недоступен, пробую следующую...');
+      playQueueItem(state.queue, nextIdx, false, true);
+      return true;
+    }
+    stationFailStreak = 0;
     streamStatusNote = '';
     state.playing = false;
     state.buffering = false;
@@ -2194,14 +2330,14 @@
     return false;
   }
 
-  function armStreamWatchdog(tr) {
+  function armStreamWatchdog(tr, ms = 11000) {
     clearStreamTimers();
     if (tr.sourceType === 'radio') {
       streamWatchdog = setTimeout(() => {
         if (state.playing && state.buffering && currentTrack() === tr) {
           scheduleStreamRetry('Таймаут потока');
         }
-      }, 4000);
+      }, ms);
     }
   }
 
@@ -2253,7 +2389,8 @@
     }, tr.tempo);
   }
 
-  function playQueueItem(queue, index, openScreen = true) {
+  function playQueueItem(queue, index, openScreen = true, isFailover = false) {
+    if (!isFailover) stationFailStreak = 0;
     state.queue = queue;
     state.queueIndex = Math.max(0, Math.min(queue.length - 1, index));
     const tr = currentTrack();
@@ -2293,6 +2430,7 @@
   function bindAudio(htmlAudio) {
   htmlAudio.addEventListener('playing', () => {
     clearStreamTimers();
+    stationFailStreak = 0;
     streamStatusNote = '';
     state.buffering = false;
     state.streamError = '';
@@ -2301,15 +2439,11 @@
     if (state.view === 'nowPlaying') render();
   });
   htmlAudio.addEventListener('stalled', () => {
-    if (!state.playing || !state.buffering) return;
+    if (!state.playing) return;
     const tr = currentTrack();
-    if (tr && tr.sourceType === 'radio' && !streamRetryTimer) {
-      clearStreamTimers();
-      streamWatchdog = setTimeout(() => {
-        if (state.playing && state.buffering && currentTrack() === tr) {
-          scheduleStreamRetry('Поток прервался');
-        }
-      }, 1500);
+    if (tr && tr.sourceType === 'radio' && !streamRetryTimer && htmlAudio.readyState < 3) {
+      state.buffering = true;
+      armStreamWatchdog(tr, 5500);
     }
   });
 
@@ -2483,7 +2617,10 @@
   function handleTrackEnded() {
     if (practice.bellRunning) { afterBell(); return; }
     const tr = currentTrack();
-    if (tr.sourceType === 'radio') return;
+    if (tr.sourceType === 'radio') {
+      if (state.playing) scheduleStreamRetry('Поток завершился');
+      return;
+    }
     if (state.repeat === 'one') {
       practice.count++;
       logLoop();
@@ -2811,24 +2948,29 @@
     render();
 
     const canOgg = !!(htmlAudio.canPlayType && htmlAudio.canPlayType('audio/ogg'));
+    const isDirectStream = u => typeof u === 'string' && u.startsWith('https://') && !/\.(m3u8?|pls|asx|xspf)(\?|$)/i.test(u);
     const mapStations = (data) => data
       .filter(s =>
-        s.url_resolved &&
-        s.url_resolved.startsWith('https://') &&
+        isDirectStream(s.url_resolved) &&
         s.lastcheckok === 1 &&
         (canOgg ? /^(mp3|aac|aac\+|ogg)/i : /^(mp3|aac|aac\+)/i).test((s.codec || '').trim())
       )
-      .slice(0, extra ? 20 : 12)
-      .map((s, idx) => ({
-        id: (extra ? 'rbx-' + tag + '-' : (isVinyl ? 'vrb-' : 'rb-')) + idx,
-        sourceType: 'radio',
-        title: (s.name || 'Station').trim(),
-        artist: (s.country || s.tags || (isVinyl ? 'Vinyl / Lo-Fi' : 'Radio Browser')).split(',')[0].trim(),
-        codec: (s.codec || 'STREAM').toUpperCase() + (s.bitrate ? ' • ' + s.bitrate + ' kbps' : ''),
-        url: s.url_resolved,
-        color: extra ? extra.color : (isVinyl ? 'linear-gradient(135deg, #78350f, #92400e)' : 'linear-gradient(135deg, #0369a1, #4f46e5)'),
-        fromCache: false
-      }));
+      .slice(0, extra ? 24 : 15)
+      .map((s, idx) => {
+        const urls = [s.url_resolved];
+        if (isDirectStream(s.url) && s.url !== s.url_resolved) urls.push(s.url);
+        return {
+          id: (extra ? 'rbx-' + tag + '-' : (isVinyl ? 'vrb-' : 'rb-')) + idx,
+          sourceType: 'radio',
+          title: (s.name || 'Station').trim(),
+          artist: (s.country || s.tags || (isVinyl ? 'Vinyl / Lo-Fi' : 'Radio Browser')).split(',')[0].trim(),
+          codec: (s.codec || 'STREAM').toUpperCase() + (s.bitrate ? ' • ' + s.bitrate + ' kbps' : ''),
+          url: s.url_resolved,
+          urls,
+          color: extra ? extra.color : (isVinyl ? 'linear-gradient(135deg, #78350f, #92400e)' : 'linear-gradient(135deg, #0369a1, #4f46e5)'),
+          fromCache: false
+        };
+      });
 
     let mapped = null;
     let fromCache = false;
@@ -2839,7 +2981,7 @@
           ? '/json/stations/search?tag=' + encodeURIComponent(extra.tag) + '&limit=60&order=votes&reverse=true&hidebroken=true&is_https=true'
           : isVinyl
             ? '/json/stations/search?tag=lofi&limit=60&order=votes&reverse=true&hidebroken=true&is_https=true'
-            : '/json/stations/search?limit=30&order=votes&reverse=true&hidebroken=true&is_https=true';
+            : '/json/stations/search?limit=35&order=votes&reverse=true&hidebroken=true&is_https=true';
         const res = await fetch(base + path, { signal: makeTimeoutSignal(8000) });
         if (!res.ok) continue;
         const data = await res.json();
@@ -2859,10 +3001,16 @@
       }
     }
 
-    if (mapped && mapped.length) {
-      state[listKey] = mapped;
-      state[statusKey] = fromCache ? 'cached' : 'ready';
-      if (fromCache) showToast('Станции из кэша');
+    const fallbacks = (RB_FALLBACKS[tag] || []).map((st, idx) => ({
+      ...st,
+      id: (tag || 'rb') + '-fb-' + idx + '-' + st.id
+    }));
+    const combined = [...fallbacks, ...(mapped || [])];
+
+    if (combined.length) {
+      state[listKey] = combined;
+      state[statusKey] = fromCache && !fallbacks.length ? 'cached' : 'ready';
+      if (fromCache && !fallbacks.length) showToast('Станции из кэша');
     } else {
       state[statusKey] = 'error';
     }

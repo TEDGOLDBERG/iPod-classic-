@@ -1877,7 +1877,82 @@
       codec: 'MP3 • 128 kbps',
       url: 'https://icecast.radiofrance.fr/fiprock-midfi.mp3?id=radiofrance',
       color: 'linear-gradient(135deg, #991b1b, #111827)'
+    },
+    {
+      id: 'fip-electro',
+      sourceType: 'radio',
+      title: 'Radio France: FIP Electro',
+      artist: 'Electro / House / Ambient',
+      codec: 'MP3 • 128 kbps',
+      url: 'https://icecast.radiofrance.fr/fipelectro-midfi.mp3?id=radiofrance',
+      urls: [
+        'https://icecast.radiofrance.fr/fipelectro-midfi.mp3?id=radiofrance',
+        'https://icecast.radiofrance.fr/fipelectro-hifi.aac?id=radiofrance'
+      ],
+      color: 'linear-gradient(135deg, #0ea5e9, #4f46e5)'
     }
+  ];
+
+  const ELECTRO_CURATED_STATIONS = [
+    mkSt('el-fip', 'FIP Electro', 'Radio France • Electro / House', 'https://icecast.radiofrance.fr/fipelectro-midfi.mp3?id=radiofrance', 'MP3 • 128 kbps', G('#0ea5e9', '#4f46e5')),
+    mkSt('el-plaza', 'Nightwave Plaza', 'Vaporwave / Chillwave 24/7', 'https://radio.plaza.one/mp3', 'MP3 • 128 kbps', G('#db2777', '#312e81')),
+    mkSt('el-lofi', 'Lofi Girl', 'Lofi Beats / Study & Chill', 'https://stream.zeno.fm/f3wvbbqmdg8uv', 'MP3 • Stream', G('#f59e0b', '#7c2d12')),
+    {
+      id: 'el-nr-main',
+      sourceType: 'radio',
+      title: 'Nightride FM',
+      artist: 'Synthwave / Retrowave',
+      codec: 'MP3 • 320 kbps',
+      url: 'https://stream.nightride.fm/nightride.mp3',
+      urls: ['https://stream.nightride.fm/nightride.mp3', 'https://stream.nightride.fm/nightride.m4a'],
+      color: G('#7c3aed', '#0f172a')
+    },
+    {
+      id: 'el-nr-chill',
+      sourceType: 'radio',
+      title: 'Nightride: Chillsynth',
+      artist: 'Chillsynth / Chillwave',
+      codec: 'MP3 • 320 kbps',
+      url: 'https://stream.nightride.fm/chillsynth.mp3',
+      urls: ['https://stream.nightride.fm/chillsynth.mp3', 'https://stream.nightride.fm/chillsynth.m4a'],
+      color: G('#0284c7', '#1e1b4b')
+    },
+    {
+      id: 'el-nr-space',
+      sourceType: 'radio',
+      title: 'Nightride: Spacesynth',
+      artist: 'Spacesynth / Space Disco',
+      codec: 'MP3 • 320 kbps',
+      url: 'https://stream.nightride.fm/spacesynth.mp3',
+      urls: ['https://stream.nightride.fm/spacesynth.mp3', 'https://stream.nightride.fm/spacesynth.m4a'],
+      color: G('#1d4ed8', '#090d16')
+    },
+    {
+      id: 'el-nr-dark',
+      sourceType: 'radio',
+      title: 'Nightride: Darksynth',
+      artist: 'Cyberpunk / Darksynth',
+      codec: 'MP3 • 320 kbps',
+      url: 'https://stream.nightride.fm/darksynth.mp3',
+      urls: ['https://stream.nightride.fm/darksynth.mp3', 'https://stream.nightride.fm/darksynth.m4a'],
+      color: G('#991b1b', '#090d16')
+    },
+    {
+      id: 'el-nr-data',
+      sourceType: 'radio',
+      title: 'Nightride: Datawave',
+      artist: 'IDM / Glitch / Retro',
+      codec: 'MP3 • 320 kbps',
+      url: 'https://stream.nightride.fm/datawave.mp3',
+      urls: ['https://stream.nightride.fm/datawave.mp3', 'https://stream.nightride.fm/datawave.m4a'],
+      color: G('#0f766e', '#0f172a')
+    },
+    mkSt('el-ssl-trance', 'Sunshine Live: Trance', 'Trance / Uplifting', 'https://stream.sunshine-live.de/trance/mp3-192', 'MP3 • 192 kbps', G('#2563eb', '#7c3aed')),
+    mkSt('el-ssl-techno', 'Sunshine Live: Techno', 'Techno / Club', 'https://stream.sunshine-live.de/techno/mp3-192', 'MP3 • 192 kbps', G('#334155', '#020617')),
+    mkSt('el-ssl-house', 'Sunshine Live: House', 'House / Melodic', 'https://stream.sunshine-live.de/house/mp3-192', 'MP3 • 192 kbps', G('#be185d', '#1e1b4b')),
+    mkSt('el-ssl-classics', 'Sunshine Live: Classics', '90s & 2000s Rave / Trance', 'https://stream.sunshine-live.de/classics/mp3-192', 'MP3 • 192 kbps', G('#b45309', '#1e293b')),
+    mkSt('el-ssl-lounge', 'Sunshine Live: Lounge', 'Electronic Lounge / Chill', 'https://stream.sunshine-live.de/lounge/mp3-192', 'MP3 • 192 kbps', G('#0f766e', '#1e3a8a')),
+    mkSt('el-ssl-live', 'Sunshine Live: Main', 'EDM / Electronic Radio', 'https://stream.sunshine-live.de/live/mp3-192', 'MP3 • 192 kbps', G('#dc2626', '#1e1b4b'))
   ];
 
   const RP_STATIONS = [
@@ -3155,7 +3230,11 @@
     }
 
     if (menuId === 'electronic') {
-      return [iaItem('netlabel'), ...['trance', 'techno', 'house', 'chillout', 'dnb', 'downtempo'].map(rbItem)];
+      return [
+        { label: 'Кураторская электроника', icon: ICONS.radio, arrow: true, action: () => openMenu('electro_curated') },
+        iaItem('netlabel'),
+        ...['trance', 'techno', 'house', 'chillout', 'dnb', 'downtempo'].map(rbItem)
+      ];
     }
     if (menuId === 'evening') {
       return [iaItem('bossa'), iaItem('cabaret78'), vItem('cabaret'), ...['lounge', 'bossanova', 'tango'].map(rbItem)];
@@ -3491,6 +3570,7 @@
             if (state.rbx_operaStatus === 'idle') loadRadioBrowserStations('opera');
           }
         },
+        { label: 'Электроника (Nightride / Sunshine)', icon: ICONS.radio, arrow: true, action: () => openMenu('electro_curated') },
         { label: 'Radio France FIP', icon: ICONS.radio, arrow: true, action: () => openMenu('fip') },
         { label: 'Radio Paradise (Hi-Fi)', icon: ICONS.radio, arrow: true, action: () => openMenu('radioparadise') },
         { label: 'SomaFM (Кураторское)', icon: ICONS.radio, arrow: true, action: () => openMenu('somafm') },
@@ -3537,6 +3617,15 @@
         icon: ICONS.radio,
         meta: st.codec.split('•')[0].trim(),
         action: () => playQueueItem(lst, idx, true)
+      }));
+    }
+
+    if (menuId === 'electro_curated') {
+      return ELECTRO_CURATED_STATIONS.map((st, idx) => ({
+        label: st.title,
+        icon: ICONS.radio,
+        meta: st.codec.split('•')[0].trim(),
+        action: () => playQueueItem(ELECTRO_CURATED_STATIONS, idx, true)
       }));
     }
 
@@ -3818,6 +3907,7 @@
       photo_arch: 'Архитектура и дизайн',
       photo_art: 'Живопись и скульптура',
       electronic: 'Электронная музыка',
+      electro_curated: 'Кураторская электроника',
       my: 'Мои записи',
       my_del: 'Удалить запись',
       meditation: 'Медитация',
@@ -4279,7 +4369,9 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
 Нажмите ещё раз для удаления|Press again to delete|Zum Löschen erneut drücken
 Запись удалена|Recording deleted|Aufnahme gelöscht
 Добавлено: |Added: |Hinzugefügt: 
-Не удалось сохранить|Could not save|Speichern fehlgeschlagen`;
+Не удалось сохранить|Could not save|Speichern fehlgeschlagen
+Кураторская электроника|Curated electronic|Kuratierte Elektronik|Electrónica seleccionada
+Электроника (Nightride / Sunshine)|Electronic (Nightride / Sunshine)|Elektronik (Nightride / Sunshine)|Electrónica (Nightride / Sunshine)`;
   const DICT = { es: ES, en: {}, de: {} };
   TRI.split('\n').forEach(line => {
     const p = line.split('|');
@@ -7874,7 +7966,7 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
   try {
     const last = JSON.parse(localStorage.getItem('ipod_last_v1') || 'null');
     if (last && last.id && last.title) {
-      const pools = [SYNTH_TRACKS, KIDS_SYNTH_TRACKS, VINYL_CURATED_STATIONS, FIP_STATIONS, RP_STATIONS, SOMAFM_STATIONS, state.customStations];
+      const pools = [SYNTH_TRACKS, KIDS_SYNTH_TRACKS, VINYL_CURATED_STATIONS, ELECTRO_CURATED_STATIONS, FIP_STATIONS, RP_STATIONS, SOMAFM_STATIONS, state.customStations];
       let done = false;
       for (const pool of pools) {
         const idx = pool.findIndex(t => t.id === last.id);

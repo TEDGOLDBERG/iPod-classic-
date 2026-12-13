@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="iPod">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0d12">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAFTklEQVR42u3d3WocZRjA8dklV+CRikraxiQQoRZTpHjghdiKHvqB3kJvQfHjUNF6IR6UUCK0ORBqaNNcgbcQTzplEnc3s5uZ2Xmf5/cHodBk7cz8+vSdfXc3k9ff2jqrpCBNnQIBLQEtAS0BLaAloCWgJaCldm1MJhNnQSa0BLQEtAS0gJbKbyPTwf76+x9pL/Rn9z5JcZyTN95+9wxiuIEuEPKd2zfTIj44PEoBOyToJubMiNvgjoZ68uY722FA//LbA5BXhP35p3dDHNMU5rw1z1Pz/AE90oukfOcrBOh6usB8NdQRpvQUZkVCbadQoSr6WY6203nz2g1X+mWnL54v/P36mY9Sn/UIP6FhznU+pi4e1JYcBSw3Zl20f56dpEW8s3W99fKj5GVHmvcUZsZcH/8s1AunXYE2pjDnQh09T9sJaAloCWgJaAEtxSjFu74/vv+vK21CSwVOaJ8+qnnZKZSAloCWgBbQEtAS0FIHpdgp/PP+a670y3YexD4+E1qxJrSdQs3LTqEEtAS0BLSAloCWgJaAloBW4OwUam52CiWgJaAloAW0BLQEtAS0BLQCZ6dQc7NTKAEtAS3lBb3sz7h2HoB2MR3/KAr72XanL55Xm9duQL3g/JjQLprzArSL53xYcriIWg20nULNy06hBLQEtAS0gJaAloCWgJaAVuDsFPbQX4//bv21+7f2RnscJdrYwG84vG2/f8zIgU6IeHtrs/VjHT87Xfj4cAM9KORl8LbF30Re/z/BBnrUkNsgBxvoXiH3ifiy6V3jBntxnrZrgXl7a3NwzLNwN/8MV70ZBTox5jEFtSVHCMjz1tiWICZ00ZhN60smtJ3CMjE3/7zNG8YuJ7X3FMJsUgMNM9RAwww10JchcDxAFz2do178+rgyTukpzBXUQJe/bnbcQFtnOk6gLTUsPYbMTqHmZqfQdDal1z2hzaH+enp8Mvf3drf9vBegC7jDX4R43tcNibvrFzABHfiO/yLmjz58f+7XPnz05Nz39Y26+ao8E1qtIS9CPA/7w0dPXj2GpYibwrXeDK6CeRHutksWN4cJQY9xMq8btQmtpTCO4XGA1srTuWuE9eOZ0iuCnkwmVYn/RcQ8NtQlugg7obPvDma9MbTkENDWzv3fwFlLAy0BLaAloCWgJaCVGrSdwuWqX97ZfD1zH9WPv86Xk9oplCw5+ql+m1GGd2ksU30+or4Ny4Qe4bJjDMsNoKGGGegYdYW67xtNoNVqSneBsfn9pjPQa7sx7AL1UJij3xBWlY8x6BT10+OTczjbfi6HqQz0StOp73ev7G5fP/f65bYTewjMWZ6+DP/po/u39gZ9u1ET5xg/226Z5UaJNiw5BsItN4VF3RyOfbkV/WYwFWiZ0Ka06Qx0aRfZcQIdYkpnK9NxT7Ne3OjTK9tSI/WSIzrqrJjTgo68zsz+hoa0P6ewuYM4xLb40Ji7mM5+TmHBN0ulT7auMVtyDNw3X31RVVVVHRwepUfdJeb6fNbnF2iT2mQGGmqYu2mys/fBWckH8P2PP1dVVVV3bt/s7DGbLzcd481iX5BLX26Y0AVOa1M5+ITua0pfnNTrntYX/2J1jTnCdA4Duk/Us2APhXvWvw59TOUomKsq4DtWDg6POkddI2rCrrH1AXsoyE3MYZYcu+/tn0U5mO9++OnVr/uY1Ism9qrT+7I1ep/r5Cbmb7/+EujssNvgvupNKchA/w/1ULhXQT7UMxWzlhbRMIcGvQh29iJCTgMa7viI04JW/OwUCmgJaAloabnSvqdQJrQEtAS0BLQEtICWgJaAloBW6v4DLO4+52eoSSEAAAAASUVORK5CYII=">
 <title>iPod Click Wheel</title>
 <style>
@@ -65,13 +66,26 @@
     -webkit-user-select: none;
   }
 
-  html, body {
+  html {
     width: 100%;
     height: 100%;
+    background-color: #0b0d12;
     overflow: hidden;
+  }
+
+  html, body {
     overscroll-behavior: none;
     touch-action: manipulation;
     -webkit-touch-callout: none;
+  }
+
+  body {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
     background: radial-gradient(circle at 50% 24%, #1e232d 0%, #0b0d12 100%);
     display: flex;
@@ -790,7 +804,7 @@
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.1), 0 -1px 0 rgba(0, 0, 0, 0.6);
   }
   .photo-wrap { position: relative; height: 100%; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  .photo-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .photo-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
   .photo-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 5px; color: #fff; text-align: center; font-size: 9px; line-height: 1.3; background: linear-gradient(transparent, rgba(0, 0, 0, 0.78)); transition: opacity 0.2s; }
   .photo-cap.off { opacity: 0; }
   .photo-cap b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 10px; }
@@ -991,6 +1005,36 @@
     white-space: nowrap;
     pointer-events: none;
   }
+  @media (max-width: 520px) {
+    html { background: var(--body-bg); }
+    body {
+      padding: 0;
+      background: var(--body-bg);
+    }
+    .ipod {
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      aspect-ratio: auto;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+      padding: calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
+    }
+    .screen-bezel {
+      height: 43%;
+    }
+    .wheel-zone {
+      height: 54%;
+    }
+    .wheel-wrap {
+      width: min(78vw, 316px);
+    }
+    .hint {
+      display: none;
+    }
+  }
+
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1.6s; }
 </style>
 </head>
@@ -1178,7 +1222,7 @@
     adultPin: '0000',
     adultUnlocked: false,
     lockOn: true,
-    locks: { evening: true, photo_nude: true, fashion: true },
+    locks: { photo_nude: true, fashion: true },
     photoList: [],
     photoIdx: 0,
     photoCap: true,
@@ -1383,6 +1427,54 @@
     try {
       localStorage.setItem('ipod_last_v1', JSON.stringify(tr));
     } catch (e) {}
+  }
+
+  const FAV_KEY = 'ipod_fav_v1';
+  state.favs = { tracks: [], photos: [] };
+  try {
+    const sf = JSON.parse(localStorage.getItem(FAV_KEY) || 'null');
+    if (sf && Array.isArray(sf.tracks) && Array.isArray(sf.photos)) state.favs = sf;
+  } catch (e) {}
+  function saveFavs() {
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(state.favs)); } catch (e) {}
+  }
+  function isFavTrack(tr) {
+    return !!(tr && tr.id && state.favs.tracks.some(x => x.id === tr.id));
+  }
+  function toggleFavTrack(tr) {
+    if (!tr || !tr.id) return;
+    if (tr.sourceType === 'local') { showToast('Локальные файлы не сохраняются в ★'); return; }
+    const idx = state.favs.tracks.findIndex(x => x.id === tr.id);
+    if (idx >= 0) {
+      state.favs.tracks.splice(idx, 1);
+      showToast('Удалено из Избранного');
+    } else {
+      const copy = {
+        id: tr.id, sourceType: tr.sourceType, title: tr.title, artist: tr.artist,
+        codec: tr.codec, duration: tr.duration || 0, url: tr.url, urls: tr.urls,
+        coverUrl: tr.coverUrl, color: tr.color, notes: tr.notes, tempo: tr.tempo
+      };
+      state.favs.tracks.unshift(copy);
+      showToast('★ Добавлено в Избранное');
+    }
+    saveFavs();
+    if (state.view === 'nowPlaying' || state.currentMenu === 'fav_tracks') render();
+  }
+  function isFavPhoto(p) {
+    return !!(p && p.u && state.favs.photos.some(x => x.u === p.u));
+  }
+  function toggleFavPhoto(p) {
+    if (!p || !p.u) return;
+    const idx = state.favs.photos.findIndex(x => x.u === p.u);
+    if (idx >= 0) {
+      state.favs.photos.splice(idx, 1);
+      showToast('Удалено из Избранного');
+    } else {
+      state.favs.photos.unshift({ t: p.t || '', a: p.a || '', u: p.u });
+      showToast('★ Фото в Избранном');
+    }
+    saveFavs();
+    if (state.view === 'photo' || state.currentMenu === 'fav_photos') render();
   }
 
   function saveState() {
@@ -3391,20 +3483,20 @@
       const r = await (await phFetch('https://api.artic.edu/api/v1/artworks/search?q=' + enc + '&query%5Bterm%5D%5Bis_public_domain%5D=true&limit=30&fields=id,title,artist_display,image_id,date_display')).json();
       return (r.data || []).filter(x => x.image_id).map(x => ({
         t: x.title, a: [x.artist_display && x.artist_display.split('\n')[0], x.date_display].filter(Boolean).join(', '),
-        u: 'https://www.artic.edu/iiif/2/' + x.image_id + '/full/600,/0/default.jpg'
+        u: 'https://www.artic.edu/iiif/2/' + x.image_id + '/full/1200,/0/default.jpg'
       }));
     }
     if (s.src === 'nasa') {
       const r = await (await phFetch('https://images-api.nasa.gov/search?q=' + enc + '&media_type=image&page_size=30')).json();
       return (((r.collection || {}).items) || []).filter(x => x.links && x.links[0] && x.data && x.data[0]).map(x => ({
         t: x.data[0].title, a: 'NASA' + (x.data[0].date_created ? ', ' + x.data[0].date_created.slice(0, 4) : ''),
-        u: x.links[0].href.replace(/^http:/, 'https:')
+        u: x.links[0].href.replace(/^http:/, 'https:').replace(/~thumb(\.\w+)$/i, '~medium$1')
       }));
     }
     if (s.src === 'cle') {
       const r = await (await phFetch('https://openaccess-api.clevelandart.org/api/artworks/?q=' + enc + (s.type ? '&type=' + encodeURIComponent(s.type) : '') + '&has_image=1&limit=30')).json();
-      return (r.data || []).filter(x => x.images && x.images.web).map(x => ({
-        t: x.title, a: ((x.creators && x.creators[0] && x.creators[0].description) || 'Cleveland Museum of Art').split('(')[0].trim(), u: x.images.web.url
+      return (r.data || []).filter(x => x.images && (x.images.print || x.images.web)).map(x => ({
+        t: x.title, a: ((x.creators && x.creators[0] && x.creators[0].description) || 'Cleveland Museum of Art').split('(')[0].trim(), u: (x.images.print && x.images.print.url) || x.images.web.url
       }));
     }
     if (s.src === 'met') {
@@ -3412,13 +3504,13 @@
       const sr = await (await phFetch(url)).json();
       const ids = (sr.objectIDs || []).slice(0, 18);
       const objs = await Promise.all(ids.map(oid => phFetch('https://collectionapi.metmuseum.org/public/collection/v1/objects/' + oid).then(res => res.ok ? res.json() : null).catch(() => null)));
-      return objs.filter(o => o && (o.primaryImageSmall || o.primaryImage)).map(o => ({
+      return objs.filter(o => o && (o.primaryImage || o.primaryImageSmall)).map(o => ({
         t: o.title || 'The Met', a: [o.artistDisplayName || 'The Met Museum', o.objectDate].filter(Boolean).join(', '),
-        u: o.primaryImageSmall || o.primaryImage
+        u: o.primaryImage || o.primaryImageSmall
       }));
     }
     if (s.src === 'wiki') {
-      const url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=' + enc + '+filetype:bitmap&gsrlimit=28&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=800&format=json&origin=*';
+      const url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=' + enc + '+filetype:bitmap&gsrlimit=28&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1920&format=json&origin=*';
       const r = await (await phFetch(url)).json();
       const pages = Object.values((r.query && r.query.pages) || {});
       return pages.filter(p => p.imageinfo && p.imageinfo[0] && (p.imageinfo[0].thumburl || p.imageinfo[0].url)).map(p => {
@@ -3494,8 +3586,9 @@
   }
   function renderPhoto() {
     const n = state.photoList.length, p = state.photoList[state.photoIdx];
-    screenBody.innerHTML = `<div class="photo-wrap"><img src="${escapeHtml(p.u)}" alt=""><div class="photo-cap ${state.photoCap ? '' : 'off'}"><b>${escapeHtml(p.t || '')}</b><span>${escapeHtml(p.a || '')}</span><i>${state.photoIdx + 1} / ${n}</i></div></div>`;
-    [1, -1].forEach(d => { const q = state.photoList[state.photoIdx + d]; if (q) new Image().src = q.u; });
+    const star = isFavPhoto(p) ? '★ ' : '';
+    screenBody.innerHTML = `<div class="photo-wrap"><img src="${escapeHtml(p.u)}" alt="" onerror="if(this.src.includes('~medium.'))this.src=this.src.replace('~medium.','~thumb.');"><div class="photo-cap ${state.photoCap ? '' : 'off'}"><b>${star}${escapeHtml(p.t || '')}</b><span>${escapeHtml(p.a || '')}</span><i>${state.photoIdx + 1} / ${n}</i></div></div>`;
+    [1, 2, -1].forEach(d => { const q = state.photoList[state.photoIdx + d]; if (q) new Image().src = q.u; });
   }
   // ===== Код доступа: замок на выбранные разделы =====
   const LOCKABLE = [['video', 'Видео'], ['comics', 'Комиксы'], ['photo', 'Фото'], ['photo_nude', 'Ню в искусстве'], ['fashion', 'Мода и Victoria’s Secret'], ['evening', 'Вечер']];
@@ -3544,6 +3637,7 @@
     }
     if (menuId === 'photo') {
       return [
+        { label: 'Избранное ★', icon: ICONS.kids, arrow: true, meta: state.favs.photos.length ? String(state.favs.photos.length) : '', action: () => openMenu('fav_photos') },
         { label: 'Котики', icon: ICONS.kids, arrow: true, action: () => openMenu('photo_cats') },
         { label: 'Мемы', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_memes') },
         { label: 'Мотивация', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_mot') },
@@ -3552,6 +3646,27 @@
         { label: 'Архитектура и дизайн', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_arch') },
         { label: 'Живопись и скульптура', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_art') }
       ];
+    }
+    if (menuId === 'fav_tracks') {
+      if (!state.favs.tracks.length) return [{ label: 'Пока пусто' }, { label: 'Удерживайте Центр на треке' }];
+      const items = state.favs.tracks.map((tr, idx) => ({
+        label: tr.title,
+        icon: tr.sourceType === 'radio' ? ICONS.radio : ICONS.track,
+        meta: tr.sourceType === 'radio' ? 'LIVE' : '',
+        action: () => playQueueItem(state.favs.tracks, idx, true)
+      }));
+      items.push({ label: 'Очистить избранное', icon: ICONS.settings, action: () => { state.favs.tracks = []; saveFavs(); showToast('Избранное очищено'); render(); } });
+      return items;
+    }
+    if (menuId === 'fav_photos') {
+      if (!state.favs.photos.length) return [{ label: 'Пока пусто' }, { label: 'Удерживайте Центр на фото' }];
+      const items = state.favs.photos.map((p, idx) => ({
+        label: p.t || ('Фото #' + (idx + 1)),
+        icon: ICONS.photo,
+        action: () => { state.photoList = state.favs.photos; state.photoIdx = idx; state.photoCap = true; openView('photo'); }
+      }));
+      items.push({ label: 'Очистить избранное', icon: ICONS.settings, action: () => { state.favs.photos = []; saveFavs(); showToast('Избранное очищено'); render(); } });
+      return items;
     }
     if (menuId === 'photo_cats') return phItems(['cats_live', 'cats_breeds', 'cats_art', 'cats_ukiyo']);
     if (menuId === 'photo_memes') return phItems(['memes_fresh', 'memes_classic']);
@@ -3820,6 +3935,7 @@
 
     if (menuId === 'music') {
       return [
+        { label: 'Избранное ★', icon: ICONS.kids, arrow: true, meta: state.favs.tracks.length ? String(state.favs.tracks.length) : '', action: () => openMenu('fav_tracks') },
         { label: 'Cover Flow', icon: ICONS.coverflow, arrow: true, action: () => openCoverFlow('music') },
         { label: 'Классика', icon: ICONS.music, arrow: true, action: () => openMenu('classical') },
         { label: 'Электронная музыка', icon: ICONS.music, arrow: true, action: () => openMenu('electronic') },
@@ -4283,6 +4399,8 @@
       lock_sections: 'Закрытые разделы',
       evening: 'Вечер',
       photo: 'Фото',
+      fav_tracks: 'Избранное ★',
+      fav_photos: 'Избранное ★',
       photo_cats: 'Котики',
       photo_memes: 'Мемы',
       photo_mot: 'Мотивация',
@@ -4794,7 +4912,16 @@ Victoria's Secret: показы|Victoria's Secret: shows|Victoria's Secret: Show
 Ищу вдохновляющие речи...|Searching inspiring speeches...|Suche inspirierende Reden...|Buscando discursos inspiradores...
 Ищу героическую классику...|Searching heroic classical...|Suche heroische Klassik...|Buscando clásica heroica...
 Ищу энергичные станции...|Searching workout stations...|Suche Energiesender...|Buscando emisoras de energía...
-Ищу станции для фокуса...|Searching focus stations...|Suche Fokussender...|Buscando emisoras de enfoque...`;
+Ищу станции для фокуса...|Searching focus stations...|Suche Fokussender...|Buscando emisoras de enfoque...
+Избранное ★|Favorites ★|Favoriten ★|Favoritos ★
+Очистить избранное|Clear favorites|Favoriten leeren|Borrar favoritos
+Удерживайте Центр на треке|Hold Center on a track|Mitte bei Titel halten|Mantén Centro en una pista
+Удерживайте Центр на фото|Hold Center on a photo|Mitte bei Foto halten|Mantén Centro en una foto
+★ Добавлено в Избранное|★ Added to Favorites|★ Zu Favoriten hinzugefügt|★ Añadido a Favoritos
+★ Фото в Избранном|★ Photo in Favorites|★ Foto in Favoriten|★ Foto en Favoritos
+Удалено из Избранного|Removed from Favorites|Aus Favoriten entfernt|Eliminado de Favoritos
+Избранное очищено|Favorites cleared|Favoriten geleert|Favoritos borrados
+Локальные файлы не сохраняются в ★|Local files are not saved to ★|Lokale Dateien werden nicht in ★ gespeichert|Los archivos locales no se guardan en ★`;
   const DICT = { es: ES, en: {}, de: {} };
   TRI.split('\n').forEach(line => {
     const p = line.split('|');
@@ -5161,8 +5288,9 @@ Victoria's Secret: показы|Victoria's Secret: shows|Victoria's Secret: Show
         ? state.streamError
         : (state.buffering ? (streamStatusNote || 'Буферизация...') : (state.playing ? (isRadio ? 'В эфире' : 'Играет') : 'Пауза'));
 
-      const artInner = tr.coverUrl
-        ? `<img src="${escapeHtml(tr.coverUrl)}" alt="">`
+      const artUrl = tr.coverUrl || archiveThumbUrl(tr);
+      const artInner = artUrl
+        ? `<div class="np-eq" id="npEq"><span></span><span></span><span></span><span></span><span></span></div><img src="${escapeHtml(artUrl)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.remove()">`
         : `<div class="np-eq" id="npEq"><span></span><span></span><span></span><span></span><span></span></div>`;
 
       screenBody.innerHTML = `
@@ -5175,7 +5303,7 @@ Victoria's Secret: показы|Victoria's Secret: shows|Victoria's Secret: Show
               <div class="np-track">${escapeHtml(tr.title)}</div>
               <div class="np-artist">${escapeHtml(tr.artist)}</div>
               <div class="np-codec">${escapeHtml(tr.codec || 'Audio')}</div>
-              <div class="np-index">${state.queueIndex + 1} из ${Math.max(1, state.queue.length)} • ${escapeHtml(statusLine)}</div>
+              <div class="np-index">${isFavTrack(tr) ? '★ ' : ''}${state.queueIndex + 1} из ${Math.max(1, state.queue.length)} • ${escapeHtml(statusLine)}</div>
               <div class="np-index" id="npPractice">${practiceLine()}</div>
             </div>
           </div>
@@ -8424,20 +8552,44 @@ Victoria's Secret: показы|Victoria's Secret: shows|Victoria's Secret: Show
   wheelEl.addEventListener('pointerup', endPointer(false));
   wheelEl.addEventListener('pointercancel', endPointer(true));
 
+  let centerHoldTimer = null;
+  let centerHoldFired = false;
+  function clearCenterHold() {
+    if (centerHoldTimer) { clearTimeout(centerHoldTimer); centerHoldTimer = null; }
+  }
   centerBtn.addEventListener('pointerdown', e => {
     e.preventDefault();
     e.stopPropagation();
     getAudioCtx();
     centerBtn.classList.add('pressed');
+    centerHoldFired = false;
+    clearCenterHold();
+    centerHoldTimer = setTimeout(() => {
+      centerHoldTimer = null;
+      if (checkHoldGuard()) return;
+      if (state.view === 'nowPlaying') {
+        centerHoldFired = true;
+        haptic([12, 20, 12]);
+        uiSound('select');
+        toggleFavTrack(currentTrack());
+      } else if (state.view === 'photo' && state.photoList[state.photoIdx]) {
+        centerHoldFired = true;
+        haptic([12, 20, 12]);
+        uiSound('select');
+        toggleFavPhoto(state.photoList[state.photoIdx]);
+      }
+    }, 520);
   });
   centerBtn.addEventListener('pointerup', e => {
     e.stopPropagation();
+    clearCenterHold();
     if (!centerBtn.classList.contains('pressed')) return;
     centerBtn.classList.remove('pressed');
+    if (centerHoldFired) { centerHoldFired = false; return; }
     onSelectCenter();
   });
-  centerBtn.addEventListener('pointerleave', () => centerBtn.classList.remove('pressed'));
-  centerBtn.addEventListener('pointercancel', () => centerBtn.classList.remove('pressed'));
+  centerBtn.addEventListener('pointerleave', () => { clearCenterHold(); centerBtn.classList.remove('pressed'); });
+  centerBtn.addEventListener('pointercancel', () => { clearCenterHold(); centerBtn.classList.remove('pressed'); });
 
   wheelEl.addEventListener('wheel', e => {
     e.preventDefault();

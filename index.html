@@ -1007,8 +1007,18 @@
     pointer-events: none;
   }
   @media (max-width: 520px) {
-    html { background: var(--body-bg); }
+    html {
+      height: 100%;
+      background: #cfd4dc;
+    }
+    html:has(body.theme-graphite) { background: #15171b; }
+    html:has(body.theme-u2) { background: #0c0d0f; }
     body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: auto;
+      min-height: 100%;
       padding: 0;
       background: var(--body-bg);
     }
@@ -2060,6 +2070,22 @@
       { id: 'l8vt-YVaPnI', title: 'Mellow Autumn Jazz Vinyl Set (4K)', meta: '4K • 51 мин' },
       { id: 'E-xXoif7dwo', title: 'Coffee Break Jazz Vinyl Set (4K)', meta: '4K • 48 мин' },
       { id: 'j0bUsz0FY-A', title: 'Classic Jazz Duet Session (Audiophile)', meta: 'Live • 72 мин' }
+    ],
+    masterpieces: [
+      { id: 'Z8ZhQPaw4rE', title: 'Солярис — А. Тарковский (1972, Мосфильм)', meta: '2ч 47м' },
+      { id: 'XmscbGV-dEY', title: 'Метрополис — Фриц Ланг (1927, 4K)', meta: '3ч 01м' },
+      { id: 'BdpgR-xrRxQ', title: 'Огни большого города — Ч. Чаплин (1931)', meta: '1ч 27м' },
+      { id: 'E0OGfFqZUMo', title: 'Шерлок-младший — Б. Китон (1924, HD)', meta: '44 мин' },
+      { id: 'tXNTVJ_YZn0', title: 'Тихая улица — Ч. Чаплин (1917, HD)', meta: '26 мин' }
+    ],
+    couture: [
+      { id: '4HiorLI4dQw', title: 'CHANEL Haute Couture Show (SS25)', meta: 'CHANEL • 15 мин' },
+      { id: 'JmvS9tj1lBM', title: 'Christian Dior Haute Couture Show', meta: 'Dior • 12 мин' },
+      { id: 'VFPVn66GB0U', title: 'Zuhair Murad Couture (Chiaroscuro)', meta: 'Couture • 14 мин' },
+      { id: 'weNFjc2l1Hw', title: 'CHANEL Runway Show (SS27)', meta: 'CHANEL • 18 мин' },
+      { id: '6TsElhgMeXE', title: 'Федерико Феллини — 8½ (Criterion 4K)', meta: 'Артхаус • 3 мин' },
+      { id: 'oYbcSh18aMI', title: 'Эстетика Федерико Феллини (La Dolce Vita)', meta: 'Артхаус • 5 мин' },
+      { id: '1BeWEPXWDX4', title: 'La Dolce Vita — BFI Restoration', meta: 'BFI • 2 мин' }
     ]
   };
 
@@ -3963,7 +3989,11 @@
           if (state.v_fashionStatus === 'idle') loadArchiveVideo('fashion');
         })
       });
-      items.unshift({ label: 'YouTube (4K / Шоу)', icon: ICONS.video, arrow: true, action: () => openMenu('yt_root') });
+      items.unshift(
+        { label: 'YouTube (4K / Шоу)', icon: ICONS.video, arrow: true, action: () => openMenu('yt_root') },
+        { label: 'Шедевры мирового кино', icon: ICONS.video, arrow: true, action: () => openMenu('yt_masterpieces') },
+        { label: 'Высокая мода и артхаус', icon: ICONS.lock, arrow: true, action: gated('fashion', () => openMenu('yt_couture')) }
+      );
       items.push({ label: 'Визуализаторы', icon: ICONS.viz, arrow: true, action: () => openMenu('visualizers') });
       return items;
     }
@@ -3997,7 +4027,9 @@
 
     if (menuId === 'yt_root') {
       return [
+        { label: 'Шедевры мирового кино', icon: ICONS.video, arrow: true, action: () => openMenu('yt_masterpieces') },
         { label: "Victoria's Secret", icon: ICONS.lock, arrow: true, action: gated('fashion', () => openMenu('yt_fashion')) },
+        { label: 'Высокая мода и артхаус', icon: ICONS.lock, arrow: true, action: gated('fashion', () => openMenu('yt_couture')) },
         { label: 'Котики 4K', icon: ICONS.video, arrow: true, action: () => openMenu('yt_cats') },
         { label: 'Мотивация (Steve Jobs)', icon: ICONS.video, arrow: true, action: () => openMenu('yt_motivation') },
         { label: 'Джаз и винил (4K)', icon: ICONS.video, arrow: true, action: () => openMenu('yt_jazz') },
@@ -4766,6 +4798,9 @@
       art_rhcp: 'Red Hot Chili Peppers',
       art_mtv2000s: 'Звёзды MTV 2000-х',
       yt_root: 'YouTube',
+      yt_masterpieces: 'Шедевры мирового кино',
+      yt_couture: 'Высокая мода и артхаус',
+      v_fashion: "Мода и Victoria's Secret",
       yt_fashion: "Victoria's Secret",
       yt_cats: 'Котики 4K',
       yt_motivation: 'Мотивация',
@@ -4929,6 +4964,10 @@
     const apply = () => {
       document.body.classList.remove('theme-classic', 'theme-graphite', 'theme-u2');
       document.body.classList.add('theme-' + name);
+      const tc = name === 'u2' ? '#0c0d0f' : name === 'graphite' ? '#15171b' : '#e4e7ec';
+      document.documentElement.style.background = tc;
+      const metaTc = document.querySelector('meta[name="theme-color"]');
+      if (metaTc) metaTc.setAttribute('content', tc);
     };
     if (animate && document.startViewTransition) document.startViewTransition(apply); else apply();
   }
@@ -4956,7 +4995,9 @@
 'Нет трека':'Sin pista','Пауза':'Pausa','Играет':'Reproduciendo','В эфире':'En directo','Буфер...':'Búfer...','Буферизация...':'Almacenando en búfer...','Из кэша':'Desde la caché','Станции из кэша':'Emisoras de la caché','Не нашлось. Повторить':'No se encontró. Reintentar','Повторить загрузку':'Reintentar carga','Повторить запрос':'Reintentar solicitud','Повторить поиск':'Repetir búsqueda','Ошибка кодека или сети':'Error de códec o de red','Поток заблокирован или недоступен':'Emisora bloqueada o no disponible','Страница недоступна':'Página no disponible','Не удалось возобновить поток':'No se pudo reanudar la emisora','Аудиофайлы не найдены':'No se encontraron archivos de audio','Чтение тегов...':'Leyendo etiquetas...','Нажмите ▶ / Центр':'Pulsa ▶ / Centro','Центр — выбрать':'Centro: elegir','Продолжить':'Continuar','Куда?':'¿Adónde?','ДАЛЕЕ':'SIGUIENTE','Код доступа':'Código de acceso','Введите код':'Introduce el código','Неверный код':'Código incorrecto','Новый код':'Nuevo código','Код сохранён':'Código guardado','Сменить код':'Cambiar código','Заблокировать':'Bloquear','HOLD: заблокировано':'HOLD: bloqueado','HOLD: разблокировано':'HOLD: desbloqueado','Включена блокировка HOLD (H)':'Bloqueo HOLD activado (H)','Гироскоп включён':'Giroscopio activado','Гироскоп выключен':'Giroscopio desactivado','Гироскоп недоступен':'Giroscopio no disponible','Нет доступа к гироскопу':'Sin acceso al giroscopio','Гироскоп: коснитесь колеса':'Giroscopio: toca la rueda',
 'Змейка':'Serpiente','Тетрис':'Tetris','Сапёр':'Buscaminas','Шахматы':'Ajedrez','Косынка':'Solitario','Мемори':'Memoria','Мемори (кошки)':'Memoria (gatos)','Захватчики':'Invasores','Пары':'Parejas','Кирпичики':'Ladrillos','Мины':'Minas','Мины: ':'Minas: ','Очки: ':'Puntos: ','Очки ':'Puntos ','ОЧКИ':'PUNTOS','Жизни: ':'Vidas: ','ИГРА ОКОНЧЕНА':'FIN DEL JUEGO','ЗМЕЙКА ВРЕЗАЛАСЬ':'LA SERPIENTE CHOCÓ','РЕКОРД':'RÉCORD','Новый рекорд: ':'Nuevo récord: ','ПОБЕДА':'VICTORIA','ПОБЕДА! ':'¡VICTORIA! ','ТЫ ПОБЕДИЛ!':'¡HAS GANADO!','ПОБЕДИЛ КОМПЬЮТЕР':'GANÓ EL ORDENADOR','Ваш ход':'Tu turno','Ход белых':'Mueven blancas','Ход чёрных':'Mueven negras','Шах! ':'¡Jaque! ','Мат. Белые победили':'Jaque mate. Ganan las blancas','Мат. Чёрные победили':'Jaque mate. Ganan las negras','Мат. Вы победили':'Jaque mate. Has ganado','Мат. Вы проиграли':'Jaque mate. Has perdido','Пат. Ничья':'Tablas por ahogado','ХОДОВ НЕТ':'SIN MOVIMIENTOS','Ходов: ':'Movimientos: ','Ходы: ':'Jugadas: ','Думаю…':'Pensando…','Против ИИ':'Contra la IA','Вдвоём':'Dos jugadores','Легко':'Fácil','Средне':'Medio','Сложно':'Difícil','Молодец! 🐱':'¡Bien hecho! 🐱','Крути колесо для поворота':'Gira la rueda para rotar','Свайп':'Desliza','Тап':'Toca','ВЗРЫВ!':'¡BOOM!','ВТОРЖЕНИЕ!':'¡INVASIÓN!','СТОЛКНОВЕНИЕ':'COLISIÓN','Время: ':'Tiempo: ','Перевес: ':'Ventaja: ','Центр — заново':'Centro: reiniciar','Центр — меню':'Centro: menú','Центр — ход':'Centro: mover','• Центр — ещё раз':'• Centro: otra vez','• Центр — заново':'• Centro: de nuevo','• Центр — снова':'• Centro: de nuevo','· Центр — новая раздача':'· Centro: nueva mano','▼ — меню':'▼: menú','▼ — назад':'▼: atrás','▼ — отмена хода':'▼: deshacer','▶ Играет сейчас':'▶ Reproduciendo ahora','Мои записи':'Mis grabaciones','Добавить файлы...':'Añadir archivos...','Удалить запись':'Eliminar grabación','Пока пусто':'Todavía vacío','Загрузка...':'Cargando...','ещё раз':'otra vez','Нажмите ещё раз для удаления':'Pulsa otra vez para eliminar','Запись удалена':'Grabación eliminada','Добавлено: ':'Añadido: ','Не удалось сохранить':'No se pudo guardar','Посвящается Итану Гольдбергу':'Dedicado a Ethan Goldberg','Громкость: кнопками телефона':'Volumen: con los botones del teléfono'
   };
-  const TRI = `Артисты|Artists|Künstler
+  const TRI = `Высокая мода и артхаус|Haute Couture & Arthouse|Haute Couture & Arthouse
+Шедевры мирового кино|World Cinema Masterpieces|Meisterwerke des Weltkinos
+Артисты|Artists|Künstler
 Элитный звук (FLAC / Hi-Fi)|Elite Sound (FLAC / Hi-Fi)|Elite-Sound (FLAC / Hi-Fi)
 Элитный звук (FLAC)|Elite Sound (FLAC)|Elite-Sound (FLAC)
 YouTube (4K / Шоу)|YouTube (4K / Shows)|YouTube (4K / Shows)

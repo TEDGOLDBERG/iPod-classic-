@@ -1178,7 +1178,7 @@
     adultPin: '0000',
     adultUnlocked: false,
     lockOn: true,
-    locks: { evening: true, photo_nude: true },
+    locks: { evening: true, photo_nude: true, fashion: true },
     photoList: [],
     photoIdx: 0,
     photoCap: true,
@@ -1266,6 +1266,21 @@
       menu: 'Восковые цилиндры', loading: 'Ищу цилиндры Эдисона...',
       q: 'collection:(cylinder OR cylinders OR cylinder_archive) AND mediatype:audio', sort: true,
       color: 'linear-gradient(135deg, #713f12, #292524)', badge: 'CYL'
+    },
+    purr: {
+      menu: 'Мурчание котиков', loading: 'Ищу мурчание котиков...',
+      q: 'mediatype:audio AND ("cat purring" OR "purring cat" OR "cat purr") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)', sort: true,
+      color: 'linear-gradient(135deg, #9a3412, #1e293b)', badge: 'CC/PD'
+    },
+    mot_speeches: {
+      menu: 'Мотивация и стоицизм', loading: 'Ищу вдохновляющие речи...',
+      q: 'mediatype:audio AND (stoicism OR "marcus aurelius" OR "alan watts" OR "self improvement" OR motivation) AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:librivoxaudio)', sort: true,
+      color: 'linear-gradient(135deg, #b45309, #1e1b4b)', badge: 'CC/PD'
+    },
+    mot_classical: {
+      menu: 'Вдохновляющая классика', loading: 'Ищу героическую классику...',
+      q: 'mediatype:audio AND ("ode to joy" OR "fifth symphony" OR "1812 overture" OR "ride of the valkyries" OR tchaikovsky OR beethoven) AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:78rpm)', sort: true,
+      color: 'linear-gradient(135deg, #991b1b, #1e3a8a)', badge: 'PD'
     }
   };
   const IA_VIDEO = {
@@ -1285,7 +1300,11 @@
     prelinger: { menu: 'Хроника Prelinger', loading: 'Загрузка хроники...', q: 'mediatype:movies AND collection:prelinger', sort: true },
     nasa: { menu: 'NASA: космос', loading: 'Загрузка архива NASA...', q: 'mediatype:movies AND collection:nasa', sort: true },
     folkstreams: { menu: 'Фолк-документалки', loading: 'Загрузка Folkstreams...', q: 'mediatype:movies AND collection:folkstreams', sort: true },
-    scifi: { menu: 'Фантастика и ужасы', loading: 'Загрузка фантастики...', q: 'mediatype:movies AND collection:SciFi_Horror', sort: true }
+    scifi: { menu: 'Фантастика и ужасы', loading: 'Загрузка фантастики...', q: 'mediatype:movies AND collection:SciFi_Horror', sort: true },
+    fashion: { menu: 'Мода и показы', loading: 'Ищу показы и моду...', q: 'mediatype:movies AND ("fashion show" OR "fashion week" OR "haute couture" OR lingerie OR swimsuit) AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:prelinger)', sort: true },
+    cats: { menu: 'Котики', loading: 'Ищу видео с котиками...', q: 'mediatype:movies AND ("felix the cat" OR "krazy kat" OR kitten OR kittens OR "cat video") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:classic_cartoons)', sort: true },
+    memes: { menu: 'Мемы и ретро-приколы', loading: 'Ищу приколы и рекламу...', q: 'mediatype:movies AND (funny OR parody OR blooper OR comedy) AND (collection:classic_tv_commercials OR collection:prelinger OR licenseurl:*creativecommons*)', sort: true },
+    motivation: { menu: 'Мотивация и преодоление', loading: 'Ищу вдохновляющие видео...', q: 'mediatype:movies AND (motivation OR inspirational OR astronaut OR olympic OR everest OR "space walk") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:nasa OR collection:prelinger)', sort: true }
   };
   const IA_COMICS = {
     classics: {
@@ -1315,7 +1334,9 @@
     mantra: { tag: 'mantra', menu: 'Эфир: мантры', loading: 'Ищу станции с мантрами...', color: 'linear-gradient(135deg, #9a3412, #312e81)' },
     classical: { tag: 'classical', menu: 'Эфир: классика', loading: 'Ищу классические станции...', color: 'linear-gradient(135deg, #7f1d1d, #1e1b4b)' },
     jazz: { tag: 'jazz', menu: 'Эфир: джаз', loading: 'Ищу джазовые станции...', color: 'linear-gradient(135deg, #1e3a8a, #0f172a)' },
-    opera: { tag: 'opera', menu: 'Эфир: опера', loading: 'Ищу оперные станции...', color: 'linear-gradient(135deg, #991b1b, #450a0a)' }
+    opera: { tag: 'opera', menu: 'Эфир: опера', loading: 'Ищу оперные станции...', color: 'linear-gradient(135deg, #991b1b, #450a0a)' },
+    workout: { tag: 'workout', menu: 'Эфир: энергия', loading: 'Ищу энергичные станции...', color: 'linear-gradient(135deg, #dc2626, #7c2d12)' },
+    focus: { tag: 'chillwave', menu: 'Эфир: фокус', loading: 'Ищу станции для фокуса...', color: 'linear-gradient(135deg, #0284c7, #312e81)' }
   };
   Object.keys(IA_AUDIO).forEach(k => { state['ia_' + k + 'Status'] = 'idle'; state['ia_' + k + 'Tracks'] = []; });
   Object.keys(IA_VIDEO).forEach(k => { state['v_' + k + 'Status'] = 'idle'; state['v_' + k + 'List'] = []; });
@@ -2230,6 +2251,18 @@
       byId(SOMAFM_STATIONS, 'soma-7soul'),
       byId(FIP_STATIONS, 'fip-groove'),
       byId(JAZZ_STATIONS, 'jz-rsj')
+    ].filter(Boolean),
+    workout: [
+      byId(ELECTRO_CURATED_STATIONS, 'el-ssl-live'),
+      byId(ELECTRO_CURATED_STATIONS, 'el-ssl-trance'),
+      byId(ELECTRO_CURATED_STATIONS, 'el-nr-main'),
+      byId(ELECTRO_CURATED_STATIONS, 'el-ssl-techno')
+    ].filter(Boolean),
+    focus: [
+      byId(ELECTRO_CURATED_STATIONS, 'el-lofi'),
+      byId(ELECTRO_CURATED_STATIONS, 'el-nr-chill'),
+      byId(SOMAFM_STATIONS, 'soma-groovesalad'),
+      byId(RP_STATIONS, 'rp-main')
     ].filter(Boolean)
   };
 
@@ -3289,33 +3322,161 @@
     ukiyo: { menu: 'Японские гравюры', src: 'aic', q: 'japanese woodblock print' },
     sculpt: { menu: 'Скульптура', src: 'aic', q: 'sculpture' },
     oldphoto: { menu: 'Старая фотография', src: 'cle', q: 'photograph', type: 'Photograph' },
-    nude: { menu: 'Ню в искусстве', src: 'aic', q: 'nude', lock: 'photo_nude' }
+    nude: {
+      menu: 'Ню в искусстве', lock: 'photo_nude',
+      sources: [{ src: 'aic', q: 'nude' }, { src: 'met', q: 'nude', dep: 11 }, { src: 'cle', q: 'nude' }]
+    },
+    vs: {
+      menu: "Victoria's Secret: показы", lock: 'fashion',
+      sources: [
+        { src: 'wiki', q: "Victoria's Secret Fashion Show" },
+        { src: 'wiki', q: "Victoria's Secret model runway" },
+        { src: 'wiki', q: 'lingerie fashion show runway' }
+      ]
+    },
+    runway: {
+      menu: 'Недели моды и подиум', lock: 'fashion',
+      sources: [
+        { src: 'wiki', q: 'fashion week runway model' },
+        { src: 'wiki', q: 'haute couture paris fashion week' },
+        { src: 'aic', q: 'fashion dress' }
+      ]
+    },
+    couture: {
+      menu: 'Костюм и высокая мода', lock: 'fashion',
+      sources: [{ src: 'met', q: 'dress', dep: 8 }, { src: 'aic', q: 'costume fashion' }, { src: 'cle', q: 'fashion' }]
+    },
+    cats_live: {
+      menu: 'Случайные котики',
+      sources: [{ src: 'catapi' }, { src: 'cataas' }, { src: 'wiki', q: 'domestic cat portrait' }]
+    },
+    cats_breeds: {
+      menu: 'Породы кошек',
+      sources: [{ src: 'wiki', q: 'cat breed Felis catus' }, { src: 'catapi' }]
+    },
+    cats_art: {
+      menu: 'Коты в искусстве',
+      sources: [{ src: 'aic', q: 'cat' }, { src: 'met', q: 'cat' }, { src: 'cle', q: 'cat' }]
+    },
+    cats_ukiyo: {
+      menu: 'Японские коты (гравюры)',
+      sources: [{ src: 'aic', q: 'cat woodblock print' }, { src: 'met', q: 'kuniyoshi cat' }, { src: 'wiki', q: 'Kuniyoshi cat ukiyo-e' }]
+    },
+    memes_fresh: {
+      menu: 'Свежие мемы',
+      sources: [{ src: 'memeapi' }, { src: 'imgflip' }]
+    },
+    memes_classic: {
+      menu: 'Классика шаблонов',
+      sources: [{ src: 'imgflip' }, { src: 'memeapi' }]
+    },
+    mot_nature: {
+      menu: 'Горы, рассветы, путь',
+      sources: [{ src: 'wiki', q: 'mountain sunrise peak landscape' }, { src: 'nasa', q: 'earth sunrise horizon' }, { src: 'aic', q: 'mountain sunrise' }]
+    },
+    mot_space: {
+      menu: 'Космос и преодоление',
+      sources: [{ src: 'nasa', q: 'astronaut earth moon' }, { src: 'wiki', q: 'spacewalk astronaut' }]
+    }
   };
   const PH_MEM = {};
   function phFetch(u) {
     const a = new AbortController(), k = setTimeout(() => a.abort(), 12000);
     return fetch(u, { signal: a.signal }).finally(() => clearTimeout(k));
   }
-  async function loadPhotoList(id) {
-    const c = PHOTO_CATS[id], enc = encodeURIComponent(c.q);
-    if (c.src === 'aic') {
+  const stripTags = s => String(s || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  async function fetchPhotoSource(s) {
+    const enc = encodeURIComponent(s.q || '');
+    if (s.src === 'aic') {
       const r = await (await phFetch('https://api.artic.edu/api/v1/artworks/search?q=' + enc + '&query%5Bterm%5D%5Bis_public_domain%5D=true&limit=30&fields=id,title,artist_display,image_id,date_display')).json();
       return (r.data || []).filter(x => x.image_id).map(x => ({
         t: x.title, a: [x.artist_display && x.artist_display.split('\n')[0], x.date_display].filter(Boolean).join(', '),
         u: 'https://www.artic.edu/iiif/2/' + x.image_id + '/full/600,/0/default.jpg'
       }));
     }
-    if (c.src === 'nasa') {
+    if (s.src === 'nasa') {
       const r = await (await phFetch('https://images-api.nasa.gov/search?q=' + enc + '&media_type=image&page_size=30')).json();
       return (((r.collection || {}).items) || []).filter(x => x.links && x.links[0] && x.data && x.data[0]).map(x => ({
         t: x.data[0].title, a: 'NASA' + (x.data[0].date_created ? ', ' + x.data[0].date_created.slice(0, 4) : ''),
         u: x.links[0].href.replace(/^http:/, 'https:')
       }));
     }
-    const r = await (await phFetch('https://openaccess-api.clevelandart.org/api/artworks/?q=' + enc + (c.type ? '&type=' + encodeURIComponent(c.type) : '') + '&has_image=1&limit=30')).json();
-    return (r.data || []).filter(x => x.images && x.images.web).map(x => ({
-      t: x.title, a: ((x.creators && x.creators[0] && x.creators[0].description) || 'Cleveland Museum of Art').split('(')[0].trim(), u: x.images.web.url
-    }));
+    if (s.src === 'cle') {
+      const r = await (await phFetch('https://openaccess-api.clevelandart.org/api/artworks/?q=' + enc + (s.type ? '&type=' + encodeURIComponent(s.type) : '') + '&has_image=1&limit=30')).json();
+      return (r.data || []).filter(x => x.images && x.images.web).map(x => ({
+        t: x.title, a: ((x.creators && x.creators[0] && x.creators[0].description) || 'Cleveland Museum of Art').split('(')[0].trim(), u: x.images.web.url
+      }));
+    }
+    if (s.src === 'met') {
+      const url = 'https://collectionapi.metmuseum.org/public/collection/v1/search?hasImages=true&q=' + enc + (s.dep ? '&departmentId=' + s.dep : '');
+      const sr = await (await phFetch(url)).json();
+      const ids = (sr.objectIDs || []).slice(0, 18);
+      const objs = await Promise.all(ids.map(oid => phFetch('https://collectionapi.metmuseum.org/public/collection/v1/objects/' + oid).then(res => res.ok ? res.json() : null).catch(() => null)));
+      return objs.filter(o => o && (o.primaryImageSmall || o.primaryImage)).map(o => ({
+        t: o.title || 'The Met', a: [o.artistDisplayName || 'The Met Museum', o.objectDate].filter(Boolean).join(', '),
+        u: o.primaryImageSmall || o.primaryImage
+      }));
+    }
+    if (s.src === 'wiki') {
+      const url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=' + enc + '+filetype:bitmap&gsrlimit=28&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=800&format=json&origin=*';
+      const r = await (await phFetch(url)).json();
+      const pages = Object.values((r.query && r.query.pages) || {});
+      return pages.filter(p => p.imageinfo && p.imageinfo[0] && (p.imageinfo[0].thumburl || p.imageinfo[0].url)).map(p => {
+        const ii = p.imageinfo[0], em = ii.extmetadata || {};
+        const rawTitle = (em.ObjectName && em.ObjectName.value) || p.title.replace(/^File:/, '').replace(/\.[^.]+$/, '');
+        return {
+          t: stripTags(rawTitle).slice(0, 90),
+          a: stripTags((em.Artist && em.Artist.value) || 'Wikimedia Commons').slice(0, 60),
+          u: ii.thumburl || ii.url
+        };
+      });
+    }
+    if (s.src === 'catapi') {
+      const batches = await Promise.all([
+        phFetch('https://api.thecatapi.com/v1/images/search?limit=10').then(r => r.json()).catch(() => []),
+        phFetch('https://api.thecatapi.com/v1/images/search?limit=10').then(r => r.json()).catch(() => [])
+      ]);
+      const seen = new Set(), out = [];
+      for (const x of [...batches[0], ...batches[1]]) {
+        if (!x || !x.url || seen.has(x.url)) continue;
+        seen.add(x.url);
+        const br = x.breeds && x.breeds[0];
+        out.push({ t: br ? br.name : 'Котик', a: br ? (br.origin || 'TheCatAPI') : 'TheCatAPI', u: x.url });
+      }
+      return out;
+    }
+    if (s.src === 'cataas') {
+      const arr = await (await phFetch('https://cataas.com/api/cats?limit=24')).json();
+      return (Array.isArray(arr) ? arr : []).filter(x => x._id || x.id).map((x, i) => ({
+        t: (x.tags && x.tags.length) ? x.tags.slice(0, 3).join(', ') : ('Котик #' + (i + 1)),
+        a: 'Cataas',
+        u: 'https://cataas.com/cat/' + (x._id || x.id)
+      }));
+    }
+    if (s.src === 'memeapi') {
+      const r = await (await phFetch('https://meme-api.com/gimme/25')).json();
+      return (r.memes || []).filter(x => x && !x.nsfw && !x.spoiler && x.url).map(x => ({
+        t: x.title || 'Meme', a: 'r/' + (x.subreddit || 'memes'), u: x.url
+      }));
+    }
+    if (s.src === 'imgflip') {
+      const r = await (await phFetch('https://api.imgflip.com/get_memes')).json();
+      return ((r.data && r.data.memes) || []).slice(0, 30).filter(x => x && x.url).map(x => ({
+        t: x.name || 'Meme', a: 'Imgflip', u: x.url
+      }));
+    }
+    return [];
+  }
+  async function loadPhotoList(id) {
+    const c = PHOTO_CATS[id];
+    const sources = c.sources || [c];
+    for (const s of sources) {
+      try {
+        const res = await fetchPhotoSource(s);
+        if (res && res.length) return res;
+      } catch (e) {}
+    }
+    return [];
   }
   async function openPhotoCategory(id) {
     let list = PH_MEM[id];
@@ -3337,7 +3498,7 @@
     [1, -1].forEach(d => { const q = state.photoList[state.photoIdx + d]; if (q) new Image().src = q.u; });
   }
   // ===== Код доступа: замок на выбранные разделы =====
-  const LOCKABLE = [['video', 'Видео'], ['comics', 'Комиксы'], ['photo', 'Фото'], ['photo_nude', 'Ню в искусстве'], ['evening', 'Вечер']];
+  const LOCKABLE = [['video', 'Видео'], ['comics', 'Комиксы'], ['photo', 'Фото'], ['photo_nude', 'Ню в искусстве'], ['fashion', 'Мода и Victoria’s Secret'], ['evening', 'Вечер']];
   function needCode() { return state.lockOn && !state.adultUnlocked; }
   function gated(id, fn) { return () => (needCode() && state.locks[id]) ? startPin('unlock', fn) : fn(); }
   const iaItem = (id, icon) => ({ label: IA_AUDIO[id].menu, icon: icon || ICONS.archive, arrow: true, action: () => { openMenu('ia_' + id); if (state['ia_' + id + 'Status'] === 'idle') loadArchiveAudio(id); } });
@@ -3375,7 +3536,7 @@
       return [
         { label: 'Кураторская электроника', icon: ICONS.radio, arrow: true, action: () => openMenu('electro_curated') },
         iaItem('netlabel'),
-        ...['trance', 'techno', 'house', 'chillout', 'dnb', 'downtempo'].map(rbItem)
+        ...['workout', 'focus', 'trance', 'techno', 'house', 'chillout', 'dnb', 'downtempo'].map(rbItem)
       ];
     }
     if (menuId === 'evening') {
@@ -3383,11 +3544,19 @@
     }
     if (menuId === 'photo') {
       return [
+        { label: 'Котики', icon: ICONS.kids, arrow: true, action: () => openMenu('photo_cats') },
+        { label: 'Мемы', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_memes') },
+        { label: 'Мотивация', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_mot') },
+        { label: 'Мода и стиль', icon: ICONS.lock, arrow: true, action: gated('fashion', () => openMenu('photo_fashion')) },
         { label: 'Космос', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_space') },
         { label: 'Архитектура и дизайн', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_arch') },
         { label: 'Живопись и скульптура', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_art') }
       ];
     }
+    if (menuId === 'photo_cats') return phItems(['cats_live', 'cats_breeds', 'cats_art', 'cats_ukiyo']);
+    if (menuId === 'photo_memes') return phItems(['memes_fresh', 'memes_classic']);
+    if (menuId === 'photo_mot') return phItems(['mot_nature', 'mot_space']);
+    if (menuId === 'photo_fashion') return phItems(['vs', 'runway', 'couture']);
     if (menuId === 'photo_space') return phItems(['hubble', 'planets', 'earth', 'astro']);
     if (menuId === 'photo_arch') return phItems(['arch', 'poster', 'objects']);
     if (menuId === 'photo_art') return phItems(['impress', 'ukiyo', 'sculpt', 'oldphoto', 'nude']);
@@ -3420,7 +3589,7 @@
     }
 
     if (menuId === 'video') {
-      const order = ['features', 'silent', 'noir', 'scifi', 'classictv', 'cartoons', 'prelinger', 'folkstreams', 'concerts', 'nature', 'newsreels', 'nasa', 'opera'];
+      const order = ['cats', 'memes', 'motivation', 'features', 'silent', 'noir', 'scifi', 'classictv', 'cartoons', 'prelinger', 'folkstreams', 'concerts', 'nature', 'newsreels', 'nasa', 'opera'];
       const items = order.map(id => ({
         label: IA_VIDEO[id].menu,
         icon: ICONS.video,
@@ -3430,6 +3599,15 @@
           if (state['v_' + id + 'Status'] === 'idle') loadArchiveVideo(id);
         }
       }));
+      items.splice(3, 0, {
+        label: IA_VIDEO.fashion.menu,
+        icon: ICONS.lock,
+        arrow: true,
+        action: gated('fashion', () => {
+          openMenu('v_fashion');
+          if (state.v_fashionStatus === 'idle') loadArchiveVideo('fashion');
+        })
+      });
       items.push({ label: 'Визуализаторы', icon: ICONS.viz, arrow: true, action: () => openMenu('visualizers') });
       return items;
     }
@@ -3676,6 +3854,7 @@
             if (state.rbx_operaStatus === 'idle') loadRadioBrowserStations('opera');
           }
         },
+        iaItem('mot_classical'),
         iaItem('classicalPD'),
         iaItem('baroque'),
         iaItem('heavy'),
@@ -3685,6 +3864,7 @@
 
     if (menuId === 'spoken') {
       return [
+        iaItem('mot_speeches', ICONS.book),
         iaItem('librivox', ICONS.book),
         iaItem('otr', ICONS.radio),
         iaItem('otrCrime', ICONS.radio),
@@ -3931,6 +4111,7 @@
       return [
         { label: 'Практика: повтор, таймер', icon: ICONS.settings, arrow: true, action: () => openMenu('practice') },
         { label: 'Мои записи', icon: ICONS.track, arrow: true, action: () => { openMenu('my'); if (state.myStatus === 'idle') loadMy(); } },
+        iaItem('purr', ICONS.kids),
         ...['vajrasattva', 'mantraTibet', 'mantraAll', 'kirtan', 'meditation'].map(id => ({
           label: IA_AUDIO[id].menu, icon: ICONS.archive, arrow: true,
           action: () => { openMenu('ia_' + id); if (state['ia_' + id + 'Status'] === 'idle') loadArchiveAudio(id); }
@@ -4102,6 +4283,10 @@
       lock_sections: 'Закрытые разделы',
       evening: 'Вечер',
       photo: 'Фото',
+      photo_cats: 'Котики',
+      photo_memes: 'Мемы',
+      photo_mot: 'Мотивация',
+      photo_fashion: 'Мода и стиль',
       photo_space: 'Космос',
       photo_arch: 'Архитектура и дизайн',
       photo_art: 'Живопись и скульптура',
@@ -4118,6 +4303,8 @@
       radio_world: 'Мир и культура',
       rbx_classical: 'Эфир: классика',
       rbx_opera: 'Эфир: опера',
+      rbx_workout: 'Эфир: энергия',
+      rbx_focus: 'Эфир: фокус',
       visualizers: 'Визуализаторы',
       vinyl: 'Винил',
       vinyl_curated: 'Винил Станции',
@@ -4574,7 +4761,40 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
 Классика|Classical|Klassik|Clásica
 Книги и слово|Books & spoken|Bücher & Wort|Libros y palabra
 Мои файлы|My files|Meine Dateien|Mis archivos
-Эфир: классика и опера|Radio: classical & opera|Radio: Klassik & Oper|Radio: clásica y ópera`;
+Эфир: классика и опера|Radio: classical & opera|Radio: Klassik & Oper|Radio: clásica y ópera
+Котики|Cats|Katzen|Gatos
+Мемы|Memes|Memes|Memes
+Мотивация|Motivation|Motivation|Motivación
+Мода и стиль|Fashion & style|Mode & Stil|Moda y estilo
+Мода и показы|Fashion & runway|Mode & Laufsteg|Moda y pasarela
+Мода и Victoria’s Secret|Fashion & Victoria's Secret|Mode & Victoria's Secret|Moda y Victoria's Secret
+Victoria's Secret: показы|Victoria's Secret: shows|Victoria's Secret: Shows|Victoria's Secret: desfiles
+Недели моды и подиум|Fashion weeks & runway|Fashion Weeks & Laufsteg|Semanas de la moda
+Костюм и высокая мода|Costume & haute couture|Kostüm & Haute Couture|Vestuario y alta costura
+Случайные котики|Random cats|Zufällige Katzen|Gatos aleatorios
+Породы кошек|Cat breeds|Katzenrassen|Razas de gatos
+Коты в искусстве|Cats in art|Katzen in der Kunst|Gatos en el arte
+Японские коты (гравюры)|Japanese cats (prints)|Japanische Katzen (Drucke)|Gatos japoneses (grabados)
+Свежие мемы|Fresh memes|Frische Memes|Memes recientes
+Классика шаблонов|Classic templates|Klassische Vorlagen|Plantillas clásicas
+Горы, рассветы, путь|Mountains, sunrises, path|Berge, Sonnenaufgänge, Weg|Montañas, amaneceres, camino
+Космос и преодоление|Space & grit|Weltraum & Ausdauer|Espacio y superación
+Мемы и ретро-приколы|Memes & retro clips|Memes & Retro-Clips|Memes y clips retro
+Мотивация и преодоление|Motivation & grit|Motivation & Ausdauer|Motivación y superación
+Мурчание котиков|Cat purring|Katzenschnurren|Ronroneo de gatos
+Мотивация и стоицизм|Motivation & stoicism|Motivation & Stoizismus|Motivación y estoicismo
+Вдохновляющая классика|Inspiring classical|Inspirierende Klassik|Clásica inspiradora
+Эфир: энергия|Radio: workout|Radio: Energie|Radio: energía
+Эфир: фокус|Radio: focus|Radio: Fokus|Radio: enfoque
+Ищу показы и моду...|Searching fashion shows...|Suche Modenschauen...|Buscando desfiles y moda...
+Ищу видео с котиками...|Searching cat videos...|Suche Katzenvideos...|Buscando vídeos de gatos...
+Ищу приколы и рекламу...|Searching retro clips...|Suche Retro-Clips...|Buscando clips retro...
+Ищу вдохновляющие видео...|Searching motivational videos...|Suche Motivationsvideos...|Buscando vídeos de motivación...
+Ищу мурчание котиков...|Searching cat purring...|Suche Katzenschnurren...|Buscando ronroneo de gatos...
+Ищу вдохновляющие речи...|Searching inspiring speeches...|Suche inspirierende Reden...|Buscando discursos inspiradores...
+Ищу героическую классику...|Searching heroic classical...|Suche heroische Klassik...|Buscando clásica heroica...
+Ищу энергичные станции...|Searching workout stations...|Suche Energiesender...|Buscando emisoras de energía...
+Ищу станции для фокуса...|Searching focus stations...|Suche Fokussender...|Buscando emisoras de enfoque...`;
   const DICT = { es: ES, en: {}, de: {} };
   TRI.split('\n').forEach(line => {
     const p = line.split('|');
@@ -5379,15 +5599,95 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
 
   let gyroLastStep = 0;
   let lastShakeAt = 0;
+  const gyroScroll = { gamma: 0, vel: 0, acc: 0, raf: 0, lastT: 0 };
+
+  function stepGyroScroll(dir) {
+    if (state.view === 'coverflow') {
+      const len = (state.cfList || []).length;
+      const next = state.cfIndex + dir;
+      if (next >= 0 && next < len) {
+        state.cfIndex = next;
+        state.cfFlipped = false;
+        cfUpdate();
+        playWheelClick(dir > 0 ? 1.05 : 0.95);
+        haptic(6);
+        return true;
+      }
+      return false;
+    }
+    if (state.view === 'photo') {
+      const next = state.photoIdx + dir;
+      if (next >= 0 && next < state.photoList.length) {
+        state.photoIdx = next;
+        renderPhoto();
+        playWheelClick(dir > 0 ? 1.05 : 0.95);
+        haptic(6);
+        return true;
+      }
+      return false;
+    }
+    return false;
+  }
+
+  function gyroTiltLoop(now) {
+    if (!state.gyroEnabled || state.hold || (state.view !== 'coverflow' && state.view !== 'photo')) {
+      gyroScroll.vel = 0;
+      gyroScroll.acc = 0;
+      gyroScroll.raf = 0;
+      return;
+    }
+    const dt = gyroScroll.lastT ? Math.min(0.05, (now - gyroScroll.lastT) / 1000) : 0.016;
+    gyroScroll.lastT = now;
+
+    const g = gyroScroll.gamma;
+    const dead = 12;
+    if (Math.abs(g) > dead) {
+      const norm = Math.min(1, (Math.abs(g) - dead) / 36);
+      const targetVel = Math.sign(g) * (1.5 + 12.5 * norm * norm);
+      gyroScroll.vel += (targetVel - gyroScroll.vel) * Math.min(1, dt * 8);
+    } else {
+      gyroScroll.vel *= Math.pow(0.03, dt);
+      if (Math.abs(gyroScroll.vel) < 0.25) {
+        gyroScroll.vel = 0;
+        gyroScroll.acc = 0;
+      }
+    }
+
+    gyroScroll.acc += gyroScroll.vel * dt;
+    while (Math.abs(gyroScroll.acc) >= 1) {
+      const dir = gyroScroll.acc > 0 ? 1 : -1;
+      gyroScroll.acc -= dir;
+      if (!stepGyroScroll(dir)) {
+        gyroScroll.vel = 0;
+        gyroScroll.acc = 0;
+        break;
+      }
+    }
+
+    if (Math.abs(g) > dead || Math.abs(gyroScroll.vel) > 0.25) {
+      gyroScroll.raf = requestAnimationFrame(gyroTiltLoop);
+    } else {
+      gyroScroll.raf = 0;
+      gyroScroll.lastT = 0;
+    }
+  }
+
   function handleOrientation(e) {
     if (!state.gyroEnabled) return;
     const gamma = typeof e.gamma === 'number' ? e.gamma : 0;
     const beta = typeof e.beta === 'number' ? e.beta : 0;
+    gyroScroll.gamma = gamma;
     const body = document.querySelector('.ipod');
     if (body) {
       const rx = Math.max(-4, Math.min(4, (beta - 35) * 0.08));
       const ry = Math.max(-4, Math.min(4, gamma * 0.1));
       body.style.transform = `perspective(700px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    }
+    if (!state.hold && (state.view === 'coverflow' || state.view === 'photo')) {
+      if (!gyroScroll.raf && (Math.abs(gamma) > 12 || Math.abs(gyroScroll.vel) > 0.25)) {
+        gyroScroll.lastT = performance.now();
+        gyroScroll.raf = requestAnimationFrame(gyroTiltLoop);
+      }
     }
     if (state.view === 'game' && gameInputHandler) {
       const now = Date.now();

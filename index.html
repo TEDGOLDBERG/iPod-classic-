@@ -789,6 +789,12 @@
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.08);
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.1), 0 -1px 0 rgba(0, 0, 0, 0.6);
   }
+  .photo-wrap { position: relative; height: 100%; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .photo-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .photo-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 5px; color: #fff; text-align: center; font-size: 9px; line-height: 1.3; background: linear-gradient(transparent, rgba(0, 0, 0, 0.78)); transition: opacity 0.2s; }
+  .photo-cap.off { opacity: 0; }
+  .photo-cap b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 10px; }
+  .photo-cap span, .photo-cap i { display: block; opacity: 0.75; font-style: normal; }
   .info-row:last-child {
     border-bottom: none;
   }
@@ -1089,6 +1095,7 @@
     play: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 3l9 5-9 5V3z"/></svg>',
     game: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M2.5 5h11a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 10.5v-4A1.5 1.5 0 0 1 2.5 5zM4 7.5v1H3v1h1v1h1v-1h1v-1H5v-1H4zm7.5.2a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6zm-2 1.2a.8.8 0 1 0 0 1.6.8.8 0 0 0 0-1.6z"/></svg>',
     settings: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M6.8 1.5h2.4l.4 1.7c.4.1.8.3 1.2.5l1.5-.9 1.7 1.7-.9 1.5c.2.4.4.8.5 1.2l1.7.4v2.4l-1.7.4c-.1.4-.3.8-.5 1.2l.9 1.5-1.7 1.7-1.5-.9c-.4.2-.8.4-1.2.5l-.4 1.7H6.8l-.4-1.7c-.4-.1-.8-.3-1.2-.5l-1.5.9-1.7-1.7.9-1.5c-.2-.4-.4-.8-.5-1.2l-1.7-.4V6.8l1.7-.4c.1-.4.3-.8.5-1.2l-.9-1.5 1.7-1.7 1.5.9c.4-.2.8-.4 1.2-.5l.4-1.7zM8 5.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z"/></svg>',
+    photo: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="3" width="13" height="10" rx="1.6"/><circle cx="5.3" cy="6.4" r="1.2"/><path d="M2.5 12l3.8-3.6 2.6 2.4 2-1.8 2.8 3"/></svg>',
     globe: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="6.2"/><ellipse cx="8" cy="8" rx="2.6" ry="6.2"/><path d="M1.8 8h12.4M2.6 5h10.8M2.6 11h10.8"/></svg>',
     info: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zm-.8 3.2h1.6v1.6H7.2V4.7zm0 2.8h1.6v4.3H7.2V7.5z"/></svg>',
     folder: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 3.5h5l1.4 1.5h6.6v7.5h-13v-9z"/></svg>',
@@ -1170,10 +1177,21 @@
     gyroPending: false,
     adultPin: '0000',
     adultUnlocked: false,
+    lockOn: true,
+    locks: { evening: true, photo_nude: true },
+    photoList: [],
+    photoIdx: 0,
+    photoCap: true,
     currentComic: null
   };
 
   const IA_AUDIO = {
+    netlabel: { menu: 'Нетлейблы (CC)', loading: 'Загрузка...', q: 'mediatype:audio AND collection:netlabels', sort: true, color: 'linear-gradient(135deg, #0e7490, #1e1b4b)', badge: 'CC' },
+    jazz78: { menu: 'Джаз, 78 оборотов', loading: 'Загрузка...', q: 'mediatype:audio AND collection:78rpm AND (jazz OR swing OR "dance band")', sort: true, color: 'linear-gradient(135deg, #92400e, #1c1917)', badge: '78' },
+    nature: { menu: 'Природа и сон', loading: 'Загрузка...', q: 'mediatype:audio AND ("field recording" OR "nature sounds" OR "rain sounds" OR "ocean waves") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)', sort: true, color: 'linear-gradient(135deg, #166534, #0f172a)', badge: 'CC/PD' },
+    poetry: { menu: 'Стихи и слово', loading: 'Загрузка...', q: 'mediatype:audio AND (poetry OR "spoken word") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:librivoxaudio)', sort: true, color: 'linear-gradient(135deg, #6b21a8, #1e293b)', badge: 'PD' },
+    bossa: { menu: 'Босса-нова и танго', loading: 'Загрузка...', q: 'mediatype:audio AND ("bossa nova" OR tango OR lounge) AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)', sort: true, color: 'linear-gradient(135deg, #9f1239, #1e1b4b)', badge: 'CC/PD' },
+    cabaret78: { menu: 'Кабаре и свинг 30-х', loading: 'Загрузка...', q: 'mediatype:audio AND collection:78rpm AND (cabaret OR swing OR foxtrot OR "dance orchestra")', sort: true, color: 'linear-gradient(135deg, #7f1d1d, #1c1917)', badge: '78' },
     vajrasattva: {
       menu: 'Ваджрасатва (100 слогов)', loading: 'Ищу мантру Ваджрасатвы...',
       q: 'mediatype:audio AND (vajrasattva OR "dorje sempa" OR "100 syllable" OR "100-syllable" OR "hundred syllable")', sort: true,
@@ -1251,6 +1269,10 @@
     }
   };
   const IA_VIDEO = {
+    concerts: { menu: 'Концерты', loading: 'Загрузка...', q: 'mediatype:movies AND (concert OR "live performance") AND (licenseurl:*creativecommons* OR licenseurl:*publicdomain*)', sort: true },
+    nature: { menu: 'Природа: документалки', loading: 'Загрузка...', q: 'mediatype:movies AND (wildlife OR "nature documentary") AND (licenseurl:*creativecommons* OR licenseurl:*publicdomain* OR collection:prelinger)', sort: true },
+    newsreels: { menu: 'Хроника и реклама', loading: 'Загрузка...', q: 'mediatype:movies AND (newsreel OR collection:classic_tv_commercials)', sort: true },
+    cabaret: { menu: 'Кабаре и водевиль', loading: 'Загрузка...', q: 'mediatype:movies AND (cabaret OR vaudeville OR "music hall") AND (licenseurl:*publicdomain* OR collection:prelinger OR collection:silent_films)', sort: true },
     cartoons: { menu: 'Ретро-мультфильмы', loading: 'Загрузка мультфильмов...', q: 'mediatype:movies AND collection:classic_cartoons' },
     silent: { menu: 'Немое кино', loading: 'Загрузка немого кино...', q: 'mediatype:movies AND collection:silent_films' },
     noir: { menu: 'Кино-нуар', loading: 'Загрузка нуара...', q: 'mediatype:movies AND collection:film_noir', sort: true },
@@ -1280,6 +1302,15 @@
     }
   };
   const RB_TAGS = {
+    trance: { tag: 'trance', menu: 'Эфир: транс', loading: 'Загрузка...', color: 'linear-gradient(135deg, #1d4ed8, #7c3aed)' },
+    techno: { tag: 'techno', menu: 'Эфир: техно', loading: 'Загрузка...', color: 'linear-gradient(135deg, #0f172a, #0e7490)' },
+    house: { tag: 'house', menu: 'Эфир: хаус', loading: 'Загрузка...', color: 'linear-gradient(135deg, #be185d, #1e1b4b)' },
+    chillout: { tag: 'chillout', menu: 'Эфир: чиллаут', loading: 'Загрузка...', color: 'linear-gradient(135deg, #0f766e, #1e3a8a)' },
+    dnb: { tag: 'drum and bass', menu: 'Эфир: драм-н-бейс', loading: 'Загрузка...', color: 'linear-gradient(135deg, #b91c1c, #0f172a)' },
+    downtempo: { tag: 'downtempo', menu: 'Эфир: даунтемпо', loading: 'Загрузка...', color: 'linear-gradient(135deg, #4338ca, #134e4a)' },
+    lounge: { tag: 'lounge', menu: 'Эфир: лаундж', loading: 'Загрузка...', color: 'linear-gradient(135deg, #9a3412, #312e81)' },
+    bossanova: { tag: 'bossa nova', menu: 'Эфир: босса-нова', loading: 'Загрузка...', color: 'linear-gradient(135deg, #b45309, #1e3a8a)' },
+    tango: { tag: 'tango', menu: 'Эфир: танго', loading: 'Загрузка...', color: 'linear-gradient(135deg, #991b1b, #1c1917)' },
     meditation: { tag: 'meditation', menu: 'Эфир: медитация', loading: 'Ищу станции для медитации...', color: 'linear-gradient(135deg, #115e59, #1e293b)' },
     mantra: { tag: 'mantra', menu: 'Эфир: мантры', loading: 'Ищу станции с мантрами...', color: 'linear-gradient(135deg, #9a3412, #312e81)' },
     classical: { tag: 'classical', menu: 'Эфир: классика', loading: 'Ищу классические станции...', color: 'linear-gradient(135deg, #7f1d1d, #1e1b4b)' },
@@ -1308,6 +1339,8 @@
       if (typeof saved.volume === 'number') state.volume = Math.max(0, Math.min(1, saved.volume));
       if (Array.isArray(saved.customStations)) state.customStations = saved.customStations;
       if (typeof saved.adultPin === 'string' && /^\d{4}$/.test(saved.adultPin)) state.adultPin = saved.adultPin;
+      if (typeof saved.lockOn === 'boolean') state.lockOn = saved.lockOn;
+      if (saved.locks && typeof saved.locks === 'object') state.locks = saved.locks;
     }
   } catch (e) {}
 
@@ -1348,7 +1381,9 @@
         scores: state.scores,
         gyroWanted: state.gyroWanted,
         customStations: state.customStations,
-        adultPin: state.adultPin
+        adultPin: state.adultPin,
+        lockOn: state.lockOn,
+        locks: state.locks
       }));
     } catch (e) {}
   }
@@ -2878,6 +2913,78 @@
     }
   }, 1000);
 
+  // ===== Фото: открытые коллекции (NASA, Art Institute of Chicago, Cleveland Museum of Art) =====
+  const PHOTO_CATS = {
+    hubble: { menu: 'Туманности и галактики', src: 'nasa', q: 'hubble nebula galaxy' },
+    planets: { menu: 'Планеты и Луна', src: 'nasa', q: 'jupiter saturn mars moon surface' },
+    earth: { menu: 'Земля из космоса', src: 'nasa', q: 'earth from space station' },
+    astro: { menu: 'Астронавты и полёты', src: 'nasa', q: 'apollo astronaut spacewalk' },
+    arch: { menu: 'Архитектура', src: 'aic', q: 'architecture building' },
+    poster: { menu: 'Дизайн: плакаты', src: 'aic', q: 'poster' },
+    objects: { menu: 'Дизайн: предметы', src: 'aic', q: 'chair furniture design' },
+    impress: { menu: 'Импрессионизм', src: 'aic', q: 'impressionism landscape' },
+    ukiyo: { menu: 'Японские гравюры', src: 'aic', q: 'japanese woodblock print' },
+    sculpt: { menu: 'Скульптура', src: 'aic', q: 'sculpture' },
+    oldphoto: { menu: 'Старая фотография', src: 'cle', q: 'photograph', type: 'Photograph' },
+    nude: { menu: 'Ню в искусстве', src: 'aic', q: 'nude', lock: 'photo_nude' }
+  };
+  const PH_MEM = {};
+  function phFetch(u) {
+    const a = new AbortController(), k = setTimeout(() => a.abort(), 12000);
+    return fetch(u, { signal: a.signal }).finally(() => clearTimeout(k));
+  }
+  async function loadPhotoList(id) {
+    const c = PHOTO_CATS[id], enc = encodeURIComponent(c.q);
+    if (c.src === 'aic') {
+      const r = await (await phFetch('https://api.artic.edu/api/v1/artworks/search?q=' + enc + '&query%5Bterm%5D%5Bis_public_domain%5D=true&limit=30&fields=id,title,artist_display,image_id,date_display')).json();
+      return (r.data || []).filter(x => x.image_id).map(x => ({
+        t: x.title, a: [x.artist_display && x.artist_display.split('\n')[0], x.date_display].filter(Boolean).join(', '),
+        u: 'https://www.artic.edu/iiif/2/' + x.image_id + '/full/600,/0/default.jpg'
+      }));
+    }
+    if (c.src === 'nasa') {
+      const r = await (await phFetch('https://images-api.nasa.gov/search?q=' + enc + '&media_type=image&page_size=30')).json();
+      return (((r.collection || {}).items) || []).filter(x => x.links && x.links[0] && x.data && x.data[0]).map(x => ({
+        t: x.data[0].title, a: 'NASA' + (x.data[0].date_created ? ', ' + x.data[0].date_created.slice(0, 4) : ''),
+        u: x.links[0].href.replace(/^http:/, 'https:')
+      }));
+    }
+    const r = await (await phFetch('https://openaccess-api.clevelandart.org/api/artworks/?q=' + enc + (c.type ? '&type=' + encodeURIComponent(c.type) : '') + '&has_image=1&limit=30')).json();
+    return (r.data || []).filter(x => x.images && x.images.web).map(x => ({
+      t: x.title, a: ((x.creators && x.creators[0] && x.creators[0].description) || 'Cleveland Museum of Art').split('(')[0].trim(), u: x.images.web.url
+    }));
+  }
+  async function openPhotoCategory(id) {
+    let list = PH_MEM[id];
+    if (!list) {
+      showToast('Загрузка...');
+      try {
+        list = await loadPhotoList(id);
+        if (list.length) { PH_MEM[id] = list; try { localStorage.setItem('ipod_ph_' + id, JSON.stringify(list)); } catch (e) {} }
+      } catch (e) { list = null; }
+      if (!list || !list.length) { try { list = JSON.parse(localStorage.getItem('ipod_ph_' + id) || 'null'); } catch (e) { list = null; } }
+    }
+    if (!list || !list.length) { showToast('Не нашлось. Повторить'); return; }
+    state.photoList = list; state.photoIdx = 0; state.photoCap = true;
+    openView('photo');
+  }
+  function renderPhoto() {
+    const n = state.photoList.length, p = state.photoList[state.photoIdx];
+    screenBody.innerHTML = `<div class="photo-wrap"><img src="${escapeHtml(p.u)}" alt=""><div class="photo-cap ${state.photoCap ? '' : 'off'}"><b>${escapeHtml(p.t || '')}</b><span>${escapeHtml(p.a || '')}</span><i>${state.photoIdx + 1} / ${n}</i></div></div>`;
+    [1, -1].forEach(d => { const q = state.photoList[state.photoIdx + d]; if (q) new Image().src = q.u; });
+  }
+  // ===== Код доступа: замок на выбранные разделы =====
+  const LOCKABLE = [['video', 'Видео'], ['comics', 'Комиксы'], ['catalogs', 'Открытые каталоги'], ['photo', 'Фото'], ['photo_nude', 'Ню в искусстве'], ['evening', 'Вечер']];
+  function needCode() { return state.lockOn && !state.adultUnlocked; }
+  function gated(id, fn) { return () => (needCode() && state.locks[id]) ? startPin('unlock', fn) : fn(); }
+  const iaItem = (id, icon) => ({ label: IA_AUDIO[id].menu, icon: icon || ICONS.archive, arrow: true, action: () => { openMenu('ia_' + id); if (state['ia_' + id + 'Status'] === 'idle') loadArchiveAudio(id); } });
+  const rbItem = id => ({ label: RB_TAGS[id].menu, icon: ICONS.radio, arrow: true, action: () => { openMenu('rbx_' + id); if (state['rbx_' + id + 'Status'] === 'idle') loadRadioBrowserStations(id); } });
+  const vItem = id => ({ label: IA_VIDEO[id].menu, icon: ICONS.video, arrow: true, action: () => { openMenu('v_' + id); if (state['v_' + id + 'Status'] === 'idle') loadArchiveVideo(id); } });
+  const phItems = ids => ids.map(id => ({
+    label: PHOTO_CATS[id].menu, icon: ICONS.photo,
+    action: PHOTO_CATS[id].lock ? gated(PHOTO_CATS[id].lock, () => openPhotoCategory(id)) : () => openPhotoCategory(id)
+  }));
+
   function getMenuItems(menuId) {
     if (menuId === 'root') {
       const items = [
@@ -2886,11 +2993,12 @@
         { label: 'Винил', icon: ICONS.vinyl, arrow: true, action: () => openMenu('vinyl') },
         { label: 'Детская музыка', icon: ICONS.kids, arrow: true, action: () => openMenu('kids_music') },
         { label: 'Медитация', icon: ICONS.music, arrow: true, action: () => openMenu('meditation') },
-        { label: 'Видео', icon: ICONS.video, arrow: true, action: () => openMenu('video') },
-        { label: 'Комиксы', icon: ICONS.book, arrow: true, action: () => openMenu('comics') },
-        { label: 'Открытые каталоги', icon: ICONS.archive, arrow: true, action: () => openMenu('catalogs') },
+        { label: 'Вечер', icon: ICONS.music, arrow: true, action: gated('evening', () => openMenu('evening')) },
+        { label: 'Видео', icon: ICONS.video, arrow: true, action: gated('video', () => openMenu('video')) },
+        { label: 'Фото', icon: ICONS.photo, arrow: true, action: gated('photo', () => openMenu('photo')) },
+        { label: 'Комиксы', icon: ICONS.book, arrow: true, action: gated('comics', () => openMenu('comics')) },
+        { label: 'Открытые каталоги', icon: ICONS.archive, arrow: true, action: gated('catalogs', () => openMenu('catalogs')) },
         { label: 'Игры', icon: ICONS.game, arrow: true, action: () => openMenu('games') },
-        { label: 'Взрослое', icon: ICONS.lock, arrow: true, action: () => startPin('unlock') },
         { label: 'Настройки', icon: ICONS.settings, arrow: true, action: () => openMenu('settings') },
         { label: 'О плеере', icon: ICONS.info, arrow: true, action: () => openView('about') },
         { label: 'Language', icon: ICONS.globe, arrow: true, action: () => openMenu('language') }
@@ -2900,30 +3008,41 @@
     }
 
     if (menuId === 'comics') {
-      return [{
-        label: IA_COMICS.classics.menu, icon: ICONS.book, arrow: true,
-        action: () => { openMenu('cm_classics'); if (state.cm_classicsStatus === 'idle') loadComics('classics'); }
-      }];
+      return ['classics', 'crime', 'scifi'].map(id => ({
+        label: IA_COMICS[id].menu, icon: ICONS.book, arrow: true,
+        action: () => { openMenu('cm_' + id); if (state['cm_' + id + 'Status'] === 'idle') loadComics(id); }
+      }));
     }
 
-    if (menuId === 'adult') {
-      const go = (menu, loader) => () => { openMenu(menu); loader && loader(); };
-      const lazy = (key, fn) => () => { if (state[key] === 'idle') fn(); };
+    if (menuId === 'electronic') {
+      return [iaItem('netlabel'), ...['trance', 'techno', 'house', 'chillout', 'dnb', 'downtempo'].map(rbItem)];
+    }
+    if (menuId === 'evening') {
+      return [iaItem('bossa'), iaItem('cabaret78'), vItem('cabaret'), ...['lounge', 'bossanova', 'tango'].map(rbItem)];
+    }
+    if (menuId === 'photo') {
       return [
-        { label: 'Кино-нуар', icon: ICONS.video, arrow: true, action: go('v_noir', lazy('v_noirStatus', () => loadArchiveVideo('noir'))) },
-        { label: 'Фантастика и ужасы', icon: ICONS.video, arrow: true, action: go('v_scifi', lazy('v_scifiStatus', () => loadArchiveVideo('scifi'))) },
-        { label: 'Мрачные документалки', icon: ICONS.video, arrow: true, action: go('v_prelinger', lazy('v_prelingerStatus', () => loadArchiveVideo('prelinger'))) },
-        { label: 'Folkstreams', icon: ICONS.video, arrow: true, action: go('v_folkstreams', lazy('v_folkstreamsStatus', () => loadArchiveVideo('folkstreams'))) },
-        { label: 'Радиотеатр: детективы', icon: ICONS.archive, arrow: true, action: go('ia_otrCrime', lazy('ia_otrCrimeStatus', () => loadArchiveAudio('otrCrime'))) },
-        { label: 'Достоевский', icon: ICONS.archive, arrow: true, action: go('ia_dostoevsky', lazy('ia_dostoevskyStatus', () => loadArchiveAudio('dostoevsky'))) },
-        { label: 'По и Лавкрафт', icon: ICONS.archive, arrow: true, action: go('ia_poelovecraft', lazy('ia_poelovecraftStatus', () => loadArchiveAudio('poelovecraft'))) },
-        { label: 'Вагнер, Малер, Шостакович', icon: ICONS.archive, arrow: true, action: go('ia_heavy', lazy('ia_heavyStatus', () => loadArchiveAudio('heavy'))) },
-        { label: 'Опера в эфире', icon: ICONS.radio, arrow: true, action: go('rbx_opera', lazy('rbx_operaStatus', () => loadRadioBrowserStations('opera'))) },
-        { label: 'Комиксы: криминал и ужасы', icon: ICONS.book, arrow: true, action: go('cm_crime', lazy('cm_crimeStatus', () => loadComics('crime'))) },
-        { label: 'Комиксы: фантастика', icon: ICONS.book, arrow: true, action: go('cm_scifi', lazy('cm_scifiStatus', () => loadComics('scifi'))) },
-        { label: 'Сменить код', icon: ICONS.lock, action: () => startPin('set') },
-        { label: 'Заблокировать', icon: ICONS.lock, action: () => { while (state.currentMenu !== 'root' && state.menuStack.length) goBack(); } }
+        { label: 'Космос', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_space') },
+        { label: 'Архитектура и дизайн', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_arch') },
+        { label: 'Живопись и скульптура', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_art') }
       ];
+    }
+    if (menuId === 'photo_space') return phItems(['hubble', 'planets', 'earth', 'astro']);
+    if (menuId === 'photo_arch') return phItems(['arch', 'poster', 'objects']);
+    if (menuId === 'photo_art') return phItems(['impress', 'ukiyo', 'sculpt', 'oldphoto', 'nude']);
+    if (menuId === 'lock') {
+      return [
+        { label: 'Замок', icon: ICONS.lock, meta: state.lockOn ? 'вкл' : 'выкл', action: () => { state.lockOn = !state.lockOn; saveState(); render(); } },
+        { label: 'Закрытые разделы', icon: ICONS.lock, arrow: true, action: () => openMenu('lock_sections') },
+        { label: 'Сменить код', icon: ICONS.lock, action: () => startPin('set') },
+        { label: 'Заблокировать сейчас', icon: ICONS.lock, action: () => { state.adultUnlocked = false; showToast('Заблокировано'); } }
+      ];
+    }
+    if (menuId === 'lock_sections') {
+      return LOCKABLE.map(([id, name]) => ({
+        label: name, icon: ICONS.lock, meta: state.locks[id] ? '✓' : '',
+        action: () => { state.locks[id] = !state.locks[id]; saveState(); render(); }
+      }));
     }
 
     if (menuId.startsWith('cm_') && IA_COMICS[menuId.slice(3)]) {
@@ -2940,7 +3059,7 @@
     }
 
     if (menuId === 'video') {
-      const order = ['opera', 'silent', 'features', 'classictv', 'cartoons', 'prelinger', 'nasa'];
+      const order = ['features', 'silent', 'noir', 'scifi', 'classictv', 'cartoons', 'prelinger', 'folkstreams', 'concerts', 'nature', 'newsreels', 'nasa', 'opera'];
       const items = order.map(id => ({
         label: IA_VIDEO[id].menu,
         icon: ICONS.video,
@@ -3161,6 +3280,8 @@
     if (menuId === 'music') {
       return [
         { label: 'Cover Flow', icon: ICONS.coverflow, arrow: true, action: () => openCoverFlow('music') },
+        { label: 'Электронная музыка', icon: ICONS.music, arrow: true, action: () => openMenu('electronic') },
+        iaItem('jazz78', ICONS.vinyl), iaItem('heavy'), iaItem('nature'), iaItem('poetry'),
         {
           label: 'Локальная папка',
           icon: ICONS.folder,
@@ -3407,7 +3528,7 @@
             if (state.archiveStatus === 'idle') loadArchiveAudio('general');
           }
         },
-        ...['classicalPD', 'baroque', 'opera78', 'librivox', 'otr', 'cylinders'].map(id => ({
+        ...['classicalPD', 'baroque', 'opera78', 'librivox', 'otr', 'cylinders', 'otrCrime', 'dostoevsky', 'poelovecraft'].map(id => ({
           label: IA_AUDIO[id].menu,
           icon: id === 'opera78' || id === 'cylinders' ? ICONS.vinyl : ICONS.archive,
           arrow: true,
@@ -3529,6 +3650,10 @@
           }
         },
         {
+          label: 'Код доступа', icon: ICONS.lock, arrow: true, meta: state.lockOn ? 'вкл' : 'выкл',
+          action: () => needCode() ? startPin('unlock', () => openMenu('lock')) : openMenu('lock')
+        },
+        {
           label: 'Аудит кодеков',
           arrow: true,
           action: () => openView('codecs')
@@ -3545,6 +3670,14 @@
       music: 'Музыка',
       practice: 'Практика',
       language: 'Language',
+      lock: 'Код доступа',
+      lock_sections: 'Закрытые разделы',
+      evening: 'Вечер',
+      photo: 'Фото',
+      photo_space: 'Космос',
+      photo_arch: 'Архитектура и дизайн',
+      photo_art: 'Живопись и скульптура',
+      electronic: 'Электронная музыка',
       my: 'Мои записи',
       my_del: 'Удалить запись',
       meditation: 'Медитация',
@@ -3622,7 +3755,6 @@
       state.selectedIndex = prev.index;
       state.scrollOffset = prev.offset;
       state.view = 'menu';
-      if (prev.menu === 'root') state.adultUnlocked = false;
       render();
     } else {
       haptic([8, 18, 8]);
@@ -3710,7 +3842,13 @@
   let hiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) hiddenAt = Date.now();
-    else if (state.theme === 'auto' && Date.now() - hiddenAt > 600000) applyTheme(true);
+    else {
+      if (hiddenAt && Date.now() - hiddenAt > 120000) {
+        state.adultUnlocked = false;
+        if (needCode() && state.locks[state.currentMenu]) { while (state.currentMenu !== 'root' && state.menuStack.length) goBack(); }
+      }
+      if (state.theme === 'auto' && Date.now() - hiddenAt > 600000) applyTheme(true);
+    }
   });
 
   // ===== Язык: русский (по умолчанию) и испанский =====
@@ -3943,6 +4081,53 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
 ▼ — назад|▼: back|▼: zurück
 ▼ — отмена хода|▼: undo|▼: Zug zurück
 ▶ Играет сейчас|▶ Playing now|▶ Läuft gerade
+Вечер|Evening|Abend|Noche
+Фото|Photos|Fotos|Fotos
+Электронная музыка|Electronic music|Elektronische Musik|Música electrónica
+Джаз, 78 оборотов|Jazz, 78 rpm|Jazz, 78 U/min|Jazz, 78 rpm
+Природа и сон|Nature and sleep|Natur und Schlaf|Naturaleza y sueño
+Стихи и слово|Poetry and spoken word|Gedichte und Gesprochenes|Poesía y palabra hablada
+Вагнер, Малер, Шостакович|Wagner, Mahler, Shostakovich|Wagner, Mahler, Schostakowitsch|Wagner, Mahler, Shostakóvich
+Нетлейблы (CC)|Netlabels (CC)|Netlabels (CC)|Netlabels (CC)
+Эфир: транс|Radio: trance|Radio: Trance|Radio: trance
+Эфир: техно|Radio: techno|Radio: Techno|Radio: techno
+Эфир: хаус|Radio: house|Radio: House|Radio: house
+Эфир: чиллаут|Radio: chillout|Radio: Chillout|Radio: chillout
+Эфир: драм-н-бейс|Radio: drum and bass|Radio: Drum and Bass|Radio: drum and bass
+Эфир: даунтемпо|Radio: downtempo|Radio: Downtempo|Radio: downtempo
+Эфир: лаундж|Radio: lounge|Radio: Lounge|Radio: lounge
+Эфир: босса-нова|Radio: bossa nova|Radio: Bossa Nova|Radio: bossa nova
+Эфир: танго|Radio: tango|Radio: Tango|Radio: tango
+Босса-нова и танго|Bossa nova and tango|Bossa Nova und Tango|Bossa nova y tango
+Кабаре и свинг 30-х|Cabaret and 1930s swing|Kabarett und Swing der 30er|Cabaret y swing de los años 30
+Кабаре и водевиль|Cabaret and vaudeville|Kabarett und Varieté|Cabaret y vodevil
+Концерты|Concerts|Konzerte|Conciertos
+Природа: документалки|Nature documentaries|Naturdokus|Documentales de naturaleza
+Хроника и реклама|Newsreels and ads|Wochenschauen und Werbung|Noticiarios y anuncios
+Космос|Space|Weltraum|Espacio
+Архитектура и дизайн|Architecture and design|Architektur und Design|Arquitectura y diseño
+Живопись и скульптура|Painting and sculpture|Malerei und Skulptur|Pintura y escultura
+Туманности и галактики|Nebulae and galaxies|Nebel und Galaxien|Nebulosas y galaxias
+Планеты и Луна|Planets and the Moon|Planeten und Mond|Planetas y la Luna
+Земля из космоса|Earth from space|Die Erde aus dem All|La Tierra desde el espacio
+Астронавты и полёты|Astronauts and flights|Astronauten und Flüge|Astronautas y vuelos
+Архитектура|Architecture|Architektur|Arquitectura
+Дизайн: плакаты|Design: posters|Design: Plakate|Diseño: carteles
+Дизайн: предметы|Design: objects|Design: Objekte|Diseño: objetos
+Импрессионизм|Impressionism|Impressionismus|Impresionismo
+Японские гравюры|Japanese prints|Japanische Holzschnitte|Grabados japoneses
+Скульптура|Sculpture|Skulptur|Escultura
+Старая фотография|Vintage photography|Alte Fotografie|Fotografía antigua
+Ню в искусстве|Nudes in art|Akt in der Kunst|Desnudos en el arte
+Замок|Lock|Sperre|Bloqueo
+Закрытые разделы|Locked sections|Gesperrte Bereiche|Secciones bloqueadas
+Заблокировать сейчас|Lock now|Jetzt sperren|Bloquear ahora
+Заблокировано|Locked|Gesperrt|Bloqueado
+Комиксы: криминал и ужасы|Comics: crime and horror|Comics: Krimi und Horror|Cómics: crimen y terror
+Комиксы: фантастика|Comics: sci-fi|Comics: Science-Fiction|Cómics: ciencia ficción
+Радиотеатр: детективы|Radio drama: detectives|Hörspiel: Krimis|Radioteatro: detectives
+Достоевский|Dostoevsky|Dostojewski|Dostoyevski
+По и Лавкрафт|Poe and Lovecraft|Poe und Lovecraft|Poe y Lovecraft
 Посвящается Итану Гольдбергу|Dedicated to Ethan Goldberg|Gewidmet Ethan Goldberg
 Громкость: кнопками телефона|Volume: use the phone buttons|Lautstärke: Tasten am Telefon
 Мои записи|My recordings|Meine Aufnahmen
@@ -3958,7 +4143,8 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
   const DICT = { es: ES, en: {}, de: {} };
   TRI.split('\n').forEach(line => {
     const p = line.split('|');
-    if (p.length !== 3) return;
+    if (p.length < 3) return;
+    if (p[3]) DICT.es[p[0]] = p[3];
     [['en', p[1]], ['de', p[2]]].forEach(([l, v]) => {
       if (/ $/.test(p[0]) && !/ $/.test(v)) v += ' ';
       DICT[l][p[0]] = v;
@@ -4023,6 +4209,7 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
     else if (state.view === 'pin') statusTitle.textContent = 'Код доступа';
     else if (state.view === 'comic') statusTitle.textContent = state.currentComic ? state.currentComic.title : 'Комикс';
     else if (state.view === 'about') statusTitle.textContent = 'О плеере';
+    else if (state.view === 'photo') statusTitle.textContent = 'Фото';
 
     statusPlay.innerHTML = state.playing
       ? '<svg width="9" height="9" viewBox="0 0 12 12" fill="currentColor"><path d="M2 1.5l8.5 4.5L2 10.5v-9z"/></svg>'
@@ -4366,6 +4553,8 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
       }
       if (!cfDom || !cfDom.wrap.isConnected || cfDom.list !== list) cfBuild(list);
       cfUpdate();
+    } else if (state.view === 'photo') {
+      renderPhoto();
     } else if (state.view === 'about') {
       screenBody.innerHTML = `
         <div class="info-box">
@@ -4488,7 +4677,7 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
     }
   });
 
-  function startPin(mode) {
+  function startPin(mode, then) {
     openView('pin');
     const P = { d: [0, 0, 0, 0], pos: 0 };
     const draw = () => {
@@ -4511,7 +4700,7 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
         gameInputHandler = null;
         goBack();
         state.adultUnlocked = true;
-        openMenu('adult');
+        if (then) then();
       } else {
         haptic([20, 40, 20]);
         uiSound('error');
@@ -7300,6 +7489,9 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
       // перемотка по треку колесом
     } else if (state.view === 'nowPlaying' || state.view === 'visualizer') {
       wheelVolume(dir);
+    } else if (state.view === 'photo') {
+      const k = state.photoIdx + dir;
+      if (k >= 0 && k < state.photoList.length) { state.photoIdx = k; render(); } else uiSound('bump');
     } else if (state.view === 'videoPlayer' && activeVideoEl) {
       activeVideoEl.currentTime = Math.max(0, activeVideoEl.currentTime + dir * 5);
     } else if (isInputView() && gameInputHandler) {
@@ -7325,6 +7517,9 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
       const items = getMenuItems(state.currentMenu);
       const item = items[state.selectedIndex];
       if (item && item.action) item.action();
+    } else if (state.view === 'photo') {
+      state.photoCap = !state.photoCap;
+      render();
     } else if (state.view === 'coverflow') {
       activateCoverFlowCenter();
     } else if (state.view === 'nowPlaying') {

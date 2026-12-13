@@ -1047,17 +1047,6 @@
   }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1.6s; }
-
-  .enc-wrap { height: 100%; overflow-y: auto; padding: 7px 10px 10px; font-size: 11px; line-height: 1.4; -webkit-overflow-scrolling: touch; }
-  .enc-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
-  .enc-wrap p { margin: 0 0 4px; }
-  .enc-row { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
-  .enc-row span { opacity: 0.6; flex: none; }
-  .enc-row b { font-weight: 600; text-align: right; }
-  .enc-h { margin: 8px 0 2px; font-weight: 700; font-size: 10px; letter-spacing: 0.8px; text-transform: uppercase; opacity: 0.65; }
-  .enc-note, .enc-src { font-size: 9.5px; opacity: 0.55; margin-top: 6px; }
-  .yt-err { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; text-align: center; background: rgba(0, 0, 0, 0.84); color: #fff; font-size: 12px; }
-  .yt-err span { opacity: 0.7; font-size: 10.5px; }
 </style>
 </head>
 <body class="theme-classic">
@@ -1211,7 +1200,6 @@
     myStatus: 'idle',
     myDelArm: null,
     radioDelArm: null,
-    ytDelArm: null,
     kidsTracks: [],
     customStations: [],
     rbStations: [],
@@ -2056,369 +2044,6 @@
       color: 'linear-gradient(135deg, #1e3a8a, #0f172a)'
     }
   ];
-
-  const YT_KEY = 'ipod_yt_v1';
-  const YT_CURATED = {
-    fashion: [
-      { id: '56v1oOLNY3w', title: "Victoria's Secret Fashion Show 2026", meta: 'PINK • 57 мин' },
-      { id: '0u9mDCTeEmg', title: "Victoria's Secret Fashion Show 2016 (4K 60fps)", meta: '4K • 35 мин' },
-      { id: 'ISELFTdQWxs', title: "2018 Victoria's Secret Fashion Show", meta: 'Full • 42 мин' },
-      { id: 'quqBpx_jgpE', title: "Victoria's Secret Fashion Show 2012 (4K 60fps)", meta: '4K • 46 мин' },
-      { id: 'JNx8H6h_mjk', title: "Bella Hadid Opens VS Fashion Show", meta: 'VS • 0:48' }
-    ],
-    cats: [
-      { id: 'KvE92fCMbmc', title: 'Kittens 4K — Cute Kittens Ultra HD', meta: '4K • 69 мин' },
-      { id: 'PzGI-FBzcNE', title: 'Cats & Kittens in 4K + Ambient Piano', meta: '4K • 2 ч' },
-      { id: 'h3u-4RAwZSA', title: 'Playful Kittens on the Grass 4K', meta: '4K • 11 мин' },
-      { id: '0fJyn40rp0k', title: 'Cats & Kittens in 4K (Part 2)', meta: '4K • 2 ч' }
-    ],
-    motivation: [
-      { id: 'jiHZqamCD8c', title: 'Steve Jobs — Stanford 2005 (HD 1080p)', meta: 'Archive • 14 мин' },
-      { id: 'UF8uR6Z6KLc', title: 'Steve Jobs — Stanford Commencement', meta: 'Stanford • 15 мин' },
-      { id: '1i9kcBHX2Nw', title: 'Steve Jobs — Stay Hungry, Stay Foolish', meta: 'Subs • 14 мин' }
-    ],
-    jazz: [
-      { id: 'bXa0VfpxzvQ', title: 'Twilight Jazz Bar Vinyl Set (4K)', meta: '4K • 45 мин' },
-      { id: 'l8vt-YVaPnI', title: 'Mellow Autumn Jazz Vinyl Set (4K)', meta: '4K • 51 мин' },
-      { id: 'E-xXoif7dwo', title: 'Coffee Break Jazz Vinyl Set (4K)', meta: '4K • 48 мин' },
-      { id: 'j0bUsz0FY-A', title: 'Classic Jazz Duet Session (Audiophile)', meta: 'Live • 72 мин' }
-    ],
-    masterpieces: [
-      { id: 'Z8ZhQPaw4rE', title: 'Солярис — А. Тарковский (1972, Мосфильм)', meta: '2ч 47м' },
-      { id: 'XmscbGV-dEY', title: 'Метрополис — Фриц Ланг (1927, 4K)', meta: '3ч 01м' },
-      { id: 'BdpgR-xrRxQ', title: 'Огни большого города — Ч. Чаплин (1931)', meta: '1ч 27м' },
-      { id: 'E0OGfFqZUMo', title: 'Шерлок-младший — Б. Китон (1924, HD)', meta: '44 мин' },
-      { id: 'tXNTVJ_YZn0', title: 'Тихая улица — Ч. Чаплин (1917, HD)', meta: '26 мин' }
-    ],
-    couture: [
-      { id: '4HiorLI4dQw', title: 'CHANEL Haute Couture Show (SS25)', meta: 'CHANEL • 15 мин' },
-      { id: 'JmvS9tj1lBM', title: 'Christian Dior Haute Couture Show', meta: 'Dior • 12 мин' },
-      { id: 'VFPVn66GB0U', title: 'Zuhair Murad Couture (Chiaroscuro)', meta: 'Couture • 14 мин' },
-      { id: 'weNFjc2l1Hw', title: 'CHANEL Runway Show (SS27)', meta: 'CHANEL • 18 мин' },
-      { id: '6TsElhgMeXE', title: 'Федерико Феллини — 8½ (Criterion 4K)', meta: 'Артхаус • 3 мин' },
-      { id: 'oYbcSh18aMI', title: 'Эстетика Федерико Феллини (La Dolce Vita)', meta: 'Артхаус • 5 мин' },
-      { id: '1BeWEPXWDX4', title: 'La Dolce Vita — BFI Restoration', meta: 'BFI • 2 мин' }
-    ]
-  };
-
-  const ARTISTS_YT = {
-    taylor: [
-      { id: 'b1kbLwvqugk', title: 'Anti-Hero (Official Video)', meta: '5:10' },
-      { id: 'e-ORhEE9VVg', title: 'Blank Space (Official Video)', meta: '4:33' },
-      { id: 'ic8j13piAhQ', title: 'Cruel Summer (Official Audio)', meta: '3:00' },
-      { id: 'GrKQvyXpNgc', title: 'Cruel Summer (Music Video)', meta: '3:01' }
-    ],
-    lana: [
-      { id: 'TdrL3QxjyVw', title: 'Summertime Sadness (Official)', meta: '4:26' },
-      { id: 'o_1aF54DO60', title: 'Young and Beautiful', meta: '3:59' },
-      { id: 'Bag1gUxuU0g', title: 'Born To Die', meta: '4:47' },
-      { id: '337kAePCWiM', title: 'Summertime Sadness (4K Live)', meta: '2:34' }
-    ],
-    avril: [
-      { id: '5NPBIwQyPWE', title: 'Complicated (HD Official)', meta: '4:14' },
-      { id: 'TIy3n2b7V9k', title: 'Sk8er Boi (Official)', meta: '3:39' },
-      { id: 's8QYxmpuyxg', title: 'My Happy Ending (Official)', meta: '4:01' },
-      { id: 'Bg59q4puhmg', title: 'Girlfriend (Official)', meta: '3:48' },
-      { id: 'LiaYDPRedWQ', title: 'Hello Kitty (Official)', meta: '3:19' }
-    ],
-    cranberries: [
-      { id: '6Ejga4kJUts', title: 'Zombie (Official Video)', meta: '5:08' },
-      { id: 'Yam5uK6e-bQ', title: 'Dreams (Official Video)', meta: '4:14' },
-      { id: 'Zz-DJr1Qs54', title: 'Ode To My Family (Official)', meta: '4:33' },
-      { id: '6H9XkqlBQ0c', title: 'Dreams (HD Remastered)', meta: '4:13' }
-    ],
-    rihanna: [
-      { id: 'lWA2pjMjpBs', title: 'Diamonds (Official Video)', meta: '4:43' },
-      { id: 'Hqpw9dtKChg', title: 'Stay / Love On The Brain / Diamonds (Live)', meta: '5:23' },
-      { id: 'IZZdMQ980fI', title: 'Diamonds, Stay & We Found Love (4K Live)', meta: '14:22' },
-      { id: 'HjBo--1n8lI', title: 'Super Bowl LVII Halftime Show', meta: '13:51' }
-    ],
-    rnb: [
-      { id: 'JQbjS0_ZfJ0', title: 'Kendrick Lamar, SZA — All The Stars', meta: '3:55' },
-      { id: 'M4ZoCHID9GI', title: 'The Weeknd — Call Out My Name', meta: '3:59' },
-      { id: 'HhuGQUZJot8', title: "Alicia Keys — Un-thinkable (I'm Ready)", meta: '4:42' },
-      { id: 'Qlys03W3vlY', title: 'Women of R&B Mix (SZA, Summer Walker)', meta: '49:48' },
-      { id: 'g7mYiGOKaL4', title: 'R&B Hits Mix (Rihanna, Beyonce, Usher)', meta: '2:20:01' }
-    ],
-    eminem: [
-      { id: 'xFYQQPAOz7Y', title: 'Lose Yourself (Official)', meta: '5:28' },
-      { id: 'S9bCLPwzSC0', title: 'Mockingbird (Official Video)', meta: '4:18' },
-      { id: 'YVkUvmDQ3HY', title: 'Without Me (HD Official)', meta: '4:58' },
-      { id: 'gOMhN-hfMtY', title: 'Stan ft. Dido (HD Official)', meta: '8:09' }
-    ],
-    kendrick: [
-      { id: 'H58vbez_m4E', title: 'Not Like Us (Official Video)', meta: '5:55' },
-      { id: 'tvTRZJ-4EyI', title: 'HUMBLE. (Official Video)', meta: '3:04' },
-      { id: 'U0HhKFBhVTA', title: 'Not Like Us & TV Off (4K Live 2025)', meta: '2:54' },
-      { id: 'KDorKy-13ak', title: 'Super Bowl LIX Halftime Show', meta: '13:21' }
-    ],
-    zemfira: [
-      { id: 'xpJ_fYyAeYk', title: 'Земфира — Хочешь? (Official)', meta: '3:42' },
-      { id: '6iGpdkgr57g', title: 'Земфира — ПММЛ (Official)', meta: '3:32' },
-      { id: 'hBV0G1ZKIQ4', title: 'Земфира — Мачо (Official)', meta: '4:05' },
-      { id: 'Fxj4gAZkB0k', title: 'Земфира — Бесконечность', meta: '5:02' }
-    ],
-    rhcp: [
-      { id: 'YlUKcNNmywk', title: 'Californication (Official HD)', meta: '5:22' },
-      { id: 'mzJj5-lubeM', title: 'Scar Tissue (Official HD)', meta: '3:41' },
-      { id: 'rn_YodiJO6k', title: 'Otherside (Official HD)', meta: '4:18' },
-      { id: '8DyziWtkfBw', title: "Can't Stop (Official)", meta: '4:38' }
-    ],
-    mtv2000s: [
-      { id: 'kXYiU_JCYtU', title: 'Linkin Park — Numb (4K)', meta: '3:08' },
-      { id: '3YxaaGgTQYM', title: 'Evanescence — Bring Me To Life (HD)', meta: '4:14' },
-      { id: 'lVhJ_A8XUgc', title: 'Britney Spears — Circus (HD)', meta: '3:35' },
-      { id: 'WpYeekQkAdc', title: 'Black Eyed Peas — Where Is The Love? (4K)', meta: '4:11' },
-      { id: '6JnGBs88sL0', title: 'Nelly Furtado — Say It Right (HD)', meta: '3:55' },
-      { id: 'RgoiSJ23cSc', title: 'Timbaland, Nelly Furtado, Justin Timberlake — Give It To Me', meta: '3:57' },
-      { id: 'kOL7aeIDruA', title: 'Nelly Furtado — Turn Off The Light (HD)', meta: '4:00' },
-      { id: '4pBo-GL9SRg', title: 'Nelly Furtado — All Good Things (HD)', meta: '3:47' }
-    ]
-  };
-  // ===== Музыкальная энциклопедия: «Музыка → Артисты» =====
-  // Для каждого исполнителя: справка (встроенная + Wikipedia), лучшие песни и альбомы
-  // (официальные 30-секундные превью Apple iTunes Search API), клипы и live (YouTube).
-  const ARTIST_ENC = [
-    { key: 'adele', name: 'Adele', wiki: 'Adele',
-      blurb: 'Голос, который превращает балладу в событие: сдержанная подача, огромный диапазон и честные тексты о расставаниях. Альбом «21» стал одним из самых продаваемых в XXI веке.',
-      facts: [['Страна', 'Великобритания'], ['Родилась', '1988'], ['Жанр', 'поп, соул'], ['Альбомы', '19, 21, 25, 30'], ['Хиты', 'Rolling in the Deep, Someone Like You, Hello']] },
-    { key: 'amy', name: 'Amy Winehouse', wiki: 'Amy_Winehouse',
-      blurb: 'Контральто, ретро-соул и бескомпромиссная откровенность. «Back to Black» сделал её мировой звездой; в 2011 году она ушла из жизни в 27 лет.',
-      facts: [['Страна', 'Великобритания'], ['Годы жизни', '1983–2011'], ['Жанр', 'соул, джаз, R&B'], ['Альбомы', 'Frank (2003), Back to Black (2006)'], ['Награды', 'пять «Грэмми» в 2008 году'], ['Хиты', 'Rehab, Back to Black']] },
-    { key: 'raye', name: 'RAYE', wiki: 'Raye_(singer)',
-      blurb: 'Годами писала песни для других, прежде чем выпустить дебютный альбом, и сразу взяла рекорд: шесть премий Brit Awards за один вечер.',
-      facts: [['Страна', 'Великобритания'], ['Родилась', '1997'], ['Жанр', 'поп, соул, джаз, R&B'], ['Альбом', 'My 21st Century Blues (2023)'], ['Хит', 'Escapism']] },
-    { key: 'lola', name: 'Lola Young', wiki: 'Lola_Young', itunes: 'Lola Young',
-      blurb: 'Молодая британская певица с хрипловатым, очень личным голосом и прямыми текстами. Международный успех пришёл с песней «Messy» в 2024 году.',
-      facts: [['Страна', 'Великобритания'], ['Родилась', '2001'], ['Жанр', 'соул, поп, альтернатива'], ['Хит', 'Messy']] },
-    { key: 'florence', name: 'Florence + The Machine', wiki: 'Florence_and_the_Machine', itunes: 'Florence + the Machine',
-      blurb: 'Масштабный, почти оперный инди-поп с арфой, барабанами и голосом Florence Welch. Музыка для больших пространств и сильных чувств.',
-      facts: [['Страна', 'Великобритания'], ['С года', '2007'], ['Жанр', 'инди, арт-поп'], ['Альбомы', 'Lungs, Ceremonials, High as Hope, Dance Fever'], ['Хит', 'Dog Days Are Over']] },
-    { key: 'sia', name: 'Sia', wiki: 'Sia_(musician)',
-      blurb: 'Сильный вокал на грани срыва и песни, в которых слышно живое чувство. Часто скрывает лицо париком; написала хиты и для других артистов, в том числе «Diamonds» для Rihanna.',
-      facts: [['Страна', 'Австралия'], ['Родилась', '1975'], ['Жанр', 'электропоп'], ['Альбом', '1000 Forms of Fear (2014)'], ['Хиты', 'Chandelier, Elastic Heart, Cheap Thrills']] },
-    { key: 'billie', name: 'Billie Eilish', wiki: 'Billie_Eilish',
-      blurb: 'Шёпот вместо крика, тяжёлый бас и домашняя студия: поп 2010-х, собранный вместе с братом Финнесом. Два «Оскара» за песни к фильмам.',
-      facts: [['Страна', 'США'], ['Родилась', '2001'], ['Жанр', 'альт-поп, электропоп'], ['Альбомы', 'When We All Fall Asleep…, Happier Than Ever, Hit Me Hard and Soft'], ['Хиты', 'Ocean Eyes, bad guy']] },
-    { key: 'radiohead', name: 'Radiohead', wiki: 'Radiohead',
-      blurb: 'Группа, которая каждым альбомом меняла представление о рок-музыке. «In Rainbows» вышел в 2007 году с оплатой по желанию слушателя.',
-      facts: [['Страна', 'Великобритания'], ['С года', '1985'], ['Жанр', 'альтернативный рок, электроника'], ['Альбомы', 'OK Computer, Kid A, In Rainbows'], ['Песни', 'Creep, Karma Police, Paranoid Android']] },
-    { key: 'everlast', name: 'Everlast', wiki: 'Everlast_(musician)',
-      blurb: 'Эрик Шрёди: от хип-хоп-группы House of Pain («Jump Around», 1992) к хриплому блюзу и фолку. Песня «What It’s Like» стала визитной карточкой сольной карьеры.',
-      facts: [['Страна', 'США'], ['Родился', '1969'], ['Жанр', 'хип-хоп, фолк-рок, блюз'], ['Альбом', 'Whitey Ford Sings the Blues (1998)'], ['Хит', 'What It’s Like']] },
-    { key: 'rhcp', name: 'Red Hot Chili Peppers', wiki: 'Red_Hot_Chili_Peppers',
-      blurb: 'Калифорнийский фанк-рок с бас-линиями Flea и мелодиями Anthony Kiedis. С альбома «Californication» группа стала мировой классикой.',
-      facts: [['Страна', 'США'], ['С года', '1983'], ['Жанр', 'фанк-рок, альтернативный рок'], ['Альбомы', 'Blood Sugar Sex Magik, Californication, By the Way'], ['Хиты', 'Under the Bridge, Scar Tissue, Otherside']] },
-    { key: 'rihanna', name: 'Rihanna', wiki: 'Rihanna', wikiRu: 'Рианна',
-      blurb: 'Уроженка Барбадоса, ставшая одной из главных поп-звёзд поколения: от танцевальных хитов до тяжёлого R&B альбома «Anti».',
-      facts: [['Страна', 'Барбадос'], ['Родилась', '1988'], ['Жанр', 'поп, R&B, дэнсхолл'], ['Альбомы', 'Good Girl Gone Bad (2007), Anti (2016)'], ['Хиты', 'Umbrella, Diamonds, We Found Love']] },
-    { key: 'eminem', name: 'Eminem', wiki: 'Eminem',
-      blurb: 'Детройтский рэпер с технической скоростью и исповедальными текстами. Песня «Lose Yourself» принесла ему «Оскар».',
-      facts: [['Страна', 'США'], ['Родился', '1972'], ['Жанр', 'хип-хоп'], ['Альбомы', 'The Slim Shady LP, The Marshall Mathers LP, The Eminem Show'], ['Хиты', 'Lose Yourself, Without Me']] },
-    { key: 'kendrick', name: 'Kendrick Lamar', wiki: 'Kendrick_Lamar',
-      blurb: 'Рэпер из Комптона, поднявший хип-хоп до уровня большой литературы. За альбом «DAMN.» получил Пулитцеровскую премию по музыке.',
-      facts: [['Страна', 'США'], ['Родился', '1987'], ['Жанр', 'хип-хоп'], ['Альбомы', 'good kid, m.A.A.d city, To Pimp a Butterfly, DAMN.'], ['Награда', 'Пулитцеровская премия (2018)']] },
-    { key: 'taylor', name: 'Taylor Swift', wiki: 'Taylor_Swift',
-      blurb: 'Автор песен, прошедшая путь от кантри до арены поп-музыки. Умеет превращать личную историю в хит и в большой альбомный сюжет.',
-      facts: [['Страна', 'США'], ['Родилась', '1989'], ['Жанр', 'поп, кантри, фолк'], ['Альбомы', 'Fearless, 1989, Folklore, Midnights'], ['Хиты', 'Blank Space, Anti-Hero, Cruel Summer']] },
-    { key: 'lana', name: 'Lana Del Rey', wiki: 'Lana_Del_Rey',
-      blurb: 'Кинематографичная меланхолия, голливудская ностальгия и медленные оркестровые баллады. Эстетика, которую узнают с первых секунд.',
-      facts: [['Страна', 'США'], ['Родилась', '1985'], ['Жанр', 'дрим-поп, барокко-поп'], ['Альбомы', 'Born to Die, Ultraviolence, Lust for Life'], ['Хиты', 'Summertime Sadness, Video Games, Young and Beautiful']] },
-    { key: 'avril', name: 'Avril Lavigne', wiki: 'Avril_Lavigne',
-      blurb: 'Канадская певица, возглавившая поп-панк начала 2000-х: гитары, скейтерский образ и дерзкие тексты.',
-      facts: [['Страна', 'Канада'], ['Родилась', '1984'], ['Жанр', 'поп-панк, поп-рок'], ['Альбомы', 'Let Go (2002), Under My Skin (2004)'], ['Хиты', 'Complicated, Sk8er Boi, Girlfriend']] },
-    { key: 'cranberries', name: 'The Cranberries', wiki: 'The_Cranberries',
-      blurb: 'Ирландская группа с узнаваемым голосом Dolores O’Riordan (1971–2018): нежные мелодии и жёсткий протест в «Zombie».',
-      facts: [['Страна', 'Ирландия'], ['С года', '1989'], ['Жанр', 'альтернативный рок, дрим-поп'], ['Альбомы', 'Everybody Else Is Doing It…, No Need to Argue'], ['Хиты', 'Linger, Dreams, Zombie']] },
-    { key: 'zemfira', name: 'Земфира', wiki: 'Zemfira', wikiRu: 'Земфира', itunes: 'Zemfira', itunesAlt: ['Земфира'],
-      blurb: 'Российская рок-певица и автор песен, чей дебютный альбом 1999 года стал событием. Искренняя лирика и свой звук вне модных рамок.',
-      facts: [['Страна', 'Россия'], ['Родилась', '1976'], ['Жанр', 'рок, поп-рок'], ['Альбомы', 'Земфира (1999), Прости меня, моя любовь (2000), Четырнадцать недель тишины (2002)'], ['Хиты', 'Ариведерчи, Искала, Хочешь?']] },
-    { key: 'rnb', name: 'R&B', collection: true,
-      blurb: 'Подборка клипов в жанре R&B.', facts: [['Формат', 'клипы YouTube']] },
-    { key: 'mtv2000s', name: 'Звёзды MTV 2000-х', collection: true,
-      blurb: 'Клипы эпохи MTV 2000-х: поп, рок и R&B того времени.', facts: [['Формат', 'клипы YouTube']] }
-  ];
-  const ENC_BY_KEY = {};
-  ARTIST_ENC.forEach(a => { ENC_BY_KEY[a.key] = a; });
-  const ENC = {};
-  function encOf(key) {
-    return ENC[key] || (ENC[key] = { id: null, songsSt: 'idle', songs: [], albumsSt: 'idle', albums: [], albumTracks: {}, wiki: null, wikiSt: 'idle' });
-  }
-  const encNorm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '');
-  const encBase = s => encNorm(String(s || '').replace(/\(.*?\)|\[.*?\]|\s[-–—]\s.*$/g, ''));
-  const encBad = /karaoke|tribute|instrumental|commentary|lullaby|made famous|originally performed/i;
-  const ytSearchUrl = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
-  function openExternal(url) {
-    try { window.open(url, '_blank', 'noopener'); } catch (e) { showToast('Не удалось открыть ссылку'); }
-  }
-  async function itJson(url) {
-    const r = await fetch(url, { signal: makeTimeoutSignal(10000) });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.json();
-  }
-  async function encArtistId(a) {
-    const e = encOf(a.key);
-    if (e.id) return e.id;
-    try { const c = localStorage.getItem('ipod_itid_' + a.key); if (c && /^\d+$/.test(c)) return (e.id = c); } catch (_) {}
-    const terms = [a.itunes || a.name].concat(a.itunesAlt || []);
-    const names = terms.map(encNorm);
-    for (const term of terms) {
-      const j = await itJson('https://itunes.apple.com/search?media=music&entity=musicArtist&limit=10&country=us&term=' + encodeURIComponent(term));
-      const hit = (j.results || []).find(x => x.artistId && names.includes(encNorm(x.artistName)));
-      if (hit) {
-        e.id = String(hit.artistId);
-        try { localStorage.setItem('ipod_itid_' + a.key, e.id); } catch (_) {}
-        return e.id;
-      }
-    }
-    throw new Error('artist not found');
-  }
-  function encTrack(a, x) {
-    return {
-      id: 'it-' + x.trackId, sourceType: 'preview', title: x.trackName, artist: x.artistName || a.name,
-      album: x.collectionName || '', codec: 'AAC • 30 с', duration: 30, url: x.previewUrl,
-      coverUrl: String(x.artworkUrl100 || '').replace('100x100bb', '600x600bb'),
-      color: 'linear-gradient(135deg, #1f2937, #4f46e5)'
-    };
-  }
-  async function loadEncSongs(key) {
-    const a = ENC_BY_KEY[key], e = encOf(key);
-    if (!a || e.songsSt === 'loading') return;
-    e.songsSt = 'loading'; render();
-    try {
-      const id = await encArtistId(a);
-      const j = await itJson('https://itunes.apple.com/lookup?entity=song&limit=60&country=us&id=' + id);
-      const seen = new Set(), out = [];
-      for (const x of (j.results || [])) {
-        if (x.wrapperType !== 'track' || x.kind !== 'song' || !x.previewUrl || encBad.test(x.trackName + ' ' + x.collectionName)) continue;
-        const b = encBase(x.trackName);
-        if (!b || seen.has(b)) continue;
-        seen.add(b); out.push(encTrack(a, x));
-        if (out.length >= 20) break;
-      }
-      e.songs = out; e.songsSt = out.length ? 'ready' : 'empty';
-    } catch (err) { e.songsSt = 'error'; }
-    render();
-  }
-  async function loadEncAlbums(key) {
-    const a = ENC_BY_KEY[key], e = encOf(key);
-    if (!a || e.albumsSt === 'loading') return;
-    e.albumsSt = 'loading'; render();
-    try {
-      const id = await encArtistId(a);
-      const j = await itJson('https://itunes.apple.com/lookup?entity=album&limit=80&country=us&id=' + id);
-      const all = (j.results || []).filter(x => x.wrapperType === 'collection' && x.collectionType === 'Album' && x.collectionId &&
-        !/\s-\s(single)$/i.test(x.collectionName || '') && !encBad.test(x.collectionName || ''))
-        .sort((p, q) => String(p.releaseDate).localeCompare(String(q.releaseDate)));
-      const seen = new Set(), out = [];
-      for (const x of all) {
-        const b = encBase(x.collectionName);
-        if (!b || seen.has(b)) continue;
-        seen.add(b);
-        out.push({ id: String(x.collectionId), name: x.collectionName, year: String(x.releaseDate || '').slice(0, 4) });
-      }
-      e.albums = out; e.albumsSt = out.length ? 'ready' : 'empty';
-    } catch (err) { e.albumsSt = 'error'; }
-    render();
-  }
-  async function loadEncAlbumTracks(key, cid) {
-    const a = ENC_BY_KEY[key], e = encOf(key);
-    const at = e.albumTracks[cid] || (e.albumTracks[cid] = { st: 'idle', list: [], name: '' });
-    if (!a || at.st === 'loading') return;
-    at.st = 'loading'; render();
-    try {
-      const j = await itJson('https://itunes.apple.com/lookup?entity=song&limit=80&country=us&id=' + encodeURIComponent(cid));
-      const rs = j.results || [];
-      const col = rs.find(x => x.wrapperType === 'collection');
-      if (col) at.name = col.collectionName;
-      at.list = rs.filter(x => x.wrapperType === 'track' && x.kind === 'song' && x.previewUrl)
-        .sort((p, q) => (p.discNumber - q.discNumber) || (p.trackNumber - q.trackNumber)).map(x => encTrack(a, x));
-      at.st = at.list.length ? 'ready' : 'empty';
-    } catch (err) { at.st = 'error'; }
-    render();
-  }
-  function encTrim(t, n) {
-    t = String(t).replace(/\s+/g, ' ').trim();
-    if (t.length <= n) return t;
-    const cut = t.slice(0, n);
-    const k = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
-    return k > 200 ? cut.slice(0, k + 1) : cut.replace(/\s\S*$/, '') + '…';
-  }
-  async function wikiRuTitle(enTitle) {
-    try {
-      const r = await fetch('https://en.wikipedia.org/w/api.php?action=query&prop=langlinks&lllang=ru&redirects=1&format=json&origin=*&titles=' + encodeURIComponent(enTitle), { signal: makeTimeoutSignal(8000) });
-      const j = await r.json();
-      const p = j.query && j.query.pages && Object.values(j.query.pages)[0];
-      const l = p && p.langlinks && p.langlinks[0];
-      return l ? (l['*'] || l.title || null) : null;
-    } catch (_) { return null; }
-  }
-  async function loadEncWiki(key) {
-    const a = ENC_BY_KEY[key], e = encOf(key);
-    if (!a || !a.wiki || e.wikiSt === 'loading' || e.wikiSt === 'ready') return;
-    try {
-      const c = JSON.parse(localStorage.getItem('ipod_wiki_' + key) || 'null');
-      if (c && c.text && Date.now() - c.t < 30 * 864e5) {
-        e.wiki = c; e.wikiSt = 'ready';
-        if (state.view === 'artistBio' && state.encKey === key) render();
-        return;
-      }
-    } catch (_) {}
-    e.wikiSt = 'loading';
-    const ruTitle = a.wikiRu || await wikiRuTitle(a.wiki);
-    const tries = (ruTitle ? [['ru', ruTitle]] : []).concat([['en', a.wiki]]);
-    for (const [lang, title] of tries) {
-      try {
-        const r = await fetch('https://' + lang + '.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title), { signal: makeTimeoutSignal(8000) });
-        if (!r.ok) continue;
-        const j = await r.json();
-        if (j.type !== 'standard' || !j.extract) continue;
-        e.wiki = { t: Date.now(), lang, text: encTrim(j.extract, 600), url: (j.content_urls && j.content_urls.desktop && j.content_urls.desktop.page) || ('https://' + lang + '.wikipedia.org/wiki/' + encodeURIComponent(title)) };
-        e.wikiSt = 'ready';
-        try { localStorage.setItem('ipod_wiki_' + key, JSON.stringify(e.wiki)); } catch (_) {}
-        break;
-      } catch (_) {}
-    }
-    if (e.wikiSt !== 'ready') e.wikiSt = 'error';
-    if (state.view === 'artistBio' && state.encKey === key) render();
-  }
-  function openEncBio(key) { state.encKey = key; openView('artistBio'); loadEncWiki(key); }
-  function renderArtistBio() {
-    const a = ENC_BY_KEY[state.encKey];
-    if (!a) { screenBody.innerHTML = '<div class="enc-wrap"><div class="enc-note">Нет данных</div></div>'; gameInputHandler = null; return; }
-    const e = encOf(a.key);
-    const old = document.getElementById('encScroll');
-    const top = old ? old.scrollTop : 0;
-    const facts = (a.facts || []).map(f => `<div class="enc-row"><span>${escapeHtml(f[0])}</span><b>${escapeHtml(f[1])}</b></div>`).join('');
-    let wk = '';
-    if (!a.wiki) wk = '';
-    else if (e.wikiSt === 'ready' && e.wiki) wk = `<div class="enc-h">Wikipedia${e.wiki.lang === 'en' ? ' (EN)' : ''}</div><p>${escapeHtml(e.wiki.text)}</p><div class="enc-src">Текст Wikipedia, лицензия CC BY-SA</div>`;
-    else if (e.wikiSt === 'error') wk = '<div class="enc-note">Wikipedia недоступна, показана встроенная справка</div>';
-    else wk = '<div class="enc-note">Загружаю Wikipedia…</div>';
-    screenBody.innerHTML = `<div class="enc-wrap" id="encScroll"><div class="enc-name">${escapeHtml(a.name)}</div><p class="enc-blurb">${escapeHtml(a.blurb)}</p>${facts}${wk}</div>`;
-    const sc = document.getElementById('encScroll');
-    sc.scrollTop = top;
-    gameInputHandler = (ev, val) => {
-      if (ev === 'wheel') sc.scrollTop += val * 36;
-      else if (ev === 'next') sc.scrollTop += 120;
-      else if (ev === 'prev') sc.scrollTop -= 120;
-    };
-  }
-  function loadCustomYt() {
-    try {
-      const arr = JSON.parse(localStorage.getItem(YT_KEY) || '[]');
-      return Array.isArray(arr) ? arr : [];
-    } catch (e) { return []; }
-  }
-  function saveCustomYt(arr) {
-    try { localStorage.setItem(YT_KEY, JSON.stringify(arr)); } catch (e) {}
-  }
-  function parseYtId(raw) {
-    const s = String(raw || '').trim();
-    if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
-    const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
-    return m ? m[1] : null;
-  }
 
   const VINYL_CURATED_STATIONS = [
     {
@@ -3859,28 +3484,14 @@
   }
 
   const stationModal = document.getElementById('stationModal');
-  const stationModalTitle = document.getElementById('stationModalTitle');
   const stationUrlInput = document.getElementById('stationUrlInput');
   const stationNameInput = document.getElementById('stationNameInput');
   const stationCancelBtn = document.getElementById('stationCancelBtn');
   const stationSaveBtn = document.getElementById('stationSaveBtn');
-  let modalMode = 'radio';
 
-  function openCustomStationModal(mode = 'radio') {
-    modalMode = mode;
-    if (mode === 'youtube') {
-      stationModalTitle.textContent = T('Добавить YouTube URL...');
-      stationUrlInput.placeholder = 'https://youtu.be/... или ID';
-      stationNameInput.placeholder = T('Название видео');
-      stationUrlInput.value = '';
-      stationNameInput.value = '';
-    } else {
-      stationModalTitle.textContent = T('Добавить поток');
-      stationUrlInput.placeholder = 'https://example.com/stream.mp3';
-      stationNameInput.placeholder = T('Название станции');
-      stationUrlInput.value = 'https://';
-      stationNameInput.value = T('Моя станция');
-    }
+  function openCustomStationModal() {
+    stationUrlInput.value = 'https://';
+    stationNameInput.value = T('Моя станция');
     stationModal.classList.remove('hidden');
     stationUrlInput.focus();
   }
@@ -3892,21 +3503,6 @@
   stationCancelBtn.addEventListener('click', closeCustomStationModal);
   stationSaveBtn.addEventListener('click', () => {
     const raw = (stationUrlInput.value || '').trim();
-    if (modalMode === 'youtube') {
-      const vid = parseYtId(raw);
-      if (!vid) {
-        showToast('Неверная ссылка YouTube');
-        return;
-      }
-      const title = (stationNameInput.value || '').trim() || ('YouTube ' + vid);
-      const arr = loadCustomYt();
-      arr.unshift({ id: vid, title, meta: 'YouTube' });
-      saveCustomYt(arr);
-      closeCustomStationModal();
-      showToast('Видео добавлено');
-      render();
-      return;
-    }
     if (!/^https?:\/\//i.test(raw)) {
       showToast('Нужна ссылка http:// или https://');
       return;
@@ -4266,153 +3862,8 @@
           if (state.v_fashionStatus === 'idle') loadArchiveVideo('fashion');
         })
       });
-      items.unshift(
-        { label: 'YouTube (4K / Шоу)', icon: ICONS.video, arrow: true, action: () => openMenu('yt_root') },
-        { label: 'Шедевры мирового кино', icon: ICONS.video, arrow: true, action: () => openMenu('yt_masterpieces') },
-        { label: 'Высокая мода и артхаус', icon: ICONS.lock, arrow: true, action: gated('fashion', () => openMenu('yt_couture')) }
-      );
       items.push({ label: 'Визуализаторы', icon: ICONS.viz, arrow: true, action: () => openMenu('visualizers') });
       return items;
-    }
-
-    if (menuId === 'artists') {
-      const items = ARTIST_ENC.map(a => ({ label: a.name, icon: ICONS.music, arrow: true, action: () => openMenu('art_' + a.key) }));
-      items.push({ label: 'Добавить YouTube URL...', icon: ICONS.plus, arrow: true, action: () => openMenu('yt_custom') });
-      return items;
-    }
-
-    let am;
-    if ((am = /^art_([a-z0-9]+)$/.exec(menuId)) && ENC_BY_KEY[am[1]]) {
-      const a = ENC_BY_KEY[am[1]], k = a.key, clips = ARTISTS_YT[k] || [];
-      const items = [{ label: 'О исполнителе', icon: ICONS.info, arrow: true, action: () => openEncBio(k) }];
-      if (!a.collection) {
-        items.push({ label: 'Лучшие песни', icon: ICONS.track, arrow: true, meta: '30 с', action: () => { openMenu('arts_' + k); if (encOf(k).songsSt === 'idle') loadEncSongs(k); } });
-        items.push({ label: 'Альбомы', icon: ICONS.archive, arrow: true, action: () => { openMenu('artalb_' + k); if (encOf(k).albumsSt === 'idle') loadEncAlbums(k); } });
-      }
-      if (clips.length) items.push({ label: 'Клипы', icon: ICONS.video, arrow: true, meta: String(clips.length), action: () => openMenu('artv_' + k) });
-      if (!a.collection) {
-        items.push({ label: 'YouTube: клипы', icon: ICONS.globe, meta: '↗', action: () => openExternal(ytSearchUrl(a.name + ' official music video')) });
-        items.push({ label: 'YouTube: live', icon: ICONS.globe, meta: '↗', action: () => openExternal(ytSearchUrl(a.name + ' live performance')) });
-        items.push({ label: 'Wikipedia', icon: ICONS.globe, meta: '↗', action: () => openExternal((encOf(k).wiki && encOf(k).wiki.url) || ('https://en.wikipedia.org/wiki/' + encodeURIComponent(a.wiki))) });
-      }
-      return items;
-    }
-
-    if ((am = /^artv_([a-z0-9]+)$/.exec(menuId)) && ARTISTS_YT[am[1]]) {
-      return ARTISTS_YT[am[1]].map(v => ({ label: v.title, icon: ICONS.video, meta: v.meta, action: () => startYouTubePlayer(v) }));
-    }
-
-    if ((am = /^arts_([a-z0-9]+)$/.exec(menuId)) && ENC_BY_KEY[am[1]]) {
-      const k = am[1], e = encOf(k);
-      if (e.songsSt === 'idle' || e.songsSt === 'loading') return [{ label: 'Загрузка…' }];
-      if (e.songsSt === 'error') return [{ label: 'Нет связи. Повторить', action: () => loadEncSongs(k) }];
-      if (e.songsSt === 'empty') return [{ label: 'Ничего не найдено' }];
-      return e.songs.map((tr, i) => ({ label: tr.title, icon: ICONS.track, meta: '30 с', action: () => playQueueItem(e.songs, i, true) }));
-    }
-
-    if ((am = /^artalb_([a-z0-9]+)$/.exec(menuId)) && ENC_BY_KEY[am[1]]) {
-      const k = am[1], e = encOf(k);
-      if (e.albumsSt === 'idle' || e.albumsSt === 'loading') return [{ label: 'Загрузка…' }];
-      if (e.albumsSt === 'error') return [{ label: 'Нет связи. Повторить', action: () => loadEncAlbums(k) }];
-      if (e.albumsSt === 'empty') return [{ label: 'Ничего не найдено' }];
-      return e.albums.map(al => ({
-        label: al.name, icon: ICONS.archive, arrow: true, meta: al.year,
-        action: () => {
-          const at = encOf(k).albumTracks[al.id] || (encOf(k).albumTracks[al.id] = { st: 'idle', list: [], name: al.name });
-          if (!at.name) at.name = al.name;
-          openMenu('albt_' + k + '_' + al.id);
-          if (at.st === 'idle') loadEncAlbumTracks(k, al.id);
-        }
-      }));
-    }
-
-    if ((am = /^albt_([a-z0-9]+)_(\d+)$/.exec(menuId)) && ENC_BY_KEY[am[1]]) {
-      const k = am[1], cid = am[2], at = encOf(k).albumTracks[cid] || { st: 'idle', list: [] };
-      if (at.st === 'idle' || at.st === 'loading') return [{ label: 'Загрузка…' }];
-      if (at.st === 'error') return [{ label: 'Нет связи. Повторить', action: () => loadEncAlbumTracks(k, cid) }];
-      if (at.st === 'empty') return [{ label: 'Нет доступных превью' }];
-      return at.list.map((tr, i) => ({ label: tr.title, icon: ICONS.track, meta: '30 с', action: () => playQueueItem(at.list, i, true) }));
-    }
-
-    if (menuId === 'yt_root') {
-      return [
-        { label: 'Шедевры мирового кино', icon: ICONS.video, arrow: true, action: () => openMenu('yt_masterpieces') },
-        { label: "Victoria's Secret", icon: ICONS.lock, arrow: true, action: gated('fashion', () => openMenu('yt_fashion')) },
-        { label: 'Высокая мода и артхаус', icon: ICONS.lock, arrow: true, action: gated('fashion', () => openMenu('yt_couture')) },
-        { label: 'Котики 4K', icon: ICONS.video, arrow: true, action: () => openMenu('yt_cats') },
-        { label: 'Мотивация (Steve Jobs)', icon: ICONS.video, arrow: true, action: () => openMenu('yt_motivation') },
-        { label: 'Джаз и винил (4K)', icon: ICONS.video, arrow: true, action: () => openMenu('yt_jazz') },
-        { label: 'Мои YouTube видео', icon: ICONS.plus, arrow: true, action: () => openMenu('yt_custom') }
-      ];
-    }
-
-    if (menuId.startsWith('yt_') && YT_CURATED[menuId.slice(3)]) {
-      const list = YT_CURATED[menuId.slice(3)];
-      return list.map(v => ({
-        label: v.title,
-        icon: ICONS.video,
-        meta: v.meta,
-        action: () => startYouTubePlayer(v)
-      }));
-    }
-
-    if (menuId === 'yt_custom') {
-      const custom = loadCustomYt();
-      const items = [
-        {
-          label: 'Добавить YouTube URL...',
-          icon: ICONS.plus,
-          action: () => openCustomStationModal('youtube')
-        }
-      ];
-      custom.forEach((v) => items.push({
-        label: v.title,
-        icon: ICONS.video,
-        meta: v.meta || 'YouTube',
-        action: () => startYouTubePlayer(v)
-      }));
-      if (custom.length) {
-        items.push({
-          label: 'Удалить видео',
-          icon: ICONS.settings,
-          arrow: true,
-          action: () => openMenu('yt_del')
-        });
-        items.push({
-          label: 'Очистить мои YouTube',
-          icon: ICONS.settings,
-          action: () => {
-            saveCustomYt([]);
-            showToast('Список очищен');
-            render();
-          }
-        });
-      }
-      return items;
-    }
-
-    if (menuId === 'yt_del') {
-      const custom = loadCustomYt();
-      return custom.map((v, idx) => ({
-        label: v.title,
-        icon: ICONS.video,
-        meta: state.ytDelArm === idx ? 'ещё раз' : '',
-        action: () => {
-          if (state.ytDelArm === idx) {
-            custom.splice(idx, 1);
-            saveCustomYt(custom);
-            state.ytDelArm = null;
-            showToast('Видео удалено');
-            if (!custom.length) goBack();
-            else render();
-            return;
-          }
-          state.ytDelArm = idx;
-          showToast('Нажмите ещё раз для удаления');
-          render();
-          setTimeout(() => { if (state.ytDelArm === idx) { state.ytDelArm = null; render(); } }, 3500);
-        }
-      }));
     }
 
     if (menuId.startsWith('v_') && IA_VIDEO[menuId.slice(2)]) {
@@ -4625,7 +4076,6 @@
       return [
         { label: 'Избранное ★', icon: ICONS.kids, arrow: true, meta: state.favs.tracks.length ? String(state.favs.tracks.length) : '', action: () => openMenu('fav_tracks') },
         { label: 'Cover Flow', icon: ICONS.coverflow, arrow: true, action: () => openCoverFlow('music') },
-        { label: 'Артисты', icon: ICONS.music, arrow: true, action: () => openMenu('artists') },
         { label: 'Классика', icon: ICONS.music, arrow: true, action: () => openMenu('classical') },
         { label: 'Электронная музыка', icon: ICONS.music, arrow: true, action: () => openMenu('electronic') },
         { label: 'Радио', icon: ICONS.radio, arrow: true, action: () => openMenu('radio') },
@@ -5146,27 +4596,6 @@
       yt_del: 'Удалить видео',
       meditation: 'Медитация',
       video: 'Видео',
-      artists: 'Артисты',
-      art_taylor: 'Taylor Swift',
-      art_lana: 'Lana Del Rey',
-      art_avril: 'Avril Lavigne',
-      art_cranberries: 'The Cranberries',
-      art_rihanna: 'Rihanna',
-      art_rnb: 'R&B',
-      art_eminem: 'Eminem',
-      art_kendrick: 'Kendrick Lamar',
-      art_zemfira: 'Земфира',
-      art_rhcp: 'Red Hot Chili Peppers',
-      art_mtv2000s: 'Звёзды MTV 2000-х',
-      yt_root: 'YouTube',
-      yt_masterpieces: 'Шедевры мирового кино',
-      yt_couture: 'Высокая мода и артхаус',
-      v_fashion: "Мода и Victoria's Secret",
-      yt_fashion: "Victoria's Secret",
-      yt_cats: 'Котики 4K',
-      yt_motivation: 'Мотивация',
-      yt_jazz: 'Джаз и винил (4K)',
-      yt_custom: 'Мои YouTube видео',
       radio_hifi: 'Элитный звук (FLAC)',
       comics: 'Комиксы',
       adult: 'Взрослое',
@@ -5203,15 +4632,6 @@
     if (menuId.startsWith('ia_') && IA_AUDIO[menuId.slice(3)]) return IA_AUDIO[menuId.slice(3)].menu;
     if (menuId.startsWith('v_') && IA_VIDEO[menuId.slice(2)]) return IA_VIDEO[menuId.slice(2)].menu;
     if (menuId.startsWith('cm_') && IA_COMICS[menuId.slice(3)]) return IA_COMICS[menuId.slice(3)].menu;
-    let tm;
-    if ((tm = /^(art|arts|artalb|artv)_([a-z0-9]+)$/.exec(menuId)) && ENC_BY_KEY[tm[2]]) {
-      const n = ENC_BY_KEY[tm[2]].name;
-      return tm[1] === 'art' ? n : n + ' · ' + ({ arts: 'песни', artalb: 'альбомы', artv: 'клипы' })[tm[1]];
-    }
-    if ((tm = /^albt_([a-z0-9]+)_(\d+)$/.exec(menuId))) {
-      const at = ENC[tm[1]] && ENC[tm[1]].albumTracks[tm[2]];
-      return (at && at.name) || 'Альбом';
-    }
     if (menuId.startsWith('rbx_') && RB_TAGS[menuId.slice(4)]) return RB_TAGS[menuId.slice(4)].menu;
     return titles[menuId] || 'iPod';
   }
@@ -5239,14 +4659,13 @@
     render();
   }
 
-  const isInputView = () => state.view === 'game' || state.view === 'pin' || state.view === 'comic' || state.view === 'artistBio';
+  const isInputView = () => state.view === 'game' || state.view === 'pin' || state.view === 'comic';
 
   function goBack() {
     if (state.view === 'game') stopGame();
-    if (state.view === 'pin' || state.view === 'comic' || state.view === 'artistBio') gameInputHandler = null;
+    if (state.view === 'pin' || state.view === 'comic') gameInputHandler = null;
     if (state.view === 'visualizer') stopVisualizer();
     if (state.view === 'videoPlayer') stopVideoPlayer();
-    if (state.view === 'youtubePlayer') stopYouTubePlayer();
     exitFullscreenIfAny();
     if (state.menuStack.length > 0) {
       const prev = state.menuStack.pop();
@@ -5809,14 +5228,12 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       const gm = GAMES.find(x => x.id === state.activeGame);
       statusTitle.textContent = gm ? gm.name : 'Игра';
     } else if (state.view === 'videoPlayer') statusTitle.textContent = state.currentVideo ? state.currentVideo.title : 'Видео';
-    else if (state.view === 'youtubePlayer') statusTitle.textContent = state.currentYt ? state.currentYt.title : 'YouTube';
     else if (state.view === 'visualizer') statusTitle.textContent = ['Осциллограф', 'Спектр', 'Винил'][state.vizMode] || 'Визуал';
     else if (state.view === 'coverflow') statusTitle.textContent = state.cfMode === 'vinyl' ? 'Cover Flow • Винил' : 'Cover Flow';
     else if (state.view === 'codecs') statusTitle.textContent = 'Кодеки';
     else if (state.view === 'pin') statusTitle.textContent = 'Код доступа';
     else if (state.view === 'comic') statusTitle.textContent = state.currentComic ? state.currentComic.title : 'Комикс';
     else if (state.view === 'about') statusTitle.textContent = 'О плеере';
-    else if (state.view === 'artistBio') statusTitle.textContent = (ENC_BY_KEY[state.encKey] || {}).name || 'Артист';
     else if (state.view === 'photo') statusTitle.textContent = 'Фото';
 
     statusPlay.innerHTML = state.playing
@@ -6164,8 +5581,6 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       cfUpdate();
     } else if (state.view === 'photo') {
       renderPhoto();
-    } else if (state.view === 'artistBio') {
-      renderArtistBio();
     } else if (state.view === 'about') {
       screenBody.innerHTML = `
         <div class="info-box">
@@ -6423,108 +5838,6 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       activeVideoEl.src = '';
       activeVideoEl = null;
     }
-  }
-
-  let activeYtIframe = null;
-  let ytPaused = false;
-  let ytState = -1;      // последнее состояние плеера из YouTube IFrame API (1 = играет, 2 = пауза)
-  let ytSeen = false;    // приходили ли вообще сообщения от плеера
-  let ytFailed = false;  // видео не удалось воспроизвести во встроенном плеере
-
-  function ytPost(func, args) {
-    try {
-      if (activeYtIframe && activeYtIframe.contentWindow) {
-        activeYtIframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args: args || [] }), '*');
-      }
-    } catch (e) {}
-  }
-  function ytListen() {
-    try {
-      if (!activeYtIframe || !activeYtIframe.contentWindow) return;
-      activeYtIframe.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*');
-      ytPost('addEventListener', ['onStateChange']);
-      ytPost('addEventListener', ['onError']);
-    } catch (e) {}
-  }
-  function ytShowError(code) {
-    ytFailed = true;
-    const wrap = document.getElementById('ytWrap');
-    const msg = (code === 100) ? 'Видео удалено или закрыто'
-      : (code === 101 || code === 150) ? 'Автор запретил встраивание'
-      : 'Не удалось воспроизвести видео';
-    if (wrap && !wrap.querySelector('.yt-err')) {
-      const d = document.createElement('div');
-      d.className = 'yt-err';
-      d.innerHTML = '<b></b><span>Центр: открыть на YouTube</span>';
-      d.firstChild.textContent = T(msg);
-      d.lastChild.textContent = T('Центр: открыть на YouTube');
-      wrap.appendChild(d);
-    }
-    showToast(msg);
-  }
-  window.addEventListener('message', ev => {
-    if (!activeYtIframe || ev.source !== activeYtIframe.contentWindow) return;
-    if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(ev.origin)) return;
-    let d = ev.data;
-    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (e) { return; } }
-    if (!d || typeof d !== 'object') return;
-    ytSeen = true;
-    let st = null;
-    if (d.event === 'onStateChange' && typeof d.info === 'number') st = d.info;
-    else if ((d.event === 'infoDelivery' || d.event === 'initialDelivery') && d.info && typeof d.info.playerState === 'number') st = d.info.playerState;
-    if (st !== null) { ytState = st; ytPaused = (st !== 1 && st !== 3); }
-    if (d.event === 'onError') ytShowError(Number(d.info));
-  });
-
-  function startYouTubePlayer(ytObj) {
-    if (state.playing) togglePlay();
-    state.currentYt = ytObj;
-    ytPaused = false; ytState = -1; ytSeen = false; ytFailed = false;
-    openView('youtubePlayer');
-    const originParam = (location.origin && location.origin.startsWith('http')) ? ('&origin=' + encodeURIComponent(location.origin)) : '';
-    const src = 'https://www.youtube.com/embed/' + encodeURIComponent(ytObj.id) + '?enablejsapi=1&playsinline=1&rel=0&autoplay=1' + originParam;
-    screenBody.innerHTML = `
-      <div class="video-wrap" id="ytWrap">
-        <iframe id="ytIframe" class="ipod-video" src="${src}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
-        <button class="fs-btn" id="ytFsBtn" title="На весь экран">${ICONS.fsExpand}</button>
-      </div>
-    `;
-    if (!location.origin || !location.origin.startsWith('http')) {
-      showToast('Для YouTube открой через HTTPS');
-    }
-    activeYtIframe = document.getElementById('ytIframe');
-    const fsBtn = document.getElementById('ytFsBtn');
-    const wrapEl = document.getElementById('ytWrap');
-    if (activeYtIframe) {
-      activeYtIframe.addEventListener('load', () => { ytListen(); setTimeout(ytListen, 1200); });
-    }
-    if (fsBtn && wrapEl) {
-      fsBtn.addEventListener('click', () => toggleContainerFullscreen(wrapEl, fsBtn, activeYtIframe));
-    }
-  }
-
-  function toggleYouTubePlay() {
-    if (ytFailed && state.currentYt) {
-      openExternal('https://www.youtube.com/watch?v=' + encodeURIComponent(state.currentYt.id));
-      return;
-    }
-    if (!activeYtIframe || !activeYtIframe.contentWindow) return;
-    if (ytSeen && ytState !== -1) {
-      // реальное состояние известно: плеер играет → пауза, иначе → играть
-      ytPost((ytState === 1 || ytState === 3) ? 'pauseVideo' : 'playVideo');
-    } else {
-      // плеер молчит: прежнее поведение (оптимистичное переключение)
-      ytPaused = !ytPaused;
-      ytPost(ytPaused ? 'pauseVideo' : 'playVideo');
-    }
-  }
-
-  function stopYouTubePlayer() {
-    if (activeYtIframe) {
-      activeYtIframe.src = 'about:blank';
-      activeYtIframe = null;
-    }
-    ytState = -1; ytSeen = false; ytFailed = false;
   }
 
   let vizRaf = null;
@@ -9342,8 +8655,6 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     } else if (state.view === 'videoPlayer' && activeVideoEl) {
       if (activeVideoEl.paused) activeVideoEl.play();
       else activeVideoEl.pause();
-    } else if (state.view === 'youtubePlayer' && activeYtIframe) {
-      toggleYouTubePlay();
     } else if (isInputView() && gameInputHandler) {
       gameInputHandler('center', 1);
     }
@@ -9443,8 +8754,6 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
           else if (state.view === 'videoPlayer' && activeVideoEl) {
             if (activeVideoEl.paused) activeVideoEl.play();
             else activeVideoEl.pause();
-          } else if (state.view === 'youtubePlayer' && activeYtIframe) {
-            toggleYouTubePlay();
           } else togglePlay();
         }
       } else if (downZone === 'right') {

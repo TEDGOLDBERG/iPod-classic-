@@ -1761,12 +1761,13 @@
   ];
 
   const somaUrls = ch => [
-    `https://ice5.somafm.com/${ch}-128-mp3`,
-    `https://ice4.somafm.com/${ch}-128-mp3`,
     `https://ice1.somafm.com/${ch}-128-mp3`,
+    `https://ice4.somafm.com/${ch}-128-mp3`,
     `https://ice6.somafm.com/${ch}-128-mp3`,
     `https://ice2.somafm.com/${ch}-128-mp3`,
-    `https://ice3.somafm.com/${ch}-128-mp3`
+    `https://ice5.somafm.com/${ch}-128-mp3`,
+    `https://ice1.somafm.com/${ch}-128-aac`,
+    `https://ice4.somafm.com/${ch}-128-aac`
   ];
 
   const VINYL_CURATED_STATIONS = [
@@ -2045,11 +2046,14 @@
 
   let synthTimer = null;
   let noteStep = 0;
-  let mirrorIndex = 0;
+  let streamAttempt = 0;
   let streamWatchdog = null;
+  let streamRetryTimer = null;
+  let streamStatusNote = '';
 
-  function clearStreamWatchdog() {
+  function clearStreamTimers() {
     if (streamWatchdog) { clearTimeout(streamWatchdog); streamWatchdog = null; }
+    if (streamRetryTimer) { clearTimeout(streamRetryTimer); streamRetryTimer = null; }
   }
 
   function getTrackUrls(tr) {
@@ -2058,22 +2062,56 @@
     return tr.url ? [tr.url] : [];
   }
 
-  function tryNextMirror(reason) {
-    clearStreamWatchdog();
-    const tr = currentTrack();
+  function getMaxStreamAttempts(tr) {
     const urls = getTrackUrls(tr);
-    if (state.playing && mirrorIndex + 1 < urls.length) {
-      mirrorIndex++;
-      state.buffering = tr.sourceType === 'radio';
+    if (!urls.length) return 0;
+    if (tr.sourceType === 'radio') return Math.max(urls.length + 2, 4);
+    return Math.max(urls.length, 2);
+  }
+
+  function launchStreamAttempt(tr) {
+    clearStreamTimers();
+    if (!state.playing || !tr || tr.sourceType === 'synth') return;
+    const urls = getTrackUrls(tr);
+    if (!urls.length) return;
+    const url = urls[streamAttempt % urls.length];
+    const maxAttempts = getMaxStreamAttempts(tr);
+    streamStatusNote = streamAttempt > 0 ? `Попытка ${streamAttempt + 1}/${maxAttempts}...` : '';
+    state.buffering = tr.sourceType === 'radio';
+    state.streamError = '';
+    htmlAudio.volume = state.volume;
+    htmlAudio.pause();
+    htmlAudio.src = url;
+    htmlAudio.load();
+    armStreamWatchdog(tr);
+    htmlAudio.play().catch(err => {
+      if (!state.playing) return;
+      if (err && err.name === 'AbortError') return;
+      scheduleStreamRetry('Поток заблокирован или недоступен');
+    });
+    if (state.view === 'nowPlaying') render();
+  }
+
+  function scheduleStreamRetry(reason) {
+    clearStreamTimers();
+    if (!state.playing) return;
+    const tr = currentTrack();
+    const maxAttempts = getMaxStreamAttempts(tr);
+    if (streamAttempt + 1 < maxAttempts) {
+      streamAttempt++;
+      state.buffering = true;
       state.streamError = '';
-      htmlAudio.src = urls[mirrorIndex];
-      armStreamWatchdog(tr);
-      htmlAudio.play().catch(() => tryNextMirror('Поток заблокирован или недоступен'));
+      streamStatusNote = `Попытка ${streamAttempt + 1}/${maxAttempts}...`;
+      if (state.view === 'nowPlaying') render();
+      streamRetryTimer = setTimeout(() => {
+        if (state.playing && currentTrack() === tr) launchStreamAttempt(tr);
+      }, 650);
       return true;
     }
+    streamStatusNote = '';
     state.playing = false;
     state.buffering = false;
-    state.streamError = reason || 'Поток заблокирован или недоступен';
+    state.streamError = reason || 'Поток недоступен';
     uiSound('error');
     syncVinylCrackle();
     updateStatusBar();
@@ -2082,12 +2120,13 @@
   }
 
   function armStreamWatchdog(tr) {
-    clearStreamWatchdog();
-    const urls = getTrackUrls(tr);
-    if (tr.sourceType === 'radio' && urls.length > 1) {
+    clearStreamTimers();
+    if (tr.sourceType === 'radio') {
       streamWatchdog = setTimeout(() => {
-        if (state.playing && state.buffering) tryNextMirror('Таймаут потока');
-      }, 7500);
+        if (state.playing && state.buffering && currentTrack() === tr) {
+          scheduleStreamRetry('Таймаут потока');
+        }
+      }, 4000);
     }
   }
 
@@ -2099,7 +2138,8 @@
   }
 
   function stopHtmlAudio() {
-    clearStreamWatchdog();
+    clearStreamTimers();
+    streamStatusNote = '';
     htmlAudio.pause();
     htmlAudio.removeAttribute('src');
     htmlAudio.load();
@@ -2153,21 +2193,15 @@
     state.sourceType = tr.sourceType;
     noteStep = 0;
 
-    mirrorIndex = 0;
+    streamAttempt = 0;
+    streamStatusNote = '';
     if (tr.sourceType === 'synth') {
       state.playing = true;
       getAudioCtx();
       startSynthLoop(tr);
     } else {
-      const urls = getTrackUrls(tr);
       state.playing = true;
-      state.buffering = tr.sourceType === 'radio';
-      htmlAudio.volume = state.volume;
-      htmlAudio.src = urls[0] || '';
-      armStreamWatchdog(tr);
-      htmlAudio.play().catch(() => {
-        tryNextMirror('Поток заблокирован или недоступен');
-      });
+      launchStreamAttempt(tr);
     }
 
     syncVinylCrackle();
@@ -2183,12 +2217,25 @@
 
   function bindAudio(htmlAudio) {
   htmlAudio.addEventListener('playing', () => {
-    clearStreamWatchdog();
+    clearStreamTimers();
+    streamStatusNote = '';
     state.buffering = false;
     state.streamError = '';
     syncVinylCrackle();
     updateStatusBar();
     if (state.view === 'nowPlaying') render();
+  });
+  htmlAudio.addEventListener('stalled', () => {
+    if (!state.playing || !state.buffering) return;
+    const tr = currentTrack();
+    if (tr && tr.sourceType === 'radio' && !streamRetryTimer) {
+      clearStreamTimers();
+      streamWatchdog = setTimeout(() => {
+        if (state.playing && state.buffering && currentTrack() === tr) {
+          scheduleStreamRetry('Поток прервался');
+        }
+      }, 1500);
+    }
   });
 
   htmlAudio.addEventListener('waiting', () => {
@@ -2219,7 +2266,8 @@
   htmlAudio.addEventListener('ended', () => handleTrackEnded());
   htmlAudio.addEventListener('error', () => {
     if (practice.bellRunning) { afterBell(); return; }
-    tryNextMirror('Ошибка кодека или сети');
+    if (!state.playing || !htmlAudio.getAttribute('src')) return;
+    scheduleStreamRetry('Ошибка кодека или сети');
   });
 
   }
@@ -2397,13 +2445,20 @@
       }
     } else {
       if (state.playing) {
-        htmlAudio.volume = state.volume;
-        if (!htmlAudio.getAttribute('src') && tr.url) htmlAudio.src = tr.url;
-        htmlAudio.play().catch(() => {
-          state.playing = false;
-          state.streamError = 'Не удалось возобновить поток';
-        });
+        if (state.streamError || tr.sourceType === 'radio' || !htmlAudio.getAttribute('src') || htmlAudio.error) {
+          streamAttempt = 0;
+          launchStreamAttempt(tr);
+        } else {
+          htmlAudio.volume = state.volume;
+          htmlAudio.play().catch(() => {
+            streamAttempt = 0;
+            launchStreamAttempt(tr);
+          });
+        }
       } else {
+        clearStreamTimers();
+        streamStatusNote = '';
+        state.buffering = false;
         htmlAudio.pause();
       }
     }
@@ -4589,7 +4644,7 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
       const isRadio = tr.sourceType === 'radio';
       const statusLine = state.streamError
         ? state.streamError
-        : (state.buffering ? 'Буферизация...' : (state.playing ? (isRadio ? 'В эфире' : 'Играет') : 'Пауза'));
+        : (state.buffering ? (streamStatusNote || 'Буферизация...') : (state.playing ? (isRadio ? 'В эфире' : 'Играет') : 'Пауза'));
 
       const artInner = tr.coverUrl
         ? `<img src="${escapeHtml(tr.coverUrl)}" alt="">`

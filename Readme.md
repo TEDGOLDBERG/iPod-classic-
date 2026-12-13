@@ -117,6 +117,11 @@
 
 - Полноэкранный режим без рамок и белой полосы снизу на iPhone (`100dvh`, `position: fixed; inset: 0`, растяжение корпуса iPod на весь экран на мобильных устройствах и в PWA с экрана «Домой», скрытие нижней подсказки).
 
+- Добавлен раздел **Элитный звук (FLAC / Hi-Fi)** в «Музыку → Радио»: Radio Paradise (Main, Mellow, Rock, Global в FLAC с автоматическим fallback на AAC/MP3 320), Naim Radio / Naim Classical / Naim Jazz (FLAC 16/44.1) и Radio Blues FLAC.
+- Добавлен встроенный **YouTube-плеер** в «Видео → YouTube (4K / Шоу)»: разделы Victoria's Secret (под замком с PIN-кодом), Котики 4K, Мотивация (Steve Jobs), Джаз и винил (4K), а также «Мои YouTube видео» с добавлением произвольных ссылок/ID и сохранением в `localStorage`.
+
+- Добавлен раздел **Музыка → Артисты** (**Red Hot Chili Peppers**, **Звёзды MTV 2000-х**, **Rihanna**, **R&B**, **Eminem**, **Kendrick Lamar**, **Земфира**, **Taylor Swift**, **Lana Del Rey**, **Avril Lavigne**, **The Cranberries**) с полноценным воспроизведением официальных треков и клипов через встроенный YouTube-движок.
+
 ## Планы
 
 - Выбор группы мантр по традиции и ручной список любимых.

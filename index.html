@@ -2088,6 +2088,56 @@
       { id: 'Yam5uK6e-bQ', title: 'Dreams (Official Video)', meta: '4:14' },
       { id: 'Zz-DJr1Qs54', title: 'Ode To My Family (Official)', meta: '4:33' },
       { id: '6H9XkqlBQ0c', title: 'Dreams (HD Remastered)', meta: '4:13' }
+    ],
+    rihanna: [
+      { id: 'lWA2pjMjpBs', title: 'Diamonds (Official Video)', meta: '4:43' },
+      { id: 'Hqpw9dtKChg', title: 'Stay / Love On The Brain / Diamonds (Live)', meta: '5:23' },
+      { id: 'IZZdMQ980fI', title: 'Diamonds, Stay & We Found Love (4K Live)', meta: '14:22' },
+      { id: 'HjBo--1n8lI', title: 'Super Bowl LVII Halftime Show', meta: '13:51' }
+    ],
+    rnb: [
+      { id: 'JQbjS0_ZfJ0', title: 'Kendrick Lamar, SZA — All The Stars', meta: '3:55' },
+      { id: 'M4ZoCHID9GI', title: 'The Weeknd — Call Out My Name', meta: '3:59' },
+      { id: 'HhuGQUZJot8', title: "Alicia Keys — Un-thinkable (I'm Ready)", meta: '4:42' },
+      { id: 'Qlys03W3vlY', title: 'Women of R&B Mix (SZA, Summer Walker)', meta: '49:48' },
+      { id: 'g7mYiGOKaL4', title: 'R&B Hits Mix (Rihanna, Beyonce, Usher)', meta: '2:20:01' }
+    ],
+    eminem: [
+      { id: 'xFYQQPAOz7Y', title: 'Lose Yourself (Official)', meta: '5:28' },
+      { id: 'S9bCLPwzSC0', title: 'Mockingbird (Official Video)', meta: '4:18' },
+      { id: 'YVkUvmDQ3HY', title: 'Without Me (HD Official)', meta: '4:58' },
+      { id: 'gOMhN-hfMtY', title: 'Stan ft. Dido (HD Official)', meta: '8:09' }
+    ],
+    kendrick: [
+      { id: 'H58vbez_m4E', title: 'Not Like Us (Official Video)', meta: '5:55' },
+      { id: 'tvTRZJ-4EyI', title: 'HUMBLE. (Official Video)', meta: '3:04' },
+      { id: 'U0HhKFBhVTA', title: 'Not Like Us & TV Off (4K Live 2025)', meta: '2:54' },
+      { id: 'KDorKy-13ak', title: 'Super Bowl LIX Halftime Show', meta: '13:21' }
+    ],
+    zemfira: [
+      { id: 'xpJ_fYyAeYk', title: 'Земфира — Хочешь? (Official)', meta: '3:42' },
+      { id: '6iGpdkgr57g', title: 'Земфира — ПММЛ (Official)', meta: '3:32' },
+      { id: 'hBV0G1ZKIQ4', title: 'Земфира — Мачо (Official)', meta: '4:05' },
+      { id: 'Fxj4gAZkB0k', title: 'Земфира — Бесконечность', meta: '5:02' }
+    ],
+    rhcp: [
+      { id: 'YlUKcNNmywk', title: 'Californication (Official HD)', meta: '5:22' },
+      { id: 'mzJj5-lubeM', title: 'Scar Tissue (Official HD)', meta: '3:41' },
+      { id: 'rn_YodiJO6k', title: 'Otherside (Official HD)', meta: '4:18' },
+      { id: '8DyziWtkfBw', title: "Can't Stop (Official)", meta: '4:38' }
+    ],
+    mtv2000s: [
+      { id: 'kXYiU_JCYtU', title: 'Linkin Park — Numb (4K)', meta: '3:08' },
+      { id: '3YxaaGgTQYM', title: 'Evanescence — Bring Me To Life (HD)', meta: '4:14' },
+      { id: 'lVhJ_A8XUgc', title: 'Britney Spears — Circus (HD)', meta: '3:35' },
+      { id: 'WpYeekQkAdc', title: 'Black Eyed Peas — Where Is The Love? (4K)', meta: '4:11' },
+      { id: '6JnGBs88sL0', title: 'Nelly Furtado — Say It Right (HD)', meta: '3:55' },
+      { id: 'RgoiSJ23cSc', title: 'Timbaland, Nelly Furtado, Justin Timberlake — Give It To Me', meta: '3:57' },
+      { id: 'YlUKcNNmywk', title: 'Red Hot Chili Peppers — Californication (HD)', meta: '5:22' },
+      { id: 'YVkUvmDQ3HY', title: 'Eminem — Without Me (HD)', meta: '4:58' },
+      { id: '5NPBIwQyPWE', title: 'Avril Lavigne — Complicated (HD)', meta: '4:14' },
+      { id: 'kOL7aeIDruA', title: 'Nelly Furtado — Turn Off The Light (HD)', meta: '4:00' },
+      { id: '4pBo-GL9SRg', title: 'Nelly Furtado — All Good Things (HD)', meta: '3:47' }
     ]
   };
   function loadCustomYt() {
@@ -3920,6 +3970,13 @@
 
     if (menuId === 'artists') {
       return [
+        { label: 'Red Hot Chili Peppers', icon: ICONS.music, arrow: true, meta: String(ARTISTS_YT.rhcp.length), action: () => openMenu('art_rhcp') },
+        { label: 'Звёзды MTV 2000-х', icon: ICONS.music, arrow: true, meta: String(ARTISTS_YT.mtv2000s.length), action: () => openMenu('art_mtv2000s') },
+        { label: 'Rihanna (Рианна)', icon: ICONS.music, arrow: true, meta: String(ARTISTS_YT.rihanna.length), action: () => openMenu('art_rihanna') },
+        { label: 'R&B', icon: ICONS.music, arrow: true, meta: String(ARTISTS_YT.rnb.length), action: () => openMenu('art_rnb') },
+        { label: 'Eminem', icon: ICONS.music, arrow: true, meta: String(ARTISTS_YT.eminem.length), action: () => openMenu('art_eminem') },
+        { label: 'Kendrick Lamar', icon: ICONS.music, arrow: true, meta: String(ARTISTS_YT.kendrick.length), action: () => openMenu('art_kendrick') },
+        { label: 'Земфира (Zemfira)', icon: ICONS.music, arrow: true, meta: String(ARTISTS_YT.zemfira.length), action: () => openMenu('art_zemfira') },
         { label: 'Taylor Swift', icon: ICONS.music, arrow: true, meta: String(ARTISTS_YT.taylor.length), action: () => openMenu('art_taylor') },
         { label: 'Lana Del Rey', icon: ICONS.music, arrow: true, meta: String(ARTISTS_YT.lana.length), action: () => openMenu('art_lana') },
         { label: 'Avril Lavigne', icon: ICONS.music, arrow: true, meta: String(ARTISTS_YT.avril.length), action: () => openMenu('art_avril') },
@@ -4701,6 +4758,13 @@
       art_lana: 'Lana Del Rey',
       art_avril: 'Avril Lavigne',
       art_cranberries: 'The Cranberries',
+      art_rihanna: 'Rihanna',
+      art_rnb: 'R&B',
+      art_eminem: 'Eminem',
+      art_kendrick: 'Kendrick Lamar',
+      art_zemfira: 'Земфира',
+      art_rhcp: 'Red Hot Chili Peppers',
+      art_mtv2000s: 'Звёзды MTV 2000-х',
       yt_root: 'YouTube',
       yt_fashion: "Victoria's Secret",
       yt_cats: 'Котики 4K',

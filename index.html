@@ -5446,7 +5446,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 
     if (state.view === 'menu') {
       const items = getMenuItems(state.currentMenu);
-      const visibleCount = 6;
+      const visibleCount = Math.max(6, Math.floor(((screenBody.clientHeight || 160) - 4) / 24));
       if (state.selectedIndex >= items.length) state.selectedIndex = Math.max(0, items.length - 1);
       if (state.selectedIndex < state.scrollOffset) state.scrollOffset = state.selectedIndex;
       else if (state.selectedIndex >= state.scrollOffset + visibleCount) {
@@ -8902,6 +8902,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
   }, { once: true, capture: true });
   applyTheme();
   ensureGeo();
+  window.addEventListener('resize', () => { if (state.view === 'menu') render(); });
   const renderOrig = render;
   render = function () { renderOrig.apply(this, arguments); trDOM(); };
   render();

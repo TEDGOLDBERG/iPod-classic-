@@ -777,6 +777,18 @@
     padding: 3.5px 0;
     border-bottom: 1px solid rgba(0, 0, 0, 0.08);
   }
+  .engrave {
+    margin: 7px 2px 0; padding: 5px 6px; border-radius: 6px; text-align: center;
+    font-size: 8.5px; font-weight: 700; letter-spacing: 1.3px; text-transform: uppercase;
+    color: #8a94a3; background: linear-gradient(#dfe4eb, #c4ccd7);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.7);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 -1px 0 rgba(0, 0, 0, 0.22);
+  }
+  body.theme-graphite .engrave, body.theme-u2 .engrave {
+    color: #6b7482; background: linear-gradient(#262a31, #1a1d22);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.08);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.1), 0 -1px 0 rgba(0, 0, 0, 0.6);
+  }
   .info-row:last-child {
     border-bottom: none;
   }
@@ -1053,6 +1065,7 @@
 
   <input type="file" id="folderInput" webkitdirectory directory multiple accept="audio/*" hidden>
   <input type="file" id="filesInput" multiple accept="audio/*" hidden>
+  <input type="file" id="myInput" multiple accept="audio/*" hidden>
   <input type="file" id="kidsFolderInput" webkitdirectory directory multiple accept="audio/*" hidden>
   <input type="file" id="kidsFilesInput" multiple accept="audio/*" hidden>
 
@@ -1122,6 +1135,9 @@
     trackDur: 0,
 
     localTracks: [],
+    myTracks: [],
+    myStatus: 'idle',
+    myDelArm: null,
     kidsTracks: [],
     customStations: [],
     rbStations: [],
@@ -1461,22 +1477,52 @@
     }
   }
 
+  function uiMood() {
+    const c = document.body.classList;
+    return c.contains('theme-u2') ? { v: 0.65, p: 0.9 } : c.contains('theme-graphite') ? { v: 0.82, p: 0.96 } : { v: 1, p: 1 };
+  }
   function playWheelClick(pitch = 1) {
-    if (!state.clickSound) return;
+    if (!state.clickSound || practice.timerEnd) return;
     const ctx = getAudioCtx();
     if (!ctx) return;
+    const m = uiMood();
+    pitch *= m.p * (1 + (Math.random() - 0.5) * 0.06);
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
     osc.frequency.setValueAtTime(1480 * pitch, now);
     osc.frequency.exponentialRampToValueAtTime(340 * pitch, now + 0.015);
-    gain.gain.setValueAtTime(0.075, now);
+    gain.gain.setValueAtTime(0.075 * m.v, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.017);
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.019);
+  }
+
+  // Звуки интерфейса: чистый синтез, файлов нет. Громкость и тон зависят от шкурки, во время таймера практики молчат.
+  function uiTone(f, f2, dur, type, vol, delay = 0) {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const m = uiMood(), t0 = ctx.currentTime + delay, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f * m.p, t0);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2 * m.p, t0 + dur);
+    g.gain.setValueAtTime(vol * m.v, t0);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.01);
+  }
+  function uiSound(kind) {
+    if (!state.clickSound || practice.timerEnd) return;
+    if (kind === 'select') uiTone(520, 260, 0.05, 'triangle', 0.09);
+    else if (kind === 'back') uiTone(900, 1300, 0.045, 'sine', 0.07);
+    else if (kind === 'error') { uiTone(180, 150, 0.07, 'square', 0.05); uiTone(180, 150, 0.07, 'square', 0.05, 0.09); }
+    else if (kind === 'play') { uiTone(660, 0, 0.07, 'sine', 0.08); uiTone(990, 0, 0.12, 'sine', 0.08, 0.07); }
+    else if (kind === 'pause') { uiTone(990, 0, 0.07, 'sine', 0.08); uiTone(660, 0, 0.12, 'sine', 0.08, 0.07); }
+    else if (kind === 'bump') uiTone(140, 90, 0.06, 'sine', 0.1);
+    else if (kind === 'chime') [523.25, 659.25, 783.99].forEach((f, i) => uiTone(f, 0, 1.1, 'sine', 0.06, i * 0.16));
   }
 
   function playButtonClick() {
@@ -1593,7 +1639,7 @@
     {
       id: 'kids-1',
       sourceType: 'synth',
-      title: 'Колыбельная для Итана',
+      title: 'Колыбельная',
       artist: 'Детская • Мягко',
       codec: 'Web Audio • Колыбельная',
       duration: 60,
@@ -1671,7 +1717,7 @@
       id: 'kids-8',
       sourceType: 'synth',
       title: 'Весёлая 8-бит сказка',
-      artist: 'Игровая тема для Итана',
+      artist: 'Игровая тема',
       codec: 'Web Audio • 8-bit',
       duration: 44,
       color: 'linear-gradient(135deg, #10b981, #eab308)',
@@ -2055,6 +2101,7 @@
     state.playing = false;
     state.buffering = false;
     state.streamError = 'Ошибка кодека или сети';
+    uiSound('error');
     syncVinylCrackle();
     updateStatusBar();
     if (state.view === 'nowPlaying') render();
@@ -2225,6 +2272,7 @@
     }
     const tr = currentTrack();
     state.playing = !state.playing;
+    uiSound(state.playing ? 'play' : 'pause');
     if (tr.sourceType === 'synth') {
       if (state.playing) {
         getAudioCtx();
@@ -2291,7 +2339,7 @@
     htmlAudio.volume = state.volume;
     syncVinylCrackle();
     saveState();
-    showVolumeOverlay();
+    if (volumeIsReal()) showVolumeOverlay();
   }
 
   function updateMediaSession(tr) {
@@ -2442,6 +2490,68 @@
   filesInput.addEventListener('change', e => { handlePickedFiles(e.target.files, 'main'); e.target.value = ''; });
   kidsFolderInput.addEventListener('change', e => { handlePickedFiles(e.target.files, 'kids'); e.target.value = ''; });
   kidsFilesInput.addEventListener('change', e => { handlePickedFiles(e.target.files, 'kids'); e.target.value = ''; });
+
+  // ===== Мои записи: личные файлы в памяти браузера (IndexedDB), в репозиторий и в страницу не попадают =====
+  const myInput = document.getElementById('myInput');
+  const myUrls = new Map();
+  function myDb() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('ipod_my', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('files', { keyPath: 'id', autoIncrement: true });
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  async function myTx(mode, fn) {
+    const db = await myDb();
+    return new Promise((res, rej) => {
+      const tx = db.transaction('files', mode), q = fn(tx.objectStore('files'));
+      tx.oncomplete = () => res(q && q.result);
+      tx.onerror = tx.onabort = () => rej(tx.error);
+    });
+  }
+  const myAll = () => myTx('readonly', s => s.getAll());
+  const myPut = rec => myTx('readwrite', s => s.add(rec));
+  const myRemove = id => myTx('readwrite', s => s.delete(id));
+  async function loadMy() {
+    state.myStatus = 'loading';
+    try {
+      const recs = (await myAll()).sort((a, b) => a.id - b.id);
+      state.myTracks = recs.map(r => {
+        let u = myUrls.get(r.id);
+        if (!u) { u = URL.createObjectURL(r.blob); myUrls.set(r.id, u); }
+        return {
+          id: 'my-' + r.id, dbId: r.id, sourceType: 'local', title: r.title, artist: 'Мои записи',
+          codec: detectFormatFromNameOrMime(r.name, r.type), duration: 0, url: u,
+          coverUrl: ASSETS.fallbackCoverBase64 || '', color: 'linear-gradient(135deg, #7c2d12, #1e1b4b)'
+        };
+      });
+      state.myStatus = 'ready';
+    } catch (e) { state.myStatus = 'error'; }
+    if (state.currentMenu === 'my' || state.currentMenu === 'my_del') render();
+  }
+  async function deleteMy(t) {
+    try {
+      await myRemove(t.dbId);
+      if (state.queue === state.myTracks && state.queue[state.queueIndex] === t) { try { htmlAudio.pause(); } catch (e) {} state.playing = false; }
+      URL.revokeObjectURL(t.url); myUrls.delete(t.dbId);
+      state.myDelArm = null;
+      showToast('Запись удалена');
+      await loadMy();
+      if (!state.myTracks.length && state.currentMenu === 'my_del') goBack();
+    } catch (e) { showToast('Не удалось сохранить'); }
+  }
+  myInput.addEventListener('change', async e => {
+    const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('audio/') || /\.(mp3|flac|wav|ogg|opus|m4a|aac|webm)$/i.test(f.name));
+    e.target.value = '';
+    if (!files.length) { showToast('Аудиофайлы не найдены'); return; }
+    try {
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      for (const f of files) await myPut({ name: f.name, type: f.type, title: f.name.replace(/\.[^/.]+$/, '').replace(/_/g, ' '), blob: f });
+      showToast('Добавлено: ' + files.length);
+      await loadMy();
+    } catch (err) { showToast('Не удалось сохранить'); }
+  });
 
   async function loadRadioBrowserStations(tag = '') {
     const isVinyl = tag === 'vinyl';
@@ -2993,7 +3103,7 @@
           }
         },
         {
-          label: 'Включить всё для Итана',
+          label: 'Включить всё',
           icon: ICONS.play,
           action: () => {
             const pool = state.kidsTracks.length ? state.kidsTracks : KIDS_SYNTH_TRACKS;
@@ -3207,6 +3317,31 @@
       }));
     }
 
+    if (menuId === 'my') {
+      const items = [{ label: 'Добавить файлы...', icon: ICONS.plus, action: () => myInput.click() }];
+      if (state.myStatus === 'loading') items.push({ label: 'Загрузка...' });
+      else if (!state.myTracks.length) items.push({ label: 'Пока пусто' });
+      state.myTracks.forEach((t, idx) => items.push({
+        label: t.title, icon: ICONS.track, meta: t.codec.split('•')[0].trim(),
+        action: () => playQueueItem(state.myTracks, idx, true)
+      }));
+      if (state.myTracks.length) items.push({ label: 'Удалить запись', icon: ICONS.settings, arrow: true, action: () => openMenu('my_del') });
+      return items;
+    }
+
+    if (menuId === 'my_del') {
+      return state.myTracks.map(t => ({
+        label: t.title, icon: ICONS.track, meta: state.myDelArm === t.dbId ? 'ещё раз' : '',
+        action: () => {
+          if (state.myDelArm === t.dbId) { deleteMy(t); return; }
+          state.myDelArm = t.dbId;
+          showToast('Нажмите ещё раз для удаления');
+          render();
+          setTimeout(() => { if (state.myDelArm === t.dbId) { state.myDelArm = null; render(); } }, 3500);
+        }
+      }));
+    }
+
     if (menuId === 'language') {
       return LANGS.map(([code, name]) => ({
         label: name, icon: ICONS.globe, meta: state.lang === code ? '✓' : '',
@@ -3249,6 +3384,7 @@
     if (menuId === 'meditation') {
       return [
         { label: 'Практика: повтор, таймер', icon: ICONS.settings, arrow: true, action: () => openMenu('practice') },
+        { label: 'Мои записи', icon: ICONS.track, arrow: true, action: () => { openMenu('my'); if (state.myStatus === 'idle') loadMy(); } },
         ...['vajrasattva', 'mantraTibet', 'mantraAll', 'kirtan', 'meditation'].map(id => ({
           label: IA_AUDIO[id].menu, icon: ICONS.archive, arrow: true,
           action: () => { openMenu('ia_' + id); if (state['ia_' + id + 'Status'] === 'idle') loadArchiveAudio(id); }
@@ -3409,6 +3545,8 @@
       music: 'Музыка',
       practice: 'Практика',
       language: 'Language',
+      my: 'Мои записи',
+      my_del: 'Удалить запись',
       meditation: 'Медитация',
       video: 'Видео',
       comics: 'Комиксы',
@@ -3585,7 +3723,7 @@
 'Классика и опера':'Clásica y ópera','Джаз без суеты':'Jazz sin prisas','Мир, культура, эксперимент':'Mundo, cultura, experimento','Встроенный синтез':'Síntesis integrada','Колыбельные и классика':'Nanas y clásica','Детская классика':'Clásica infantil','Виниловые станции':'Emisoras de vinilo','Винил Станции':'Emisoras de vinilo','Визуализаторы':'Visualizadores','Выбрать файлы...':'Elegir archivos...','Выбрать папку...':'Elegir carpeta...','Локальный файл':'Archivo local','Локальная папка':'Carpeta local','SomaFM (Кураторское)':'SomaFM (selección)','Музыка мира':'Música del mundo','Мягкая классика':'Clásica suave','Барокко и клавир':'Barroco y clave','Опера в эфире':'Ópera en directo','Джаз':'Jazz','Ранний джаз':'Jazz temprano','Соул и фанк':'Soul y funk',
 'Полнометражное кино':'Largometrajes','Немое кино':'Cine mudo','Классическое ТВ':'TV clásica','NASA: космос':'NASA: espacio','Ретро-мультфильмы':'Dibujos animados retro','Кино-нуар':'Cine negro','Фантастика и ужасы':'Ciencia ficción y terror','Мрачные документалки':'Documentales sombríos','Видео недоступно':'Vídeo no disponible','Загрузка фильмов...':'Cargando películas...','Загрузка немого кино...':'Cargando cine mudo...','Загрузка ТВ-архива...':'Cargando archivo de TV...','Загрузка архива NASA...':'Cargando archivo de la NASA...','Загрузка мультфильмов...':'Cargando dibujos animados...','Загрузка нуара...':'Cargando cine negro...','Загрузка фантастики...':'Cargando ciencia ficción...','Загрузка хроники...':'Cargando noticiarios...','Загрузка Folkstreams...':'Cargando Folkstreams...','Загрузка HTTPS станций...':'Cargando emisoras HTTPS...','Загрузка виниловых станций...':'Cargando emisoras de vinilo...',
 'Нет трека':'Sin pista','Пауза':'Pausa','Играет':'Reproduciendo','В эфире':'En directo','Буфер...':'Búfer...','Буферизация...':'Almacenando en búfer...','Из кэша':'Desde la caché','Станции из кэша':'Emisoras de la caché','Не нашлось. Повторить':'No se encontró. Reintentar','Повторить загрузку':'Reintentar carga','Повторить запрос':'Reintentar solicitud','Повторить поиск':'Repetir búsqueda','Ошибка кодека или сети':'Error de códec o de red','Поток заблокирован или недоступен':'Emisora bloqueada o no disponible','Страница недоступна':'Página no disponible','Не удалось возобновить поток':'No se pudo reanudar la emisora','Аудиофайлы не найдены':'No se encontraron archivos de audio','Чтение тегов...':'Leyendo etiquetas...','Нажмите ▶ / Центр':'Pulsa ▶ / Centro','Центр — выбрать':'Centro: elegir','Продолжить':'Continuar','Куда?':'¿Adónde?','ДАЛЕЕ':'SIGUIENTE','Код доступа':'Código de acceso','Введите код':'Introduce el código','Неверный код':'Código incorrecto','Новый код':'Nuevo código','Код сохранён':'Código guardado','Сменить код':'Cambiar código','Заблокировать':'Bloquear','HOLD: заблокировано':'HOLD: bloqueado','HOLD: разблокировано':'HOLD: desbloqueado','Включена блокировка HOLD (H)':'Bloqueo HOLD activado (H)','Гироскоп включён':'Giroscopio activado','Гироскоп выключен':'Giroscopio desactivado','Гироскоп недоступен':'Giroscopio no disponible','Нет доступа к гироскопу':'Sin acceso al giroscopio','Гироскоп: коснитесь колеса':'Giroscopio: toca la rueda',
-'Змейка':'Serpiente','Тетрис':'Tetris','Сапёр':'Buscaminas','Шахматы':'Ajedrez','Косынка':'Solitario','Мемори':'Memoria','Мемори (кошки)':'Memoria (gatos)','Захватчики':'Invasores','Пары':'Parejas','Кирпичики':'Ladrillos','Мины':'Minas','Мины: ':'Minas: ','Очки: ':'Puntos: ','Очки ':'Puntos ','ОЧКИ':'PUNTOS','Жизни: ':'Vidas: ','ИГРА ОКОНЧЕНА':'FIN DEL JUEGO','ЗМЕЙКА ВРЕЗАЛАСЬ':'LA SERPIENTE CHOCÓ','РЕКОРД':'RÉCORD','Новый рекорд: ':'Nuevo récord: ','ПОБЕДА':'VICTORIA','ПОБЕДА! ':'¡VICTORIA! ','ТЫ ПОБЕДИЛ!':'¡HAS GANADO!','ПОБЕДИЛ КОМПЬЮТЕР':'GANÓ EL ORDENADOR','Ваш ход':'Tu turno','Ход белых':'Mueven blancas','Ход чёрных':'Mueven negras','Шах! ':'¡Jaque! ','Мат. Белые победили':'Jaque mate. Ganan las blancas','Мат. Чёрные победили':'Jaque mate. Ganan las negras','Мат. Вы победили':'Jaque mate. Has ganado','Мат. Вы проиграли':'Jaque mate. Has perdido','Пат. Ничья':'Tablas por ahogado','ХОДОВ НЕТ':'SIN MOVIMIENTOS','Ходов: ':'Movimientos: ','Ходы: ':'Jugadas: ','Думаю…':'Pensando…','Против ИИ':'Contra la IA','Вдвоём':'Dos jugadores','Легко':'Fácil','Средне':'Medio','Сложно':'Difícil','Молодец! 🐱':'¡Bien hecho! 🐱','Крути колесо для поворота':'Gira la rueda para rotar','Свайп':'Desliza','Тап':'Toca','ВЗРЫВ!':'¡BOOM!','ВТОРЖЕНИЕ!':'¡INVASIÓN!','СТОЛКНОВЕНИЕ':'COLISIÓN','Время: ':'Tiempo: ','Перевес: ':'Ventaja: ','Центр — заново':'Centro: reiniciar','Центр — меню':'Centro: menú','Центр — ход':'Centro: mover','• Центр — ещё раз':'• Centro: otra vez','• Центр — заново':'• Centro: de nuevo','• Центр — снова':'• Centro: de nuevo','· Центр — новая раздача':'· Centro: nueva mano','▼ — меню':'▼: menú','▼ — назад':'▼: atrás','▼ — отмена хода':'▼: deshacer','▶ Играет сейчас':'▶ Reproduciendo ahora'
+'Змейка':'Serpiente','Тетрис':'Tetris','Сапёр':'Buscaminas','Шахматы':'Ajedrez','Косынка':'Solitario','Мемори':'Memoria','Мемори (кошки)':'Memoria (gatos)','Захватчики':'Invasores','Пары':'Parejas','Кирпичики':'Ladrillos','Мины':'Minas','Мины: ':'Minas: ','Очки: ':'Puntos: ','Очки ':'Puntos ','ОЧКИ':'PUNTOS','Жизни: ':'Vidas: ','ИГРА ОКОНЧЕНА':'FIN DEL JUEGO','ЗМЕЙКА ВРЕЗАЛАСЬ':'LA SERPIENTE CHOCÓ','РЕКОРД':'RÉCORD','Новый рекорд: ':'Nuevo récord: ','ПОБЕДА':'VICTORIA','ПОБЕДА! ':'¡VICTORIA! ','ТЫ ПОБЕДИЛ!':'¡HAS GANADO!','ПОБЕДИЛ КОМПЬЮТЕР':'GANÓ EL ORDENADOR','Ваш ход':'Tu turno','Ход белых':'Mueven blancas','Ход чёрных':'Mueven negras','Шах! ':'¡Jaque! ','Мат. Белые победили':'Jaque mate. Ganan las blancas','Мат. Чёрные победили':'Jaque mate. Ganan las negras','Мат. Вы победили':'Jaque mate. Has ganado','Мат. Вы проиграли':'Jaque mate. Has perdido','Пат. Ничья':'Tablas por ahogado','ХОДОВ НЕТ':'SIN MOVIMIENTOS','Ходов: ':'Movimientos: ','Ходы: ':'Jugadas: ','Думаю…':'Pensando…','Против ИИ':'Contra la IA','Вдвоём':'Dos jugadores','Легко':'Fácil','Средне':'Medio','Сложно':'Difícil','Молодец! 🐱':'¡Bien hecho! 🐱','Крути колесо для поворота':'Gira la rueda para rotar','Свайп':'Desliza','Тап':'Toca','ВЗРЫВ!':'¡BOOM!','ВТОРЖЕНИЕ!':'¡INVASIÓN!','СТОЛКНОВЕНИЕ':'COLISIÓN','Время: ':'Tiempo: ','Перевес: ':'Ventaja: ','Центр — заново':'Centro: reiniciar','Центр — меню':'Centro: menú','Центр — ход':'Centro: mover','• Центр — ещё раз':'• Centro: otra vez','• Центр — заново':'• Centro: de nuevo','• Центр — снова':'• Centro: de nuevo','· Центр — новая раздача':'· Centro: nueva mano','▼ — меню':'▼: menú','▼ — назад':'▼: atrás','▼ — отмена хода':'▼: deshacer','▶ Играет сейчас':'▶ Reproduciendo ahora','Мои записи':'Mis grabaciones','Добавить файлы...':'Añadir archivos...','Удалить запись':'Eliminar grabación','Пока пусто':'Todavía vacío','Загрузка...':'Cargando...','ещё раз':'otra vez','Нажмите ещё раз для удаления':'Pulsa otra vez para eliminar','Запись удалена':'Grabación eliminada','Добавлено: ':'Añadido: ','Не удалось сохранить':'No se pudo guardar','Посвящается Итану Гольдбергу':'Dedicado a Ethan Goldberg','Громкость: кнопками телефона':'Volumen: con los botones del teléfono'
   };
   const TRI = `Музыка|Music|Musik
 Радио|Radio|Radio
@@ -3804,7 +3942,19 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
 ▼ — меню|▼: menu|▼: Menü
 ▼ — назад|▼: back|▼: zurück
 ▼ — отмена хода|▼: undo|▼: Zug zurück
-▶ Играет сейчас|▶ Playing now|▶ Läuft gerade`;
+▶ Играет сейчас|▶ Playing now|▶ Läuft gerade
+Посвящается Итану Гольдбергу|Dedicated to Ethan Goldberg|Gewidmet Ethan Goldberg
+Громкость: кнопками телефона|Volume: use the phone buttons|Lautstärke: Tasten am Telefon
+Мои записи|My recordings|Meine Aufnahmen
+Добавить файлы...|Add files...|Dateien hinzufügen...
+Удалить запись|Delete recording|Aufnahme löschen
+Пока пусто|Nothing here yet|Noch leer
+Загрузка...|Loading...|Lädt...
+ещё раз|again|nochmal
+Нажмите ещё раз для удаления|Press again to delete|Zum Löschen erneut drücken
+Запись удалена|Recording deleted|Aufnahme gelöscht
+Добавлено: |Added: |Hinzugefügt: 
+Не удалось сохранить|Could not save|Speichern fehlgeschlagen`;
   const DICT = { es: ES, en: {}, de: {} };
   TRI.split('\n').forEach(line => {
     const p = line.split('|');
@@ -4225,6 +4375,7 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
           <div class="info-row"><span>Винил и Радио</span><strong>${VINYL_CURATED_STATIONS.length + FIP_STATIONS.length + RP_STATIONS.length + SOMAFM_STATIONS.length + state.customStations.length} ст.</strong></div>
           <div class="info-row"><span>Игр в памяти</span><strong>11</strong></div>
           <div class="info-row"><span>Автор</span><strong>Ted Goldberg</strong></div>
+          <div class="engrave">Посвящается Итану Гольдбергу</div>
         </div>
       `;
     }
@@ -4363,6 +4514,7 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
         openMenu('adult');
       } else {
         haptic([20, 40, 20]);
+        uiSound('error');
         showToast('Неверный код');
         P.d = [0, 0, 0, 0]; P.pos = 0;
         draw();
@@ -4684,7 +4836,7 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
     { id: 'memory', name: 'Мемори', label: 'Мемори (кошки)', meta: 'Пары', init: initMemory },
     { id: 'invaders', name: 'Захватчики', meta: 'Колесо', init: initInvaders },
     { id: 'viuviu', name: 'Виу-Виу', meta: '3 полосы', init: initViuViu },
-    { id: 'francesca', name: 'Франческа', label: 'Франческа (Итан)', meta: '', init: initFrancesca }
+    { id: 'francesca', name: 'Франческа', label: 'Франческа', meta: '', init: initFrancesca }
   ];
   let gameRaf = null;
   let gameAcc = 0, gameLast = 0;
@@ -7091,24 +7243,29 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
   // Радио-поток не перематывается: для него остаётся регулировка громкости.
   let lastSeekAt = 0;
   function seekWheel(dir) {
-    const tr = currentTrack();
-    if (!tr || tr.sourceType === 'radio') return false;
+    const tr = state.queue.length ? currentTrack() : null;
+    if (!tr || tr.sourceType === 'radio' || tr.sourceType === 'synth') return false;
+    const dur = htmlAudio.duration;
+    if (!isFinite(dur) || dur <= 0) return false;
     const now = Date.now();
     const step = (now - lastSeekAt < 140 ? 15 : 5) * dir;
     lastSeekAt = now;
-    if (tr.sourceType === 'synth') {
-      const dur = tr.duration || state.trackDur;
-      if (!(dur > 0)) return false;
-      state.trackPos = Math.max(0, Math.min(dur - 1, state.trackPos + step));
-    } else {
-      const dur = htmlAudio.duration;
-      if (!isFinite(dur) || dur <= 0) return false;
-      const t = Math.max(0, Math.min(dur - 1, (htmlAudio.currentTime || 0) + step));
-      htmlAudio.currentTime = t;
-      state.trackPos = t;
-    }
+    const p = Math.max(0, Math.min(dur - 1, (htmlAudio.currentTime || 0) + step));
+    htmlAudio.currentTime = p;
+    state.trackPos = p;
     updateNowPlayingUI();
     return true;
+  }
+  // Громкость элемента на iOS только для чтения: колесо меняет её, только если это реально слышно.
+  const VOL_REAL = (() => { try { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; } catch (e) { return false; } })();
+  let lastVolHint = 0;
+  function volumeIsReal() {
+    const tr = state.queue.length ? currentTrack() : null;
+    return VOL_REAL || !!(tr && tr.sourceType === 'synth');
+  }
+  function wheelVolume(dir) {
+    if (volumeIsReal()) setVolume(state.volume + dir * 0.05);
+    else if (Date.now() - lastVolHint > 6000) { lastVolHint = Date.now(); showToast('Громкость: кнопками телефона'); }
   }
 
   function onWheelStep(dir) {
@@ -7125,6 +7282,7 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
         render();
       } else {
         haptic([6, 18, 6]);
+        uiSound('bump');
       }
     } else if (state.view === 'coverflow') {
       const len = (state.cfList || []).length;
@@ -7138,10 +7296,10 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
           haptic([6, 18, 6]);
         }
       }
-    } else if (state.view === 'nowPlaying' && seekWheel(dir)) {
+    } else if ((state.view === 'nowPlaying' || state.view === 'visualizer') && seekWheel(dir)) {
       // перемотка по треку колесом
     } else if (state.view === 'nowPlaying' || state.view === 'visualizer') {
-      setVolume(state.volume + dir * 0.05);
+      wheelVolume(dir);
     } else if (state.view === 'videoPlayer' && activeVideoEl) {
       activeVideoEl.currentTime = Math.max(0, activeVideoEl.currentTime + dir * 5);
     } else if (isInputView() && gameInputHandler) {
@@ -7161,7 +7319,7 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
   function onSelectCenter() {
     if (checkHoldGuard()) return;
     if (tryGyroResume()) return;
-    playButtonClick();
+    if (state.view !== 'nowPlaying') uiSound('select');
     haptic(16);
     if (state.view === 'menu') {
       const items = getMenuItems(state.currentMenu);
@@ -7183,7 +7341,7 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
 
   function onMenuButton() {
     if (checkHoldGuard()) return;
-    playButtonClick();
+    uiSound('back');
     haptic(14);
     goBack();
   }
@@ -7269,7 +7427,7 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
       if (downZone === 'top') onMenuButton();
       else if (downZone === 'bottom') {
         if (!checkHoldGuard()) {
-          playButtonClick();
+          if ((isInputView() && gameInputHandler) || (state.view === 'videoPlayer' && activeVideoEl)) playButtonClick();
           haptic(15);
           if (isInputView() && gameInputHandler) gameInputHandler('play', 1);
           else if (state.view === 'videoPlayer' && activeVideoEl) {
@@ -7390,6 +7548,13 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
       if (!done && last.url) { state.queue = [last]; state.queueIndex = 0; }
     }
   } catch (e) {}
+  document.addEventListener('pointerdown', () => {
+    const c = getAudioCtx();
+    if (c) { try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch (e) {} }
+    try {
+      if (localStorage.getItem('ipod_chime_day') !== dayKey()) { localStorage.setItem('ipod_chime_day', dayKey()); setTimeout(() => uiSound('chime'), 120); }
+    } catch (e) {}
+  }, { once: true, capture: true });
   applyTheme();
   ensureGeo();
   const renderOrig = render;

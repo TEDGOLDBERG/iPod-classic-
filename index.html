@@ -1393,8 +1393,7 @@
   const RB_ENDPOINTS = [
     'https://de1.api.radio-browser.info',
     'https://nl1.api.radio-browser.info',
-    'https://at1.api.radio-browser.info',
-    'https://fr1.api.radio-browser.info'
+    'https://at1.api.radio-browser.info'
   ];
 
   function makeTimeoutSignal(ms) {
@@ -1761,6 +1760,15 @@
     }
   ];
 
+  const somaUrls = ch => [
+    `https://ice5.somafm.com/${ch}-128-mp3`,
+    `https://ice4.somafm.com/${ch}-128-mp3`,
+    `https://ice1.somafm.com/${ch}-128-mp3`,
+    `https://ice6.somafm.com/${ch}-128-mp3`,
+    `https://ice2.somafm.com/${ch}-128-mp3`,
+    `https://ice3.somafm.com/${ch}-128-mp3`
+  ];
+
   const VINYL_CURATED_STATIONS = [
     {
       id: 'vinyl-7soul',
@@ -1768,7 +1776,8 @@
       title: 'SomaFM: Seven Inch Soul',
       artist: '45 RPM Soul & Funk Vinyl',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/7soul-128-mp3',
+      url: 'https://ice5.somafm.com/7soul-128-mp3',
+      urls: somaUrls('7soul'),
       color: 'linear-gradient(135deg, #92400e, #b45309)'
     },
     {
@@ -1777,7 +1786,8 @@
       title: 'SomaFM: Illinois Street Lounge',
       artist: 'Exotica / Vintage Vinyl',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/illstreet-128-mp3',
+      url: 'https://ice5.somafm.com/illstreet-128-mp3',
+      urls: somaUrls('illstreet'),
       color: 'linear-gradient(135deg, #78350f, #b45309)'
     },
     {
@@ -1786,7 +1796,8 @@
       title: 'SomaFM: Boot Liquor',
       artist: 'Americana / Roots LP',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/bootliquor-128-mp3',
+      url: 'https://ice5.somafm.com/bootliquor-128-mp3',
+      urls: somaUrls('bootliquor'),
       color: 'linear-gradient(135deg, #451a03, #92400e)'
     },
     {
@@ -1795,7 +1806,8 @@
       title: 'SomaFM: Secret Agent',
       artist: '60s Lounge / Soundtrack',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/secretagent-128-mp3',
+      url: 'https://ice5.somafm.com/secretagent-128-mp3',
+      urls: somaUrls('secretagent'),
       color: 'linear-gradient(135deg, #7f1d1d, #312e81)'
     },
     {
@@ -1804,8 +1816,27 @@
       title: 'SomaFM: Groove Salad',
       artist: 'Downtempo / Warm Beats',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/groovesalad-128-mp3',
+      url: 'https://ice5.somafm.com/groovesalad-128-mp3',
+      urls: somaUrls('groovesalad'),
       color: 'linear-gradient(135deg, #065f46, #0f766e)'
+    },
+    {
+      id: 'vinyl-fipgroove',
+      sourceType: 'radio',
+      title: 'FIP Groove (Vinyl & Soul)',
+      artist: 'Radio France • Soul / Funk / LP',
+      codec: 'MP3 • 128 kbps',
+      url: 'https://icecast.radiofrance.fr/fipgroove-midfi.mp3?id=radiofrance',
+      color: 'linear-gradient(135deg, #b45309, #991b1b)'
+    },
+    {
+      id: 'vinyl-rsj',
+      sourceType: 'radio',
+      title: 'Radio Swiss Jazz',
+      artist: 'Classic Jazz & Swing LP',
+      codec: 'MP3 • 128 kbps',
+      url: 'https://stream.srg-ssr.ch/m/rsj/mp3_128',
+      color: 'linear-gradient(135deg, #1e3a8a, #0f172a)'
     }
   ];
 
@@ -1876,7 +1907,8 @@
       title: 'SomaFM: Seven Inch Soul',
       artist: '45 RPM Soul & Funk',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/7soul-128-mp3',
+      url: 'https://ice5.somafm.com/7soul-128-mp3',
+      urls: somaUrls('7soul'),
       color: 'linear-gradient(135deg, #92400e, #b45309)'
     },
     {
@@ -1885,7 +1917,8 @@
       title: 'SomaFM: Left Coast 70s',
       artist: 'Mellow 70s Album Rock',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/seventies-128-mp3',
+      url: 'https://ice5.somafm.com/seventies-128-mp3',
+      urls: somaUrls('seventies'),
       color: 'linear-gradient(135deg, #b45309, #0f766e)'
     },
     {
@@ -1894,7 +1927,8 @@
       title: 'SomaFM: Fluid',
       artist: 'Instrumental Hip-Hop / Soul',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/fluid-128-mp3',
+      url: 'https://ice5.somafm.com/fluid-128-mp3',
+      urls: somaUrls('fluid'),
       color: 'linear-gradient(135deg, #2563eb, #4f46e5)'
     },
     {
@@ -1903,7 +1937,8 @@
       title: 'SomaFM: Suburbs of Goa',
       artist: 'Desi-Influenced Asian Beats',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/suburbsofgoa-128-mp3',
+      url: 'https://ice5.somafm.com/suburbsofgoa-128-mp3',
+      urls: somaUrls('suburbsofgoa'),
       color: 'linear-gradient(135deg, #be123c, #d97706)'
     },
     {
@@ -1912,7 +1947,8 @@
       title: 'SomaFM: Groove Salad',
       artist: 'Ambient / Downtempo',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/groovesalad-128-mp3',
+      url: 'https://ice5.somafm.com/groovesalad-128-mp3',
+      urls: somaUrls('groovesalad'),
       color: 'linear-gradient(135deg, #059669, #0284c7)'
     },
     {
@@ -1921,7 +1957,8 @@
       title: 'SomaFM: Drone Zone',
       artist: 'Atmospheric / Space',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/dronezone-128-mp3',
+      url: 'https://ice5.somafm.com/dronezone-128-mp3',
+      urls: somaUrls('dronezone'),
       color: 'linear-gradient(135deg, #1e3a8a, #4f46e5)'
     },
     {
@@ -1930,7 +1967,8 @@
       title: 'SomaFM: DEF CON Radio',
       artist: 'Electronic / Hacker',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/defcon-128-mp3',
+      url: 'https://ice5.somafm.com/defcon-128-mp3',
+      urls: somaUrls('defcon'),
       color: 'linear-gradient(135deg, #334155, #0f172a)'
     },
     {
@@ -1939,7 +1977,8 @@
       title: 'SomaFM: Secret Agent',
       artist: 'Lounge / Soundtrack',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/secretagent-128-mp3',
+      url: 'https://ice5.somafm.com/secretagent-128-mp3',
+      urls: somaUrls('secretagent'),
       color: 'linear-gradient(135deg, #b45309, #991b1b)'
     },
     {
@@ -1948,7 +1987,8 @@
       title: 'SomaFM: Lush',
       artist: 'Electronica / Vocals',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/lush-128-mp3',
+      url: 'https://ice5.somafm.com/lush-128-mp3',
+      urls: somaUrls('lush'),
       color: 'linear-gradient(135deg, #7c3aed, #db2777)'
     }
   ];
@@ -2005,6 +2045,51 @@
 
   let synthTimer = null;
   let noteStep = 0;
+  let mirrorIndex = 0;
+  let streamWatchdog = null;
+
+  function clearStreamWatchdog() {
+    if (streamWatchdog) { clearTimeout(streamWatchdog); streamWatchdog = null; }
+  }
+
+  function getTrackUrls(tr) {
+    if (!tr) return [];
+    if (Array.isArray(tr.urls) && tr.urls.length) return tr.urls;
+    return tr.url ? [tr.url] : [];
+  }
+
+  function tryNextMirror(reason) {
+    clearStreamWatchdog();
+    const tr = currentTrack();
+    const urls = getTrackUrls(tr);
+    if (state.playing && mirrorIndex + 1 < urls.length) {
+      mirrorIndex++;
+      state.buffering = tr.sourceType === 'radio';
+      state.streamError = '';
+      htmlAudio.src = urls[mirrorIndex];
+      armStreamWatchdog(tr);
+      htmlAudio.play().catch(() => tryNextMirror('Поток заблокирован или недоступен'));
+      return true;
+    }
+    state.playing = false;
+    state.buffering = false;
+    state.streamError = reason || 'Поток заблокирован или недоступен';
+    uiSound('error');
+    syncVinylCrackle();
+    updateStatusBar();
+    if (state.view === 'nowPlaying') render();
+    return false;
+  }
+
+  function armStreamWatchdog(tr) {
+    clearStreamWatchdog();
+    const urls = getTrackUrls(tr);
+    if (tr.sourceType === 'radio' && urls.length > 1) {
+      streamWatchdog = setTimeout(() => {
+        if (state.playing && state.buffering) tryNextMirror('Таймаут потока');
+      }, 7500);
+    }
+  }
 
   function stopSynthLoop() {
     if (synthTimer) {
@@ -2014,6 +2099,7 @@
   }
 
   function stopHtmlAudio() {
+    clearStreamWatchdog();
     htmlAudio.pause();
     htmlAudio.removeAttribute('src');
     htmlAudio.load();
@@ -2067,22 +2153,20 @@
     state.sourceType = tr.sourceType;
     noteStep = 0;
 
+    mirrorIndex = 0;
     if (tr.sourceType === 'synth') {
       state.playing = true;
       getAudioCtx();
       startSynthLoop(tr);
     } else {
+      const urls = getTrackUrls(tr);
       state.playing = true;
       state.buffering = tr.sourceType === 'radio';
       htmlAudio.volume = state.volume;
-      htmlAudio.src = tr.url;
+      htmlAudio.src = urls[0] || '';
+      armStreamWatchdog(tr);
       htmlAudio.play().catch(() => {
-        state.playing = false;
-        state.buffering = false;
-        state.streamError = 'Поток заблокирован или недоступен';
-        syncVinylCrackle();
-        updateStatusBar();
-        if (state.view === 'nowPlaying') render();
+        tryNextMirror('Поток заблокирован или недоступен');
       });
     }
 
@@ -2099,6 +2183,7 @@
 
   function bindAudio(htmlAudio) {
   htmlAudio.addEventListener('playing', () => {
+    clearStreamWatchdog();
     state.buffering = false;
     state.streamError = '';
     syncVinylCrackle();
@@ -2133,13 +2218,8 @@
 
   htmlAudio.addEventListener('ended', () => handleTrackEnded());
   htmlAudio.addEventListener('error', () => {
-    state.playing = false;
-    state.buffering = false;
-    state.streamError = 'Ошибка кодека или сети';
-    uiSound('error');
-    syncVinylCrackle();
-    updateStatusBar();
-    if (state.view === 'nowPlaying') render();
+    if (practice.bellRunning) { afterBell(); return; }
+    tryNextMirror('Ошибка кодека или сети');
   });
 
   }
@@ -2600,12 +2680,13 @@
     state[statusKey] = 'loading';
     render();
 
+    const canOgg = !!(htmlAudio.canPlayType && htmlAudio.canPlayType('audio/ogg'));
     const mapStations = (data) => data
       .filter(s =>
         s.url_resolved &&
         s.url_resolved.startsWith('https://') &&
         s.lastcheckok === 1 &&
-        /^(mp3|aac|aac\+|ogg)/i.test((s.codec || '').trim())
+        (canOgg ? /^(mp3|aac|aac\+|ogg)/i : /^(mp3|aac|aac\+)/i).test((s.codec || '').trim())
       )
       .slice(0, extra ? 20 : 12)
       .map((s, idx) => ({
@@ -2627,7 +2708,7 @@
         const path = extra
           ? '/json/stations/search?tag=' + encodeURIComponent(extra.tag) + '&limit=60&order=votes&reverse=true&hidebroken=true&is_https=true'
           : isVinyl
-            ? '/json/stations/search?tag=lofi&limit=30&order=votes&reverse=true&hidebroken=true&is_https=true'
+            ? '/json/stations/search?tag=lofi&limit=60&order=votes&reverse=true&hidebroken=true&is_https=true'
             : '/json/stations/search?limit=30&order=votes&reverse=true&hidebroken=true&is_https=true';
         const res = await fetch(base + path, { signal: makeTimeoutSignal(8000) });
         if (!res.ok) continue;
@@ -2695,12 +2776,14 @@
     render();
 
     const queries = {
-      kids: 'mediatype%3Aaudio+AND+(children+OR+lullaby+OR+fairytale+OR+audiobook)',
-      vinyl78: 'collection%3A78rpm+AND+mediatype%3Aaudio',
-      vinylJazz: 'collection%3A78rpm+AND+(jazz+OR+blues)+AND+mediatype%3Aaudio',
-      vinylSoul: '(soul+OR+funk+OR+bossa+OR+lounge)+AND+mediatype%3Aaudio+AND+licenseurl%3A*publicdomain*',
-      general: 'mediatype%3Aaudio+AND+licenseurl%3A*publicdomain*'
+      kids: 'mediatype:audio AND (children OR lullaby OR fairytale OR audiobook)',
+      vinyl78: 'collection:78rpm AND mediatype:audio',
+      vinylJazz: 'collection:78rpm AND (jazz OR blues) AND mediatype:audio',
+      vinylSoul: 'mediatype:audio AND (soul OR funk OR "bossa nova" OR lounge) AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)',
+      general: 'mediatype:audio AND licenseurl:*publicdomain*'
     };
+    const encodeIaPath = p => String(p || '').split('/').map(encodeURIComponent).join('/');
+    const canOgg = !!(htmlAudio.canPlayType && htmlAudio.canPlayType('audio/ogg'));
 
     let tracks = [];
     let fromCache = false;
@@ -2708,18 +2791,20 @@
     try {
       const searchUrl = extra
         ? iaSearchUrl(extra.q, extra.sort, 16)
-        : `https://archive.org/advancedsearch.php?q=${queries[mode] || queries.general}&fl[]=identifier,title,creator&rows=8&page=1&output=json`;
+        : iaSearchUrl(queries[mode] || queries.general, true, 18);
       const sRes = await fetch(searchUrl, { signal: makeTimeoutSignal(10000) });
       if (!sRes.ok) throw new Error('Search error');
       const sJson = await sRes.json();
       const docs = (sJson.response && sJson.response.docs) || [];
-      const metas = await iaFetchMetas(docs, extra ? 12 : 6);
+      const metas = await iaFetchMetas(docs, 14);
 
       for (const { doc, files } of metas) {
         const audioFile =
+          files.find(f => /\.mp3$/i.test(f.name) && !/_vbr\.mp3$/i.test(f.name)) ||
           files.find(f => /\.mp3$/i.test(f.name)) ||
-          files.find(f => /\.ogg$/i.test(f.name)) ||
-          files.find(f => /\.flac$/i.test(f.name));
+          files.find(f => /\.(m4a|aac)$/i.test(f.name)) ||
+          files.find(f => /\.flac$/i.test(f.name)) ||
+          (canOgg ? files.find(f => /\.ogg$/i.test(f.name)) : null);
         if (!audioFile) continue;
         const creator = Array.isArray(doc.creator) ? doc.creator[0] : doc.creator;
         tracks.push({
@@ -2729,7 +2814,7 @@
           artist: creator || (mode.startsWith('vinyl') ? 'Vinyl Archive' : 'Internet Archive'),
           codec: (extra ? extra.badge + ' • ' : (mode.startsWith('vinyl') ? 'LP • ' : '')) + detectFormatFromNameOrMime(audioFile.name, ''),
           duration: parseFloat(audioFile.length) || 0,
-          url: 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + encodeURIComponent(audioFile.name),
+          url: 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + encodeIaPath(audioFile.name),
           color: extra
             ? extra.color
             : mode === 'kids'
@@ -2793,7 +2878,7 @@
           id: `vid-${mode}-${doc.identifier}`,
           title: doc.title || doc.identifier,
           creator: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || 'Internet Archive'),
-          url: 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + encodeURIComponent(vidFile.name),
+          url: 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + String(vidFile.name || '').split('/').map(encodeURIComponent).join('/'),
           fromCache: false
         });
       }

@@ -5318,9 +5318,9 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
   let gameAcc = 0, gameLast = 0;
   function frame60(cb) {
     const f = t => {
-      gameAcc += Math.min(t - (gameLast || t), 100);
+      gameAcc += Math.min(t - (gameLast || (t - 16.667)), 100);
       gameLast = t;
-      if (gameAcc < 16) { gameRaf = frame60(f); return; }
+      if (gameAcc < 16) { gameRaf = requestAnimationFrame(f); return; }
       gameAcc = gameAcc > 50 ? 0 : gameAcc - 16.667;
       cb(t);
     };
@@ -7286,7 +7286,7 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
     gameRaf = frame60(tick);
   }
 
-  function initChess(w, h, gctx) {
+  function initChess(w, h, gctx, canvas) {
     const V = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
     const N8 = [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
     const DG = [[1,1],[1,-1],[-1,1],[-1,-1]], OR = [[1,0],[-1,0],[0,1],[0,-1]];
@@ -7479,7 +7479,11 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
     function cursorSq() { return mode === 'pick' ? opts[idx] : mode === 'dest' ? opts[idx].t : -1; }
 
     function draw() {
-      gctx.clearRect(0, 0, w, h);
+      const bg = gctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#ebf1f8');
+      bg.addColorStop(1, '#d5e0ee');
+      gctx.fillStyle = bg;
+      gctx.fillRect(0, 0, w, h);
       if (mode === 'menu') {
         const rows = menuItems(), rh = 21, y0 = Math.round((h - rows.length * rh) / 2);
         gctx.textAlign = 'center'; gctx.textBaseline = 'middle';
@@ -7579,6 +7583,20 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
         draw();
       }
     };
+    if (canvas) {
+      canvas.addEventListener('pointerdown', e => {
+        if (checkHoldGuard() || mode !== 'menu') return;
+        getAudioCtx();
+        const r = canvas.getBoundingClientRect();
+        const px = (e.clientX - r.left) * (w / r.width);
+        const py = (e.clientY - r.top) * (h / r.height);
+        const rows = menuItems(), rh = 21, y0 = Math.round((h - rows.length * rh) / 2);
+        if (px >= 34 && px <= w - 34 && py >= y0 && py < y0 + rows.length * rh) {
+          idx = Math.floor((py - y0) / rh);
+          H('center');
+        }
+      });
+    }
     gameInputHandler = H;
     S = start(); showMenu();
   }

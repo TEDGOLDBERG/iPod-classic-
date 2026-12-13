@@ -1893,68 +1893,6 @@
     }
   ];
 
-  const ELECTRO_CURATED_STATIONS = [
-    mkSt('el-fip', 'FIP Electro', 'Radio France • Electro / House', 'https://icecast.radiofrance.fr/fipelectro-midfi.mp3?id=radiofrance', 'MP3 • 128 kbps', G('#0ea5e9', '#4f46e5')),
-    mkSt('el-plaza', 'Nightwave Plaza', 'Vaporwave / Chillwave 24/7', 'https://radio.plaza.one/mp3', 'MP3 • 128 kbps', G('#db2777', '#312e81')),
-    mkSt('el-lofi', 'Lofi Girl', 'Lofi Beats / Study & Chill', 'https://stream.zeno.fm/f3wvbbqmdg8uv', 'MP3 • Stream', G('#f59e0b', '#7c2d12')),
-    {
-      id: 'el-nr-main',
-      sourceType: 'radio',
-      title: 'Nightride FM',
-      artist: 'Synthwave / Retrowave',
-      codec: 'MP3 • 320 kbps',
-      url: 'https://stream.nightride.fm/nightride.mp3',
-      urls: ['https://stream.nightride.fm/nightride.mp3', 'https://stream.nightride.fm/nightride.m4a'],
-      color: G('#7c3aed', '#0f172a')
-    },
-    {
-      id: 'el-nr-chill',
-      sourceType: 'radio',
-      title: 'Nightride: Chillsynth',
-      artist: 'Chillsynth / Chillwave',
-      codec: 'MP3 • 320 kbps',
-      url: 'https://stream.nightride.fm/chillsynth.mp3',
-      urls: ['https://stream.nightride.fm/chillsynth.mp3', 'https://stream.nightride.fm/chillsynth.m4a'],
-      color: G('#0284c7', '#1e1b4b')
-    },
-    {
-      id: 'el-nr-space',
-      sourceType: 'radio',
-      title: 'Nightride: Spacesynth',
-      artist: 'Spacesynth / Space Disco',
-      codec: 'MP3 • 320 kbps',
-      url: 'https://stream.nightride.fm/spacesynth.mp3',
-      urls: ['https://stream.nightride.fm/spacesynth.mp3', 'https://stream.nightride.fm/spacesynth.m4a'],
-      color: G('#1d4ed8', '#090d16')
-    },
-    {
-      id: 'el-nr-dark',
-      sourceType: 'radio',
-      title: 'Nightride: Darksynth',
-      artist: 'Cyberpunk / Darksynth',
-      codec: 'MP3 • 320 kbps',
-      url: 'https://stream.nightride.fm/darksynth.mp3',
-      urls: ['https://stream.nightride.fm/darksynth.mp3', 'https://stream.nightride.fm/darksynth.m4a'],
-      color: G('#991b1b', '#090d16')
-    },
-    {
-      id: 'el-nr-data',
-      sourceType: 'radio',
-      title: 'Nightride: Datawave',
-      artist: 'IDM / Glitch / Retro',
-      codec: 'MP3 • 320 kbps',
-      url: 'https://stream.nightride.fm/datawave.mp3',
-      urls: ['https://stream.nightride.fm/datawave.mp3', 'https://stream.nightride.fm/datawave.m4a'],
-      color: G('#0f766e', '#0f172a')
-    },
-    mkSt('el-ssl-trance', 'Sunshine Live: Trance', 'Trance / Uplifting', 'https://stream.sunshine-live.de/trance/mp3-192', 'MP3 • 192 kbps', G('#2563eb', '#7c3aed')),
-    mkSt('el-ssl-techno', 'Sunshine Live: Techno', 'Techno / Club', 'https://stream.sunshine-live.de/techno/mp3-192', 'MP3 • 192 kbps', G('#334155', '#020617')),
-    mkSt('el-ssl-house', 'Sunshine Live: House', 'House / Melodic', 'https://stream.sunshine-live.de/house/mp3-192', 'MP3 • 192 kbps', G('#be185d', '#1e1b4b')),
-    mkSt('el-ssl-classics', 'Sunshine Live: Classics', '90s & 2000s Rave / Trance', 'https://stream.sunshine-live.de/classics/mp3-192', 'MP3 • 192 kbps', G('#b45309', '#1e293b')),
-    mkSt('el-ssl-lounge', 'Sunshine Live: Lounge', 'Electronic Lounge / Chill', 'https://stream.sunshine-live.de/lounge/mp3-192', 'MP3 • 192 kbps', G('#0f766e', '#1e3a8a')),
-    mkSt('el-ssl-live', 'Sunshine Live: Main', 'EDM / Electronic Radio', 'https://stream.sunshine-live.de/live/mp3-192', 'MP3 • 192 kbps', G('#dc2626', '#1e1b4b'))
-  ];
-
   const RP_STATIONS = [
     {
       id: 'rp-main',
@@ -2113,6 +2051,68 @@
     mkSt('wd-fipnew', 'FIP Nouveautés', 'Новинки по вкусу FIP', RF('fipnouveautes'), 'MP3 • 128 kbps', G('#7c3aed', '#1e1b4b')),
     mkSt('wd-labo', 'France Musique Labo', 'Эксперимент, электроакустика', RF('francemusiquelabo'), 'MP3 • 128 kbps', G('#0f766e', '#1e293b')),
     mkSt('wd-fculture', 'France Culture', 'Радио-слово, лекции, радиодрама', RF('franceculture'), 'MP3 • 128 kbps', G('#334155', '#0f172a'))
+  ];
+
+  const ELECTRO_CURATED_STATIONS = [
+    mkSt('el-fip', 'FIP Electro', 'Radio France • Electro / House', 'https://icecast.radiofrance.fr/fipelectro-midfi.mp3?id=radiofrance', 'MP3 • 128 kbps', G('#0ea5e9', '#4f46e5')),
+    mkSt('el-plaza', 'Nightwave Plaza', 'Vaporwave / Chillwave 24/7', 'https://radio.plaza.one/mp3', 'MP3 • 128 kbps', G('#db2777', '#312e81')),
+    mkSt('el-lofi', 'Lofi Girl', 'Lofi Beats / Study & Chill', 'https://stream.zeno.fm/f3wvbbqmdg8uv', 'MP3 • Stream', G('#f59e0b', '#7c2d12')),
+    {
+      id: 'el-nr-main',
+      sourceType: 'radio',
+      title: 'Nightride FM',
+      artist: 'Synthwave / Retrowave',
+      codec: 'MP3 • 320 kbps',
+      url: 'https://stream.nightride.fm/nightride.mp3',
+      urls: ['https://stream.nightride.fm/nightride.mp3', 'https://stream.nightride.fm/nightride.m4a'],
+      color: G('#7c3aed', '#0f172a')
+    },
+    {
+      id: 'el-nr-chill',
+      sourceType: 'radio',
+      title: 'Nightride: Chillsynth',
+      artist: 'Chillsynth / Chillwave',
+      codec: 'MP3 • 320 kbps',
+      url: 'https://stream.nightride.fm/chillsynth.mp3',
+      urls: ['https://stream.nightride.fm/chillsynth.mp3', 'https://stream.nightride.fm/chillsynth.m4a'],
+      color: G('#0284c7', '#1e1b4b')
+    },
+    {
+      id: 'el-nr-space',
+      sourceType: 'radio',
+      title: 'Nightride: Spacesynth',
+      artist: 'Spacesynth / Space Disco',
+      codec: 'MP3 • 320 kbps',
+      url: 'https://stream.nightride.fm/spacesynth.mp3',
+      urls: ['https://stream.nightride.fm/spacesynth.mp3', 'https://stream.nightride.fm/spacesynth.m4a'],
+      color: G('#1d4ed8', '#090d16')
+    },
+    {
+      id: 'el-nr-dark',
+      sourceType: 'radio',
+      title: 'Nightride: Darksynth',
+      artist: 'Cyberpunk / Darksynth',
+      codec: 'MP3 • 320 kbps',
+      url: 'https://stream.nightride.fm/darksynth.mp3',
+      urls: ['https://stream.nightride.fm/darksynth.mp3', 'https://stream.nightride.fm/darksynth.m4a'],
+      color: G('#991b1b', '#090d16')
+    },
+    {
+      id: 'el-nr-data',
+      sourceType: 'radio',
+      title: 'Nightride: Datawave',
+      artist: 'IDM / Glitch / Retro',
+      codec: 'MP3 • 320 kbps',
+      url: 'https://stream.nightride.fm/datawave.mp3',
+      urls: ['https://stream.nightride.fm/datawave.mp3', 'https://stream.nightride.fm/datawave.m4a'],
+      color: G('#0f766e', '#0f172a')
+    },
+    mkSt('el-ssl-trance', 'Sunshine Live: Trance', 'Trance / Uplifting', 'https://stream.sunshine-live.de/trance/mp3-192', 'MP3 • 192 kbps', G('#2563eb', '#7c3aed')),
+    mkSt('el-ssl-techno', 'Sunshine Live: Techno', 'Techno / Club', 'https://stream.sunshine-live.de/techno/mp3-192', 'MP3 • 192 kbps', G('#334155', '#020617')),
+    mkSt('el-ssl-house', 'Sunshine Live: House', 'House / Melodic', 'https://stream.sunshine-live.de/house/mp3-192', 'MP3 • 192 kbps', G('#be185d', '#1e1b4b')),
+    mkSt('el-ssl-classics', 'Sunshine Live: Classics', '90s & 2000s Rave / Trance', 'https://stream.sunshine-live.de/classics/mp3-192', 'MP3 • 192 kbps', G('#b45309', '#1e293b')),
+    mkSt('el-ssl-lounge', 'Sunshine Live: Lounge', 'Electronic Lounge / Chill', 'https://stream.sunshine-live.de/lounge/mp3-192', 'MP3 • 192 kbps', G('#0f766e', '#1e3a8a')),
+    mkSt('el-ssl-live', 'Sunshine Live: Main', 'EDM / Electronic Radio', 'https://stream.sunshine-live.de/live/mp3-192', 'MP3 • 192 kbps', G('#dc2626', '#1e1b4b'))
   ];
 
   let htmlAudio = new Audio();
@@ -3189,7 +3189,7 @@
     [1, -1].forEach(d => { const q = state.photoList[state.photoIdx + d]; if (q) new Image().src = q.u; });
   }
   // ===== Код доступа: замок на выбранные разделы =====
-  const LOCKABLE = [['video', 'Видео'], ['comics', 'Комиксы'], ['catalogs', 'Открытые каталоги'], ['photo', 'Фото'], ['photo_nude', 'Ню в искусстве'], ['evening', 'Вечер']];
+  const LOCKABLE = [['video', 'Видео'], ['comics', 'Комиксы'], ['photo', 'Фото'], ['photo_nude', 'Ню в искусстве'], ['evening', 'Вечер']];
   function needCode() { return state.lockOn && !state.adultUnlocked; }
   function gated(id, fn) { return () => (needCode() && state.locks[id]) ? startPin('unlock', fn) : fn(); }
   const iaItem = (id, icon) => ({ label: IA_AUDIO[id].menu, icon: icon || ICONS.archive, arrow: true, action: () => { openMenu('ia_' + id); if (state['ia_' + id + 'Status'] === 'idle') loadArchiveAudio(id); } });
@@ -3204,15 +3204,9 @@
     if (menuId === 'root') {
       const items = [
         { label: 'Музыка', icon: ICONS.music, arrow: true, action: () => openMenu('music') },
-        { label: 'Радио', icon: ICONS.radio, arrow: true, action: () => openMenu('radio') },
-        { label: 'Винил', icon: ICONS.vinyl, arrow: true, action: () => openMenu('vinyl') },
-        { label: 'Детская музыка', icon: ICONS.kids, arrow: true, action: () => openMenu('kids_music') },
-        { label: 'Медитация', icon: ICONS.music, arrow: true, action: () => openMenu('meditation') },
-        { label: 'Вечер', icon: ICONS.music, arrow: true, action: gated('evening', () => openMenu('evening')) },
         { label: 'Видео', icon: ICONS.video, arrow: true, action: gated('video', () => openMenu('video')) },
         { label: 'Фото', icon: ICONS.photo, arrow: true, action: gated('photo', () => openMenu('photo')) },
         { label: 'Комиксы', icon: ICONS.book, arrow: true, action: gated('comics', () => openMenu('comics')) },
-        { label: 'Открытые каталоги', icon: ICONS.archive, arrow: true, action: gated('catalogs', () => openMenu('catalogs')) },
         { label: 'Игры', icon: ICONS.game, arrow: true, action: () => openMenu('games') },
         { label: 'Настройки', icon: ICONS.settings, arrow: true, action: () => openMenu('settings') },
         { label: 'О плеере', icon: ICONS.info, arrow: true, action: () => openView('about') },
@@ -3336,6 +3330,7 @@
             if (state.vinylJazzStatus === 'idle') loadArchiveAudio('vinylJazz');
           }
         },
+        iaItem('jazz78', ICONS.vinyl),
         {
           label: 'Соул, фанк и лаунж',
           icon: ICONS.vinyl,
@@ -3345,6 +3340,7 @@
             if (state.vinylSoulStatus === 'idle') loadArchiveAudio('vinylSoul');
           }
         },
+        iaItem('cylinders', ICONS.vinyl),
         {
           label: 'Lo-Fi / Vinyl (Live)',
           icon: ICONS.radio,
@@ -3499,14 +3495,67 @@
     if (menuId === 'music') {
       return [
         { label: 'Cover Flow', icon: ICONS.coverflow, arrow: true, action: () => openCoverFlow('music') },
+        { label: 'Классика', icon: ICONS.music, arrow: true, action: () => openMenu('classical') },
         { label: 'Электронная музыка', icon: ICONS.music, arrow: true, action: () => openMenu('electronic') },
-        iaItem('jazz78', ICONS.vinyl), iaItem('heavy'), iaItem('nature'), iaItem('poetry'),
+        { label: 'Радио', icon: ICONS.radio, arrow: true, action: () => openMenu('radio') },
+        { label: 'Винил', icon: ICONS.vinyl, arrow: true, action: () => openMenu('vinyl') },
+        { label: 'Вечер', icon: ICONS.music, arrow: true, action: gated('evening', () => openMenu('evening')) },
+        { label: 'Медитация', icon: ICONS.music, arrow: true, action: () => openMenu('meditation') },
+        { label: 'Детская музыка', icon: ICONS.kids, arrow: true, action: () => openMenu('kids_music') },
+        { label: 'Книги и слово', icon: ICONS.book, arrow: true, action: () => openMenu('spoken') },
+        { label: 'Мои файлы', icon: ICONS.folder, arrow: true, action: () => openMenu('my_files') }
+      ];
+    }
+
+    if (menuId === 'classical') {
+      return [
+        { label: 'Эфир: классика и опера', icon: ICONS.radio, arrow: true, action: () => openMenu('radio_classical') },
+        {
+          label: 'Эфир: классика (поиск)',
+          icon: ICONS.radio,
+          arrow: true,
+          action: () => {
+            openMenu('rbx_classical');
+            if (state.rbx_classicalStatus === 'idle') loadRadioBrowserStations('classical');
+          }
+        },
+        {
+          label: 'Эфир: опера (поиск)',
+          icon: ICONS.radio,
+          arrow: true,
+          action: () => {
+            openMenu('rbx_opera');
+            if (state.rbx_operaStatus === 'idle') loadRadioBrowserStations('opera');
+          }
+        },
+        iaItem('classicalPD'),
+        iaItem('baroque'),
+        iaItem('heavy'),
+        iaItem('opera78', ICONS.vinyl)
+      ];
+    }
+
+    if (menuId === 'spoken') {
+      return [
+        iaItem('librivox', ICONS.book),
+        iaItem('otr', ICONS.radio),
+        iaItem('otrCrime', ICONS.radio),
+        iaItem('dostoevsky', ICONS.book),
+        iaItem('poelovecraft', ICONS.book),
+        iaItem('poetry', ICONS.book),
+        iaItem('nature', ICONS.music)
+      ];
+    }
+
+    if (menuId === 'my_files') {
+      return [
         {
           label: 'Локальная папка',
           icon: ICONS.folder,
           meta: state.localTracks.length ? state.localTracks.length + ' тр.' : '›',
           action: () => openMenu('local')
         },
+        { label: 'Встроенный синтез', icon: ICONS.music, arrow: true, action: () => openMenu('synth') },
         {
           label: 'Перемешать все',
           icon: ICONS.shuffle,
@@ -3517,8 +3566,7 @@
             saveState();
             playQueueItem(pool, Math.floor(Math.random() * pool.length), true);
           }
-        },
-        { label: 'Встроенный синтез', icon: ICONS.music, arrow: true, action: () => openMenu('synth') }
+        }
       ];
     }
 
@@ -3897,6 +3945,9 @@
     const titles = {
       root: 'iPod',
       music: 'Музыка',
+      classical: 'Классика',
+      spoken: 'Книги и слово',
+      my_files: 'Мои файлы',
       practice: 'Практика',
       language: 'Language',
       lock: 'Код доступа',
@@ -4371,7 +4422,11 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
 Добавлено: |Added: |Hinzugefügt: 
 Не удалось сохранить|Could not save|Speichern fehlgeschlagen
 Кураторская электроника|Curated electronic|Kuratierte Elektronik|Electrónica seleccionada
-Электроника (Nightride / Sunshine)|Electronic (Nightride / Sunshine)|Elektronik (Nightride / Sunshine)|Electrónica (Nightride / Sunshine)`;
+Электроника (Nightride / Sunshine)|Electronic (Nightride / Sunshine)|Elektronik (Nightride / Sunshine)|Electrónica (Nightride / Sunshine)
+Классика|Classical|Klassik|Clásica
+Книги и слово|Books & spoken|Bücher & Wort|Libros y palabra
+Мои файлы|My files|Meine Dateien|Mis archivos
+Эфир: классика и опера|Radio: classical & opera|Radio: Klassik & Oper|Radio: clásica y ópera`;
   const DICT = { es: ES, en: {}, de: {} };
   TRI.split('\n').forEach(line => {
     const p = line.split('|');

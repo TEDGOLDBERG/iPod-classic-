@@ -1236,7 +1236,7 @@
       height: 61.8%;
       align-items: flex-end;
       padding-top: 10px;
-      padding-bottom: 14px;
+      padding-bottom: 38px;
     }
     .wheel-wrap {
       width: min(78%, 300px);
@@ -6639,7 +6639,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         gyroScroll.raf = requestAnimationFrame(gyroTiltLoop);
       }
     }
-    const ANALOG_GYRO_GAMES = ['labyrinth', 'skyhop', 'etch', 'balance'];
+    const ANALOG_GYRO_GAMES = ['labyrinth', 'skyhop', 'etch', 'balance', 'bricks'];
     if (state.view === 'game' && gameInputHandler && !ANALOG_GYRO_GAMES.includes(state.activeGame)) {
       const now = Date.now();
       const absG = Math.abs(gamma);
@@ -7577,11 +7577,13 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       over: false
     };
 
+    let gyroPvx = 0;
+
     gameInputHandler = (ev, val) => {
       if (ev === 'wheel' && !g.over) {
-        g.px = Math.max(4, Math.min(g.w - g.pw - 4, g.px + val * 15));
+        g.px = Math.max(4, Math.min(g.w - g.pw - 4, g.px + val * 18));
       } else if ((ev === 'prev' || ev === 'next') && !g.over) {
-        g.px = Math.max(4, Math.min(g.w - g.pw - 4, g.px + (ev === 'next' ? 18 : -18)));
+        g.px = Math.max(4, Math.min(g.w - g.pw - 4, g.px + (ev === 'next' ? 22 : -22)));
       } else if (ev === 'center' && g.over) {
         g.bricks = makeBricks();
         g.score = 0;
@@ -7598,6 +7600,19 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       if (state.view !== 'game' || state.activeGame !== 'bricks') return;
 
       if (!g.over) {
+        if (state.gyroEnabled) {
+          const gamma = gyroScroll.gamma;
+          const absG = Math.abs(gamma);
+          let targetVx = 0;
+          if (absG > 3.5) {
+            const norm = Math.min(1, (absG - 3.5) / 22);
+            targetVx = Math.sign(gamma) * (1.4 + 3.8 * Math.pow(norm, 0.85));
+          }
+          gyroPvx += (targetVx - gyroPvx) * 0.35;
+          if (Math.abs(gyroPvx) > 0.05) {
+            g.px = Math.max(4, Math.min(g.w - g.pw - 4, g.px + gyroPvx));
+          }
+        }
         g.bx += g.vx;
         g.by += g.vy;
         if (g.bx < 5 || g.bx > g.w - 5) { g.vx *= -1; playWheelClick(1.2); }

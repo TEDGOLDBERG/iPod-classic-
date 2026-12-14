@@ -6881,7 +6881,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 
   let gyroLastStep = 0;
   let lastShakeAt = 0;
-  const gyroScroll = { gamma: 0, beta: 35, vel: 0, acc: 0, raf: 0, lastT: 0 };
+  const gyroScroll = { gamma: 0, beta: 35, rawGamma: 0, rawBeta: 35, vel: 0, acc: 0, raf: 0, lastT: 0 };
 
   function stepGyroScroll(dir) {
     if (state.view === 'coverflow') {
@@ -6969,6 +6969,8 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     if (spike) return;
 
     // Light EMA smoothing eliminates micro-jitter across all games and Cover Flow
+    gyroScroll.rawGamma = rawGamma;
+    gyroScroll.rawBeta = rawBeta;
     gyroScroll.gamma += (rawGamma - gyroScroll.gamma) * 0.55;
     gyroScroll.beta += (rawBeta - gyroScroll.beta) * 0.55;
     const gamma = gyroScroll.gamma;
@@ -7175,16 +7177,17 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     const ox = (w - cellSize * cols) / 2;
     const oy = padTop + (h - padTop - padBot - cellSize * rows) / 2;
     const ballR = Math.max(3.8, cellSize * 0.24);
+    const wallHalf = 1.15;
 
     const SURFACES = [
-      { id: 'slate', name: 'Сланец', fric: 0.968, bounceMul: 1.0, bg1: '#131924', bg2: '#0b0f17', tray: '#18202c', wall: '#64748b', hitFreq: 115 },
-      { id: 'ice',   name: 'Лёд',    fric: 0.990, bounceMul: 1.06, bg1: '#0c1f33', bg2: '#071320', tray: '#0f2942', wall: '#7dd3fc', hitFreq: 480 },
-      { id: 'wood',  name: 'Дерево', fric: 0.942, bounceMul: 0.84, bg1: '#1f1610', bg2: '#120c08', tray: '#2b1e15', wall: '#b48a64', hitFreq: 175 }
+      { id: 'slate', name: 'Сланец', fric: 0.980, bounceMul: 0.85, bg1: '#131924', bg2: '#0b0f17', tray: '#18202c', wall: '#64748b', hitFreq: 105 },
+      { id: 'ice',   name: 'Лёд',    fric: 0.992, bounceMul: 1.0,  bg1: '#0c1f33', bg2: '#071320', tray: '#0f2942', wall: '#7dd3fc', hitFreq: 480 },
+      { id: 'wood',  name: 'Дерево', fric: 0.955, bounceMul: 0.72, bg1: '#1f1610', bg2: '#120c08', tray: '#2b1e15', wall: '#b48a64', hitFreq: 165 }
     ];
     const BALLS = [
-      { id: 'steel',  name: 'Сталь',  accel: 1.0,  bounce: 0.22, fricOff: 0,      c1: '#ffffff', c2: '#cbd5e1', c3: '#334155', hitMul: 1.0 },
-      { id: 'rubber', name: 'Резина', accel: 1.28, bounce: 0.68, fricOff: -0.004, c1: '#fed7aa', c2: '#f97316', c3: '#9a3412', hitMul: 0.72 },
-      { id: 'glass',  name: 'Стекло', accel: 1.15, bounce: 0.42, fricOff: 0.005,  c1: '#ecfeff', c2: '#67e8f9', c3: '#0e7490', hitMul: 1.55 }
+      { id: 'steel',  name: 'Сталь',  accel: 0.88, bounce: 0.14, fricOff: 0.002,  c1: '#ffffff', c2: '#cbd5e1', c3: '#334155', hitMul: 0.9 },
+      { id: 'rubber', name: 'Резина', accel: 1.25, bounce: 0.68, fricOff: -0.005, c1: '#fed7aa', c2: '#f97316', c3: '#9a3412', hitMul: 0.72 },
+      { id: 'glass',  name: 'Стекло', accel: 1.10, bounce: 0.36, fricOff: 0.004,  c1: '#ecfeff', c2: '#67e8f9', c3: '#0e7490', hitMul: 1.55 }
     ];
     let surfIdx = 0;
     let ballIdx = 0;
@@ -7193,11 +7196,13 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     let score = 0;
     let lives = 3;
     let over = false;
-    let beta0 = (state.gyroEnabled && gyroTiltState.hasSample) ? gyroScroll.beta : null;
+    let beta0 = (state.gyroEnabled && gyroTiltState.hasSample) ? gyroScroll.rawBeta : null;
     let gamma0 = 0;
+    let tiltX = 0, tiltY = 0;
     let lastWallHit = 0;
     let winFlash = 0;
     let fallAnim = null;
+    let lastT = performance.now();
 
     function playHoleFallSound() {
       const ctx = getAudioCtx();
@@ -7219,6 +7224,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     }
 
     let cells = [];
+    let wallSegs = [];
     let holes = [];
     let goal = { x: 0, y: 0, r: ballR * 1.25 };
     let ball = { x: 0, y: 0, vx: 0, vy: 0 };
@@ -7252,6 +7258,20 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
           cells[ny][nx][b] = false;
           cells[ny][nx].v = true;
           stack.push([nx, ny]);
+        }
+      }
+
+      // Precompute unique wall line segments for exact circle-vs-segment physics
+      wallSegs = [];
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const c = cells[y][x];
+          const x0 = ox + x * cellSize, y0 = oy + y * cellSize;
+          const x1 = x0 + cellSize, y1 = y0 + cellSize;
+          if (c.n) wallSegs.push({ x1: x0, y1: y0, x2: x1, y2: y0 });
+          if (c.w) wallSegs.push({ x1: x0, y1: y0, x2: x0, y2: y1 });
+          if (y === rows - 1 && c.s) wallSegs.push({ x1: x0, y1: y1, x2: x1, y2: y1 });
+          if (x === cols - 1 && c.e) wallSegs.push({ x1: x1, y1: y0, x2: x1, y2: y1 });
         }
       }
 
@@ -7352,121 +7372,96 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       if (over) {
         if (ev === 'center' || ev === 'shake') {
           level = 1; score = 0; lives = 3; over = false; fallAnim = null;
-          if (state.gyroEnabled && gyroTiltState.hasSample) { beta0 = gyroScroll.beta; gamma0 = gyroScroll.gamma; }
+          if (state.gyroEnabled && gyroTiltState.hasSample) { beta0 = gyroScroll.rawBeta; gamma0 = gyroScroll.rawGamma; }
           buildLevel();
         }
         return;
       }
       if (fallAnim) return;
       if (ev === 'center') {
-        if (state.gyroEnabled && gyroTiltState.hasSample) { beta0 = gyroScroll.beta; gamma0 = gyroScroll.gamma; }
+        if (state.gyroEnabled && gyroTiltState.hasSample) { beta0 = gyroScroll.rawBeta; gamma0 = gyroScroll.rawGamma; }
         playWheelClick(1.1);
       } else if (ev === 'play') {
         surfIdx = (surfIdx + 1) % SURFACES.length;
         playWheelClick(1.15);
       } else if (ev === 'shake') {
-        if (state.gyroEnabled && gyroTiltState.hasSample) { beta0 = gyroScroll.beta; gamma0 = gyroScroll.gamma; }
+        if (state.gyroEnabled && gyroTiltState.hasSample) { beta0 = gyroScroll.rawBeta; gamma0 = gyroScroll.rawGamma; }
         buildLevel();
         haptic(12);
       } else if (ev === 'wheel') {
-        ball.vx += val * 0.85;
+        ball.vx += val * 0.75;
       } else if (ev === 'prev') {
-        ball.vx -= 1.1;
+        ball.vx -= 0.95;
       } else if (ev === 'next') {
-        ball.vx += 1.1;
+        ball.vx += 0.95;
       } else if (ev === 'up') {
-        ball.vy -= 1.1;
+        ball.vy -= 0.95;
       } else if (ev === 'down') {
-        ball.vy += 1.1;
+        ball.vy += 0.95;
       }
     };
-
-    function hasCornerPost(gx, gy) {
-      if (gx <= 0 || gx >= cols || gy <= 0 || gy >= rows) return true;
-      return cells[gy][gx].n || cells[gy][gx].w || cells[gy - 1][gx - 1].s || cells[gy - 1][gx - 1].e;
-    }
 
     function collideWalls() {
       const sf = SURFACES[surfIdx];
       const bm = BALLS[ballIdx];
-      const rest = Math.min(0.76, bm.bounce * sf.bounceMul);
-      const cx = Math.max(0, Math.min(cols - 1, Math.floor((ball.x - ox) / cellSize)));
-      const cy = Math.max(0, Math.min(rows - 1, Math.floor((ball.y - oy) / cellSize)));
-      const c = cells[cy][cx];
-      const left = ox + cx * cellSize;
-      const right = left + cellSize;
-      const top = oy + cy * cellSize;
-      const bottom = top + cellSize;
-      const wallHalf = 1.15;
-      let hit = false;
-      let impact = 0;
+      const minDist = ballR + wallHalf;
+      const minDistSq = minDist * minDist;
+      const baseRest = Math.min(0.76, bm.bounce * sf.bounceMul);
+      let maxImpact = 0;
 
-      if (c.w && ball.x - ballR < left + wallHalf) {
-        impact = Math.max(impact, Math.abs(ball.vx));
-        ball.x = left + wallHalf + ballR;
-        ball.vx = Math.abs(ball.vx) * rest;
-        hit = true;
-      }
-      if (c.e && ball.x + ballR > right - wallHalf) {
-        impact = Math.max(impact, Math.abs(ball.vx));
-        ball.x = right - wallHalf - ballR;
-        ball.vx = -Math.abs(ball.vx) * rest;
-        hit = true;
-      }
-      if (c.n && ball.y - ballR < top + wallHalf) {
-        impact = Math.max(impact, Math.abs(ball.vy));
-        ball.y = top + wallHalf + ballR;
-        ball.vy = Math.abs(ball.vy) * rest;
-        hit = true;
-      }
-      if (c.s && ball.y + ballR > bottom - wallHalf) {
-        impact = Math.max(impact, Math.abs(ball.vy));
-        ball.y = bottom - wallHalf - ballR;
-        ball.vy = -Math.abs(ball.vy) * rest;
-        hit = true;
-      }
-
-      const corners = [
-        [left, top, cx, cy],
-        [right, top, cx + 1, cy],
-        [left, bottom, cx, cy + 1],
-        [right, bottom, cx + 1, cy + 1]
-      ];
-      for (const [px, py, gx, gy] of corners) {
-        if (!hasCornerPost(gx, gy)) continue;
-        const dx = ball.x - px, dy = ball.y - py;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 0 && dist < ballR + wallHalf) {
+      // Exact circle-vs-segment collision against nearby wall segments (zero phantom corner kicks)
+      for (let i = 0; i < wallSegs.length; i++) {
+        const s = wallSegs[i];
+        // Fast AABB reject
+        if (ball.x + minDist < Math.min(s.x1, s.x2) || ball.x - minDist > Math.max(s.x1, s.x2) ||
+            ball.y + minDist < Math.min(s.y1, s.y2) || ball.y - minDist > Math.max(s.y1, s.y2)) {
+          continue;
+        }
+        const abx = s.x2 - s.x1, aby = s.y2 - s.y1;
+        const lenSq = abx * abx + aby * aby || 1;
+        const t = Math.max(0, Math.min(1, ((ball.x - s.x1) * abx + (ball.y - s.y1) * aby) / lenSq));
+        const cx = s.x1 + abx * t;
+        const cy = s.y1 + aby * t;
+        const dx = ball.x - cx;
+        const dy = ball.y - cy;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < minDistSq && dSq > 1e-8) {
+          const dist = Math.sqrt(dSq);
           const nx = dx / dist, ny = dy / dist;
-          ball.x = px + nx * (ballR + wallHalf);
-          ball.y = py + ny * (ballR + wallHalf);
-          const dot = ball.vx * nx + ball.vy * ny;
-          if (dot < 0) {
-            impact = Math.max(impact, Math.abs(dot));
-            ball.vx -= (1 + rest) * dot * nx;
-            ball.vy -= (1 + rest) * dot * ny;
-            hit = true;
+          ball.x = cx + nx * minDist;
+          ball.y = cy + ny * minDist;
+          const vn = ball.vx * nx + ball.vy * ny;
+          if (vn < 0) {
+            const imp = -vn;
+            maxImpact = Math.max(maxImpact, imp);
+            // Gentle wall slide has almost zero bounce for heavy steel; hard hits bounce slightly
+            const r = imp < 0.75 ? baseRest * 0.35 : baseRest;
+            ball.vx -= (1 + r) * vn * nx;
+            ball.vy -= (1 + r) * vn * ny;
           }
         }
       }
 
-      if (hit && impact > 0.65 && Date.now() - lastWallHit > 90) {
+      if (maxImpact > 0.75 && Date.now() - lastWallHit > 95) {
         lastWallHit = Date.now();
-        playGameTone(sf.hitFreq * bm.hitMul + Math.min(80, impact * 20), 0.035, 'triangle', Math.min(0.06, 0.02 + impact * 0.012));
+        playGameTone(sf.hitFreq * bm.hitMul + Math.min(80, maxImpact * 20), 0.035, 'triangle', Math.min(0.06, 0.02 + maxImpact * 0.012));
         haptic(5);
       }
     }
 
     function tick(now) {
       if (state.view !== 'game' || state.activeGame !== 'labyrinth') return;
+      const dt = Math.min(2.0, Math.max(0.25, (now - lastT) / 16.667));
+      lastT = now;
+
       const sf = SURFACES[surfIdx];
       const bm = BALLS[ballIdx];
 
       if (!over) {
         if (fallAnim) {
-          fallAnim.t++;
-          ball.x += (fallAnim.x - ball.x) * 0.28;
-          ball.y += (fallAnim.y - ball.y) * 0.28;
+          fallAnim.t += dt;
+          ball.x += (fallAnim.x - ball.x) * Math.min(1, 0.28 * dt);
+          ball.y += (fallAnim.y - ball.y) * Math.min(1, 0.28 * dt);
           if (fallAnim.t >= fallAnim.dur) {
             fallAnim = null;
             lives--;
@@ -7484,24 +7479,26 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
             const dy = ptrTarget.y - ball.y;
             const d = Math.hypot(dx, dy) || 1;
             if (d > 3) {
-              ball.vx += (dx / d) * Math.min(0.32, d * 0.018) * bm.accel;
-              ball.vy += (dy / d) * Math.min(0.32, d * 0.018) * bm.accel;
+              ball.vx += (dx / d) * Math.min(0.26, d * 0.015) * bm.accel * dt;
+              ball.vy += (dy / d) * Math.min(0.26, d * 0.015) * bm.accel * dt;
             }
           } else if (state.gyroEnabled && gyroTiltState.hasSample) {
-            if (beta0 === null) { beta0 = gyroScroll.beta; gamma0 = gyroScroll.gamma; }
-            const g = gyroScroll.gamma - gamma0;
-            const b = gyroScroll.beta - beta0;
-            const ax = Math.abs(g) > 2.2 ? Math.sign(g) * Math.min(1, (Math.abs(g) - 2.2) / 20) : 0;
-            const ay = Math.abs(b) > 2.0 ? Math.sign(b) * Math.min(1, (Math.abs(b) - 2.0) / 14) : 0;
-            ball.vx += ax * 0.28 * bm.accel;
-            ball.vy += ay * 0.34 * bm.accel;
+            if (beta0 === null) { beta0 = gyroScroll.rawBeta; gamma0 = gyroScroll.rawGamma; }
+            const g = gyroScroll.rawGamma - gamma0;
+            const b = gyroScroll.rawBeta - beta0;
+            const targetTx = Math.abs(g) > 2.0 ? Math.sign(g) * Math.min(1, (Math.abs(g) - 2.0) / 19) : 0;
+            const targetTy = Math.abs(b) > 1.8 ? Math.sign(b) * Math.min(1, (Math.abs(b) - 1.8) / 13) : 0;
+            tiltX += (targetTx - tiltX) * Math.min(1, 0.26 * dt);
+            tiltY += (targetTy - tiltY) * Math.min(1, 0.26 * dt);
+            ball.vx += tiltX * 0.21 * bm.accel * dt;
+            ball.vy += tiltY * 0.26 * bm.accel * dt;
           }
 
           for (const hole of holes) {
             const hx = hole.x - ball.x, hy = hole.y - ball.y;
             const hd = Math.hypot(hx, hy);
             if (hd > 1 && hd < hole.r * 1.45) {
-              const pull = (1 - hd / (hole.r * 1.45)) * 0.14;
+              const pull = (1 - hd / (hole.r * 1.45)) * 0.14 * dt;
               ball.vx += (hx / hd) * pull;
               ball.vy += (hy / hd) * pull;
             }
@@ -7510,28 +7507,29 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
             const gx = goal.x - ball.x, gy = goal.y - ball.y;
             const gd = Math.hypot(gx, gy);
             if (gd > 1 && gd < goal.r * 1.4) {
-              const pull = (1 - gd / (goal.r * 1.4)) * 0.12;
+              const pull = (1 - gd / (goal.r * 1.4)) * 0.12 * dt;
               ball.vx += (gx / gd) * pull;
               ball.vy += (gy / gd) * pull;
             }
           }
 
-          const fric = Math.min(0.994, sf.fric + bm.fricOff);
+          const fric = Math.pow(Math.min(0.995, sf.fric + bm.fricOff), dt);
           ball.vx *= fric;
           ball.vy *= fric;
-          if (Math.abs(ball.vx) < 0.015) ball.vx = 0;
-          if (Math.abs(ball.vy) < 0.015) ball.vy = 0;
+          if (Math.abs(ball.vx) < 0.01) ball.vx = 0;
+          if (Math.abs(ball.vy) < 0.01) ball.vy = 0;
 
           const sp = Math.hypot(ball.vx, ball.vy);
-          const maxSp = sf.id === 'ice' ? 4.9 : 4.2;
+          const maxSp = sf.id === 'ice' ? 4.8 : 4.0;
           if (sp > maxSp) {
             ball.vx = (ball.vx / sp) * maxSp;
             ball.vy = (ball.vy / sp) * maxSp;
           }
 
-          for (let s = 0; s < 3; s++) {
-            ball.x += ball.vx / 3;
-            ball.y += ball.vy / 3;
+          const subSteps = 3;
+          for (let s = 0; s < subSteps; s++) {
+            ball.x += (ball.vx * dt) / subSteps;
+            ball.y += (ball.vy * dt) / subSteps;
             collideWalls();
           }
 
@@ -7621,16 +7619,10 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       gctx.lineWidth = 2.3;
       gctx.strokeStyle = sf.wall;
       gctx.beginPath();
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          const c = cells[y][x];
-          const x0 = ox + x * cellSize, y0 = oy + y * cellSize;
-          const x1 = x0 + cellSize, y1 = y0 + cellSize;
-          if (c.n) { gctx.moveTo(x0, y0); gctx.lineTo(x1, y0); }
-          if (c.w) { gctx.moveTo(x0, y0); gctx.lineTo(x0, y1); }
-          if (y === rows - 1 && c.s) { gctx.moveTo(x0, y1); gctx.lineTo(x1, y1); }
-          if (x === cols - 1 && c.e) { gctx.moveTo(x1, y0); gctx.lineTo(x1, y1); }
-        }
+      for (let i = 0; i < wallSegs.length; i++) {
+        const s = wallSegs[i];
+        gctx.moveTo(s.x1, s.y1);
+        gctx.lineTo(s.x2, s.y2);
       }
       gctx.stroke();
 
@@ -7672,7 +7664,6 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       gctx.fillStyle = '#f87171';
       gctx.fillText('♥'.repeat(Math.max(0, lives)), w - 34, 12);
 
-      // Clickable Surface & Material badges
       gctx.fillStyle = 'rgba(255,255,255,0.12)';
       fillRoundRect(gctx, 8, h - 15, 76, 12, 3);
       fillRoundRect(gctx, w - 84, h - 15, 76, 12, 3);
@@ -7698,10 +7689,10 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         gctx.textAlign = 'left';
       }
 
-      gameRaf = frame60(tick);
+      gameRaf = requestAnimationFrame(tick);
     }
 
-    gameRaf = frame60(tick);
+    gameRaf = requestAnimationFrame(tick);
   }
 
   function initSkyHop(w, h, gctx, canvas) {

@@ -1352,6 +1352,21 @@
 (() => {
   'use strict';
 
+  /*
+   * ===== ИНЖЕНЕРНЫЙ СТАНДАРТ И ДИЗАЙН-КОД (iPod Click Wheel) =====
+   * 1. Один файл, ноль зависимостей: вся логика, стили, SVG и игры в index.html;
+   *    в Readme.md фиксируются только реально работающие возможности.
+   * 2. Эстетика Apple и золотое сечение (1.618): пропорции 38.2% / 61.8%,
+   *    чистые системные шрифты, Retina DPR (до 3x) на всех холстах,
+   *    удобный хват под большой палец (.wheel-zone padding-bottom: 26px).
+   * 3. Приватность и защита данных: никакой рекламы, аналитики и трекеров;
+   *    личные файлы, настройки и избранное живут только локально (IndexedDB / localStorage).
+   * 4. Чистый код и совместимость: функция перевода — T(s); вместо ctx.roundRect
+   *    используем fillRoundRect(); обязательная проверка node --check и тест с реальными глобалами.
+   * 5. Гироскоп 60 fps без лагов: отсечка скачков ±90° (>50°), EMA-сглаживание,
+   *    отключение 3D-наклона корпуса в coverflow/photo/game, плавные игры в ANALOG_GYRO_GAMES.
+   */
+
   const PHI = 1.61803398875;
 
   const ICONS = {
@@ -1392,6 +1407,7 @@
     backlight: true,
     vinylCrackle: false,
     hddSound: true,
+    tetrisGyro: true,
     gyroEnabled: false,
     vizMode: 0,
     hold: false,
@@ -1623,6 +1639,7 @@
       if (typeof saved.backlight === 'boolean') state.backlight = saved.backlight;
       if (typeof saved.vinylCrackle === 'boolean') state.vinylCrackle = saved.vinylCrackle;
       if (typeof saved.hddSound === 'boolean') state.hddSound = saved.hddSound;
+      if (typeof saved.tetrisGyro === 'boolean') state.tetrisGyro = saved.tetrisGyro;
       if (typeof saved.vizMode === 'number') state.vizMode = saved.vizMode % 3;
       if (saved.scores && typeof saved.scores === 'object') state.scores = saved.scores;
       if (saved.gyroWanted === true) { state.gyroWanted = true; state.gyroPending = true; }
@@ -1714,6 +1731,7 @@
         backlight: state.backlight,
         vinylCrackle: state.vinylCrackle,
         hddSound: state.hddSound,
+        tetrisGyro: state.tetrisGyro,
         shuffle: state.shuffle,
         repeat: state.repeat,
         theme: state.theme,
@@ -6777,6 +6795,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       }
     }
     if (state.view === 'game' && gameInputHandler && !ANALOG_GYRO_GAMES.includes(state.activeGame)) {
+      if (state.activeGame === 'tetris' && !state.tetrisGyro) return;
       const now = Date.now();
       if (Math.abs(gamma) > 10 && now - gyroLastStep > 140) {
         gyroLastStep = now;
@@ -7246,14 +7265,14 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       // Minimal HUD
       gctx.fillStyle = 'rgba(255,255,255,0.78)';
       gctx.font = 'bold 10px sans-serif';
-      gctx.fillText(t('Ур. ') + level + '  •  ' + t('Очки: ') + score, 10, 12);
+      gctx.fillText(T('Ур. ') + level + '  •  ' + T('Очки: ') + score, 10, 12);
       gctx.fillStyle = '#f87171';
       gctx.fillText('♥'.repeat(Math.max(0, lives)), w - 34, 12);
 
       if (!state.gyroEnabled && !over) {
         gctx.fillStyle = 'rgba(255,255,255,0.42)';
         gctx.font = '9px sans-serif';
-        gctx.fillText(t('Гироскоп'), w - 58, h - 4);
+        gctx.fillText(T('Гироскоп'), w - 58, h - 4);
       }
 
       if (over) {
@@ -7262,10 +7281,10 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         gctx.fillStyle = '#ffffff';
         gctx.font = 'bold 15px sans-serif';
         gctx.textAlign = 'center';
-        gctx.fillText(t('ИГРА ОКОНЧЕНА'), w / 2, h / 2 - 10);
+        gctx.fillText(T('ИГРА ОКОНЧЕНА'), w / 2, h / 2 - 10);
         gctx.fillStyle = '#93c5fd';
         gctx.font = '11px sans-serif';
-        gctx.fillText(t('Очки: ') + score + '  ' + t('• Центр — снова'), w / 2, h / 2 + 12);
+        gctx.fillText(T('Очки: ') + score + '  ' + T('• Центр — снова'), w / 2, h / 2 + 12);
         gctx.textAlign = 'left';
       }
 
@@ -7416,7 +7435,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 
       gctx.fillStyle = 'rgba(255,255,255,0.82)';
       gctx.font = 'bold 10px sans-serif';
-      gctx.fillText(t('Очки: ') + score, 8, 12);
+      gctx.fillText(T('Очки: ') + score, 8, 12);
 
       if (over) {
         gctx.fillStyle = 'rgba(7,10,16,0.78)';
@@ -7424,10 +7443,10 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         gctx.fillStyle = '#ffffff';
         gctx.font = 'bold 15px sans-serif';
         gctx.textAlign = 'center';
-        gctx.fillText(t('ИГРА ОКОНЧЕНА'), w / 2, h / 2 - 10);
+        gctx.fillText(T('ИГРА ОКОНЧЕНА'), w / 2, h / 2 - 10);
         gctx.fillStyle = '#93c5fd';
         gctx.font = '11px sans-serif';
-        gctx.fillText(t('Очки: ') + score + '  ' + t('• Центр — снова'), w / 2, h / 2 + 12);
+        gctx.fillText(T('Очки: ') + score + '  ' + T('• Центр — снова'), w / 2, h / 2 + 12);
         gctx.textAlign = 'left';
       }
 
@@ -7548,8 +7567,8 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 
       gctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
       gctx.font = 'bold 9.5px sans-serif';
-      gctx.fillText(penDown ? t('Перо: вкл') : t('Перо: выкл'), 8, 12);
-      gctx.fillText(t('Тряска — стереть'), w - 98, h - 5);
+      gctx.fillText(penDown ? T('Перо: вкл') : T('Перо: выкл'), 8, 12);
+      gctx.fillText(T('Тряска — стереть'), w - 98, h - 5);
 
       gameRaf = frame60(tick);
     }
@@ -7668,7 +7687,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       const dispScore = Math.floor(score / 10);
       gctx.fillStyle = 'rgba(255,255,255,0.82)';
       gctx.font = 'bold 10px sans-serif';
-      gctx.fillText(t('Очки: ') + dispScore, 8, 12);
+      gctx.fillText(T('Очки: ') + dispScore, 8, 12);
       if (wasSweet && !over) {
         gctx.fillStyle = '#fbbf24';
         gctx.fillText('φ ×2', w - 34, 12);
@@ -7680,10 +7699,10 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         gctx.fillStyle = '#ffffff';
         gctx.font = 'bold 15px sans-serif';
         gctx.textAlign = 'center';
-        gctx.fillText(t('ИГРА ОКОНЧЕНА'), w / 2, h / 2 - 10);
+        gctx.fillText(T('ИГРА ОКОНЧЕНА'), w / 2, h / 2 - 10);
         gctx.fillStyle = '#93c5fd';
         gctx.font = '11px sans-serif';
-        gctx.fillText(t('Очки: ') + dispScore + '  ' + t('• Центр — снова'), w / 2, h / 2 + 12);
+        gctx.fillText(T('Очки: ') + dispScore + '  ' + T('• Центр — снова'), w / 2, h / 2 + 12);
         gctx.textAlign = 'left';
       }
 
@@ -7859,7 +7878,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       const dispScore = Math.floor(scoreTicks / 6);
       gctx.fillStyle = 'rgba(255,255,255,0.82)';
       gctx.font = 'bold 10px sans-serif';
-      gctx.fillText(t('Очки: ') + dispScore, 8, 12);
+      gctx.fillText(T('Очки: ') + dispScore, 8, 12);
 
       if (over) {
         gctx.fillStyle = 'rgba(7,10,16,0.78)';
@@ -7867,10 +7886,10 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         gctx.fillStyle = '#ffffff';
         gctx.font = 'bold 15px sans-serif';
         gctx.textAlign = 'center';
-        gctx.fillText(t('ИГРА ОКОНЧЕНА'), w / 2, h / 2 - 10);
+        gctx.fillText(T('ИГРА ОКОНЧЕНА'), w / 2, h / 2 - 10);
         gctx.fillStyle = '#93c5fd';
         gctx.font = '11px sans-serif';
-        gctx.fillText(t('Очки: ') + dispScore + '  ' + t('• Центр — снова'), w / 2, h / 2 + 12);
+        gctx.fillText(T('Очки: ') + dispScore + '  ' + T('• Центр — снова'), w / 2, h / 2 + 12);
         gctx.textAlign = 'left';
       }
 
@@ -8030,7 +8049,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       // Studio HUD
       gctx.fillStyle = 'rgba(255,255,255,0.85)';
       gctx.font = 'bold 10px sans-serif';
-      gctx.fillText(t(presets[presetIdx].name) + '  •  ' + t(scales[scaleIdx].name), 8, 12);
+      gctx.fillText(T(presets[presetIdx].name) + '  •  ' + T(scales[scaleIdx].name), 8, 12);
       gctx.fillStyle = grooveOn ? '#34d399' : '#94a3b8';
       gctx.fillText(grooveOn ? '▶ GROOVE' : '❚❚ PAUSE', w - 62, 12);
       gctx.fillStyle = 'rgba(255,255,255,0.45)';
@@ -8194,7 +8213,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     gameRaf = frame60(tick);
   }
 
-  function initTetris(w, h, gctx) {
+  function initTetris(w, h, gctx, canvas) {
     const COLS = 10, ROWS = 18;
     const cell = Math.max(6, Math.floor((h - 10) / ROWS));
     const boardW = COLS * cell;
@@ -8288,6 +8307,20 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         playWheelClick(0.9);
       }
       spawnPiece();
+
+    if (canvas) {
+      const onTap = e => {
+        const rect = canvas.getBoundingClientRect();
+        const tx = e.clientX - rect.left;
+        if (tx >= ox + boardW) {
+          state.tetrisGyro = !state.tetrisGyro;
+          saveState();
+          playWheelClick(state.tetrisGyro ? 1.2 : 0.85);
+          haptic(8);
+        }
+      };
+      canvas.addEventListener('pointerdown', onTap);
+    }
     }
 
     function stepDown() {
@@ -8335,6 +8368,11 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       } else if (ev === 'play') {
         while (!collides(t.cur.m, t.px, t.py + 1)) t.py++;
         lockPiece();
+      } else if (ev === 'shake') {
+        state.tetrisGyro = !state.tetrisGyro;
+        saveState();
+        playWheelClick(state.tetrisGyro ? 1.2 : 0.85);
+        haptic(8);
       }
     };
 
@@ -8394,6 +8432,14 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
             }
           }
         }
+      }
+
+      if (state.gyroEnabled) {
+        gctx.fillStyle = state.tetrisGyro ? 'rgba(52, 211, 153, 0.16)' : 'rgba(148, 163, 184, 0.14)';
+        fillRoundRect(gctx, infoX - 2, oy + 96, 52, 16, 4);
+        gctx.fillStyle = state.tetrisGyro ? '#34d399' : '#94a3b8';
+        gctx.font = 'bold 8.5px sans-serif';
+        gctx.fillText(state.tetrisGyro ? 'GYRO ВКЛ' : 'GYRO ВЫКЛ', infoX + 2, oy + 107);
       }
 
       gctx.fillStyle = '#64748b';

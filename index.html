@@ -4880,12 +4880,10 @@
       my: 'Мои записи',
       my_del: 'Удалить запись',
       radio_del: 'Удалить станцию',
-      yt_del: 'Удалить видео',
       meditation: 'Медитация',
       video: 'Видео',
       radio_hifi: 'Элитный звук (FLAC)',
       comics: 'Комиксы',
-      adult: 'Взрослое',
       radio_classical: 'Классика и опера',
       radio_jazz: 'Джаз',
       radio_world: 'Мир и культура',
@@ -5269,13 +5267,11 @@
     root.setProperty('--center-bg', `linear-gradient(145deg, ${pick.center[0]} 0%, ${pick.center[1]} 100%)`);
     root.setProperty('--center-border', pick.cborder);
 
-    let art = CASE_ART[pick.kind] || CASE_ART.noir;
-    if (pick.kind === 'cinema') art = CASE_ART.noir;
-    // Небольшой уникальный узор-загадка дня поверх выбранного архетипа
+    const art = CASE_ART[pick.kind] || CASE_ART.noir;
     const cx = 44 + (rand(2) % 240);
     const cy = 264 + (rand(3) % 240);
     const badge = `<g opacity="0.24" transform="translate(${cx},${cy}) rotate(${rot * 2})" stroke="${pick.wtext}" fill="none" stroke-width="1.4"><circle cx="0" cy="0" r="18"/><path d="M-8 0 H8 M0 -8 V8"/></g>`;
-    return art.replace('</svg>', badge + '</svg>') + (hueShift ? '' : '');
+    return art.replace('<svg ', `<svg style="filter:hue-rotate(${hueShift}deg)" `).replace('</svg>', badge + '</svg>');
   }
 
   function applyTheme(animate) {

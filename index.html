@@ -1683,30 +1683,33 @@
   Object.keys(IA_COMICS).forEach(k => { state['cm_' + k + 'Status'] = 'idle'; state['cm_' + k + 'List'] = []; });
   Object.keys(RB_TAGS).forEach(k => { state['rbx_' + k + 'Status'] = 'idle'; state['rbx_' + k + 'List'] = []; });
 
-  try {
-    const saved = JSON.parse(localStorage.getItem('ipod_phi_v3') || 'null');
-    if (saved) {
-      if (typeof saved.clickSound === 'boolean') state.clickSound = saved.clickSound;
-      if (typeof saved.vibrateOn === 'boolean') state.vibrateOn = saved.vibrateOn;
-      if (typeof saved.backlight === 'boolean') state.backlight = saved.backlight;
-      if (typeof saved.vinylCrackle === 'boolean') state.vinylCrackle = saved.vinylCrackle;
-      if (typeof saved.hddSound === 'boolean') state.hddSound = saved.hddSound;
-      if (typeof saved.tetrisGyro === 'boolean') state.tetrisGyro = saved.tetrisGyro;
-      if (saved.screenMode === 'auto' || saved.screenMode === 'light' || saved.screenMode === 'dark') state.screenMode = saved.screenMode;
-      if (typeof saved.vizMode === 'number') state.vizMode = saved.vizMode % 3;
-      if (saved.scores && typeof saved.scores === 'object') state.scores = saved.scores;
-      if (saved.gyroWanted === true) { state.gyroWanted = true; state.gyroPending = true; }
-      if (typeof saved.shuffle === 'boolean') state.shuffle = saved.shuffle;
-      if (['off', 'all', 'one'].includes(saved.repeat)) state.repeat = saved.repeat;
-      if (['auto', 'surprise', 'classic', 'graphite', 'u2', 'dino', 'nothing', 'cyberdino', 'voyager', 'walkman', 'noir', 'popart', 'classicart', 'modernart', 'stocks', 'cars', 'retroad'].includes(saved.theme)) state.theme = saved.tv === 2 ? saved.theme : 'auto';
-      if (['ru', 'es', 'en', 'de'].includes(saved.lang)) state.lang = saved.lang;
-      if (typeof saved.volume === 'number') state.volume = Math.max(0, Math.min(1, saved.volume));
-      if (Array.isArray(saved.customStations)) state.customStations = saved.customStations;
-      if (typeof saved.adultPin === 'string' && /^\d{4}$/.test(saved.adultPin)) state.adultPin = saved.adultPin;
-      if (typeof saved.lockOn === 'boolean') state.lockOn = saved.lockOn;
-      if (saved.locks && typeof saved.locks === 'object') state.locks = saved.locks;
-    }
-  } catch (e) {}
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('ipod_phi_v3') || 'null');
+      if (saved) {
+        if (typeof saved.clickSound === 'boolean') state.clickSound = saved.clickSound;
+        if (typeof saved.vibrateOn === 'boolean') state.vibrateOn = saved.vibrateOn;
+        if (typeof saved.backlight === 'boolean') state.backlight = saved.backlight;
+        if (typeof saved.vinylCrackle === 'boolean') state.vinylCrackle = saved.vinylCrackle;
+        if (typeof saved.hddSound === 'boolean') state.hddSound = saved.hddSound;
+        if (typeof saved.tetrisGyro === 'boolean') state.tetrisGyro = saved.tetrisGyro;
+        if (saved.screenMode === 'auto' || saved.screenMode === 'light' || saved.screenMode === 'dark') state.screenMode = saved.screenMode;
+        if (typeof saved.vizMode === 'number') state.vizMode = saved.vizMode % 3;
+        if (saved.scores && typeof saved.scores === 'object') state.scores = saved.scores;
+        if (saved.gyroWanted === true) { state.gyroWanted = true; state.gyroPending = true; }
+        if (typeof saved.shuffle === 'boolean') state.shuffle = saved.shuffle;
+        if (['off', 'all', 'one'].includes(saved.repeat)) state.repeat = saved.repeat;
+        if (['auto', 'surprise', 'classic', 'graphite', 'u2', 'dino', 'nothing', 'cyberdino', 'voyager', 'walkman', 'noir', 'popart', 'classicart', 'modernart', 'stocks', 'cars', 'retroad'].includes(saved.theme)) state.theme = saved.tv === 2 ? saved.theme : 'auto';
+        if (['ru', 'es', 'en', 'de'].includes(saved.lang)) state.lang = saved.lang;
+        if (typeof saved.volume === 'number') state.volume = Math.max(0, Math.min(1, saved.volume));
+        if (Array.isArray(saved.customStations)) state.customStations = saved.customStations;
+        if (typeof saved.adultPin === 'string' && /^\d{4}$/.test(saved.adultPin)) state.adultPin = saved.adultPin;
+        if (typeof saved.lockOn === 'boolean') state.lockOn = saved.lockOn;
+        if (saved.locks && typeof saved.locks === 'object') state.locks = saved.locks;
+      }
+    } catch (e) {}
+  }
+  loadState();
 
   function submitScore(kind, sc) {
     sc = Math.floor(sc);
@@ -1807,11 +1810,11 @@
   const CACHE_TTL_MS = 18 * 60 * 60 * 1000;
   const RB_ENDPOINTS = [
     'https://de1.api.radio-browser.info',
-    'https://de2.api.radio-browser.info',
+    'https://fi1.api.radio-browser.info',
     'https://nl1.api.radio-browser.info',
     'https://at1.api.radio-browser.info',
     'https://fr1.api.radio-browser.info',
-    'https://all.api.radio-browser.info'
+    'https://de2.api.radio-browser.info'
   ];
 
   function makeTimeoutSignal(ms) {
@@ -2208,8 +2211,20 @@
     }
   ];
 
+  const CAN_HLS = (() => {
+    try {
+      const a = document.createElement('audio');
+      return !!(a.canPlayType && (a.canPlayType('application/vnd.apple.mpegurl') || a.canPlayType('application/x-mpegURL')));
+    } catch (e) { return false; }
+  })();
+
   const somaUrls = ch => [
+    ...(CAN_HLS ? [
+      `https://hls.somafm.com/hls/${ch}/128k/program.m3u8`,
+      `https://hls.somafm.com/hls/${ch}/320k/program.m3u8`
+    ] : []),
     `https://ice1.somafm.com/${ch}-128-mp3`,
+    `https://ice3.somafm.com/${ch}-128-mp3`,
     `https://ice4.somafm.com/${ch}-128-mp3`,
     `https://ice6.somafm.com/${ch}-128-mp3`,
     `https://ice2.somafm.com/${ch}-128-mp3`,
@@ -2624,7 +2639,7 @@
     mkSt('cl-fm-contemp', 'France Musique La Contemporaine', 'Музыка XX–XXI веков', RF('francemusiquelacontemporaine'), 'MP3 • 128 kbps', G('#334155', '#020617'), rfUrls('francemusiquelacontemporaine')),
     mkSt('cl-fm-opera', 'France Musique Opéra', 'Опера круглосуточно', RF('francemusiqueopera'), 'MP3 • 128 kbps', G('#991b1b', '#450a0a'), rfUrls('francemusiqueopera')),
     mkSt('cl-wqxr', 'WQXR 105.9', 'Нью-Йорк • общественное радио', 'https://stream.wqxr.org/wqxr', 'MP3 • 128 kbps', G('#0f172a', '#1d4ed8')),
-    mkSt('cl-crb', 'CRB Classical', 'Бостон • общественное радио', 'https://wgbh-live.streamguys1.com/classical-hi', 'MP3 • HQ', G('#7c2d12', '#1c1917')),
+    mkSt('cl-crb', 'CRB Classical', 'Бостон • общественное радио', 'https://wgbh-live.streamguys1.com/classical-hi', 'MP3 • HQ', G('#7c2d12', '#1c1917'), ['https://wgbh-live.streamguys1.com/classical-hi', 'https://wgbh-live.streamguys1.com/classical-hi/']),
     mkSt('cl-wfmt', 'WFMT Chicago', 'Чикаго • классика и опера', 'https://wfmt.streamguys1.com/main-source', 'MP3 • HQ', G('#3730a3', '#1e1b4b')),
     mkSt('cl-wbjc', 'WBJC Baltimore', 'Балтимор • некоммерческое', 'https://ice64.securenetsystems.net/WBJC', 'MP3 • HQ', G('#115e59', '#042f2e')),
     mkSt('cl-kusc', 'Classical California', 'Калифорния • некоммерческое', 'https://14103.live.streamtheworld.com/KUSCAAC96.aac', 'AAC • 96 kbps', G('#b45309', '#78350f')),
@@ -2633,8 +2648,8 @@
     mkSt('cl-brk', 'BR-Klassik', 'Bayerischer Rundfunk', 'https://dispatcher.rndfnk.com/br/brklassik/live/mp3/mid', 'MP3 • 128 kbps', G('#1d4ed8', '#1e293b')),
     mkSt('cl-wdr3', 'WDR 3', 'Кёльн • классика и культура', 'https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/128/stream.mp3', 'MP3 • 128 kbps', G('#0369a1', '#0c4a6e')),
     mkSt('cl-dlfk', 'Deutschlandfunk Kultur', 'Музыка и слово • Германия', 'https://st02.sslstream.dlf.de/dlf/02/128/mp3/stream.mp3', 'MP3 • 128 kbps', G('#475569', '#0f172a')),
-    mkSt('cl-oe1', 'Ö1', 'ORF • Вена', 'https://orf-live.ors-shoutcast.at/oe1-q2a', 'MP3', G('#b91c1c', '#7f1d1d')),
-    mkSt('cl-npo4', 'NPO Radio 4', 'Нидерланды • классика', 'https://icecast.omroep.nl/radio4-bb-mp3', 'MP3 • 192 kbps', G('#ea580c', '#7c2d12'))
+    mkSt('cl-oe1', 'Ö1', 'ORF • Вена', 'https://orf-live.ors-shoutcast.at/oe1-q2a', 'MP3', G('#b91c1c', '#7f1d1d'), ['https://orf-live.ors-shoutcast.at/oe1-q2a', 'https://orf-live.ors-shoutcast.at/oe1-q1a']),
+    mkSt('cl-npo4', 'NPO Radio 4', 'Нидерланды • классика', 'https://icecast.omroep.nl/radio4-bb-mp3', 'MP3 • 192 kbps', G('#ea580c', '#7c2d12'), ['https://icecast.omroep.nl/radio4-bb-mp3', 'https://icecast.omroep.nl/radio4-bb-aac'])
   ];
 
   const JAZZ_STATIONS = [
@@ -2657,7 +2672,7 @@
   const ELECTRO_CURATED_STATIONS = [
     mkSt('el-fip', 'FIP Electro', 'Radio France • Electro / House', 'https://icecast.radiofrance.fr/fipelectro-midfi.mp3?id=radiofrance', 'MP3 • 128 kbps', G('#0ea5e9', '#4f46e5'), rfUrls('fipelectro')),
     mkSt('el-plaza', 'Nightwave Plaza', 'Vaporwave / Chillwave 24/7', 'https://radio.plaza.one/mp3', 'MP3 • 128 kbps', G('#db2777', '#312e81'), ['https://radio.plaza.one/mp3', 'https://radio.plaza.one/mp3_low']),
-    mkSt('el-lofi', 'Lofi Girl', 'Lofi Beats / Study & Chill', 'https://stream.zeno.fm/f3wvbbqmdg8uv', 'MP3 • Stream', G('#f59e0b', '#7c2d12')),
+    mkSt('el-lofi', 'Lofi Girl', 'Lofi Beats / Study & Chill', 'https://stream.zeno.fm/f3wvbbqmdg8uv', 'MP3 • Stream', G('#f59e0b', '#7c2d12'), ['https://stream.zeno.fm/f3wvbbqmdg8uv', 'https://streams.fluxfm.de/Chillhop/mp3-128/streams.fluxfm.de/']),
     {
       id: 'el-nr-main',
       sourceType: 'radio',
@@ -2834,7 +2849,7 @@
   function getMaxStreamAttempts(tr) {
     const urls = getTrackUrls(tr);
     if (!urls.length) return 0;
-    if (tr.sourceType === 'radio') return urls.length === 1 ? 2 : urls.length + 1;
+    if (tr.sourceType === 'radio') return urls.length === 1 ? 2 : Math.min(urls.length, 5);
     return Math.max(urls.length, 2);
   }
 
@@ -2850,7 +2865,7 @@
     state.streamError = '';
     htmlAudio.volume = state.volume;
     htmlAudio.src = url;
-    armStreamWatchdog(tr);
+    armStreamWatchdog(tr, streamAttempt === 0 ? 7500 : 5000);
     htmlAudio.play().catch(err => {
       if (!state.playing) return;
       if (err && err.name === 'AbortError') return;
@@ -2923,12 +2938,14 @@
     }
   }
 
-  function stopHtmlAudio() {
+  function stopHtmlAudio(clearSrc = true) {
     clearStreamTimers();
     streamStatusNote = '';
     htmlAudio.pause();
-    htmlAudio.removeAttribute('src');
-    htmlAudio.load();
+    if (clearSrc) {
+      htmlAudio.removeAttribute('src');
+      htmlAudio.load();
+    }
   }
 
   function currentTrack() {
@@ -2972,7 +2989,7 @@
     if (tr.sourceType !== 'local') saveLastTrack(tr);
 
     stopSynthLoop();
-    stopHtmlAudio();
+    stopHtmlAudio(tr.sourceType === 'synth');
     state.streamError = '';
     state.buffering = false;
     state.trackPos = 0;
@@ -3565,7 +3582,7 @@
           : isVinyl
             ? '/json/stations/search?tag=lofi&limit=60&order=votes&reverse=true&hidebroken=true&is_https=true'
             : '/json/stations/search?limit=35&order=votes&reverse=true&hidebroken=true&is_https=true';
-        const res = await fetch(base + path, { signal: makeTimeoutSignal(8000) });
+        const res = await fetch(base + path, { signal: makeTimeoutSignal(4500) });
         if (!res.ok) continue;
         const data = await res.json();
         mapped = mapStations(data);
@@ -3785,7 +3802,11 @@
           const r = await fetch('https://archive.org/metadata/' + encodeURIComponent(doc.identifier), { signal: makeTimeoutSignal(8000) });
           if (!r.ok) return null;
           const m = await r.json();
-          const pages = parseInt((m.metadata || {}).imagecount, 10) || 0;
+          const meta = m.metadata || {};
+          if (meta['access-restricted-item'] === 'true' || meta['access-restricted-item'] === true) return null;
+          const col = Array.isArray(meta.collection) ? meta.collection : [meta.collection];
+          if (col.includes('inlibrary')) return null;
+          const pages = parseInt(meta.imagecount, 10) || 0;
           if (pages < 2) return null;
           return { id: 'cm-' + doc.identifier, identifier: doc.identifier, title: doc.title || doc.identifier, creator: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || ''), pages };
         } catch (e) { return null; }
@@ -3963,7 +3984,7 @@
     if (s.src === 'met') {
       const url = 'https://collectionapi.metmuseum.org/public/collection/v1/search?hasImages=true&q=' + enc + (s.dep ? '&departmentId=' + s.dep : '');
       const sr = await (await phFetch(url)).json();
-      const ids = (sr.objectIDs || []).slice(0, 18);
+      const ids = (sr.objectIDs || []).slice(0, 14);
       const objs = await Promise.all(ids.map(oid => phFetch('https://collectionapi.metmuseum.org/public/collection/v1/objects/' + oid).then(res => res.ok ? res.json() : null).catch(() => null)));
       return objs.filter(o => o && (o.primaryImage || o.primaryImageSmall)).map(o => ({
         t: o.title || 'The Met', a: [o.artistDisplayName || 'The Met Museum', o.objectDate].filter(Boolean).join(', '),
@@ -3971,7 +3992,7 @@
       }));
     }
     if (s.src === 'wiki') {
-      const url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=' + enc + '+filetype:bitmap&gsrlimit=28&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1920&format=json&origin=*';
+      const url = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch=' + enc + '+filetype:bitmap&gsrlimit=28&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=1200&format=json&origin=*';
       const r = await (await phFetch(url)).json();
       const pages = Object.values((r.query && r.query.pages) || {});
       return pages.filter(p => p.imageinfo && p.imageinfo[0] && (p.imageinfo[0].thumburl || p.imageinfo[0].url)).map(p => {
@@ -4056,6 +4077,7 @@
       const fsBtn = wrap.querySelector('.fs-btn');
       img.addEventListener('error', () => {
         if (img.src.includes('~medium.')) img.src = img.src.replace('~medium.', '~thumb.');
+        else if (img.src.includes('/full/1200,/')) img.src = img.src.replace('/full/1200,/', '/full/843,/');
       });
       fsBtn.addEventListener('pointerup', e => e.stopPropagation());
       fsBtn.addEventListener('click', e => { e.stopPropagation(); toggleContainerFullscreen(wrap, fsBtn, null); });

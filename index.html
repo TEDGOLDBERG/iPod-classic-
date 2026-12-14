@@ -1365,7 +1365,7 @@
       width: 100%;
       height: 100%;
       align-items: center;
-      padding: calc(6px + env(safe-area-inset-top)) 10px max(8px, calc(env(safe-area-inset-bottom) - 14px));
+      padding: calc(6px + env(safe-area-inset-top)) 10px max(8px, calc(env(safe-area-inset-bottom) * var(--inv-phi) * var(--inv-phi)));
       background: radial-gradient(circle at 50% 24%, #1e232d 0%, #0b0d12 100%);
     }
     .ipod {
@@ -1377,16 +1377,16 @@
       padding: 18px;
     }
     .screen-bezel {
-      height: 38.2%;
+      height: 50%;
     }
     .wheel-zone {
-      height: 61.8%;
+      height: 50%;
       align-items: flex-end;
       padding-top: 10px;
-      padding-bottom: 26px;
+      padding-bottom: 21px;
     }
     .wheel-wrap {
-      width: min(78%, 300px);
+      width: min(84%, 320px);
     }
     .menu-item {
       height: 32px;
@@ -1551,7 +1551,7 @@
    *    в Readme.md фиксируются только реально работающие возможности.
    * 2. Эстетика Apple и золотое сечение (1.618): пропорции 38.2% / 61.8%,
    *    чистые системные шрифты, Retina DPR (до 3x) на всех холстах,
-   *    удобный хват под большой палец (.wheel-zone padding-bottom: 26px).
+   *    удобный хват под большой палец (.wheel-zone padding-bottom: 21px, увеличенное колесо).
    * 3. Приватность и защита данных: никакой рекламы, аналитики и трекеров;
    *    личные файлы, настройки и избранное живут только локально (IndexedDB / localStorage).
    * 4. Чистый код и совместимость: функция перевода — T(s); вместо ctx.roundRect

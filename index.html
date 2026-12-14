@@ -605,6 +605,152 @@
     z-index: 9999 !important;
     border-radius: 0 !important;
   }
+  .tr-digest {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(155deg, #0b0f19 0%, #151c2e 60%, #090d16 100%);
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+  }
+  .tr-body {
+    flex: 1;
+    display: flex;
+    gap: 8px;
+    padding: 8px 9px 6px;
+    min-height: 0;
+  }
+  .tr-poster-col {
+    flex: 0 0 38.2%;
+    max-width: 38.2%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    border-radius: 6px;
+    overflow: hidden;
+    background: linear-gradient(145deg, #1e293b, #0f172a);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+  }
+  .tr-poster-col img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .tr-poster-stub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px;
+    text-align: center;
+    color: rgba(248,250,252,0.75);
+    font-size: 9px;
+    font-weight: 600;
+  }
+  .tr-poster-stub svg { width: 22px; height: 22px; opacity: 0.7; }
+  .tr-info-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-right: 18px;
+  }
+  .tr-badge {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    background: rgba(245, 158, 11, 0.22);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tr-title {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #ffffff;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .tr-meta {
+    font-size: 9px;
+    color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tr-note {
+    font-size: 9.5px;
+    line-height: 1.32;
+    color: #cbd5e1;
+    overflow-y: auto;
+    flex: 1;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tr-note::-webkit-scrollbar { display: none; }
+  .tr-status {
+    font-size: 8.5px;
+    color: #38bdf8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tr-hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 3px 8px;
+    background: rgba(15, 23, 42, 0.85);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 8.5px;
+    color: #cbd5e1;
+    gap: 6px;
+  }
+  .tr-play-pill {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 8.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tr-play-pill:hover { background: #1d4ed8; }
+  .fs-expanded .tr-body {
+    padding: calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right)) 14px calc(20px + env(safe-area-inset-left));
+    gap: 20px;
+  }
+  .fs-expanded .tr-title { font-size: 20px; }
+  .fs-expanded .tr-badge { font-size: 12px; padding: 3px 8px; }
+  .fs-expanded .tr-meta { font-size: 13px; }
+  .fs-expanded .tr-note { font-size: 15px; line-height: 1.5; }
+  .fs-expanded .tr-status { font-size: 12px; }
+  .fs-expanded .tr-hud {
+    padding: 8px calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    font-size: 12px;
+  }
+  .fs-expanded .tr-play-pill { font-size: 13px; padding: 6px 14px; }
+
   .fs-expanded .fs-btn {
     top: calc(10px + env(safe-area-inset-top));
     right: calc(10px + env(safe-area-inset-right));
@@ -1646,6 +1792,494 @@
       color: 'linear-gradient(135deg, #991b1b, #1e3a8a)', badge: 'PD'
     }
   };
+  const TRAILERS_DATA = {
+  "updatedAt": "2026-12-14",
+  "upcoming": [
+    {
+      "id": "up-beekeeper-2",
+      "title": "Пчеловод 2 (The Beekeeper 2)",
+      "searchTitle": "The Beekeeper 2",
+      "year": 2027,
+      "release": "Январь 2027",
+      "genre": "Боевик • Триллер",
+      "rating": "Ждём • Янв 2027",
+      "note": "Продолжение жёсткого экшена с Джейсоном Стэйтемом: бывший агент возвращается к новой охоте.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-blood-bone",
+      "title": "Дети крови и костей (Children of Blood and Bone)",
+      "searchTitle": "Children of Blood and Bone",
+      "year": 2027,
+      "release": "Январь 2027",
+      "genre": "Фэнтези • Приключения",
+      "rating": "Ждём • Янв 2027",
+      "note": "Экранизация бестселлера Томи Адейеми о девушке, возвращающей магию своему народу.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-narnia-2027",
+      "title": "Хроники Нарнии: Племянник чародея",
+      "searchTitle": "Narnia The Magicians Nephew",
+      "year": 2027,
+      "release": "11 фев 2027",
+      "genre": "Фэнтези • Грета Гервиг",
+      "rating": "Ждём • Фев 2027",
+      "note": "Большой перезапуск «Нарнии» от Греты Гервиг: история сотворения волшебного мира.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-ice-age-2027",
+      "title": "Ледниковый период: Точка кипения",
+      "searchTitle": "Ice Age Boiling Point",
+      "year": 2027,
+      "release": "Февраль 2027",
+      "genre": "Анимация • Комедия",
+      "rating": "Ждём • Фев 2027",
+      "note": "Новая глава любимой анимационной саги о Мэнни, Сиде и Диего.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-thomas-crown-2027",
+      "title": "Афера Томаса Крауна (2027)",
+      "searchTitle": "The Thomas Crown Affair 2027",
+      "year": 2027,
+      "release": "4 мар 2027",
+      "genre": "Ограбление • Романтика",
+      "rating": "Ждём • Мар 2027",
+      "note": "Стильное переосмысление классики с Майклом Б. Джорданом в главной роли и в кресле режиссёра.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-godzilla-kong-supernova",
+      "title": "Годзилла и Конг: Сверхновая",
+      "searchTitle": "Godzilla x Kong Supernova",
+      "year": 2027,
+      "release": "26 мар 2027",
+      "genre": "Фантастика • Экшен",
+      "rating": "Ждём • Мар 2027",
+      "note": "Грант Спутор выводит титанов MonsterVerse на новый масштаб битвы.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-day-drinker",
+      "title": "Дневной пьяница (Day Drinker)",
+      "searchTitle": "Day Drinker",
+      "year": 2027,
+      "release": "25 мар 2027",
+      "genre": "Триллер • Марк Уэбб",
+      "rating": "Ждём • Мар 2027",
+      "note": "Загадочный триллер Марка Уэбба о встрече бармена на яхте и таинственного гостя.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-spaceballs-2027",
+      "title": "Космические яйца: Новый (Spaceballs)",
+      "searchTitle": "Spaceballs The New One",
+      "year": 2027,
+      "release": "23 апр 2027",
+      "genre": "Комедия • Пародия",
+      "rating": "Ждём • Апр 2027",
+      "note": "Долгожданное продолжение культовой космической пародии от режиссёра Джоша Гринбаума.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-zelda-2027",
+      "title": "Легенда о Зельде (The Legend of Zelda)",
+      "searchTitle": "The Legend of Zelda",
+      "year": 2027,
+      "release": "29 апр 2027",
+      "genre": "Приключения • Уэс Болл",
+      "rating": "Ждём • Апр 2027",
+      "note": "Игровая адаптация культовой вселенной Nintendo от режиссёра Уэса Болла.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-star-wars-starfighter",
+      "title": "Звёздные войны: Звёздный истребитель",
+      "searchTitle": "Star Wars Starfighter",
+      "year": 2027,
+      "release": "2027",
+      "genre": "Фантастика • Шон Леви",
+      "rating": "Ждём • 2027",
+      "note": "Отдельная история во вселенной Star Wars с Райаном Гослингом в главной роли.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-shrek-5",
+      "title": "Шрек 5 (Shrek 5)",
+      "searchTitle": "Shrek 5",
+      "year": 2027,
+      "release": "1 июл 2027",
+      "genre": "Анимация • DreamWorks",
+      "rating": "Ждём • Июл 2027",
+      "note": "Возвращение оригинальной команды героев болота спустя 17 лет.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-bluey-movie",
+      "title": "Блуи в кино (Bluey: The Movie)",
+      "searchTitle": "Bluey The Movie",
+      "year": 2027,
+      "release": "5 авг 2027",
+      "genre": "Анимация • Семейный",
+      "rating": "Ждём • Авг 2027",
+      "note": "Полнометражный дебют мирового анимационного хита от создателя сериала Джо Брамма.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-conjuring-2027",
+      "title": "Заклятие: Первое причастие",
+      "searchTitle": "The Conjuring First Communion",
+      "year": 2027,
+      "release": "9 сен 2027",
+      "genre": "Хоррор • Мистика",
+      "rating": "Ждём • Сен 2027",
+      "note": "Новая глава популярной хоррор-вселенной от режиссёра Родриге Юара.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-great-beyond",
+      "title": "Великое запределье (The Great Beyond)",
+      "searchTitle": "The Great Beyond",
+      "year": 2027,
+      "release": "1 окт 2027",
+      "genre": "Фантастика • Дж. Дж. Абрамс",
+      "rating": "Ждём • Окт 2027",
+      "note": "Оригинальный фантастический проект Дж. Дж. Абрамса — детали держатся в секрете.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-frozen-3",
+      "title": "Холодное сердце 3 (Frozen III)",
+      "searchTitle": "Frozen III",
+      "year": 2027,
+      "release": "25 ноя 2027",
+      "genre": "Анимация • Мюзикл",
+      "rating": "Ждём • Ноя 2027",
+      "note": "Продолжение главной зимней сказки Disney об Эльзе и Анне.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-24-jump-street",
+      "title": "Мачо и ботан 3 (24 Jump Street)",
+      "searchTitle": "24 Jump Street",
+      "year": 2027,
+      "release": "9 дек 2027",
+      "genre": "Комедия • Боевик",
+      "rating": "Ждём • Дек 2027",
+      "note": "Долгожданное возвращение комедийной полицейской франшизы.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-avengers-secret-wars",
+      "title": "Мстители: Секретные войны",
+      "searchTitle": "Avengers Secret Wars",
+      "year": 2027,
+      "release": "16 дек 2027",
+      "genre": "Фантастика • Братья Руссо",
+      "rating": "Ждём • Дек 2027",
+      "note": "Кульминация мультивселенной Marvel под руководством братьев Руссо.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-hunt-for-gollum",
+      "title": "Властелин колец: Охота на Голлума",
+      "searchTitle": "The Lord of the Rings The Hunt for Gollum",
+      "year": 2027,
+      "release": "Декабрь 2027",
+      "genre": "Фэнтези • Энди Сёркис",
+      "rating": "Ждём • Дек 2027",
+      "note": "Возвращение в Средиземье: Энди Сёркис в роли режиссёра и исполнителя роли Голлума.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-gundam-2027",
+      "title": "Гандам (Gundam)",
+      "searchTitle": "Gundam",
+      "year": 2027,
+      "release": "2027",
+      "genre": "Меха • Фантастика",
+      "rating": "Ждём • 2027",
+      "note": "Крупнобюджетная игровая экранизация культового аниме о гигантских боевых роботах.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "up-origin-of-world",
+      "title": "Происхождение мира (The Origin of the World)",
+      "searchTitle": "The Origin of the World",
+      "year": 2027,
+      "release": "2027",
+      "genre": "Драма • Брэди Корбе",
+      "rating": "Ждём • 2027",
+      "note": "Новый масштабный авторский проект Брэди Корбе после триумфа «Бруталиста».",
+      "poster": "",
+      "urls": []
+    }
+  ],
+  "acclaimed": [
+    {
+      "id": "ac-odyssey",
+      "title": "Одиссея (The Odyssey)",
+      "searchTitle": "The Odyssey Christopher Nolan",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Эпос • Кристофер Нолан",
+      "rating": "RT 94% • IMDb 8.5 • MC 88",
+      "note": "Монументальная экранизация Гомера от Нолана: визуальный размах, практические эффекты и гипнотический саунд.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-hail-mary",
+      "title": "Проект «Аве Мария» (Project Hail Mary)",
+      "searchTitle": "Project Hail Mary",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Фантастика • Лорд и Миллер",
+      "rating": "RT 95% • IMDb 8.2",
+      "note": "Умный и тёплый космический триллер по Энди Вейеру: один астронавт, амнезия и шанс спасти Землю.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-you-can-see-everything",
+      "title": "Ты видишь всё (You Can See Everything)",
+      "searchTitle": "You Can See Everything",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Драма • Филдер / Оппенхайм",
+      "rating": "RT 97% • Зрители 95%",
+      "note": "Тонкая, изобретательная картина Нейтана Филдера и Лэнса Оппенхайма с восторженным приёмом прессы.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-possible-love",
+      "title": "Возможная любовь (Possible Love)",
+      "searchTitle": "Possible Love Lee Chang-dong",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Драма • Ли Чхан Дон",
+      "rating": "RT 96%",
+      "note": "Долгожданное возвращение корейского классика Ли Чхан Дона — глубокое кино о близости и памяти.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-wildwood",
+      "title": "Дикий лес (Wildwood)",
+      "searchTitle": "Wildwood Laika",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Анимация • Laika",
+      "rating": "RT 97% • Зрители 96%",
+      "note": "Магическая покадровая анимация студии Laika и Трэвиса Найта о тайном лесе на окраине Портленда.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-wild-horse-nine",
+      "title": "Дикая лошадь девять (Wild Horse Nine)",
+      "searchTitle": "Wild Horse Nine",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Трагикомедия • Мартин Макдона",
+      "rating": "RT 93% • Зрители 92%",
+      "note": "Фирменные острые диалоги и чёрный юмор Мартина Макдоны — идеальный выбор на вечер.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-blue-heron",
+      "title": "Голубая цапля (Blue Heron)",
+      "searchTitle": "Blue Heron Sophy Romvari",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Драма • Софи Ромвари",
+      "rating": "Metacritic 92 (#1 полугодия)",
+      "note": "Лидер рейтинга Metacritic: поэтичная, хрустально чистая драма взросления.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-sound-of-falling",
+      "title": "Звук падения (Sound of Falling)",
+      "searchTitle": "Sound of Falling",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Драма • Маша Шилински",
+      "rating": "Metacritic 90",
+      "note": "Атмосферное немецкое кино о четырёх поколениях женщин на одной ферме — мощный фестивальный хит.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-pompei",
+      "title": "Помпеи: Ниже облаков",
+      "searchTitle": "Pompei Below the Clouds",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Документальный • Джанфранко Рози",
+      "rating": "Metacritic 87",
+      "note": "Гипнотический документальный портрет жизни вокруг Везувия от лауреата Венеции.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-the-furious",
+      "title": "Яростные (The Furious)",
+      "searchTitle": "The Furious Kenji Tanigaki",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Боевые искусства • Экшен",
+      "rating": "RT 97% • Зрители 95%",
+      "note": "Эталонная хореография боёв без лишней графики от Кэндзи Танигаки — чистый адреналин.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-obsession",
+      "title": "Одержимость (Obsession)",
+      "searchTitle": "Obsession 2026",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Триллер • Хоррор",
+      "rating": "RT 93% • IMDb 7.9",
+      "note": "Напряжённый психологический триллер, который критики и зрители хвалят за непредсказуемый финал.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-mouse",
+      "title": "Мышь (Mouse)",
+      "searchTitle": "Mouse 2026",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Драма • Инди",
+      "rating": "RT 99%",
+      "note": "Один из самых высоко оценённых независимых фильмов года с почти идеальным рейтингом прессы.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-the-debut",
+      "title": "Дебют (The Debut)",
+      "searchTitle": "The Debut 2026",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Драма",
+      "rating": "RT 91%",
+      "note": "Тонкий и живой фильм о первых шагах, амбициях и цене признания.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-all-of-a-sudden",
+      "title": "Внезапно (All of a Sudden)",
+      "searchTitle": "All of a Sudden 2026",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Драма",
+      "rating": "RT 93%",
+      "note": "Камерная, эмоционально точная история с отличными актёрскими работами.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-two-prosecutors",
+      "title": "Два прокурора (Two Prosecutors)",
+      "searchTitle": "Two Prosecutors",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Драма • Сергей Лозница",
+      "rating": "BFI Sight & Sound Top 50",
+      "note": "Историческая драма Сергея Лозницы, отмеченная в итоговом списке лучших фильмов года Sight & Sound.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-the-drama",
+      "title": "Драма (The Drama)",
+      "searchTitle": "The Drama Kristoffer Borgli",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Драма • A24 • К. Боргли",
+      "rating": "BFI & BBC Best of 2026",
+      "note": "Колючая, смешная и тревожная история от Кристоффера Боргли и студии A24 о паре перед свадьбой.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-the-christophers",
+      "title": "Кристоферы (The Christophers)",
+      "searchTitle": "The Christophers Steven Soderbergh",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Комедия • Стивен Содерберг",
+      "rating": "BFI Sight & Sound Top 50",
+      "note": "Стильная авантюра Стивена Содерберга о мире искусства, подделках и семейных счетах.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-28-years-bone-temple",
+      "title": "28 лет спустя: Храм костей",
+      "searchTitle": "28 Years Later The Bone Temple",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Хоррор • Ниа Дакоста",
+      "rating": "BBC Culture Top 26",
+      "note": "Мрачное и изобретательное продолжение культовой постапокалиптической саги от Ниа Дакосты.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-wuthering-heights",
+      "title": "Грозовой перевал (Wuthering Heights)",
+      "searchTitle": "Wuthering Heights Emerald Fennell",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Драма • Эмиральд Феннел",
+      "rating": "BBC Culture Top 26",
+      "note": "Дерзкое, визуально роскошное прочтение романа Эмили Бронте от Эмиральд Феннел.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-dead-mans-wire",
+      "title": "Проволока мертвеца (Dead Man's Wire)",
+      "searchTitle": "Dead Mans Wire",
+      "year": 2026,
+      "release": "2026",
+      "genre": "Криминал • Гас Ван Сент",
+      "rating": "BBC Culture Top 26",
+      "note": "Напряжённая ретро-драма Гаса Ван Сента по реальным событиям 1977 года в Индианаполисе.",
+      "poster": "",
+      "urls": []
+    }
+  ],
+  "topMovies": []
+};
   const IA_VIDEO = {
     concerts: { menu: 'Концерты', loading: 'Загрузка...', q: 'mediatype:movies AND (concert OR "live performance") AND (licenseurl:*creativecommons* OR licenseurl:*publicdomain*)', sort: true },
     nature: { menu: 'Природа: документалки', loading: 'Загрузка...', q: 'mediatype:movies AND (wildlife OR "nature documentary") AND (licenseurl:*creativecommons* OR licenseurl:*publicdomain* OR collection:prelinger)', sort: true },
@@ -3886,6 +4520,251 @@
     if (state.currentMenu === menuName) render();
   }
 
+  state.tr_topmoviesStatus = 'idle';
+  state.tr_topmoviesList = Array.isArray(TRAILERS_DATA.topMovies) ? TRAILERS_DATA.topMovies : [];
+  state.tr_archiveStatus = 'idle';
+  state.tr_archiveList = [];
+  state.tr_syncing = false;
+  state.tr_syncProgress = '';
+  state.tr_lastSync = '';
+
+  try {
+    const syncMeta = cacheGet('tr_sync_meta');
+    if (syncMeta && syncMeta.time) state.tr_lastSync = syncMeta.time;
+  } catch (e) {}
+
+  function normTitle(s) {
+    return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  function hydrateCachedTrailers() {
+    ['upcoming', 'acclaimed'].forEach(key => {
+      (TRAILERS_DATA[key] || []).forEach(item => {
+        const c = cacheGet('tr_res_' + item.id);
+        if (c) {
+          if (Array.isArray(c.urls) && c.urls.length) item.urls = c.urls;
+          if (c.poster && !item.poster) item.poster = c.poster;
+        }
+      });
+    });
+  }
+  hydrateCachedTrailers();
+
+  async function resolveTrailerMirrors(item, forceRefresh = false) {
+    if (!item) return { urls: [], poster: '' };
+    if (!forceRefresh) {
+      const cached = cacheGet('tr_res_' + item.id);
+      if (cached && Array.isArray(cached.urls) && cached.urls.length) {
+        item.urls = cached.urls;
+        if (cached.poster && !item.poster) item.poster = cached.poster;
+        return cached;
+      }
+    }
+    const urls = forceRefresh ? [] : (Array.isArray(item.urls) ? item.urls.slice() : []);
+    let poster = item.poster || '';
+
+    // Mirror 1: iTunes Search API (keyless, HD .m4v/.mp4 previewUrl + artwork)
+    try {
+      const q = encodeURIComponent(item.searchTitle || item.title);
+      const res = await fetch(`https://itunes.apple.com/search?entity=movie&limit=6&term=${q}`, { signal: makeTimeoutSignal(8000) });
+      if (res.ok) {
+        const data = await res.json();
+        const results = Array.isArray(data.results) ? data.results : [];
+        const target = normTitle(item.searchTitle || item.title);
+        const targetWords = target.split(' ').filter(w => w.length > 2);
+        const scored = results
+          .filter(r => r.previewUrl || r.artworkUrl100)
+          .map(r => {
+            const rn = normTitle(r.trackName || '');
+            let score = 0;
+            if (rn === target) score += 10;
+            else if (rn.includes(target) || target.includes(rn)) score += 6;
+            targetWords.forEach(w => { if (rn.includes(w)) score += 2; });
+            if (item.year && r.releaseDate && String(r.releaseDate).startsWith(String(item.year))) score += 3;
+            if (r.previewUrl) score += 2;
+            return { r, score };
+          })
+          .sort((a, b) => b.score - a.score);
+        if (scored.length && scored[0].score >= 4) {
+          const best = scored[0].r;
+          if (best.previewUrl && !urls.includes(best.previewUrl)) urls.push(best.previewUrl);
+          if (best.artworkUrl100) {
+            poster = best.artworkUrl100.replace(/100x100bb\.jpg$/i, '600x600bb.jpg');
+          }
+        }
+      }
+    } catch (e) {}
+
+    // Mirror 2: Internet Archive movie_trailers MP4 fallback
+    if (!urls.length) {
+      try {
+        const cleanQ = (item.searchTitle || item.title).replace(/["()]/g, ' ').trim();
+        const iaQ = `collection:movie_trailers AND title:(${cleanQ})`;
+        const sRes = await fetch(iaSearchUrl(iaQ, true, 4), { signal: makeTimeoutSignal(8000) });
+        if (sRes.ok) {
+          const sJson = await sRes.json();
+          const docs = (sJson.response && sJson.response.docs) || [];
+          if (docs.length) {
+            const metas = await iaFetchMetas(docs, 2);
+            for (const { doc, files } of metas) {
+              const mp4 = files.find(f => /\.mp4$/i.test(f.name) && !/_512kb/i.test(f.name)) || files.find(f => /\.mp4$/i.test(f.name));
+              if (mp4) {
+                const u = 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + String(mp4.name || '').split('/').map(encodeURIComponent).join('/');
+                if (!urls.includes(u)) urls.push(u);
+              }
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    if (urls.length || poster) {
+      item.urls = urls;
+      if (poster) item.poster = poster;
+      if (urls.length) cacheSet('tr_res_' + item.id, { urls, poster });
+    }
+    return { urls, poster };
+  }
+
+  async function refreshAllTrailers(force = false) {
+    if (state.tr_syncing) return;
+    if (!force && cacheGet('tr_sync_meta')) return;
+    state.tr_syncing = true;
+    state.tr_syncProgress = '0%';
+    if (state.currentMenu === 'trailers') render();
+
+    await loadAppleTopTrailers(force);
+    const allItems = [...TRAILERS_DATA.acclaimed, ...TRAILERS_DATA.upcoming];
+    let done = 0;
+    const batchSize = 4;
+    for (let i = 0; i < allItems.length; i += batchSize) {
+      const batch = allItems.slice(i, i + batchSize);
+      await Promise.all(batch.map(it => resolveTrailerMirrors(it, force).catch(() => {})));
+      done += batch.length;
+      state.tr_syncProgress = `${done}/${allItems.length}`;
+      if (state.currentMenu === 'trailers') render();
+    }
+
+    const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    state.tr_lastSync = nowStr;
+    cacheSet('tr_sync_meta', { time: nowStr });
+    state.tr_syncing = false;
+    state.tr_syncProgress = '';
+    if (force) showToast(T('Трейлеры обновлены'));
+    if (state.currentMenu === 'trailers' || state.currentMenu === 'tr_upcoming' || state.currentMenu === 'tr_acclaimed') render();
+  }
+
+  async function loadAppleTopTrailers(force = false) {
+    if (state.tr_topmoviesStatus === 'loading') return;
+    if (!force) {
+      const cached = cacheGet('tr_topmovies_live');
+      if (cached && cached.length) {
+        state.tr_topmoviesList = cached;
+        state.tr_topmoviesStatus = 'cached';
+        return;
+      }
+    }
+    state.tr_topmoviesStatus = 'loading';
+    if (state.currentMenu === 'tr_topmovies') render();
+    let list = [];
+    let fromCache = false;
+    try {
+      const rssRes = await fetch('https://itunes.apple.com/us/rss/topmovies/limit=25/json', { signal: makeTimeoutSignal(9000) });
+      if (!rssRes.ok) throw new Error('RSS error');
+      const rssJson = await rssRes.json();
+      const entries = (rssJson.feed && rssJson.feed.entry) || [];
+      const ids = entries.map(e => e.id && e.id.attributes && e.id.attributes['im:id']).filter(Boolean);
+      if (ids.length) {
+        const lkRes = await fetch(`https://itunes.apple.com/lookup?id=${ids.slice(0, 25).join(',')}`, { signal: makeTimeoutSignal(9000) });
+        if (lkRes.ok) {
+          const lkJson = await lkRes.json();
+          const results = (lkJson.results || []).filter(r => r.previewUrl);
+          list = results.map((r, idx) => ({
+            id: 'top-' + (r.trackId || idx),
+            title: r.trackName || 'Movie',
+            searchTitle: r.trackName || '',
+            year: r.releaseDate ? Number(String(r.releaseDate).slice(0, 4)) : 2026,
+            release: r.releaseDate ? String(r.releaseDate).slice(0, 10) : '',
+            genre: r.primaryGenreName || 'Кино',
+            rating: `Apple #${idx + 1} • HD`,
+            note: r.longDescription || r.shortDescription || '',
+            poster: r.artworkUrl100 ? r.artworkUrl100.replace(/100x100bb\.jpg$/i, '600x600bb.jpg') : '',
+            urls: [r.previewUrl]
+          }));
+        }
+      }
+      if (list.length) cacheSet('tr_topmovies_live', list);
+    } catch (e) {
+      list = [];
+    }
+    if (!list.length) {
+      const cached = cacheGet('tr_topmovies_live');
+      if (cached && cached.length) {
+        list = cached;
+        fromCache = true;
+      }
+    }
+    if (list.length) {
+      state.tr_topmoviesList = list;
+      state.tr_topmoviesStatus = fromCache ? 'cached' : 'ready';
+      if (fromCache && state.currentMenu === 'tr_topmovies') showToast('Из кэша');
+    } else {
+      state.tr_topmoviesStatus = 'error';
+    }
+    if (state.currentMenu === 'tr_topmovies') render();
+  }
+
+  async function loadArchiveTrailers() {
+    if (state.tr_archiveStatus === 'loading') return;
+    state.tr_archiveStatus = 'loading';
+    render();
+    let list = [];
+    let fromCache = false;
+    try {
+      const sRes = await fetch(iaSearchUrl('mediatype:movies AND collection:movie_trailers', true, 24), { signal: makeTimeoutSignal(10000) });
+      if (!sRes.ok) throw new Error('Archive trailers error');
+      const sJson = await sRes.json();
+      const docs = (sJson.response && sJson.response.docs) || [];
+      const metas = await iaFetchMetas(docs, 16);
+      for (const { doc, files } of metas) {
+        const mp4s = files.filter(f => /\.mp4$/i.test(f.name));
+        const vidFile = mp4s.find(f => !/_512kb/i.test(f.name)) || mp4s[0];
+        if (!vidFile) continue;
+        const url = 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + String(vidFile.name || '').split('/').map(encodeURIComponent).join('/');
+        list.push({
+          id: 'iatr-' + doc.identifier,
+          title: doc.title || doc.identifier,
+          searchTitle: doc.title || '',
+          year: doc.year || '',
+          release: doc.year ? String(doc.year) : 'Archive.org',
+          genre: 'Трейлер • Archive.org',
+          rating: 'MP4 • Свободный',
+          note: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || 'Internet Archive'),
+          poster: `https://archive.org/services/img/${encodeURIComponent(doc.identifier)}`,
+          urls: [url]
+        });
+      }
+      if (list.length) cacheSet('tr_archive_live', list);
+    } catch (e) {
+      list = [];
+    }
+    if (!list.length) {
+      const cached = cacheGet('tr_archive_live');
+      if (cached && cached.length) {
+        list = cached;
+        fromCache = true;
+      }
+    }
+    if (list.length) {
+      state.tr_archiveList = list;
+      state.tr_archiveStatus = fromCache ? 'cached' : 'ready';
+      if (fromCache) showToast('Из кэша');
+    } else {
+      state.tr_archiveStatus = 'error';
+    }
+    if (state.currentMenu === 'tr_archive') render();
+  }
+
   async function loadComics(mode) {
     const def = IA_COMICS[mode];
     if (!def) return;
@@ -4332,6 +5211,68 @@
       }));
     }
 
+    if (menuId === 'trailers') {
+      const syncMeta = state.tr_syncing
+        ? state.tr_syncProgress
+        : (state.tr_lastSync ? state.tr_lastSync : '18ч');
+      return [
+        { label: 'Ждём (Топ-20 новинок)', icon: ICONS.video, arrow: true, meta: String(TRAILERS_DATA.upcoming.length), action: () => openMenu('tr_upcoming') },
+        { label: 'Выбор критиков (Топ-20)', icon: ICONS.star || ICONS.video, arrow: true, meta: String(TRAILERS_DATA.acclaimed.length), action: () => openMenu('tr_acclaimed') },
+        {
+          label: 'Сейчас в топе (Apple Live)', icon: ICONS.video, arrow: true, meta: 'HD',
+          action: () => {
+            openMenu('tr_topmovies');
+            if (state.tr_topmoviesStatus === 'idle') loadAppleTopTrailers(false);
+          }
+        },
+        {
+          label: 'Архив трейлеров (Archive)', icon: ICONS.video, arrow: true, meta: 'MP4',
+          action: () => {
+            openMenu('tr_archive');
+            if (state.tr_archiveStatus === 'idle') loadArchiveTrailers();
+          }
+        },
+        {
+          label: state.tr_syncing ? 'Обновление зеркал...' : 'Обновить сейчас',
+          icon: ICONS.radio || ICONS.video,
+          meta: syncMeta,
+          action: () => refreshAllTrailers(true)
+        }
+      ];
+    }
+
+    if (menuId === 'tr_upcoming' || menuId === 'tr_acclaimed') {
+      const list = menuId === 'tr_upcoming' ? TRAILERS_DATA.upcoming : TRAILERS_DATA.acclaimed;
+      return list.map((item, idx) => ({
+        label: item.title,
+        icon: ICONS.video,
+        meta: (item.urls && item.urls.length) ? 'HD' : (item.year ? String(item.year) : ''),
+        action: () => openTrailerDigest(list, idx)
+      }));
+    }
+
+    if (menuId === 'tr_topmovies') {
+      if (state.tr_topmoviesStatus === 'loading') return [{ label: 'Загрузка...' }];
+      if (state.tr_topmoviesStatus === 'error') return [{ label: 'Повторить поиск', action: () => loadAppleTopTrailers(true) }];
+      return state.tr_topmoviesList.map((item, idx) => ({
+        label: item.title,
+        icon: ICONS.video,
+        meta: 'HD',
+        action: () => openTrailerDigest(state.tr_topmoviesList, idx)
+      }));
+    }
+
+    if (menuId === 'tr_archive') {
+      if (state.tr_archiveStatus === 'loading') return [{ label: 'Загрузка...' }];
+      if (state.tr_archiveStatus === 'error') return [{ label: 'Повторить поиск', action: () => loadArchiveTrailers() }];
+      return state.tr_archiveList.map((item, idx) => ({
+        label: item.title,
+        icon: ICONS.video,
+        meta: 'MP4',
+        action: () => openTrailerDigest(state.tr_archiveList, idx)
+      }));
+    }
+
     if (menuId === 'video') {
       const order = ['cats', 'memes', 'motivation', 'features', 'silent', 'noir', 'scifi', 'classictv', 'cartoons', 'prelinger', 'folkstreams', 'concerts', 'nature', 'newsreels', 'nasa', 'opera'];
       const items = order.map(id => ({
@@ -4351,6 +5292,13 @@
           openMenu('v_fashion');
           if (state.v_fashionStatus === 'idle') loadArchiveVideo('fashion');
         })
+      });
+      items.unshift({
+        label: 'Трейлеры', icon: ICONS.video, arrow: true, meta: 'HD',
+        action: () => {
+          openMenu('trailers');
+          refreshAllTrailers(false);
+        }
       });
       items.push({ label: 'Визуализаторы', icon: ICONS.viz, arrow: true, action: () => openMenu('visualizers') });
       return items;
@@ -5188,6 +6136,11 @@
       radio_del: 'Удалить станцию',
       meditation: 'Медитация',
       video: 'Видео',
+      trailers: 'Трейлеры',
+      tr_upcoming: 'Ждём (Топ-20)',
+      tr_acclaimed: 'Выбор критиков',
+      tr_topmovies: 'Топ-25 Apple',
+      tr_archive: 'Архив трейлеров',
       radio_hifi: 'Элитный звук (FLAC)',
       comics: 'Комиксы',
       radio_classical: 'Классика и опера',
@@ -5251,11 +6204,11 @@
     render();
   }
 
-  const isInputView = () => state.view === 'game' || state.view === 'pin' || state.view === 'comic';
+  const isInputView = () => state.view === 'game' || state.view === 'pin' || state.view === 'comic' || state.view === 'trailer';
 
   function goBack() {
     if (state.view === 'game') stopGame();
-    if (state.view === 'pin' || state.view === 'comic') gameInputHandler = null;
+    if (state.view === 'pin' || state.view === 'comic' || state.view === 'trailer') gameInputHandler = null;
     if (state.view === 'visualizer') stopVisualizer();
     if (state.view === 'videoPlayer') stopVideoPlayer();
     exitFullscreenIfAny();
@@ -5647,7 +6600,25 @@
 'Нет трека':'Sin pista','Пауза':'Pausa','Играет':'Reproduciendo','В эфире':'En directo','Буфер...':'Búfer...','Буферизация...':'Almacenando en búfer...','Из кэша':'Desde la caché','Станции из кэша':'Emisoras de la caché','Не нашлось. Повторить':'No se encontró. Reintentar','Повторить загрузку':'Reintentar carga','Повторить запрос':'Reintentar solicitud','Повторить поиск':'Repetir búsqueda','Ошибка кодека или сети':'Error de códec o de red','Поток заблокирован или недоступен':'Emisora bloqueada o no disponible','Страница недоступна':'Página no disponible','Не удалось возобновить поток':'No se pudo reanudar la emisora','Аудиофайлы не найдены':'No se encontraron archivos de audio','Чтение тегов...':'Leyendo etiquetas...','Нажмите ▶ / Центр':'Pulsa ▶ / Centro','Центр — выбрать':'Centro: elegir','Продолжить':'Continuar','Куда?':'¿Adónde?','ДАЛЕЕ':'SIGUIENTE','Код доступа':'Código de acceso','Введите код':'Introduce el código','Неверный код':'Código incorrecto','Новый код':'Nuevo código','Код сохранён':'Código guardado','Сменить код':'Cambiar código','Заблокировать':'Bloquear','HOLD: заблокировано':'HOLD: bloqueado','HOLD: разблокировано':'HOLD: desbloqueado','Включена блокировка HOLD (H)':'Bloqueo HOLD activado (H)','Гироскоп включён':'Giroscopio activado','Гироскоп выключен':'Giroscopio desactivado','Гироскоп недоступен':'Giroscopio no disponible','Нет доступа к гироскопу':'Sin acceso al giroscopio','Гироскоп: коснитесь колеса':'Giroscopio: toca la rueda',
 'Змейка':'Serpiente','Тетрис':'Tetris','Сапёр':'Buscaminas','Шахматы':'Ajedrez','Косынка':'Solitario','Мемори':'Memoria','Мемори (кошки)':'Memoria (gatos)','Захватчики':'Invasores','Пары':'Parejas','Кирпичики':'Ladrillos','Лабиринт':'Laberinto','Прыжок вверх':'Salto al cielo','Волшебный экран':'Pizarra mágica','Золотой баланс':'Equilibrio áureo','Орбита':'Órbita','Гиро-синт':'Giro-Sinte','Студия':'Estudio','Звук диска HDD':'Sonido disco HDD','Резервная копия':'Copia de seguridad','Экран':'Pantalla','Светлый':'Claro','Тёмный':'Oscuro','Экспорт настроек (.json)':'Exportar ajustes (.json)','Импорт из файла...':'Importar archivo...','Копия сохранена':'Copia guardada','Настройки восстановлены':'Ajustes restaurados','Аналог':'Análogo','Хрусталь':'Cristal','Бас':'Bajo','Пэд':'Pad','Пентатоника':'Pentatónica','Космос':'Espacio','Минор':'Menor','Дорийский':'Dórico','Гиро + колесо':'Giro + rueda','Гироскоп':'Giroscopio','Гиро + тряска':'Giro + agitar','Ур. ':'Nv. ','Тряска — стереть':'Agita para borrar','Перо: вкл':'Lápiz: sí','Перо: выкл':'Lápiz: no','Мины':'Minas','Мины: ':'Minas: ','Очки: ':'Puntos: ','Очки ':'Puntos ','ОЧКИ':'PUNTOS','Жизни: ':'Vidas: ','ИГРА ОКОНЧЕНА':'FIN DEL JUEGO','ЗМЕЙКА ВРЕЗАЛАСЬ':'LA SERPIENTE CHOCÓ','РЕКОРД':'RÉCORD','Новый рекорд: ':'Nuevo récord: ','ПОБЕДА':'VICTORIA','ПОБЕДА! ':'¡VICTORIA! ','ТЫ ПОБЕДИЛ!':'¡HAS GANADO!','ПОБЕДИЛ КОМПЬЮТЕР':'GANÓ EL ORDENADOR','Ваш ход':'Tu turno','Ход белых':'Mueven blancas','Ход чёрных':'Mueven negras','Шах! ':'¡Jaque! ','Мат. Белые победили':'Jaque mate. Ganan las blancas','Мат. Чёрные победили':'Jaque mate. Ganan las negras','Мат. Вы победили':'Jaque mate. Has ganado','Мат. Вы проиграли':'Jaque mate. Has perdido','Пат. Ничья':'Tablas por ahogado','ХОДОВ НЕТ':'SIN MOVIMIENTOS','Ходов: ':'Movimientos: ','Ходы: ':'Jugadas: ','Думаю…':'Pensando…','Против ИИ':'Contra la IA','Вдвоём':'Dos jugadores','Легко':'Fácil','Средне':'Medio','Сложно':'Difícil','Молодец! 🐱':'¡Bien hecho! 🐱','Крути колесо для поворота':'Gira la rueda para rotar','Свайп':'Desliza','Тап':'Toca','ВЗРЫВ!':'¡BOOM!','ВТОРЖЕНИЕ!':'¡INVASIÓN!','СТОЛКНОВЕНИЕ':'COLISIÓN','Время: ':'Tiempo: ','Перевес: ':'Ventaja: ','Центр — заново':'Centro: reiniciar','Центр — меню':'Centro: menú','Центр — ход':'Centro: mover','• Центр — ещё раз':'• Centro: otra vez','• Центр — заново':'• Centro: de nuevo','• Центр — снова':'• Centro: de nuevo','· Центр — новая раздача':'· Centro: nueva mano','▼ — меню':'▼: menú','▼ — назад':'▼: atrás','▼ — отмена хода':'▼: deshacer','▶ Играет сейчас':'▶ Reproduciendo ahora','Мои записи':'Mis grabaciones','Добавить файлы...':'Añadir archivos...','Удалить запись':'Eliminar grabación','Пока пусто':'Todavía vacío','Загрузка...':'Cargando...','ещё раз':'otra vez','Нажмите ещё раз для удаления':'Pulsa otra vez para eliminar','Запись удалена':'Grabación eliminada','Добавлено: ':'Añadido: ','Не удалось сохранить':'No se pudo guardar','Посвящается Итану Гольдбергу':'Dedicado a Ethan Goldberg','Громкость: кнопками телефона':'Volumen: con los botones del teléfono','Артисты':'Artistas','Элитный звук (FLAC / Hi-Fi)':'Sonido de élite (FLAC / Hi-Fi)','YouTube (4K / Шоу)':'YouTube (4K / Shows)','Шедевры мирового кино':'Obras maestras del cine','Высокая мода и артхаус':'Alta costura y cine de autor','Добавить YouTube URL...':'Añadir URL de YouTube...','Очистить мои YouTube':'Borrar mis YouTube','Мои YouTube видео':'Mis vídeos de YouTube','Котики 4K':'Gatos 4K','Мотивация (Steve Jobs)':'Motivación (Steve Jobs)','Джаз и винил (4K)':'Jazz y vinilo (4K)','Cover Flow (Винил)':'Cover Flow (Vinilo)','О исполнителе':'Sobre el artista','Лучшие песни':'Mejores canciones','Альбомы':'Álbumes','Клипы':'Videoclips','YouTube: клипы':'YouTube: videoclips','Загрузка…':'Cargando…','Нет связи. Повторить':'Sin conexión. Reintentar','Ничего не найдено':'No se encontró nada','Нет доступных превью':'No hay avances disponibles','Пластинки 78 RPM':'Discos 78 RPM','Ранний джаз и блюз':'Jazz temprano y blues','Соул, фанк и лаунж':'Soul, funk y lounge','Детская папка':'Carpeta infantil','Сказки и аудиокниги':'Cuentos y audiolibros','Выбрать детскую папку...':'Elegir carpeta infantil...','Выбрать детские файлы...':'Elegir archivos infantiles...','Включить всё':'Reproducir todo','Осциллограф':'Osciloscopio','Спектр':'Espectro','Виниловая пластинка':'Disco de vinilo','Эфир: классика (поиск)':'Radio: clásica (búsqueda)','Эфир: опера (поиск)':'Radio: ópera (búsqueda)','Поиск пластинок 78 RPM...':'Buscando discos 78 RPM...','Поиск джаза и блюза...':'Buscando jazz y blues...','Поиск соула и фанка...':'Buscando soul y funk...','Поиск сказок и книг...':'Buscando cuentos y libros...','Франческа':'Francesca','Удалить станцию':'Eliminar emisora','Удалить видео':'Eliminar vídeo','Станция удалена':'Emisora eliminada','Видео удалено':'Vídeo eliminado','Видео добавлено':'Vídeo añadido','Неверная ссылка YouTube':'Enlace de YouTube no válido','Список очищен':'Lista borrada','Добавить поток':'Añadir emisora','Название станции':'Nombre de la emisora','Название видео':'Título del vídeo','На HTTPS сайте http:// поток может не играть':'En HTTPS, un flujo http:// puede no reproducirse','Центр: открыть на YouTube':'Centro: abrir en YouTube','Автор запретил встраивание':'El autor desactivó la inserción','Видео удалено или закрыто':'Vídeo eliminado o privado','Не удалось воспроизвести видео':'No se pudo reproducir el vídeo'
   };
-  const TRI = `Высокая мода и артхаус|Haute Couture & Arthouse|Haute Couture & Arthouse
+  const TRI = `Трейлеры|Trailers|Trailers
+Ждём (Топ-20 новинок)|Upcoming (Top 20)|Demnächst (Top 20)
+Выбор критиков (Топ-20)|Critics' Picks (Top 20)|Kritiker-Tipps (Top 20)
+Сейчас в топе (Apple Live)|Top Charts (Apple Live)|Top-Charts (Apple Live)
+Архив трейлеров (Archive)|Trailer Archive (Archive.org)|Trailer-Archiv (Archive.org)
+Ждём (Топ-20)|Upcoming (Top 20)|Demnächst (Top 20)
+Выбор критиков|Critics' Picks|Kritiker-Tipps
+Топ-25 Apple|Apple Top 25|Apple Top 25
+Архив трейлеров|Trailer Archive|Trailer-Archiv
+Обновить сейчас|Refresh now|Jetzt aktualisieren
+Обновление зеркал...|Refreshing mirrors...|Aktualisiere Spiegelserver...
+Трейлеры обновлены|Trailers updated|Trailer aktualisiert
+Трейлер|Trailer|Trailer
+Поиск зеркала...|Finding mirror...|Suche Spiegelserver...
+Центр — найти и включить|Center: find & play|Mitte: suchen & abspielen
+Зеркало пока не найдено|No mirror found yet|Noch kein Spiegelserver gefunden
+Трейлер ещё не вышел в открытых MP4-зеркалах|No open MP4 trailer mirror yet|Noch kein offener MP4-Trailer verfügbar
+зерк.|mir.|Spiegel
+Высокая мода и артхаус|Haute Couture & Arthouse|Haute Couture & Arthouse
 Шедевры мирового кино|World Cinema Masterpieces|Meisterwerke des Weltkinos
 Артисты|Artists|Künstler
 Элитный звук (FLAC / Hi-Fi)|Elite Sound (FLAC / Hi-Fi)|Elite-Sound (FLAC / Hi-Fi)
@@ -6134,6 +7105,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       const gm = GAMES.find(x => x.id === state.activeGame);
       statusTitle.textContent = gm ? gm.name : 'Игра';
     } else if (state.view === 'videoPlayer') statusTitle.textContent = state.currentVideo ? state.currentVideo.title : 'Видео';
+    else if (state.view === 'trailer') statusTitle.textContent = T('Трейлеры');
     else if (state.view === 'visualizer') statusTitle.textContent = ['Осциллограф', 'Спектр', 'Винил'][state.vizMode] || 'Визуал';
     else if (state.view === 'coverflow') statusTitle.textContent = state.cfMode === 'vinyl' ? 'Cover Flow • Винил' : 'Cover Flow';
     else if (state.view === 'codecs') statusTitle.textContent = 'Кодеки';
@@ -6709,14 +7681,16 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
   let activeVideoEl = null;
   function startVideoPlayer(videoObj) {
     if (state.playing) togglePlay();
+    const urls = (Array.isArray(videoObj.urls) && videoObj.urls.length) ? videoObj.urls : (videoObj.url ? [videoObj.url] : []);
+    let mirrorIdx = 0;
     state.currentVideo = videoObj;
     openView('videoPlayer');
     screenBody.innerHTML = `
       <div class="video-wrap" id="videoWrap">
-        <video id="ipodVideo" class="ipod-video" playsinline autoplay src="${escapeHtml(videoObj.url)}"></video>
+        <video id="ipodVideo" class="ipod-video" playsinline webkit-playsinline preload="auto" autoplay src="${escapeHtml(urls[0] || '')}"></video>
         <button class="fs-btn" id="videoFsBtn" title="На весь экран">${ICONS.fsExpand}</button>
         <div class="video-hud">
-          <span>${escapeHtml(videoObj.title)}</span>
+          <span id="videoHudTitle">${escapeHtml(videoObj.title)}</span>
           <span id="videoTime">0:00</span>
         </div>
       </div>
@@ -6728,15 +7702,115 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     }
     activeVideoEl = document.getElementById('ipodVideo');
     const timeEl = document.getElementById('videoTime');
+    const hudTitleEl = document.getElementById('videoHudTitle');
     if (activeVideoEl) {
       activeVideoEl.volume = state.volume;
       activeVideoEl.addEventListener('timeupdate', () => {
-        if (timeEl) timeEl.textContent = formatTime(activeVideoEl.currentTime);
+        if (timeEl && activeVideoEl) timeEl.textContent = formatTime(activeVideoEl.currentTime);
       });
       activeVideoEl.addEventListener('error', () => {
-        showToast('Видео недоступно');
+        mirrorIdx++;
+        if (mirrorIdx < urls.length && activeVideoEl) {
+          if (hudTitleEl) hudTitleEl.textContent = `${videoObj.title} (${mirrorIdx + 1}/${urls.length})`;
+          activeVideoEl.src = urls[mirrorIdx];
+          activeVideoEl.play().catch(() => {});
+        } else {
+          showToast('Видео недоступно');
+        }
       });
     }
+  }
+
+  function openTrailerDigest(list, startIdx = 0) {
+    if (!Array.isArray(list) || !list.length) return;
+    let idx = Math.max(0, Math.min(startIdx, list.length - 1));
+    let resolving = false;
+    let statusMsg = '';
+    openView('trailer');
+
+    async function renderCard(autoResolvePoster = true) {
+      if (state.view !== 'trailer') return;
+      const item = list[idx];
+      const hasStreams = Array.isArray(item.urls) && item.urls.length > 0;
+      const statusText = resolving
+        ? T('Поиск зеркала...')
+        : (statusMsg || (hasStreams ? `HD • ${item.urls.length} ${T('зерк.')}` : T('Центр — найти и включить')));
+
+      screenBody.innerHTML = `
+        <div class="tr-digest" id="trDigestWrap">
+          <button class="fs-btn" id="trFsBtn" title="На весь экран">${ICONS.fsExpand}</button>
+          <div class="tr-body">
+            <div class="tr-poster-col">
+              ${item.poster
+                ? `<img src="${escapeHtml(item.poster)}" alt="${escapeHtml(item.title)}">`
+                : `<div class="tr-poster-stub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg><span>${escapeHtml(item.release || item.year || '')}</span></div>`}
+            </div>
+            <div class="tr-info-col">
+              <div class="tr-badge">${escapeHtml(item.rating || 'HD')}</div>
+              <div class="tr-title">${escapeHtml(item.title)}</div>
+              <div class="tr-meta">${escapeHtml([item.release, item.genre].filter(Boolean).join(' • '))}</div>
+              <div class="tr-note">${escapeHtml(item.note || '')}</div>
+              <div class="tr-status">${escapeHtml(statusText)}</div>
+            </div>
+          </div>
+          <div class="tr-hud">
+            <span>${idx + 1} / ${list.length}</span>
+            <button class="tr-play-pill" id="trPlayBtn">▶ ${escapeHtml(T('Трейлер'))}</button>
+          </div>
+        </div>
+      `;
+      const fsBtn = document.getElementById('trFsBtn');
+      const wrapEl = document.getElementById('trDigestWrap');
+      if (fsBtn && wrapEl) {
+        fsBtn.addEventListener('click', () => toggleContainerFullscreen(wrapEl, fsBtn));
+      }
+      const playBtn = document.getElementById('trPlayBtn');
+      if (playBtn) playBtn.addEventListener('click', launchCurrent);
+
+      if (autoResolvePoster && !item.poster && !item._posterChecked) {
+        item._posterChecked = true;
+        resolveTrailerMirrors(item).then(res => {
+          if (state.view === 'trailer' && list[idx] && list[idx].id === item.id && (res.poster || (res.urls && res.urls.length))) {
+            renderCard(false);
+          }
+        });
+      }
+    }
+
+    async function launchCurrent() {
+      const item = list[idx];
+      if (!item || resolving) return;
+      if (Array.isArray(item.urls) && item.urls.length) {
+        startVideoPlayer({ title: item.title, url: item.urls[0], urls: item.urls });
+        return;
+      }
+      resolving = true;
+      statusMsg = '';
+      renderCard(false);
+      const res = await resolveTrailerMirrors(item);
+      resolving = false;
+      if (state.view !== 'trailer') return;
+      if (res && res.urls && res.urls.length) {
+        startVideoPlayer({ title: item.title, url: res.urls[0], urls: res.urls });
+      } else {
+        statusMsg = T('Трейлер ещё не вышел в открытых MP4-зеркалах');
+        showToast(T('Зеркало пока не найдено'));
+        renderCard(false);
+      }
+    }
+
+    gameInputHandler = (ev, val) => {
+      if (ev === 'wheel' || ev === 'next' || ev === 'prev') {
+        const step = ev === 'prev' ? -1 : (ev === 'next' ? 1 : (val > 0 ? 1 : -1));
+        idx = (idx + step + list.length) % list.length;
+        statusMsg = '';
+        renderCard(true);
+      } else if (ev === 'center' || ev === 'play') {
+        launchCurrent();
+      }
+    };
+
+    renderCard(true);
   }
 
   function stopVideoPlayer() {
@@ -12433,6 +13507,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     ok('THEMES_COUNT', Array.isArray(THEMES) && THEMES.length >= 16, `count=${THEMES.length}`);
     ok('PRACTICE_INIT', typeof practice === 'object' && 'timerEnd' in practice);
     ok('SOURCE_BUCKETS', ['ia', 'v', 'cm', 'rbx'].every(p => state.sources[p] && Object.keys(state.sources[p]).length > 0));
+    ok('TRAILERS_DATA', typeof TRAILERS_DATA === 'object' && Array.isArray(TRAILERS_DATA.upcoming) && TRAILERS_DATA.upcoming.length === 20 && Array.isArray(TRAILERS_DATA.acclaimed) && TRAILERS_DATA.acclaimed.length === 20);
     const sprite = document.getElementById('ipodIconDefs');
     const symCount = sprite ? sprite.querySelectorAll('symbol').length : 0;
     ok('ICON_SPRITE', symCount === Object.keys(ICONS).length, `symbols=${symCount}`);

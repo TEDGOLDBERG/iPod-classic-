@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="iPod">
@@ -230,14 +230,21 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
+    touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
     -webkit-user-select: none;
   }
 
+  img {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+  }
+
   html {
     width: 100%;
     height: 100%;
+    height: 100dvh;
     background-color: #0b0d12;
     overflow: hidden;
   }
@@ -253,6 +260,7 @@
     inset: 0;
     width: 100%;
     height: 100%;
+    height: 100dvh;
     overflow: hidden;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
     background: radial-gradient(circle at 50% 24%, #1e232d 0%, #0b0d12 100%);
@@ -1199,16 +1207,7 @@
     color: #ffffff;
   }
 
-  .hint {
-    position: fixed;
-    bottom: 8px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 11px;
-    color: rgba(255, 255, 255, 0.45);
-    white-space: nowrap;
-    pointer-events: none;
-  }
+
   @media (max-width: 520px) {
     html {
       height: 100%;
@@ -1256,9 +1255,7 @@
     .menu-item .meta {
       font-size: 12px;
     }
-    .hint {
-      display: none;
-    }
+
   }
 
   body.screen-evening .screen {
@@ -1396,8 +1393,7 @@
   <input type="file" id="myInput" multiple accept="audio/*" hidden>
   <input type="file" id="kidsFolderInput" webkitdirectory directory multiple accept="audio/*" hidden>
   <input type="file" id="kidsFilesInput" multiple accept="audio/*" hidden>
-
-  <div class="hint">Колесо или тап по меню • Центр: выбор / действие • MENU: назад • H: HOLD</div>
+  <label id="tapticTrigger" style="position:fixed;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0.001;pointer-events:none;" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 
 <script>
 (() => {
@@ -2182,10 +2178,18 @@
     osc.stop(now + dur + 0.01);
   }
 
+  let lastTapticAt = 0;
   function haptic(pattern) {
     if (!state.vibrateOn) return;
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       try { navigator.vibrate(pattern); } catch (e) {}
+    }
+    const now = performance.now();
+    if (now - lastTapticAt < 32) return;
+    lastTapticAt = now;
+    const trg = document.getElementById('tapticTrigger');
+    if (trg) {
+      try { trg.click(); } catch (e) {}
     }
   }
 
@@ -2977,6 +2981,8 @@
 
   let htmlAudio = new Audio();
   htmlAudio.preload = 'none';
+  htmlAudio.setAttribute('playsinline', '');
+  htmlAudio.setAttribute('x-webkit-airplay', 'allow');
   htmlAudio.volume = state.volume;
 
   let synthTimer = null;
@@ -3309,6 +3315,8 @@
   function freshAudio() {
     const a = new Audio();
     a.preload = 'none';
+    a.setAttribute('playsinline', '');
+    a.setAttribute('x-webkit-airplay', 'allow');
     a.volume = state.volume;
     bindAudio(a);
     htmlAudio = a;
@@ -3499,15 +3507,29 @@
   function updateMediaSession(tr) {
     if (!('mediaSession' in navigator)) return;
     try {
+      const artSrc = tr.coverUrl || archiveThumbUrl(tr) || genCover(tr);
+      const artwork = artSrc ? [{ src: artSrc, sizes: '256x256', type: 'image/jpeg' }] : [];
       navigator.mediaSession.metadata = new MediaMetadata({
         title: tr.title,
         artist: tr.artist,
-        album: 'iPod Click Wheel'
+        album: 'iPod Click Wheel',
+        artwork
       });
       navigator.mediaSession.setActionHandler('play', () => { if (!state.playing) togglePlay(); });
       navigator.mediaSession.setActionHandler('pause', () => { if (state.playing) togglePlay(); });
       navigator.mediaSession.setActionHandler('previoustrack', () => prevTrack());
       navigator.mediaSession.setActionHandler('nexttrack', () => nextTrack(true));
+      navigator.mediaSession.setActionHandler('seekto', tr.sourceType === 'radio' ? null : (d => {
+        if (!d || typeof d.seekTime !== 'number') return;
+        if (tr.sourceType === 'synth') {
+          state.trackPos = Math.max(0, Math.min(tr.duration || 60, d.seekTime));
+          noteStep = Math.max(0, Math.floor((state.trackPos * 1000) / (tr.tempo || 500)));
+        } else if (isFinite(htmlAudio.duration) && htmlAudio.duration > 0) {
+          htmlAudio.currentTime = Math.max(0, Math.min(htmlAudio.duration, d.seekTime));
+          state.trackPos = htmlAudio.currentTime;
+        }
+        if (state.view === 'nowPlaying') updateNowPlayingUI();
+      }));
     } catch (e) {}
   }
 
@@ -5715,8 +5737,12 @@
         state.adultUnlocked = false;
         if (needCode() && state.locks[state.currentMenu]) { while (state.currentMenu !== 'root' && state.menuStack.length) goBack(); }
       }
+      if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
       if (state.theme === 'auto' && Date.now() - hiddenAt > 600000) applyTheme(true);
     }
+  });
+  window.addEventListener('pageshow', () => {
+    if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
   });
   let lastAutoTheme = autoThemeName();
   setInterval(() => {
@@ -6855,31 +6881,33 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     const vizWrap = document.getElementById('vizWrap');
     const vizFsBtn = document.getElementById('vizFsBtn');
     const canvas = document.getElementById('vizCanvas');
+    const vctx = canvas.getContext('2d');
+    function syncVizSize() {
+      const cw = vizWrap.clientWidth || canvas.clientWidth || 280;
+      const ch = vizWrap.clientHeight || canvas.clientHeight || 160;
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const pw = Math.round(cw * dpr);
+      const ph = Math.round(ch * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw;
+        canvas.height = ph;
+      }
+      vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { cw, ch };
+    }
     if (vizFsBtn && vizWrap) {
       vizFsBtn.addEventListener('click', () => {
-        toggleContainerFullscreen(vizWrap, vizFsBtn, null, () => {
-          canvas.width = vizWrap.clientWidth || 280;
-          canvas.height = vizWrap.clientHeight || 160;
-        });
+        toggleContainerFullscreen(vizWrap, vizFsBtn, null, syncVizSize);
       });
     }
-    const vctx = canvas.getContext('2d');
-    let w = canvas.clientWidth || 280;
-    let h = canvas.clientHeight || 160;
-    canvas.width = w;
-    canvas.height = h;
+    let { cw: w, ch: h } = syncVizSize();
 
     let phase = 0;
     function draw() {
       if (state.view !== 'visualizer') return;
-      const cw = canvas.clientWidth || 280;
-      const ch = canvas.clientHeight || 160;
-      if (canvas.width !== cw || canvas.height !== ch) {
-        canvas.width = cw;
-        canvas.height = ch;
-      }
-      w = canvas.width;
-      h = canvas.height;
+      const sz = syncVizSize();
+      w = sz.cw;
+      h = sz.ch;
       phase += state.playing ? 0.12 : 0.02;
       vctx.fillStyle = '#0d1117';
       vctx.fillRect(0, 0, w, h);
@@ -10812,8 +10840,17 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
   function volumeIsReal() {
     return VOL_REAL;
   }
+  let lastIosVolHintAt = 0;
   function wheelVolume(dir) {
-    if (VOL_REAL) setVolume(state.volume + dir * 0.05);
+    if (VOL_REAL) {
+      setVolume(state.volume + dir * 0.05);
+    } else if (IS_IOS) {
+      const now = Date.now();
+      if (now - lastIosVolHintAt > 4000) {
+        lastIosVolHintAt = now;
+        showToast('Громкость: кнопками телефона');
+      }
+    }
   }
 
   function onWheelStep(dir) {
@@ -11144,6 +11181,19 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     splashEl.classList.add('hide');
     if (state.gyroPending) showToast('Гироскоп: коснитесь колеса');
   }, 1700);
+
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
+    document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+  });
+  let lastTouchEndAt = 0;
+  document.addEventListener('touchend', e => {
+    const now = Date.now();
+    if (now - lastTouchEndAt <= 320 && !e.target.closest('.menu-item, .fs-btn, .cf-card, .modal-card, input')) {
+      e.preventDefault();
+    }
+    lastTouchEndAt = now;
+  }, { passive: false });
+  document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 
   window.__ipodCheck = function () {
     const checks = [];

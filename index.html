@@ -1236,7 +1236,7 @@
       height: 61.8%;
       align-items: flex-end;
       padding-top: 10px;
-      padding-bottom: 38px;
+      padding-bottom: 26px;
     }
     .wheel-wrap {
       width: min(78%, 300px);
@@ -6797,13 +6797,13 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     const cellSize = Math.min(cellW, cellH);
     const ox = (w - cellSize * cols) / 2;
     const oy = padTop + (h - padTop - padBot - cellSize * rows) / 2;
-    const ballR = Math.max(4, cellSize * 0.27);
+    const ballR = Math.max(3.8, cellSize * 0.24);
 
     let level = 1;
     let score = 0;
     let lives = 3;
     let over = false;
-    let beta0 = state.gyroEnabled ? gyroScroll.beta : 35;
+    let beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
     let lastWallHit = 0;
     let winFlash = 0;
 
@@ -6911,16 +6911,16 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       if (over) {
         if (ev === 'center' || ev === 'shake') {
           level = 1; score = 0; lives = 3; over = false;
-          beta0 = state.gyroEnabled ? gyroScroll.beta : 35;
+          beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
           buildLevel();
         }
         return;
       }
       if (ev === 'center') {
-        beta0 = state.gyroEnabled ? gyroScroll.beta : 35;
+        beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
         playWheelClick(1.1);
       } else if (ev === 'shake') {
-        beta0 = state.gyroEnabled ? gyroScroll.beta : 35;
+        beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
         buildLevel();
         haptic(12);
       } else if (ev === 'wheel') {
@@ -6985,17 +6985,17 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         if (state.gyroEnabled) {
           const g = gyroScroll.gamma;
           const b = gyroScroll.beta - beta0;
-          const ax = Math.abs(g) > 2.2 ? Math.max(-1, Math.min(1, g / 26)) * 0.24 : 0;
-          const ay = Math.abs(b) > 2.2 ? Math.max(-1, Math.min(1, b / 26)) * 0.24 : 0;
+          const ax = Math.abs(g) > 2.0 ? Math.max(-1, Math.min(1, g / 20)) * 0.52 : 0;
+          const ay = Math.abs(b) > 2.0 ? Math.max(-1, Math.min(1, b / 20)) * 0.52 : 0;
           ball.vx += ax;
           ball.vy += ay;
         }
-        ball.vx *= 0.955;
-        ball.vy *= 0.955;
+        ball.vx *= 0.93;
+        ball.vy *= 0.93;
         const sp = Math.hypot(ball.vx, ball.vy);
-        if (sp > 3.6) {
-          ball.vx = (ball.vx / sp) * 3.6;
-          ball.vy = (ball.vy / sp) * 3.6;
+        if (sp > 4.6) {
+          ball.vx = (ball.vx / sp) * 4.6;
+          ball.vy = (ball.vy / sp) * 4.6;
         }
 
         for (let s = 0; s < 2; s++) {
@@ -7193,8 +7193,13 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       if (!over) {
         if (state.gyroEnabled) {
           const g = gyroScroll.gamma;
-          const targetVx = Math.abs(g) > 2.5 ? Math.max(-1, Math.min(1, g / 22)) * 4.4 : 0;
-          player.vx += (targetVx - player.vx) * 0.24;
+          const absG = Math.abs(g);
+          let targetVx = 0;
+          if (absG > 2.5) {
+            const norm = Math.min(1, (absG - 2.5) / 22);
+            targetVx = Math.sign(g) * (1.3 + 3.7 * Math.pow(norm, 0.85));
+          }
+          player.vx += (targetVx - player.vx) * 0.34;
         } else {
           player.vx *= 0.88;
         }
@@ -7310,7 +7315,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     let inkIdx = 0;
     let penDown = true;
     let px = w / 2, py = h / 2;
-    let beta0 = state.gyroEnabled ? gyroScroll.beta : 35;
+    let beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
     let shakeFrames = 0;
 
     function clearCanvas() {
@@ -7338,7 +7343,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 
     gameInputHandler = (ev, val) => {
       if (ev === 'shake' || ev === 'play') {
-        beta0 = state.gyroEnabled ? gyroScroll.beta : 35;
+        beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
         clearCanvas();
       } else if (ev === 'center') {
         penDown = !penDown;
@@ -7368,8 +7373,8 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       if (state.gyroEnabled) {
         const g = gyroScroll.gamma;
         const b = gyroScroll.beta - beta0;
-        const dx = Math.abs(g) > 2.5 ? Math.max(-1, Math.min(1, g / 28)) * 2.1 : 0;
-        const dy = Math.abs(b) > 2.5 ? Math.max(-1, Math.min(1, b / 28)) * 2.1 : 0;
+        const dx = Math.abs(g) > 2.0 ? Math.max(-1, Math.min(1, g / 20)) * 3.4 : 0;
+        const dy = Math.abs(b) > 2.0 ? Math.max(-1, Math.min(1, b / 20)) * 3.4 : 0;
         if (dx || dy) movePen(dx, dy);
       }
 
@@ -7459,13 +7464,13 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         }
 
         const targetAngle = state.gyroEnabled
-          ? Math.max(-0.42, Math.min(0.42, (gyroScroll.gamma / 30) * 0.42))
+          ? Math.max(-0.48, Math.min(0.48, (gyroScroll.gamma / 22) * 0.48))
           : manualTilt;
-        angle += (targetAngle - angle) * 0.22;
+        angle += (targetAngle - angle) * 0.32;
 
         // Gravity along tilted beam + subtle wind drift
-        ballVel += Math.sin(angle) * 0.0042 + wind * 0.08;
-        ballVel *= 0.965;
+        ballVel += Math.sin(angle) * 0.016 + wind * 0.14;
+        ballVel *= 0.955;
         ballPos += ballVel;
 
         const isSweet = Math.abs(angle) < 0.06 && Math.abs(ballPos) < 0.16;
@@ -7558,7 +7563,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
   function initOrbit(w, h, gctx) {
     const cx = w / 2, cy = h / 2;
     const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // ~137.508°
-    let beta0 = state.gyroEnabled ? gyroScroll.beta : 35;
+    let beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
     let px = cx, py = cy + Math.min(w, h) * 0.24;
     let pvx = 0, pvy = 0;
     let particles = [];
@@ -7570,7 +7575,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     let over = false;
 
     function reset() {
-      beta0 = state.gyroEnabled ? gyroScroll.beta : 35;
+      beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
       px = cx;
       py = cy + Math.min(w, h) * 0.24;
       pvx = 0; pvy = 0;
@@ -7598,7 +7603,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       }
       if (ev === 'wheel') triggerSlow();
       else if (ev === 'center') {
-        beta0 = state.gyroEnabled ? gyroScroll.beta : 35;
+        beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
         triggerSlow();
       } else if (ev === 'shake') {
         beta0 = state.gyroEnabled ? gyroScroll.beta : 35;
@@ -7624,10 +7629,10 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         if (state.gyroEnabled) {
           const g = gyroScroll.gamma;
           const b = gyroScroll.beta - beta0;
-          const tvx = Math.abs(g) > 2.2 ? Math.max(-1, Math.min(1, g / 24)) * 3.2 : 0;
-          const tvy = Math.abs(b) > 2.2 ? Math.max(-1, Math.min(1, b / 24)) * 3.2 : 0;
-          pvx += (tvx - pvx) * 0.28;
-          pvy += (tvy - pvy) * 0.28;
+          const tvx = Math.abs(g) > 2.0 ? Math.max(-1, Math.min(1, g / 20)) * 4.2 : 0;
+          const tvy = Math.abs(b) > 2.0 ? Math.max(-1, Math.min(1, b / 20)) * 4.2 : 0;
+          pvx += (tvx - pvx) * 0.34;
+          pvy += (tvy - pvy) * 0.34;
         } else {
           pvx *= 0.9;
           pvy *= 0.9;

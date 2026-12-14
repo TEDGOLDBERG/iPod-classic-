@@ -10569,28 +10569,34 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
   let lastSeekAt = 0;
   function seekWheel(dir) {
     const tr = state.queue.length ? currentTrack() : null;
-    if (!tr || tr.sourceType === 'radio' || tr.sourceType === 'synth') return false;
-    const dur = htmlAudio.duration;
-    if (!isFinite(dur) || dur <= 0) return false;
+    if (!tr || tr.sourceType === 'radio') return false;
     const now = Date.now();
     const step = (now - lastSeekAt < 140 ? 15 : 5) * dir;
     lastSeekAt = now;
-    const p = Math.max(0, Math.min(dur - 1, (htmlAudio.currentTime || 0) + step));
-    htmlAudio.currentTime = p;
-    state.trackPos = p;
+    if (tr.sourceType === 'synth') {
+      const dur = tr.duration || 60;
+      const p = Math.max(0, Math.min(dur - 1, (state.trackPos || 0) + step));
+      state.trackPos = p;
+      noteStep = Math.max(0, Math.floor((p * 1000) / (tr.tempo || 500)));
+      updateNowPlayingUI();
+      return true;
+    }
+    const dur = htmlAudio.duration;
+    if (!isFinite(dur) || dur <= 0) return false;
+    const pos = Math.max(0, Math.min(dur - 1, (htmlAudio.currentTime || 0) + step));
+    htmlAudio.currentTime = pos;
+    state.trackPos = pos;
     updateNowPlayingUI();
     return true;
   }
-  // Громкость элемента на iOS только для чтения: колесо меняет её, только если это реально слышно.
-  const VOL_REAL = (() => { try { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; } catch (e) { return false; } })();
-  let lastVolHint = 0;
+  // На iOS громкость не эмулируется: если браузер реально не поддерживает audio.volume, колесо работает только на перемотку.
+  const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const VOL_REAL = !IS_IOS && (() => { try { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; } catch (e) { return false; } })();
   function volumeIsReal() {
-    const tr = state.queue.length ? currentTrack() : null;
-    return VOL_REAL || !!(tr && tr.sourceType === 'synth');
+    return VOL_REAL;
   }
   function wheelVolume(dir) {
-    if (volumeIsReal()) setVolume(state.volume + dir * 0.05);
-    else if (Date.now() - lastVolHint > 6000) { lastVolHint = Date.now(); showToast('Громкость: кнопками телефона'); }
+    if (VOL_REAL) setVolume(state.volume + dir * 0.05);
   }
 
   function onWheelStep(dir) {

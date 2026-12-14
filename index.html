@@ -287,6 +287,8 @@
     z-index: 0;
     overflow: hidden;
     border-radius: inherit;
+    transition: transform 0.14s ease-out;
+    will-change: transform;
   }
   .ipod-art svg {
     width: 100%;
@@ -1389,6 +1391,7 @@
     vibrateOn: true,
     backlight: true,
     vinylCrackle: false,
+    hddSound: true,
     gyroEnabled: false,
     vizMode: 0,
     hold: false,
@@ -1619,6 +1622,7 @@
       if (typeof saved.vibrateOn === 'boolean') state.vibrateOn = saved.vibrateOn;
       if (typeof saved.backlight === 'boolean') state.backlight = saved.backlight;
       if (typeof saved.vinylCrackle === 'boolean') state.vinylCrackle = saved.vinylCrackle;
+      if (typeof saved.hddSound === 'boolean') state.hddSound = saved.hddSound;
       if (typeof saved.vizMode === 'number') state.vizMode = saved.vizMode % 3;
       if (saved.scores && typeof saved.scores === 'object') state.scores = saved.scores;
       if (saved.gyroWanted === true) { state.gyroWanted = true; state.gyroPending = true; }
@@ -1709,6 +1713,7 @@
         vibrateOn: state.vibrateOn,
         backlight: state.backlight,
         vinylCrackle: state.vinylCrackle,
+        hddSound: state.hddSound,
         shuffle: state.shuffle,
         repeat: state.repeat,
         theme: state.theme,
@@ -1874,6 +1879,36 @@
     gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + 0.019);
+  }
+
+  function playHddSpinUp() {
+    if (!state.hddSound || !state.clickSound || practice.timerEnd) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    // Micro-HDD platter spin-up whisper + dual seek head click (iPod Classic 5G/6G)
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(110, now);
+    osc.frequency.exponentialRampToValueAtTime(310, now + 0.22);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.028, now + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.25);
+
+    for (const dt of [0.04, 0.11]) {
+      const c = ctx.createOscillator();
+      const cg = ctx.createGain();
+      c.type = 'triangle';
+      c.frequency.setValueAtTime(920, now + dt);
+      c.frequency.exponentialRampToValueAtTime(260, now + dt + 0.012);
+      cg.gain.setValueAtTime(0.032, now + dt);
+      cg.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.014);
+      c.connect(cg); cg.connect(ctx.destination);
+      c.start(now + dt); c.stop(now + dt + 0.016);
+    }
   }
 
   // Звуки интерфейса: чистый синтез, файлов нет. Громкость и тон зависят от шкурки, во время таймера практики молчат.
@@ -2875,6 +2910,7 @@
 
     streamAttempt = 0;
     streamStatusNote = '';
+    if (!isFailover) playHddSpinUp();
     if (tr.sourceType === 'synth') {
       state.playing = true;
       getAudioCtx();
@@ -4341,6 +4377,7 @@
         { label: 'Медитация', icon: ICONS.music, arrow: true, action: () => openMenu('meditation') },
         { label: 'Детская музыка', icon: ICONS.kids, arrow: true, action: () => openMenu('kids_music') },
         { label: 'Книги и слово', icon: ICONS.book, arrow: true, action: () => openMenu('spoken') },
+        { label: 'Гиро-синт', icon: ICONS.music, arrow: true, meta: 'Студия', action: () => startGame('synthstudio') },
         { label: 'Мои файлы', icon: ICONS.folder, arrow: true, action: () => openMenu('my_files') }
       ];
     }
@@ -4621,6 +4658,63 @@
       }));
     }
 
+    if (menuId === 'backup') {
+      return [
+        {
+          label: 'Экспорт настроек (.json)',
+          action: () => {
+            try {
+              const payload = { version: 1, date: new Date().toISOString(), storage: {} };
+              for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith('ipod')) payload.storage[k] = localStorage.getItem(k);
+              }
+              const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(blob);
+              a.download = 'ipod-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+              showToast('Копия сохранена');
+            } catch (err) {
+              showToast('Ошибка экспорта');
+            }
+          }
+        },
+        {
+          label: 'Импорт из файла...',
+          action: () => {
+            const inp = document.createElement('input');
+            inp.type = 'file';
+            inp.accept = '.json,application/json';
+            inp.onchange = () => {
+              const f = inp.files && inp.files[0];
+              if (!f) return;
+              const r = new FileReader();
+              r.onload = () => {
+                try {
+                  const data = JSON.parse(String(r.result || '{}'));
+                  if (!data || !data.storage || typeof data.storage !== 'object') throw new Error('bad');
+                  for (const [k, v] of Object.entries(data.storage)) {
+                    if (k.startsWith('ipod') && typeof v === 'string') localStorage.setItem(k, v);
+                  }
+                  loadState();
+                  applyTheme();
+                  updateStatusBar();
+                  render();
+                  showToast('Настройки восстановлены');
+                } catch (e) {
+                  showToast('Неверный файл копии');
+                }
+              };
+              r.readAsText(f);
+            };
+            inp.click();
+          }
+        }
+      ];
+    }
+
     if (menuId === 'case_theme') {
       const opts = [
         ['auto', 'Авто'],
@@ -4825,6 +4919,11 @@
           action: () => { state.clickSound = !state.clickSound; saveState(); render(); }
         },
         {
+          label: 'Звук диска HDD',
+          meta: state.hddSound ? 'Вкл' : 'Выкл',
+          action: () => { state.hddSound = !state.hddSound; if (state.hddSound) playHddSpinUp(); saveState(); render(); }
+        },
+        {
           label: 'Вибрация',
           meta: state.vibrateOn ? 'Вкл' : 'Выкл',
           action: () => { state.vibrateOn = !state.vibrateOn; if (state.vibrateOn) haptic(20); saveState(); render(); }
@@ -4839,6 +4938,11 @@
           arrow: true,
           meta: themeMeta,
           action: () => openMenu('case_theme')
+        },
+        {
+          label: 'Резервная копия',
+          arrow: true,
+          action: () => openMenu('backup')
         },
         {
           label: 'Код доступа', icon: ICONS.lock, arrow: true, meta: state.lockOn ? 'вкл' : 'выкл',
@@ -4914,6 +5018,7 @@
       catalogs: 'Открытые каталоги',
       archive: 'Internet Archive',
       games: 'Игры',
+      backup: 'Резервная копия',
       case_theme: 'Корпус',
       settings: 'Настройки'
     };
@@ -5322,7 +5427,7 @@
 'Классика и опера':'Clásica y ópera','Джаз без суеты':'Jazz sin prisas','Мир, культура, эксперимент':'Mundo, cultura, experimento','Встроенный синтез':'Síntesis integrada','Колыбельные и классика':'Nanas y clásica','Детская классика':'Clásica infantil','Виниловые станции':'Emisoras de vinilo','Винил Станции':'Emisoras de vinilo','Визуализаторы':'Visualizadores','Выбрать файлы...':'Elegir archivos...','Выбрать папку...':'Elegir carpeta...','Локальный файл':'Archivo local','Локальная папка':'Carpeta local','SomaFM (Кураторское)':'SomaFM (selección)','Музыка мира':'Música del mundo','Мягкая классика':'Clásica suave','Барокко и клавир':'Barroco y clave','Опера в эфире':'Ópera en directo','Джаз':'Jazz','Ранний джаз':'Jazz temprano','Соул и фанк':'Soul y funk',
 'Полнометражное кино':'Largometrajes','Немое кино':'Cine mudo','Классическое ТВ':'TV clásica','NASA: космос':'NASA: espacio','Ретро-мультфильмы':'Dibujos animados retro','Кино-нуар':'Cine negro','Фантастика и ужасы':'Ciencia ficción y terror','Мрачные документалки':'Documentales sombríos','Видео недоступно':'Vídeo no disponible','Загрузка фильмов...':'Cargando películas...','Загрузка немого кино...':'Cargando cine mudo...','Загрузка ТВ-архива...':'Cargando archivo de TV...','Загрузка архива NASA...':'Cargando archivo de la NASA...','Загрузка мультфильмов...':'Cargando dibujos animados...','Загрузка нуара...':'Cargando cine negro...','Загрузка фантастики...':'Cargando ciencia ficción...','Загрузка хроники...':'Cargando noticiarios...','Загрузка Folkstreams...':'Cargando Folkstreams...','Загрузка HTTPS станций...':'Cargando emisoras HTTPS...','Загрузка виниловых станций...':'Cargando emisoras de vinilo...',
 'Нет трека':'Sin pista','Пауза':'Pausa','Играет':'Reproduciendo','В эфире':'En directo','Буфер...':'Búfer...','Буферизация...':'Almacenando en búfer...','Из кэша':'Desde la caché','Станции из кэша':'Emisoras de la caché','Не нашлось. Повторить':'No se encontró. Reintentar','Повторить загрузку':'Reintentar carga','Повторить запрос':'Reintentar solicitud','Повторить поиск':'Repetir búsqueda','Ошибка кодека или сети':'Error de códec o de red','Поток заблокирован или недоступен':'Emisora bloqueada o no disponible','Страница недоступна':'Página no disponible','Не удалось возобновить поток':'No se pudo reanudar la emisora','Аудиофайлы не найдены':'No se encontraron archivos de audio','Чтение тегов...':'Leyendo etiquetas...','Нажмите ▶ / Центр':'Pulsa ▶ / Centro','Центр — выбрать':'Centro: elegir','Продолжить':'Continuar','Куда?':'¿Adónde?','ДАЛЕЕ':'SIGUIENTE','Код доступа':'Código de acceso','Введите код':'Introduce el código','Неверный код':'Código incorrecto','Новый код':'Nuevo código','Код сохранён':'Código guardado','Сменить код':'Cambiar código','Заблокировать':'Bloquear','HOLD: заблокировано':'HOLD: bloqueado','HOLD: разблокировано':'HOLD: desbloqueado','Включена блокировка HOLD (H)':'Bloqueo HOLD activado (H)','Гироскоп включён':'Giroscopio activado','Гироскоп выключен':'Giroscopio desactivado','Гироскоп недоступен':'Giroscopio no disponible','Нет доступа к гироскопу':'Sin acceso al giroscopio','Гироскоп: коснитесь колеса':'Giroscopio: toca la rueda',
-'Змейка':'Serpiente','Тетрис':'Tetris','Сапёр':'Buscaminas','Шахматы':'Ajedrez','Косынка':'Solitario','Мемори':'Memoria','Мемори (кошки)':'Memoria (gatos)','Захватчики':'Invasores','Пары':'Parejas','Кирпичики':'Ladrillos','Лабиринт':'Laberinto','Прыжок вверх':'Salto al cielo','Волшебный экран':'Pizarra mágica','Золотой баланс':'Equilibrio áureo','Орбита':'Órbita','Гиро + колесо':'Giro + rueda','Гироскоп':'Giroscopio','Гиро + тряска':'Giro + agitar','Ур. ':'Nv. ','Тряска — стереть':'Agita para borrar','Перо: вкл':'Lápiz: sí','Перо: выкл':'Lápiz: no','Мины':'Minas','Мины: ':'Minas: ','Очки: ':'Puntos: ','Очки ':'Puntos ','ОЧКИ':'PUNTOS','Жизни: ':'Vidas: ','ИГРА ОКОНЧЕНА':'FIN DEL JUEGO','ЗМЕЙКА ВРЕЗАЛАСЬ':'LA SERPIENTE CHOCÓ','РЕКОРД':'RÉCORD','Новый рекорд: ':'Nuevo récord: ','ПОБЕДА':'VICTORIA','ПОБЕДА! ':'¡VICTORIA! ','ТЫ ПОБЕДИЛ!':'¡HAS GANADO!','ПОБЕДИЛ КОМПЬЮТЕР':'GANÓ EL ORDENADOR','Ваш ход':'Tu turno','Ход белых':'Mueven blancas','Ход чёрных':'Mueven negras','Шах! ':'¡Jaque! ','Мат. Белые победили':'Jaque mate. Ganan las blancas','Мат. Чёрные победили':'Jaque mate. Ganan las negras','Мат. Вы победили':'Jaque mate. Has ganado','Мат. Вы проиграли':'Jaque mate. Has perdido','Пат. Ничья':'Tablas por ahogado','ХОДОВ НЕТ':'SIN MOVIMIENTOS','Ходов: ':'Movimientos: ','Ходы: ':'Jugadas: ','Думаю…':'Pensando…','Против ИИ':'Contra la IA','Вдвоём':'Dos jugadores','Легко':'Fácil','Средне':'Medio','Сложно':'Difícil','Молодец! 🐱':'¡Bien hecho! 🐱','Крути колесо для поворота':'Gira la rueda para rotar','Свайп':'Desliza','Тап':'Toca','ВЗРЫВ!':'¡BOOM!','ВТОРЖЕНИЕ!':'¡INVASIÓN!','СТОЛКНОВЕНИЕ':'COLISIÓN','Время: ':'Tiempo: ','Перевес: ':'Ventaja: ','Центр — заново':'Centro: reiniciar','Центр — меню':'Centro: menú','Центр — ход':'Centro: mover','• Центр — ещё раз':'• Centro: otra vez','• Центр — заново':'• Centro: de nuevo','• Центр — снова':'• Centro: de nuevo','· Центр — новая раздача':'· Centro: nueva mano','▼ — меню':'▼: menú','▼ — назад':'▼: atrás','▼ — отмена хода':'▼: deshacer','▶ Играет сейчас':'▶ Reproduciendo ahora','Мои записи':'Mis grabaciones','Добавить файлы...':'Añadir archivos...','Удалить запись':'Eliminar grabación','Пока пусто':'Todavía vacío','Загрузка...':'Cargando...','ещё раз':'otra vez','Нажмите ещё раз для удаления':'Pulsa otra vez para eliminar','Запись удалена':'Grabación eliminada','Добавлено: ':'Añadido: ','Не удалось сохранить':'No se pudo guardar','Посвящается Итану Гольдбергу':'Dedicado a Ethan Goldberg','Громкость: кнопками телефона':'Volumen: con los botones del teléfono','Артисты':'Artistas','Элитный звук (FLAC / Hi-Fi)':'Sonido de élite (FLAC / Hi-Fi)','YouTube (4K / Шоу)':'YouTube (4K / Shows)','Шедевры мирового кино':'Obras maestras del cine','Высокая мода и артхаус':'Alta costura y cine de autor','Добавить YouTube URL...':'Añadir URL de YouTube...','Очистить мои YouTube':'Borrar mis YouTube','Мои YouTube видео':'Mis vídeos de YouTube','Котики 4K':'Gatos 4K','Мотивация (Steve Jobs)':'Motivación (Steve Jobs)','Джаз и винил (4K)':'Jazz y vinilo (4K)','Cover Flow (Винил)':'Cover Flow (Vinilo)','О исполнителе':'Sobre el artista','Лучшие песни':'Mejores canciones','Альбомы':'Álbumes','Клипы':'Videoclips','YouTube: клипы':'YouTube: videoclips','Загрузка…':'Cargando…','Нет связи. Повторить':'Sin conexión. Reintentar','Ничего не найдено':'No se encontró nada','Нет доступных превью':'No hay avances disponibles','Пластинки 78 RPM':'Discos 78 RPM','Ранний джаз и блюз':'Jazz temprano y blues','Соул, фанк и лаунж':'Soul, funk y lounge','Детская папка':'Carpeta infantil','Сказки и аудиокниги':'Cuentos y audiolibros','Выбрать детскую папку...':'Elegir carpeta infantil...','Выбрать детские файлы...':'Elegir archivos infantiles...','Включить всё':'Reproducir todo','Осциллограф':'Osciloscopio','Спектр':'Espectro','Виниловая пластинка':'Disco de vinilo','Эфир: классика (поиск)':'Radio: clásica (búsqueda)','Эфир: опера (поиск)':'Radio: ópera (búsqueda)','Поиск пластинок 78 RPM...':'Buscando discos 78 RPM...','Поиск джаза и блюза...':'Buscando jazz y blues...','Поиск соула и фанка...':'Buscando soul y funk...','Поиск сказок и книг...':'Buscando cuentos y libros...','Франческа':'Francesca','Удалить станцию':'Eliminar emisora','Удалить видео':'Eliminar vídeo','Станция удалена':'Emisora eliminada','Видео удалено':'Vídeo eliminado','Видео добавлено':'Vídeo añadido','Неверная ссылка YouTube':'Enlace de YouTube no válido','Список очищен':'Lista borrada','Добавить поток':'Añadir emisora','Название станции':'Nombre de la emisora','Название видео':'Título del vídeo','На HTTPS сайте http:// поток может не играть':'En HTTPS, un flujo http:// puede no reproducirse','Центр: открыть на YouTube':'Centro: abrir en YouTube','Автор запретил встраивание':'El autor desactivó la inserción','Видео удалено или закрыто':'Vídeo eliminado o privado','Не удалось воспроизвести видео':'No se pudo reproducir el vídeo'
+'Змейка':'Serpiente','Тетрис':'Tetris','Сапёр':'Buscaminas','Шахматы':'Ajedrez','Косынка':'Solitario','Мемори':'Memoria','Мемори (кошки)':'Memoria (gatos)','Захватчики':'Invasores','Пары':'Parejas','Кирпичики':'Ladrillos','Лабиринт':'Laberinto','Прыжок вверх':'Salto al cielo','Волшебный экран':'Pizarra mágica','Золотой баланс':'Equilibrio áureo','Орбита':'Órbita','Гиро-синт':'Giro-Sinte','Студия':'Estudio','Звук диска HDD':'Sonido disco HDD','Резервная копия':'Copia de seguridad','Экспорт настроек (.json)':'Exportar ajustes (.json)','Импорт из файла...':'Importar archivo...','Копия сохранена':'Copia guardada','Настройки восстановлены':'Ajustes restaurados','Аналог':'Análogo','Хрусталь':'Cristal','Бас':'Bajo','Пэд':'Pad','Пентатоника':'Pentatónica','Космос':'Espacio','Минор':'Menor','Дорийский':'Dórico','Гиро + колесо':'Giro + rueda','Гироскоп':'Giroscopio','Гиро + тряска':'Giro + agitar','Ур. ':'Nv. ','Тряска — стереть':'Agita para borrar','Перо: вкл':'Lápiz: sí','Перо: выкл':'Lápiz: no','Мины':'Minas','Мины: ':'Minas: ','Очки: ':'Puntos: ','Очки ':'Puntos ','ОЧКИ':'PUNTOS','Жизни: ':'Vidas: ','ИГРА ОКОНЧЕНА':'FIN DEL JUEGO','ЗМЕЙКА ВРЕЗАЛАСЬ':'LA SERPIENTE CHOCÓ','РЕКОРД':'RÉCORD','Новый рекорд: ':'Nuevo récord: ','ПОБЕДА':'VICTORIA','ПОБЕДА! ':'¡VICTORIA! ','ТЫ ПОБЕДИЛ!':'¡HAS GANADO!','ПОБЕДИЛ КОМПЬЮТЕР':'GANÓ EL ORDENADOR','Ваш ход':'Tu turno','Ход белых':'Mueven blancas','Ход чёрных':'Mueven negras','Шах! ':'¡Jaque! ','Мат. Белые победили':'Jaque mate. Ganan las blancas','Мат. Чёрные победили':'Jaque mate. Ganan las negras','Мат. Вы победили':'Jaque mate. Has ganado','Мат. Вы проиграли':'Jaque mate. Has perdido','Пат. Ничья':'Tablas por ahogado','ХОДОВ НЕТ':'SIN MOVIMIENTOS','Ходов: ':'Movimientos: ','Ходы: ':'Jugadas: ','Думаю…':'Pensando…','Против ИИ':'Contra la IA','Вдвоём':'Dos jugadores','Легко':'Fácil','Средне':'Medio','Сложно':'Difícil','Молодец! 🐱':'¡Bien hecho! 🐱','Крути колесо для поворота':'Gira la rueda para rotar','Свайп':'Desliza','Тап':'Toca','ВЗРЫВ!':'¡BOOM!','ВТОРЖЕНИЕ!':'¡INVASIÓN!','СТОЛКНОВЕНИЕ':'COLISIÓN','Время: ':'Tiempo: ','Перевес: ':'Ventaja: ','Центр — заново':'Centro: reiniciar','Центр — меню':'Centro: menú','Центр — ход':'Centro: mover','• Центр — ещё раз':'• Centro: otra vez','• Центр — заново':'• Centro: de nuevo','• Центр — снова':'• Centro: de nuevo','· Центр — новая раздача':'· Centro: nueva mano','▼ — меню':'▼: menú','▼ — назад':'▼: atrás','▼ — отмена хода':'▼: deshacer','▶ Играет сейчас':'▶ Reproduciendo ahora','Мои записи':'Mis grabaciones','Добавить файлы...':'Añadir archivos...','Удалить запись':'Eliminar grabación','Пока пусто':'Todavía vacío','Загрузка...':'Cargando...','ещё раз':'otra vez','Нажмите ещё раз для удаления':'Pulsa otra vez para eliminar','Запись удалена':'Grabación eliminada','Добавлено: ':'Añadido: ','Не удалось сохранить':'No se pudo guardar','Посвящается Итану Гольдбергу':'Dedicado a Ethan Goldberg','Громкость: кнопками телефона':'Volumen: con los botones del teléfono','Артисты':'Artistas','Элитный звук (FLAC / Hi-Fi)':'Sonido de élite (FLAC / Hi-Fi)','YouTube (4K / Шоу)':'YouTube (4K / Shows)','Шедевры мирового кино':'Obras maestras del cine','Высокая мода и артхаус':'Alta costura y cine de autor','Добавить YouTube URL...':'Añadir URL de YouTube...','Очистить мои YouTube':'Borrar mis YouTube','Мои YouTube видео':'Mis vídeos de YouTube','Котики 4K':'Gatos 4K','Мотивация (Steve Jobs)':'Motivación (Steve Jobs)','Джаз и винил (4K)':'Jazz y vinilo (4K)','Cover Flow (Винил)':'Cover Flow (Vinilo)','О исполнителе':'Sobre el artista','Лучшие песни':'Mejores canciones','Альбомы':'Álbumes','Клипы':'Videoclips','YouTube: клипы':'YouTube: videoclips','Загрузка…':'Cargando…','Нет связи. Повторить':'Sin conexión. Reintentar','Ничего не найдено':'No se encontró nada','Нет доступных превью':'No hay avances disponibles','Пластинки 78 RPM':'Discos 78 RPM','Ранний джаз и блюз':'Jazz temprano y blues','Соул, фанк и лаунж':'Soul, funk y lounge','Детская папка':'Carpeta infantil','Сказки и аудиокниги':'Cuentos y audiolibros','Выбрать детскую папку...':'Elegir carpeta infantil...','Выбрать детские файлы...':'Elegir archivos infantiles...','Включить всё':'Reproducir todo','Осциллограф':'Osciloscopio','Спектр':'Espectro','Виниловая пластинка':'Disco de vinilo','Эфир: классика (поиск)':'Radio: clásica (búsqueda)','Эфир: опера (поиск)':'Radio: ópera (búsqueda)','Поиск пластинок 78 RPM...':'Buscando discos 78 RPM...','Поиск джаза и блюза...':'Buscando jazz y blues...','Поиск соула и фанка...':'Buscando soul y funk...','Поиск сказок и книг...':'Buscando cuentos y libros...','Франческа':'Francesca','Удалить станцию':'Eliminar emisora','Удалить видео':'Eliminar vídeo','Станция удалена':'Emisora eliminada','Видео удалено':'Vídeo eliminado','Видео добавлено':'Vídeo añadido','Неверная ссылка YouTube':'Enlace de YouTube no válido','Список очищен':'Lista borrada','Добавить поток':'Añadir emisora','Название станции':'Nombre de la emisora','Название видео':'Título del vídeo','На HTTPS сайте http:// поток может не играть':'En HTTPS, un flujo http:// puede no reproducirse','Центр: открыть на YouTube':'Centro: abrir en YouTube','Автор запретил встраивание':'El autor desactivó la inserción','Видео удалено или закрыто':'Vídeo eliminado o privado','Не удалось воспроизвести видео':'No se pudo reproducir el vídeo'
   };
   const TRI = `Высокая мода и артхаус|Haute Couture & Arthouse|Haute Couture & Arthouse
 Шедевры мирового кино|World Cinema Masterpieces|Meisterwerke des Weltkinos
@@ -5520,6 +5625,22 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
 Волшебный экран|Etch-a-Pod|Zaubertafel
 Золотой баланс|Golden Balance|Goldene Waage
 Орбита|Orbit|Orbit
+Гиро-синт|Gyro Synth|Gyro-Synth
+Студия|Studio|Studio
+Звук диска HDD|HDD Spin Sound|HDD-Geräusch
+Резервная копия|Backup|Backup
+Экспорт настроек (.json)|Export backup (.json)|Backup exportieren (.json)
+Импорт из файла...|Import from file...|Aus Datei importieren...
+Копия сохранена|Backup saved|Backup gespeichert
+Настройки восстановлены|Settings restored|Einstellungen wiederhergestellt
+Аналог|Analog|Analog
+Хрусталь|Crystal|Kristall
+Бас|Bass|Bass
+Пэд|Pad|Pad
+Пентатоника|Pentatonic|Pentatonik
+Космос|Space|Weltraum
+Минор|Minor|Moll
+Дорийский|Dorian|Dorisch
 Гиро + колесо|Gyro + Wheel|Gyro + Rad
 Гироскоп|Gyroscope|Gyroskop
 Гиро + тряска|Gyro + Shake|Gyro + Schütteln
@@ -6612,7 +6733,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
   }
 
   let gyroTiltState = { rx: 0, ry: 0, lastGamma: 0, hasSample: false };
-  const ANALOG_GYRO_GAMES = ['labyrinth', 'skyhop', 'etch', 'balance', 'bricks', 'orbit'];
+  const ANALOG_GYRO_GAMES = ['labyrinth', 'skyhop', 'etch', 'balance', 'bricks', 'orbit', 'synthstudio'];
 
   function handleOrientation(e) {
     if (!state.gyroEnabled) return;
@@ -6631,6 +6752,12 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     const gamma = gyroScroll.gamma;
     const beta = gyroScroll.beta;
 
+    const artEl = document.getElementById('ipodArt');
+    if (artEl && artEl.innerHTML) {
+      const px = Math.max(-5, Math.min(5, gamma * 0.14));
+      const py = Math.max(-5, Math.min(5, (beta - 35) * 0.1));
+      artEl.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0)`;
+    }
     const body = document.querySelector('.ipod');
     if (body && !fsTargetEl) {
       if (state.view === 'coverflow' || state.view === 'photo' || state.view === 'game') {
@@ -6721,6 +6848,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     { id: 'etch', name: 'Волшебный экран', meta: 'Гиро + тряска', init: initEtch },
     { id: 'balance', name: 'Золотой баланс', meta: 'Гироскоп', init: initBalance },
     { id: 'orbit', name: 'Орбита', meta: 'Гиро + колесо', init: initOrbit },
+    { id: 'synthstudio', name: 'Гиро-синт', meta: 'Студия', init: initSynthStudio },
     { id: 'bricks', name: 'Кирпичики', meta: 'Колесо', init: initBricks },
     { id: 'tetris', name: 'Тетрис', meta: 'Колесо', init: initTetris },
     { id: 'snake', name: 'Змейка', meta: 'Колесо', init: initSnake },
@@ -6745,6 +6873,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     return requestAnimationFrame(f);
   }
   let gameInputHandler = null;
+  let gameCleanup = null;
 
   function startGame(kind = 'bricks') {
     stopGame();
@@ -6769,6 +6898,10 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     if (gameRaf) {
       cancelAnimationFrame(gameRaf);
       gameRaf = null;
+    }
+    if (gameCleanup) {
+      try { gameCleanup(); } catch (_) {}
+      gameCleanup = null;
     }
     gameInputHandler = null;
   }
@@ -7740,6 +7873,169 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         gctx.fillText(t('Очки: ') + dispScore + '  ' + t('• Центр — снова'), w / 2, h / 2 + 12);
         gctx.textAlign = 'left';
       }
+
+      gameRaf = frame60(tick);
+    }
+
+    gameRaf = frame60(tick);
+  }
+
+  function initSynthStudio(w, h, gctx) {
+    const ctx = getAudioCtx();
+    const presets = [
+      { name: 'Аналог', type: 'sawtooth', attack: 0.02, release: 0.24 },
+      { name: 'Хрусталь', type: 'triangle', attack: 0.01, release: 0.35 },
+      { name: 'Бас', type: 'square', attack: 0.015, release: 0.18 },
+      { name: 'Пэд', type: 'sine', attack: 0.08, release: 0.55 }
+    ];
+    const scales = [
+      { name: 'Пентатоника', notes: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25] },
+      { name: 'Космос', notes: [220.00, 261.63, 329.63, 392.00, 493.88, 523.25, 659.25, 783.99] },
+      { name: 'Минор', notes: [220.00, 246.94, 261.63, 293.66, 329.63, 349.23, 440.00, 523.25] },
+      { name: 'Дорийский', notes: [293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33] }
+    ];
+
+    let presetIdx = 0;
+    let scaleIdx = 0;
+    let grooveOn = true;
+    let beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
+    let cxNorm = 0.5, cyNorm = 0.5;
+    let stepIdx = 0;
+    let lastStepAt = 0;
+    let ripples = [];
+    let activeNodes = [];
+
+    function playNote(freq, cutoff) {
+      if (!ctx) return;
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const pr = presets[presetIdx];
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc.type = pr.type;
+      osc.frequency.setValueAtTime(freq, now);
+      filter.type = 'lowpass';
+      filter.Q.value = 3.2;
+      filter.frequency.setValueAtTime(cutoff, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.11, now + pr.attack);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + pr.attack + pr.release);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + pr.attack + pr.release + 0.02);
+      activeNodes.push(osc);
+      if (activeNodes.length > 16) activeNodes.shift();
+    }
+
+    gameCleanup = () => {
+      for (const o of activeNodes) {
+        try { o.stop(); } catch (_) {}
+      }
+      activeNodes = [];
+    };
+
+    gameInputHandler = (ev, val) => {
+      if (ev === 'wheel') {
+        scaleIdx = (scaleIdx + (val > 0 ? 1 : scales.length - 1)) % scales.length;
+        playWheelClick(1.15);
+      } else if (ev === 'prev') {
+        presetIdx = (presetIdx + presets.length - 1) % presets.length;
+        playWheelClick(0.95);
+      } else if (ev === 'next') {
+        presetIdx = (presetIdx + 1) % presets.length;
+        playWheelClick(1.05);
+      } else if (ev === 'center' || ev === 'play') {
+        grooveOn = !grooveOn;
+        playWheelClick(grooveOn ? 1.3 : 0.85);
+        haptic(8);
+      } else if (ev === 'shake') {
+        beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
+        const sc = scales[scaleIdx].notes;
+        playNote(sc[0], 1800);
+        playNote(sc[2], 1800);
+        playNote(sc[4], 1800);
+        haptic(12);
+      }
+    };
+
+    function tick(now) {
+      if (state.view !== 'game' || state.activeGame !== 'synthstudio') return;
+
+      if (state.gyroEnabled) {
+        const tx = Math.max(0, Math.min(1, 0.5 + gyroScroll.gamma / 55));
+        const ty = Math.max(0, Math.min(1, 0.5 - (gyroScroll.beta - beta0) / 55));
+        cxNorm += (tx - cxNorm) * 0.28;
+        cyNorm += (ty - cyNorm) * 0.28;
+      }
+
+      const sc = scales[scaleIdx].notes;
+      const baseNoteIdx = Math.min(sc.length - 1, Math.floor(cxNorm * sc.length));
+      const cutoff = 280 + Math.pow(cyNorm, 1.5) * 4200;
+
+      const tNow = now || performance.now();
+      if (grooveOn && tNow - lastStepAt > 178) { // ~112 BPM 8th notes
+        lastStepAt = tNow;
+        const pattern = [0, 2, 1, 3, 0, 4, 2, 1];
+        const offset = pattern[stepIdx % pattern.length];
+        stepIdx++;
+        const noteFreq = sc[(baseNoteIdx + offset) % sc.length] * (baseNoteIdx + offset >= sc.length ? 2 : 1);
+        playNote(noteFreq, cutoff);
+        ripples.push({ x: cxNorm * w, y: (1 - cyNorm) * h, r: 6, a: 0.75 });
+      }
+
+      const bg = gctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#0c1220');
+      bg.addColorStop(1, '#151e30');
+      gctx.fillStyle = bg;
+      gctx.fillRect(0, 0, w, h);
+
+      // Golden Ratio Kaoss grid
+      gctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      gctx.lineWidth = 1;
+      for (const ratio of [0.382, 0.618]) {
+        gctx.beginPath();
+        gctx.moveTo(w * ratio, 16); gctx.lineTo(w * ratio, h - 16);
+        gctx.moveTo(8, h * ratio); gctx.lineTo(w - 8, h * ratio);
+        gctx.stroke();
+      }
+
+      // Ripples
+      for (const rp of ripples) {
+        rp.r += 1.4;
+        rp.a *= 0.93;
+        gctx.strokeStyle = `rgba(251, 191, 36, ${rp.a.toFixed(2)})`;
+        gctx.lineWidth = 1.4;
+        gctx.beginPath();
+        gctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        gctx.stroke();
+      }
+      ripples = ripples.filter(rp => rp.a > 0.04);
+
+      // Glowing Kaoss cursor
+      const ox = cxNorm * w, oy = (1 - cyNorm) * h;
+      const cg = gctx.createRadialGradient(ox, oy, 2, ox, oy, 18);
+      cg.addColorStop(0, '#ffffff');
+      cg.addColorStop(0.4, '#fbbf24');
+      cg.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      gctx.fillStyle = cg;
+      gctx.beginPath();
+      gctx.arc(ox, oy, 18, 0, Math.PI * 2);
+      gctx.fill();
+
+      // Studio HUD
+      gctx.fillStyle = 'rgba(255,255,255,0.85)';
+      gctx.font = 'bold 10px sans-serif';
+      gctx.fillText(t(presets[presetIdx].name) + '  •  ' + t(scales[scaleIdx].name), 8, 12);
+      gctx.fillStyle = grooveOn ? '#34d399' : '#94a3b8';
+      gctx.fillText(grooveOn ? '▶ GROOVE' : '❚❚ PAUSE', w - 62, 12);
+      gctx.fillStyle = 'rgba(255,255,255,0.45)';
+      gctx.font = '9px sans-serif';
+      gctx.fillText('LPF ' + Math.round(cutoff) + ' Hz', 8, h - 5);
 
       gameRaf = frame60(tick);
     }

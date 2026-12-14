@@ -142,6 +142,90 @@
     --center-border: #5a1c2e;
   }
 
+  body.theme-popart {
+    --body-bg: linear-gradient(155deg, #fde047 0%, #facc15 52%, #eab308 100%);
+    --body-border: #ca8a04;
+    --body-shadow:
+      0 30px 64px rgba(0, 0, 0, 0.58),
+      inset 0 2px 3px rgba(255, 255, 255, 0.7),
+      inset 0 -4px 10px rgba(0, 0, 0, 0.18);
+    --wheel-bg: radial-gradient(circle at 38% 32%, #f43f5e 0%, #e11d48 68%, #be123c 100%);
+    --wheel-border: #9f1239;
+    --wheel-text: #fff1f2;
+    --center-bg: linear-gradient(145deg, #06b6d4 0%, #22d3ee 100%);
+    --center-border: #0891b2;
+  }
+
+  body.theme-classicart {
+    --body-bg: linear-gradient(155deg, #f6f1e7 0%, #e7decb 52%, #d5c7ad 100%);
+    --body-border: #b09f80;
+    --body-shadow:
+      0 30px 64px rgba(0, 0, 0, 0.54),
+      inset 0 2px 3px rgba(255, 255, 255, 0.85),
+      inset 0 -4px 10px rgba(0, 0, 0, 0.16);
+    --wheel-bg: radial-gradient(circle at 38% 32%, #fbf8f1 0%, #ede4d3 68%, #ded2bc 100%);
+    --wheel-border: #b8a88a;
+    --wheel-text: #5b4b32;
+    --center-bg: linear-gradient(145deg, #d7c7a9 0%, #f5efe3 100%);
+    --center-border: #ab9876;
+  }
+
+  body.theme-modernart {
+    --body-bg: linear-gradient(155deg, #f8fafc 0%, #e2e8f0 52%, #cbd5e1 100%);
+    --body-border: #94a3b8;
+    --body-shadow:
+      0 30px 64px rgba(0, 0, 0, 0.56),
+      inset 0 2px 3px rgba(255, 255, 255, 0.9),
+      inset 0 -4px 10px rgba(0, 0, 0, 0.16);
+    --wheel-bg: radial-gradient(circle at 38% 32%, #1e293b 0%, #0f172a 68%, #020617 100%);
+    --wheel-border: #020617;
+    --wheel-text: #f8fafc;
+    --center-bg: linear-gradient(145deg, #dc2626 0%, #ef4444 100%);
+    --center-border: #b91c1c;
+  }
+
+  body.theme-stocks {
+    --body-bg: linear-gradient(155deg, #133126 0%, #0a1f18 52%, #05120d 100%);
+    --body-border: #064e3b;
+    --body-shadow:
+      0 30px 64px rgba(0, 0, 0, 0.76),
+      inset 0 1px 2px rgba(52, 211, 153, 0.22),
+      inset 0 -4px 10px rgba(0, 0, 0, 0.6);
+    --wheel-bg: radial-gradient(circle at 38% 32%, #194032 0%, #0d271e 68%, #071812 100%);
+    --wheel-border: #065f46;
+    --wheel-text: #6ee7b7;
+    --center-bg: linear-gradient(145deg, #071913 0%, #14382b 100%);
+    --center-border: #10b981;
+  }
+
+  body.theme-cars {
+    --body-bg: linear-gradient(155deg, #0ea5e9 0%, #0284c7 52%, #0369a1 100%);
+    --body-border: #075985;
+    --body-shadow:
+      0 30px 64px rgba(0, 0, 0, 0.65),
+      inset 0 2px 3px rgba(186, 230, 253, 0.55),
+      inset 0 -4px 10px rgba(0, 0, 0, 0.28);
+    --wheel-bg: radial-gradient(circle at 38% 32%, #f97316 0%, #ea580c 68%, #c2410c 100%);
+    --wheel-border: #9a3412;
+    --wheel-text: #fff7ed;
+    --center-bg: linear-gradient(145deg, #0f172a 0%, #334155 100%);
+    --center-border: #020617;
+  }
+
+  body.theme-retroad {
+    --body-bg: linear-gradient(155deg, #f5e6cc 0%, #e5cba0 52%, #cfa972 100%);
+    --body-border: #a17c47;
+    --body-shadow:
+      0 30px 64px rgba(0, 0, 0, 0.58),
+      inset 0 2px 3px rgba(255, 248, 232, 0.78),
+      inset 0 -4px 10px rgba(80, 48, 12, 0.22);
+    --wheel-bg: radial-gradient(circle at 38% 32%, #0d9488 0%, #0f766e 68%, #115e59 100%);
+    --wheel-border: #134e4a;
+    --wheel-text: #fef3c7;
+    --center-bg: linear-gradient(145deg, #dc2626 0%, #b91c1c 100%);
+    --center-border: #7f1d1d;
+  }
+
   * {
     box-sizing: border-box;
     margin: 0;
@@ -911,7 +995,7 @@
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.7);
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 -1px 0 rgba(0, 0, 0, 0.22);
   }
-  body.theme-graphite .engrave, body.theme-u2 .engrave, body.theme-nothing .engrave, body.theme-cyberdino .engrave, body.theme-walkman .engrave, body.theme-noir .engrave {
+  body.theme-graphite .engrave, body.theme-u2 .engrave, body.theme-nothing .engrave, body.theme-cyberdino .engrave, body.theme-walkman .engrave, body.theme-noir .engrave, body.theme-stocks .engrave {
     color: #6b7482; background: linear-gradient(#262a31, #1a1d22);
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.08);
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.1), 0 -1px 0 rgba(0, 0, 0, 0.6);
@@ -1130,7 +1214,8 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      padding: calc(8px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+      align-items: flex-end;
+      padding: calc(8px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom));
       background: radial-gradient(circle at 50% 24%, #1e232d 0%, #0b0d12 100%);
     }
     .ipod {
@@ -1532,7 +1617,7 @@
       if (saved.gyroWanted === true) { state.gyroWanted = true; state.gyroPending = true; }
       if (typeof saved.shuffle === 'boolean') state.shuffle = saved.shuffle;
       if (['off', 'all', 'one'].includes(saved.repeat)) state.repeat = saved.repeat;
-      if (['auto', 'classic', 'graphite', 'u2', 'dino', 'nothing', 'cyberdino', 'voyager', 'walkman', 'noir'].includes(saved.theme)) state.theme = saved.tv === 2 ? saved.theme : 'auto';
+      if (['auto', 'surprise', 'classic', 'graphite', 'u2', 'dino', 'nothing', 'cyberdino', 'voyager', 'walkman', 'noir', 'popart', 'classicart', 'modernart', 'stocks', 'cars', 'retroad'].includes(saved.theme)) state.theme = saved.tv === 2 ? saved.theme : 'auto';
       if (['ru', 'es', 'en', 'de'].includes(saved.lang)) state.lang = saved.lang;
       if (typeof saved.volume === 'number') state.volume = Math.max(0, Math.min(1, saved.volume));
       if (Array.isArray(saved.customStations)) state.customStations = saved.customStations;
@@ -1762,7 +1847,7 @@
 
   function uiMood() {
     const c = document.body.classList;
-    return (c.contains('theme-u2') || c.contains('theme-noir') || c.contains('theme-cyberdino')) ? { v: 0.65, p: 0.9 } : (c.contains('theme-graphite') || c.contains('theme-nothing') || c.contains('theme-walkman')) ? { v: 0.82, p: 0.96 } : { v: 1, p: 1 };
+    return (c.contains('theme-u2') || c.contains('theme-noir') || c.contains('theme-cyberdino') || c.contains('theme-stocks')) ? { v: 0.65, p: 0.9 } : (c.contains('theme-graphite') || c.contains('theme-nothing') || c.contains('theme-walkman')) ? { v: 0.82, p: 0.96 } : { v: 1, p: 1 };
   }
   function playWheelClick(pitch = 1) {
     if (!state.clickSound || practice.timerEnd) return;
@@ -4532,15 +4617,22 @@
     if (menuId === 'case_theme') {
       const opts = [
         ['auto', 'Авто'],
+        ['surprise', 'Сюрприз дня'],
         ['classic', 'Белый'],
         ['graphite', 'Графит'],
         ['u2', 'U2 Черн/Красн'],
-        ['dino', 'Динозавр'],
+        ['dino', 'Динозаврики'],
         ['cyberdino', 'Кибер-дино'],
         ['nothing', 'Прозрачный'],
         ['voyager', 'Вояджер'],
         ['walkman', 'Кассета 90-х'],
-        ['noir', 'Кино-нуар']
+        ['noir', 'Кино-нуар'],
+        ['popart', 'Поп-арт'],
+        ['classicart', 'Классика арт'],
+        ['modernart', 'Модерн арт'],
+        ['stocks', 'Биржа и деньги'],
+        ['cars', 'Спорткар'],
+        ['retroad', 'Ретро-реклама']
       ];
       return opts.map(([id, name]) => ({
         label: name,
@@ -4667,7 +4759,12 @@
     }
 
     if (menuId === 'settings') {
-      const themeNames = { classic: 'Белый', graphite: 'Графит', u2: 'U2 Черн/Красн', dino: 'Динозавр', nothing: 'Прозрачный', cyberdino: 'Кибер-дино', voyager: 'Вояджер', walkman: 'Кассета 90-х', noir: 'Кино-нуар' };
+      const themeNames = {
+        surprise: 'Сюрприз дня', classic: 'Белый', graphite: 'Графит', u2: 'U2 Черн/Красн',
+        dino: 'Динозаврики', cyberdino: 'Кибер-дино', nothing: 'Прозрачный', voyager: 'Вояджер',
+        walkman: 'Кассета 90-х', noir: 'Кино-нуар', popart: 'Поп-арт', classicart: 'Классика арт',
+        modernart: 'Модерн арт', stocks: 'Биржа и деньги', cars: 'Спорткар', retroad: 'Ретро-реклама'
+      };
       const themeMeta = state.theme === 'auto' ? 'Авто: ' + themeNames[autoThemeName()] : (themeNames[state.theme] || 'Белый');
       const repeatNames = { off: 'Выкл', all: 'Все', one: 'Один' };
       return [
@@ -4939,15 +5036,27 @@
     dino: `<svg viewBox="0 0 344 556" preserveAspectRatio="xMidYMid slice">
       <defs>
         <filter id="engraveDino" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="1.2" stdDeviation="0.4" flood-color="#ffffff" flood-opacity="0.72"/>
-          <feDropShadow dx="0" dy="-0.8" stdDeviation="0.4" flood-color="#3a3327" flood-opacity="0.32"/>
+          <feDropShadow dx="0" dy="1.2" stdDeviation="0.4" flood-color="#ffffff" flood-opacity="0.75"/>
+          <feDropShadow dx="0" dy="-0.8" stdDeviation="0.4" flood-color="#3a3327" flood-opacity="0.30"/>
         </filter>
       </defs>
-      <g filter="url(#engraveDino)" fill="rgba(92,83,68,0.16)" stroke="rgba(92,83,68,0.34)" stroke-width="1.6" stroke-linejoin="round">
-        <path d="M358 292 C332 282 294 276 266 286 C250 292 238 302 234 316 C230 328 242 336 258 336 L296 334 L268 345 C254 350 250 356 260 362 C276 370 302 364 316 356 C306 378 298 398 292 418 L272 414 C264 412 260 420 268 426 L284 434 C280 462 282 496 292 528 L274 544 L318 544 L316 516 C324 492 336 468 348 446 L364 446 Z"/>
-        <circle cx="272" cy="304" r="3.2" fill="rgba(92,83,68,0.36)" stroke="none"/>
-        <path d="M244 334 L248 341 L254 334 L260 341 L266 334 L272 340 L278 334" fill="none" stroke="rgba(92,83,68,0.42)" stroke-width="1.2"/>
-        <path d="M22 526 C32 518 46 516 54 522 C58 525 56 530 48 531 L36 532 L42 544 L28 544 L32 536 L14 542 Z" opacity="0.55"/>
+      <g filter="url(#engraveDino)" fill="rgba(92,83,68,0.14)" stroke="rgba(92,83,68,0.34)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Мячик подпрыгивает над кликвилом между двумя малышами -->
+        <g transform="translate(172,262)">
+          <circle cx="0" cy="0" r="14" fill="rgba(92,83,68,0.12)"/>
+          <path d="M-11 -7 Q0 -2 11 -7 M-11 7 Q0 2 11 7 M0 -14 V14" fill="none" stroke-width="1.3"/>
+          <path d="M-18 16 Q0 22 18 16" fill="none" stroke-dasharray="3 4" stroke-width="1.2" opacity="0.65"/>
+        </g>
+        <!-- Правый милый пузатый тирексик, выглядывающий сбоку и из-за колеса -->
+        <path d="M356 298 C338 282 308 278 286 290 C268 300 262 318 268 334 C274 348 294 352 310 348 C298 370 290 396 292 426 L274 422 C266 420 264 430 272 434 L292 442 C294 472 296 504 294 528 C286 528 282 536 292 538 L322 538 C328 538 330 530 322 528 C322 504 334 478 352 454 L362 454 Z"/>
+        <path d="M288 308 Q293 302 298 308" fill="none" stroke-width="1.8"/>
+        <circle cx="304" cy="316" r="3" fill="rgba(92,83,68,0.22)" stroke="none"/>
+        <path d="M276 332 Q288 340 300 334" fill="none" stroke-width="1.4"/>
+        <circle cx="326" cy="378" r="5" opacity="0.45"/><circle cx="332" cy="404" r="7" opacity="0.45"/>
+        <!-- Левый милый диплодочек с длинной шеей снизу -->
+        <path d="M-10 472 C12 468 34 480 42 502 C48 480 56 440 62 410 C64 394 74 386 86 388 C96 390 100 400 94 408 C88 414 80 414 76 424 C70 448 68 486 76 518 C82 528 84 540 72 544 L48 544 L46 526 L22 526 L18 544 L-10 544 Z"/>
+        <path d="M78 398 Q82 394 86 398" fill="none" stroke-width="1.6"/>
+        <circle cx="34" cy="500" r="6" opacity="0.45"/><circle cx="52" cy="512" r="4.5" opacity="0.45"/>
       </g>
     </svg>`,
 
@@ -5036,7 +5145,133 @@
         <circle cx="48" cy="508" r="24" stroke-width="1.1"/>
       </g>
     </svg>`
+,
+
+    popart: `<svg viewBox="0 0 344 556" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="benDay" width="12" height="12" patternUnits="userSpaceOnUse">
+          <circle cx="6" cy="6" r="2.2" fill="rgba(225,29,72,0.18)"/>
+        </pattern>
+      </defs>
+      <rect x="0" y="240" width="344" height="316" fill="url(#benDay)"/>
+      <g stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round">
+        <path d="M292 260 L306 286 L336 276 L318 304 L344 322 L314 330 L322 360 L294 344 L274 366 L272 336 L244 334 L264 312 L250 284 L280 292 Z" fill="#06b6d4" opacity="0.72"/>
+        <circle cx="54" cy="498" r="54" fill="#e11d48" opacity="0.55"/>
+        <circle cx="54" cy="498" r="28" fill="#fde047" opacity="0.8"/>
+      </g>
+    </svg>`,
+
+    classicart: `<svg viewBox="0 0 344 556" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="rgba(91,75,50,0.28)" stroke-linecap="round">
+        <!-- Витрувианская геометрия и античная арка вокруг колеса -->
+        <circle cx="172" cy="396" r="136" stroke-width="1.2"/>
+        <rect x="36" y="260" width="272" height="272" stroke-width="1"/>
+        <path d="M36 396 H308 M172 260 V532" stroke-width="0.8" stroke-dasharray="4 4"/>
+        <!-- Классическая колонна слева -->
+        <g transform="translate(26,280)" stroke-width="1.3">
+          <rect x="-8" y="0" width="32" height="8" rx="2"/>
+          <path d="M-2 8 V240 M6 8 V240 M14 8 V240 M22 8 V240"/>
+          <rect x="-8" y="240" width="32" height="10" rx="2"/>
+        </g>
+        <!-- Лавровый полувенок справа снизу -->
+        <path d="M286 520 Q320 470 310 400" stroke-width="1.4"/>
+        <ellipse cx="302" cy="490" rx="8" ry="4" transform="rotate(-35 302 490)"/>
+        <ellipse cx="312" cy="462" rx="8" ry="4" transform="rotate(-20 312 462)"/>
+        <ellipse cx="315" cy="434" rx="8" ry="4" transform="rotate(-10 315 434)"/>
+      </g>
+    </svg>`,
+
+    modernart: `<svg viewBox="0 0 344 556" preserveAspectRatio="xMidYMid slice">
+      <g stroke="#0f172a" stroke-width="2.5">
+        <rect x="0" y="244" width="110" height="96" fill="#2563eb" opacity="0.85"/>
+        <rect x="246" y="244" width="98" height="64" fill="#facc15" opacity="0.9"/>
+        <rect x="0" y="472" width="136" height="84" fill="#ef4444" opacity="0.85"/>
+        <circle cx="292" cy="492" r="44" fill="#facc15" opacity="0.85"/>
+        <path d="M110 244 V556 M0 340 H344 M246 244 V556 M0 472 H344" fill="none" stroke-width="3"/>
+      </g>
+    </svg>`,
+
+    stocks: `<svg viewBox="0 0 344 556" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke-linecap="round">
+        <!-- Гильоширная сетка банкнот -->
+        <g stroke="rgba(110,231,183,0.10)" stroke-width="0.9">
+          <path d="M0 280 Q86 250 172 280 T344 280 M0 310 Q86 280 172 310 T344 310 M0 490 Q86 460 172 490 T344 490 M0 520 Q86 490 172 520 T344 520"/>
+        </g>
+        <!-- Биржевой график свечей и тренд вверх -->
+        <g stroke="#34d399" opacity="0.34" stroke-width="1.6">
+          <path d="M18 330 L64 312 L106 322 L158 282 L212 292 L264 258 L326 244"/>
+          <rect x="34" y="492" width="8" height="24" fill="rgba(52,211,153,0.22)"/>
+          <rect x="52" y="480" width="8" height="30" fill="rgba(52,211,153,0.22)"/>
+          <rect x="70" y="486" width="8" height="18" fill="rgba(248,113,113,0.28)" stroke="#f87171"/>
+          <rect x="88" y="464" width="8" height="34" fill="rgba(52,211,153,0.22)"/>
+        </g>
+        <text x="312" y="528" fill="rgba(251,191,36,0.28)" font-family="Georgia, serif" font-size="68" font-weight="700" text-anchor="end">$</text>
+      </g>
+    </svg>`,
+
+    cars: `<svg viewBox="0 0 344 556" preserveAspectRatio="xMidYMid slice">
+      <!-- Гоночная полоса Gulf -->
+      <rect x="36" y="0" width="44" height="556" fill="rgba(249,115,22,0.82)"/>
+      <rect x="84" y="0" width="8" height="556" fill="rgba(255,255,255,0.65)"/>
+      <!-- Разметка тахометра вокруг кликвила -->
+      <g fill="none" stroke="rgba(255,255,255,0.34)" stroke-linecap="round">
+        <circle cx="172" cy="396" r="134" stroke-width="2" stroke-dasharray="4 8"/>
+        <path d="M274 312 A134 134 0 0 1 304 416" stroke="#ef4444" stroke-width="4"/>
+      </g>
+      <!-- Силуэт купе у нижнего края -->
+      <path d="M180 532 C196 512 224 504 256 504 L286 490 L328 492 L352 510 L352 532 Z" fill="rgba(15,23,42,0.28)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+      <circle cx="222" cy="532" r="14" fill="#0f172a" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+      <circle cx="318" cy="532" r="14" fill="#0f172a" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+    </svg>`,
+
+    retroad: `<svg viewBox="0 0 344 556" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" font-family="Georgia, serif">
+        <rect x="14" y="252" width="316" height="288" rx="18" stroke="rgba(185,28,28,0.28)" stroke-width="2" stroke-dasharray="6 4"/>
+        <!-- Звёздочки-блики 50-х -->
+        <path d="M46 286 Q50 302 66 306 Q50 310 46 326 Q42 310 26 306 Q42 302 46 286 Z" fill="rgba(220,38,38,0.42)"/>
+        <path d="M298 474 Q301 486 313 489 Q301 492 298 504 Q295 492 283 489 Q295 486 298 474 Z" fill="rgba(15,118,110,0.48)"/>
+        <g transform="translate(278,282) rotate(12)">
+          <rect x="-36" y="-14" width="72" height="24" rx="12" fill="rgba(220,38,38,0.82)"/>
+          <text x="0" y="2" fill="#fef3c7" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1.2">HI-FI!</text>
+        </g>
+        <text x="32" y="524" fill="rgba(127,29,29,0.42)" font-size="11" font-weight="700" letter-spacing="2">STEREO SOUND</text>
+      </g>
+    </svg>`
   };
+
+  function buildDailySurpriseSkin() {
+    const seed = hashStr('ipod-daily-' + dayKey());
+    const rand = (n) => ((seed >>> (n % 16)) ^ (seed * (n + 3))) >>> 0;
+    const themes = [
+      { bg: ['#fde047', '#f59e0b'], border: '#b45309', wheel: ['#e11d48', '#be123c'], wtext: '#fff1f2', center: ['#06b6d4', '#0891b2'], cborder: '#0e7490', kind: 'popart' },
+      { bg: ['#f5f0e6', '#d8ccb4'], border: '#9c8c70', wheel: ['#fbf8f1', '#dfd4be'], wtext: '#52442c', center: ['#d4c2a1', '#f3ede0'], cborder: '#9e8b69', kind: 'classicart' },
+      { bg: ['#f8fafc', '#cbd5e1'], border: '#64748b', wheel: ['#1e293b', '#020617'], wtext: '#f8fafc', center: ['#ef4444', '#b91c1c'], cborder: '#991b1b', kind: 'modernart' },
+      { bg: ['#2e1065', '#0f172a'], border: '#4c1d95', wheel: ['#1e1b4b', '#090d16'], wtext: '#e9d5ff', center: ['#ec4899', '#be185d'], cborder: '#831843', kind: 'cinema' },
+      { bg: ['#133126', '#05120d'], border: '#065f46', wheel: ['#194032', '#071812'], wtext: '#6ee7b7', center: ['#071913', '#14382b'], cborder: '#10b981', kind: 'stocks' },
+      { bg: ['#0ea5e9', '#0369a1'], border: '#075985', wheel: ['#f97316', '#c2410c'], wtext: '#fff7ed', center: ['#0f172a', '#334155'], cborder: '#020617', kind: 'cars' },
+      { bg: ['#f5e6cc', '#cfa972'], border: '#a17c47', wheel: ['#0d9488', '#115e59'], wtext: '#fef3c7', center: ['#dc2626', '#991b1b'], cborder: '#7f1d1d', kind: 'retroad' },
+      { bg: ['#f3efe6', '#c9bfa9'], border: '#a69b84', wheel: ['#faf7f0', '#dcd3c0'], wtext: '#5f5747', center: ['#d6ccb8', '#f5f1e8'], cborder: '#aca18b', kind: 'dino' }
+    ];
+    const pick = themes[seed % themes.length];
+    const hueShift = (rand(5) % 30) - 15;
+    const rot = (rand(7) % 24) - 12;
+    const root = document.body.style;
+    root.setProperty('--body-bg', `linear-gradient(${155 + rot}deg, ${pick.bg[0]} 0%, ${pick.bg[1]} 100%)`);
+    root.setProperty('--body-border', pick.border);
+    root.setProperty('--wheel-bg', `radial-gradient(circle at 38% 32%, ${pick.wheel[0]} 0%, ${pick.wheel[1]} 100%)`);
+    root.setProperty('--wheel-border', pick.border);
+    root.setProperty('--wheel-text', pick.wtext);
+    root.setProperty('--center-bg', `linear-gradient(145deg, ${pick.center[0]} 0%, ${pick.center[1]} 100%)`);
+    root.setProperty('--center-border', pick.cborder);
+
+    let art = CASE_ART[pick.kind] || CASE_ART.noir;
+    if (pick.kind === 'cinema') art = CASE_ART.noir;
+    // Небольшой уникальный узор-загадка дня поверх выбранного архетипа
+    const cx = 44 + (rand(2) % 240);
+    const cy = 264 + (rand(3) % 240);
+    const badge = `<g opacity="0.24" transform="translate(${cx},${cy}) rotate(${rot * 2})" stroke="${pick.wtext}" fill="none" stroke-width="1.4"><circle cx="0" cy="0" r="18"/><path d="M-8 0 H8 M0 -8 V8"/></g>`;
+    return art.replace('</svg>', badge + '</svg>') + (hueShift ? '' : '');
+  }
 
   function applyTheme(animate) {
     const name = state.theme === 'auto' ? autoThemeName() : state.theme;
@@ -5044,11 +5279,18 @@
       document.body.classList.remove(
         'theme-classic', 'theme-graphite', 'theme-u2',
         'theme-dino', 'theme-nothing', 'theme-cyberdino',
-        'theme-voyager', 'theme-walkman', 'theme-noir'
+        'theme-voyager', 'theme-walkman', 'theme-noir',
+        'theme-popart', 'theme-classicart', 'theme-modernart',
+        'theme-stocks', 'theme-cars', 'theme-retroad', 'theme-surprise'
       );
+      ['--body-bg', '--body-border', '--wheel-bg', '--wheel-border', '--wheel-text', '--center-bg', '--center-border'].forEach(p => {
+        document.body.style.removeProperty(p);
+      });
       document.body.classList.add('theme-' + name);
       const artEl = document.getElementById('ipodArt');
-      if (artEl) artEl.innerHTML = CASE_ART[name] || '';
+      if (artEl) {
+        artEl.innerHTML = name === 'surprise' ? buildDailySurpriseSkin() : (CASE_ART[name] || '');
+      }
       document.documentElement.style.background = '#0b0d12';
       const metaTc = document.querySelector('meta[name="theme-color"]');
       if (metaTc) metaTc.setAttribute('content', '#0b0d12');
@@ -5071,7 +5313,7 @@
   const ES = {
 'Музыка':'Música','Радио':'Radio','Винил':'Vinilo','Детская музыка':'Música infantil','Медитация':'Meditación','Сейчас играет':'Reproduciendo','Видео':'Vídeo','Комиксы':'Cómics','Открытые каталоги':'Catálogos abiertos','Игры':'Juegos','Взрослое':'Adultos','Настройки':'Ajustes','О плеере':'Acerca del reproductor',
 'Практика':'Práctica','Практика: повтор, таймер':'Práctica: repetición y temporizador','Практика окончена':'Práctica terminada','Повтор':'Repetir','Таймер':'Temporizador','Таймер ':'Temporizador ','Таймер выключен':'Temporizador apagado','Колокольчик':'Campana','Затухание':'Desvanecimiento','Сегодня / всего кругов':'Hoy / total de vueltas','Сбросить счёт':'Reiniciar contador','Счёт сброшен':'Contador reiniciado','начало и конец':'inicio y final','только конец':'solo al final',
-'Корпус':'Carcasa','Белый':'Blanco','Графит':'Grafito','U2 Черн/Красн':'U2 Negro/Rojo','Динозавр':'Dinosaurio','Прозрачный':'Transparente','Кибер-дино':'Ciber-dino','Вояджер':'Voyager','Кассета 90-х':'Casete 90s','Кино-нуар':'Cine negro','Авто':'Auto','Авто: ':'Auto: ','Язык':'Idioma','Выкл':'Apagado','Вкл':'Activado','вкл':'activado','выкл':'apagado','Все':'Todos','Один':'Uno','Перемешать':'Aleatorio','Перемешать все':'Mezclar todo','Подсветка экрана':'Retroiluminación','Вибрация':'Vibración','Щелчки колеса':'Clics de la rueda','Треск винила':'Crujido de vinilo','Треск пластинки':'Crujido de disco','Таймер сна':'Temporizador de sueño','Таймер сна: пауза':'Temporizador de sueño: pausa','Колесо':'Rueda','Гироскоп':'Giroscopio','Поддержка':'Soporte','Аудит кодеков':'Auditoría de códecs','Кодеки':'Códecs','Эквалайзер':'Ecualizador','Моя станция':'Mi emisora','Свой поток':'Emisora propia','Добавить URL потока':'Añadir URL de emisora','Станция добавлена':'Emisora añadida','Нужна ссылка http:// или https://':'Se necesita un enlace http:// o https://',
+'Корпус':'Carcasa','Белый':'Blanco','Графит':'Grafito','U2 Черн/Красн':'U2 Negro/Rojo','Динозавр':'Dinosaurio','Прозрачный':'Transparente','Кибер-дино':'Ciber-dino','Вояджер':'Voyager','Кассета 90-х':'Casete 90s','Кино-нуар':'Cine negro','Сюрприз дня':'Sorpresa del día','Динозаврики':'Dinosaurios','Поп-арт':'Pop Art','Классика арт':'Arte clásico','Модерн арт':'Arte moderno','Биржа и деньги':'Bolsa y dinero','Спорткар':'Coche deportivo','Ретро-реклама':'Publicidad retro','Авто':'Auto','Авто: ':'Auto: ','Язык':'Idioma','Выкл':'Apagado','Вкл':'Activado','вкл':'activado','выкл':'apagado','Все':'Todos','Один':'Uno','Перемешать':'Aleatorio','Перемешать все':'Mezclar todo','Подсветка экрана':'Retroiluminación','Вибрация':'Vibración','Щелчки колеса':'Clics de la rueda','Треск винила':'Crujido de vinilo','Треск пластинки':'Crujido de disco','Таймер сна':'Temporizador de sueño','Таймер сна: пауза':'Temporizador de sueño: pausa','Колесо':'Rueda','Гироскоп':'Giroscopio','Поддержка':'Soporte','Аудит кодеков':'Auditoría de códecs','Кодеки':'Códecs','Эквалайзер':'Ecualizador','Моя станция':'Mi emisora','Свой поток':'Emisora propia','Добавить URL потока':'Añadir URL de emisora','Станция добавлена':'Emisora añadida','Нужна ссылка http:// или https://':'Se necesita un enlace http:// o https://',
 'Тибетские мантры':'Mantras tibetanos','Ваджрасатва (100 слогов)':'Vajrasattva (100 sílabas)','Мантры: весь архив':'Mantras: todo el archivo','Киртан и санскрит':'Kirtan y sánscrito','Музыка для медитации':'Música para meditar','Эфир: мантры':'Radio: mantras','Эфир: медитация':'Radio: meditación','Эфир: джаз':'Radio: jazz','Эфир: классика':'Radio: clásica','Эфир: опера':'Radio: ópera',
 'Ищу тибетские мантры...':'Buscando mantras tibetanos...','Ищу мантру Ваджрасатвы...':'Buscando el mantra de Vajrasattva...','Ищу мантры по всему архиву...':'Buscando mantras en todo el archivo...','Ищу киртан и санскритские распевы...':'Buscando kirtan y cantos sánscritos...','Ищу музыку для медитации...':'Buscando música para meditar...','Ищу станции для медитации...':'Buscando emisoras de meditación...','Ищу станции с мантрами...':'Buscando emisoras de mantras...','Ищу джазовые станции...':'Buscando emisoras de jazz...','Ищу классические станции...':'Buscando emisoras de clásica...','Ищу оперные станции...':'Buscando emisoras de ópera...','Поиск в архиве...':'Buscando en el archivo...',
 'Классика и опера':'Clásica y ópera','Джаз без суеты':'Jazz sin prisas','Мир, культура, эксперимент':'Mundo, cultura, experimento','Встроенный синтез':'Síntesis integrada','Колыбельные и классика':'Nanas y clásica','Детская классика':'Clásica infantil','Виниловые станции':'Emisoras de vinilo','Винил Станции':'Emisoras de vinilo','Визуализаторы':'Visualizadores','Выбрать файлы...':'Elegir archivos...','Выбрать папку...':'Elegir carpeta...','Локальный файл':'Archivo local','Локальная папка':'Carpeta local','SomaFM (Кураторское)':'SomaFM (selección)','Музыка мира':'Música del mundo','Мягкая классика':'Clásica suave','Барокко и клавир':'Barroco y clave','Опера в эфире':'Ópera en directo','Джаз':'Jazz','Ранний джаз':'Jazz temprano','Соул и фанк':'Soul y funk',
@@ -5127,6 +5369,14 @@ U2 Черн/Красн|U2 Black/Red|U2 Schwarz/Rot
 Вояджер|Voyager|Voyager
 Кассета 90-х|90s Cassette|90er Kassette
 Кино-нуар|Film Noir|Film Noir
+Сюрприз дня|Daily Surprise|Überraschung des Tages
+Динозаврики|Cute Dinos|Niedliche Dinos
+Поп-арт|Pop Art|Pop Art
+Классика арт|Classical Art|Klassische Kunst
+Модерн арт|Modern Art|Moderne Kunst
+Биржа и деньги|Stocks & Money|Börse & Geld
+Спорткар|Sports Car|Sportwagen
+Ретро-реклама|Retro Ads|Retro-Werbung
 Авто|Auto|Auto
 Авто: |Auto: |Auto: 
 Выкл|Off|Aus

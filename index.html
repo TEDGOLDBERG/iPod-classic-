@@ -1486,6 +1486,7 @@
     screenMode: 'auto',
     gyroEnabled: false,
     vizMode: 0,
+    eqPreset: 'off',
     hold: false,
     shuffle: false,
     repeat: 'all',
@@ -1737,6 +1738,7 @@
         if (typeof saved.tetrisGyro === 'boolean') state.tetrisGyro = saved.tetrisGyro;
         if (saved.screenMode === 'auto' || saved.screenMode === 'light' || saved.screenMode === 'dark') state.screenMode = saved.screenMode;
         if (typeof saved.vizMode === 'number' && Number.isFinite(saved.vizMode)) state.vizMode = Math.abs(Math.floor(saved.vizMode)) % 3;
+        if (typeof saved.eqPreset === 'string' && EQ_PRESETS[saved.eqPreset]) state.eqPreset = saved.eqPreset;
         if (saved.scores && typeof saved.scores === 'object') {
           const cleanScores = {};
           for (const [k, v] of Object.entries(saved.scores)) {
@@ -1846,6 +1848,7 @@
         lang: state.lang,
         volume: state.volume,
         vizMode: state.vizMode,
+        eqPreset: state.eqPreset,
         scores: state.scores,
         gyroWanted: state.gyroWanted,
         customStations: state.customStations,
@@ -1990,6 +1993,53 @@
       actx.resume().catch(() => {});
     }
     return actx;
+  }
+
+  const EQ_BANDS = [
+    { freq: 60, type: 'lowshelf' },
+    { freq: 230, type: 'peaking', q: 1.0 },
+    { freq: 910, type: 'peaking', q: 1.0 },
+    { freq: 3600, type: 'peaking', q: 1.0 },
+    { freq: 14000, type: 'highshelf' }
+  ];
+  const EQ_PRESETS = {
+    off: { label: 'Выкл', gains: [0, 0, 0, 0, 0] },
+    bass: { label: 'Bass Boost', gains: [6, 4, 0, 0, 0] },
+    acoustic: { label: 'Акустика', gains: [2, 1, 1, 3, 2] },
+    electronic: { label: 'Электро', gains: [5, 2, -1, 2, 4] },
+    rock: { label: 'Рок', gains: [4, 2, -2, 3, 4] },
+    jazz: { label: 'Джаз', gains: [2, 1, 2, 1, 2] },
+    vocal: { label: 'Вокал', gains: [-2, -1, 4, 3, 1] },
+    late: { label: 'Ночь', gains: [3, 1, 0, -2, -3] }
+  };
+  let eqNodes = null;
+  function getEqInput(ctx) {
+    if (!ctx || !ctx.createBiquadFilter) return null;
+    if (!eqNodes) {
+      try {
+        eqNodes = EQ_BANDS.map(b => {
+          const f = ctx.createBiquadFilter();
+          f.type = b.type;
+          f.frequency.value = b.freq;
+          if (b.q) f.Q.value = b.q;
+          return f;
+        });
+        for (let i = 0; i < eqNodes.length - 1; i++) eqNodes[i].connect(eqNodes[i + 1]);
+        eqNodes[eqNodes.length - 1].connect(ctx.destination);
+        applyEqPreset();
+      } catch (e) { eqNodes = null; return null; }
+    }
+    return eqNodes[0];
+  }
+  function applyEqPreset() {
+    if (!eqNodes) return;
+    const preset = EQ_PRESETS[state.eqPreset] || EQ_PRESETS.off;
+    const now = actx ? actx.currentTime : 0;
+    eqNodes.forEach((f, idx) => {
+      const val = preset.gains[idx] || 0;
+      if (f.gain.setTargetAtTime && now) f.gain.setTargetAtTime(val, now, 0.02);
+      else f.gain.value = val;
+    });
   }
 
   function syncVinylCrackle() {
@@ -2943,6 +2993,18 @@
   }
 
   const sessionWorkingMirrors = new Map();
+  const deadStationIds = new Set();
+  function mapStationsToMenu(list, icon, metaFn, labelFn) {
+    const live = [];
+    const dead = [];
+    list.forEach((st, idx) => (deadStationIds.has(st.id) ? dead : live).push({ st, idx }));
+    return [...live, ...dead].map(({ st, idx }) => ({
+      label: labelFn ? labelFn(st) : st.title,
+      icon,
+      meta: deadStationIds.has(st.id) ? '✕' : metaFn(st),
+      action: () => playQueueItem(list, idx, true)
+    }));
+  }
   function getTrackUrls(tr) {
     if (!tr) return [];
     const list = Array.isArray(tr.urls) && tr.urls.length ? tr.urls : (tr.url ? [tr.url] : []);
@@ -3016,6 +3078,10 @@
       playQueueItem(state.queue, nextIdx, false, true);
       return true;
     }
+    if (tr && tr.sourceType === 'radio' && tr.id) {
+      deadStationIds.add(tr.id);
+      sessionWorkingMirrors.delete(tr.id);
+    }
     stationFailStreak = 0;
     streamStatusNote = '';
     state.playing = false;
@@ -3075,7 +3141,7 @@
         g.gain.setValueAtTime(vol, ctx.currentTime);
         g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (tr.tempo / 1000) * 0.9);
         osc.connect(g);
-        g.connect(ctx.destination);
+        g.connect(getEqInput(ctx) || ctx.destination);
         osc.start();
         osc.stop(ctx.currentTime + (tr.tempo / 1000) * 0.92);
       }
@@ -3113,6 +3179,7 @@
       getAudioCtx();
       startSynthLoop(tr);
     } else {
+      if (tr.sourceType === 'local' && state.eqPreset !== 'off') setTimeout(() => ensureGain(), 60);
       state.playing = true;
       launchStreamAttempt(tr);
     }
@@ -3133,7 +3200,7 @@
     clearStreamTimers();
     const activeTr = currentTrack();
     const activeSrc = htmlAudio.currentSrc || htmlAudio.getAttribute('src');
-    if (activeTr && activeTr.id && activeSrc) sessionWorkingMirrors.set(activeTr.id, activeSrc);
+    if (activeTr && activeTr.id) { deadStationIds.delete(activeTr.id); if (activeSrc) sessionWorkingMirrors.set(activeTr.id, activeSrc); }
     stationFailStreak = 0;
     streamStatusNote = '';
     state.buffering = false;
@@ -3261,7 +3328,7 @@
     if (!ctx || ctx.state !== 'running' || !ctx.createMediaElementSource || document.visibilityState !== 'visible') return false;
     try {
       const src = ctx.createMediaElementSource(htmlAudio), g = ctx.createGain();
-      src.connect(g); g.connect(ctx.destination);
+      src.connect(g); g.connect(getEqInput(ctx) || ctx.destination);
       practice.gain = g; practice.tainted = true;
       return true;
     } catch (e) { return false; }
@@ -3659,12 +3726,23 @@
 
     const canOgg = !!(htmlAudio.canPlayType && htmlAudio.canPlayType('audio/ogg'));
     const isDirectStream = u => typeof u === 'string' && u.startsWith('https://') && !/\.(m3u8?|pls|asx|xspf)(\?|$)/i.test(u);
+    const freshCutoff = Date.now() - 48 * 3600 * 1000;
+    const isFreshCheck = s => {
+      const tsRaw = s.lastcheckoktime_iso8601 || s.lastcheckoktime;
+      if (!tsRaw) return true;
+      const ms = Date.parse(String(tsRaw).replace(' ', 'T') + (String(tsRaw).includes('T') || String(tsRaw).endsWith('Z') ? '' : 'Z'));
+      return !Number.isFinite(ms) || ms >= freshCutoff;
+    };
     const mapStations = (data) => data
       .filter(s =>
         isDirectStream(s.url_resolved) &&
         s.lastcheckok === 1 &&
+        s.hls !== 1 &&
+        isFreshCheck(s) &&
+        (!s.bitrate || Number(s.bitrate) >= 48) &&
         (canOgg ? /^(mp3|aac|aac\+|ogg)/i : /^(mp3|aac|aac\+)/i).test((s.codec || '').trim())
       )
+      .sort((a, b) => ((b.clickcount || 0) + (b.votes || 0) * 2) - ((a.clickcount || 0) + (a.votes || 0) * 2))
       .slice(0, extra ? 24 : 15)
       .map((s, idx) => {
         const urls = [s.url_resolved];
@@ -4443,12 +4521,7 @@
     }
 
     if (menuId === 'vinyl_curated') {
-      return VINYL_CURATED_STATIONS.map((st, idx) => ({
-        label: st.title.replace('SomaFM: ', ''),
-        icon: ICONS.vinyl,
-        meta: 'LP',
-        action: () => playQueueItem(VINYL_CURATED_STATIONS, idx, true)
-      }));
+      return mapStationsToMenu(VINYL_CURATED_STATIONS, ICONS.vinyl, () => 'LP', st => st.title.replace('SomaFM: ', ''));
     }
 
     if (menuId === 'vinyl_78') {
@@ -4487,12 +4560,7 @@
     if (menuId === 'vinyl_rb') {
       if (state.vinylRbStatus === 'loading') return [{ label: 'Загрузка виниловых станций...' }];
       if (state.vinylRbStatus === 'error') return [{ label: 'Повторить загрузку', action: () => loadRadioBrowserStations('vinyl') }];
-      return state.vinylRbStations.map((st, idx) => ({
-        label: st.title,
-        icon: ICONS.radio,
-        meta: st.codec.split('•')[0].trim(),
-        action: () => playQueueItem(state.vinylRbStations, idx, true)
-      }));
+      return mapStationsToMenu(state.vinylRbStations, ICONS.radio, st => st.codec.split('•')[0].trim());
     }
 
     if (menuId === 'kids_music') {
@@ -4829,12 +4897,7 @@
     if (menuId === 'rb_catalog') {
       if (state.rbStatus === 'loading') return [{ label: 'Загрузка HTTPS станций...' }];
       if (state.rbStatus === 'error') return [{ label: 'Повторить загрузку', action: () => loadRadioBrowserStations() }];
-      return state.rbStations.map((st, idx) => ({
-        label: st.title,
-        icon: ICONS.radio,
-        meta: st.codec.split('•')[0].trim(),
-        action: () => playQueueItem(state.rbStations, idx, true)
-      }));
+      return mapStationsToMenu(state.rbStations, ICONS.radio, st => st.codec.split('•')[0].trim());
     }
 
     if (menuId === 'my') {
@@ -5078,6 +5141,22 @@
           icon: ICONS.gyro,
           meta: state.gyroEnabled ? 'Вкл' : (state.gyroPending ? 'Тап' : 'Выкл'),
           action: () => { state.gyroPending = false; toggleGyroscope(); }
+        },
+        {
+          label: 'Эквалайзер',
+          icon: ICONS.viz,
+          meta: (EQ_PRESETS[state.eqPreset] || EQ_PRESETS.off).label,
+          action: () => {
+            const keys = Object.keys(EQ_PRESETS);
+            state.eqPreset = keys[(keys.indexOf(state.eqPreset) + 1) % keys.length];
+            getAudioCtx();
+            const tr = state.queue.length ? currentTrack() : null;
+            if (tr && tr.sourceType === 'local') ensureGain();
+            applyEqPreset();
+            saveState();
+            showToast('Эквалайзер: ' + EQ_PRESETS[state.eqPreset].label + ' (локальные и синт)');
+            render();
+          }
         },
         {
           label: 'Треск винила',

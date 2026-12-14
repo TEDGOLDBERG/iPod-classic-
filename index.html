@@ -2374,20 +2374,6 @@
     } catch (e) { return false; }
   })();
 
-  const somaUrls = ch => [
-    `https://ice2.somafm.com/${ch}-128-mp3`,
-    `https://ice4.somafm.com/${ch}-128-mp3`,
-    `https://ice6.somafm.com/${ch}-128-mp3`,
-    `https://ice1.somafm.com/${ch}-128-mp3`,
-    `https://ice2.somafm.com/${ch}-128-aac`,
-    `https://ice4.somafm.com/${ch}-128-aac`,
-    `https://ice6.somafm.com/${ch}-128-aac`,
-    `https://ice2.somafm.com/${ch}-256-mp3`,
-    ...(CAN_HLS ? [
-      `https://hls.somafm.com/hls/${ch}/128k/program.m3u8`,
-      `https://hls.somafm.com/hls/${ch}/320k/program.m3u8`
-    ] : [])
-  ];
 
   const rfUrls = n => [
     `https://icecast.radiofrance.fr/${n}-midfi.mp3?id=radiofrance`,
@@ -2539,56 +2525,6 @@
 
   const VINYL_CURATED_STATIONS = [
     {
-      id: 'vinyl-7soul',
-      sourceType: 'radio',
-      title: 'SomaFM: Seven Inch Soul',
-      artist: '45 RPM Soul & Funk Vinyl',
-      codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/7soul-128-mp3',
-      urls: somaUrls('7soul'),
-      color: 'linear-gradient(135deg, #92400e, #b45309)'
-    },
-    {
-      id: 'vinyl-illstreet',
-      sourceType: 'radio',
-      title: 'SomaFM: Illinois Street Lounge',
-      artist: 'Exotica / Vintage Vinyl',
-      codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/illstreet-128-mp3',
-      urls: somaUrls('illstreet'),
-      color: 'linear-gradient(135deg, #78350f, #b45309)'
-    },
-    {
-      id: 'vinyl-bootliquor',
-      sourceType: 'radio',
-      title: 'SomaFM: Boot Liquor',
-      artist: 'Americana / Roots LP',
-      codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/bootliquor-128-mp3',
-      urls: somaUrls('bootliquor'),
-      color: 'linear-gradient(135deg, #451a03, #92400e)'
-    },
-    {
-      id: 'vinyl-secretagent',
-      sourceType: 'radio',
-      title: 'SomaFM: Secret Agent',
-      artist: '60s Lounge / Soundtrack',
-      codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/secretagent-128-mp3',
-      urls: somaUrls('secretagent'),
-      color: 'linear-gradient(135deg, #7f1d1d, #312e81)'
-    },
-    {
-      id: 'vinyl-groovesalad',
-      sourceType: 'radio',
-      title: 'SomaFM: Groove Salad',
-      artist: 'Downtempo / Warm Beats',
-      codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/groovesalad-128-mp3',
-      urls: somaUrls('groovesalad'),
-      color: 'linear-gradient(135deg, #065f46, #0f766e)'
-    },
-    {
       id: 'vinyl-fipgroove',
       sourceType: 'radio',
       title: 'FIP Groove (Vinyl & Soul)',
@@ -2607,6 +2543,26 @@
       url: 'https://stream.srg-ssr.ch/m/rsj/mp3_128',
       urls: srgUrls('rsj'),
       color: 'linear-gradient(135deg, #1e3a8a, #0f172a)'
+    },
+    {
+      id: 'vinyl-nts1',
+      sourceType: 'radio',
+      title: 'NTS Radio 1',
+      artist: 'London • Eclectic & Vinyl Sets',
+      codec: 'MP3 • 128 kbps',
+      url: 'https://stream-relay-geo.ntslive.net/stream',
+      urls: ['https://stream-relay-geo.ntslive.net/stream'],
+      color: 'linear-gradient(135deg, #18181b, #3f3f46)'
+    },
+    {
+      id: 'vinyl-kexp',
+      sourceType: 'radio',
+      title: 'KEXP 90.3 FM',
+      artist: 'Seattle • Live & Indie',
+      codec: 'AAC • 160 kbps',
+      url: 'https://kexp.streamguys1.com/kexp160.aac',
+      urls: ['https://kexp.streamguys1.com/kexp160.aac', 'https://kexp.streamguys1.com/kexp64.aac'],
+      color: 'linear-gradient(135deg, #b45309, #1f2937)'
     }
   ];
 
@@ -2686,98 +2642,6 @@
     }
   ];
 
-  const SOMAFM_STATIONS = [
-    {
-      id: 'soma-7soul',
-      sourceType: 'radio',
-      title: 'SomaFM: Seven Inch Soul',
-      artist: '45 RPM Soul & Funk',
-      codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/7soul-128-mp3',
-      urls: somaUrls('7soul'),
-      color: 'linear-gradient(135deg, #92400e, #b45309)'
-    },
-    {
-      id: 'soma-70s',
-      sourceType: 'radio',
-      title: 'SomaFM: Left Coast 70s',
-      artist: 'Mellow 70s Album Rock',
-      codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/seventies-128-mp3',
-      urls: somaUrls('seventies'),
-      color: 'linear-gradient(135deg, #b45309, #0f766e)'
-    },
-    {
-      id: 'soma-fluid',
-      sourceType: 'radio',
-      title: 'SomaFM: Fluid',
-      artist: 'Instrumental Hip-Hop / Soul',
-      codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/fluid-128-mp3',
-      urls: somaUrls('fluid'),
-      color: 'linear-gradient(135deg, #2563eb, #4f46e5)'
-    },
-    {
-      id: 'soma-goa',
-      sourceType: 'radio',
-      title: 'SomaFM: Suburbs of Goa',
-      artist: 'Desi-Influenced Asian Beats',
-      codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/suburbsofgoa-128-mp3',
-      urls: somaUrls('suburbsofgoa'),
-      color: 'linear-gradient(135deg, #be123c, #d97706)'
-    },
-    {
-      id: 'soma-groovesalad',
-      sourceType: 'radio',
-      title: 'SomaFM: Groove Salad',
-      artist: 'Ambient / Downtempo',
-      codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/groovesalad-128-mp3',
-      urls: somaUrls('groovesalad'),
-      color: 'linear-gradient(135deg, #059669, #0284c7)'
-    },
-    {
-      id: 'soma-dronezone',
-      sourceType: 'radio',
-      title: 'SomaFM: Drone Zone',
-      artist: 'Atmospheric / Space',
-      codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/dronezone-128-mp3',
-      urls: somaUrls('dronezone'),
-      color: 'linear-gradient(135deg, #1e3a8a, #4f46e5)'
-    },
-    {
-      id: 'soma-defcon',
-      sourceType: 'radio',
-      title: 'SomaFM: DEF CON Radio',
-      artist: 'Electronic / Hacker',
-      codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/defcon-128-mp3',
-      urls: somaUrls('defcon'),
-      color: 'linear-gradient(135deg, #334155, #0f172a)'
-    },
-    {
-      id: 'soma-secretagent',
-      sourceType: 'radio',
-      title: 'SomaFM: Secret Agent',
-      artist: 'Lounge / Soundtrack',
-      codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/secretagent-128-mp3',
-      urls: somaUrls('secretagent'),
-      color: 'linear-gradient(135deg, #b45309, #991b1b)'
-    },
-    {
-      id: 'soma-lush',
-      sourceType: 'radio',
-      title: 'SomaFM: Lush',
-      artist: 'Electronica / Vocals',
-      codec: 'MP3 • 128 kbps',
-      url: 'https://ice2.somafm.com/lush-128-mp3',
-      urls: somaUrls('lush'),
-      color: 'linear-gradient(135deg, #7c3aed, #db2777)'
-    }
-  ];
 
   // ---------- Curated public, non-commercial classical / jazz / culture radio (HTTPS only) ----------
   const RF = n => 'https://icecast.radiofrance.fr/' + n + '-midfi.mp3?id=radiofrance';
@@ -2822,13 +2686,18 @@
     mkSt('wd-fipworld', 'FIP World', 'Музыка мира', RF('fipworld'), 'MP3 • 128 kbps', G('#be185d', '#7c2d12'), rfUrls('fipworld')),
     mkSt('wd-fipnew', 'FIP Nouveautés', 'Новинки по вкусу FIP', RF('fipnouveautes'), 'MP3 • 128 kbps', G('#7c3aed', '#1e1b4b'), rfUrls('fipnouveautes')),
     mkSt('wd-labo', 'France Musique Labo', 'Эксперимент, электроакустика', RF('francemusiquelabo'), 'MP3 • 128 kbps', G('#0f766e', '#1e293b'), rfUrls('francemusiquelabo')),
-    mkSt('wd-fculture', 'France Culture', 'Радио-слово, лекции, радиодрама', RF('franceculture'), 'MP3 • 128 kbps', G('#334155', '#0f172a'), rfUrls('franceculture'))
+    mkSt('wd-fculture', 'France Culture', 'Радио-слово, лекции, радиодрама', RF('franceculture'), 'MP3 • 128 kbps', G('#334155', '#0f172a'), rfUrls('franceculture')),
+    mkSt('wd-nts1', 'NTS Radio 1', 'Лондон • эмбиент, соул, редкие сеты', 'https://stream-relay-geo.ntslive.net/stream', 'MP3 • 128 kbps', G('#18181b', '#3f3f46')),
+    mkSt('wd-nts2', 'NTS Radio 2', 'Лондон • электроника, эксперимент', 'https://stream-relay-geo.ntslive.net/stream2', 'MP3 • 128 kbps', G('#27272a', '#1e1b4b')),
+    mkSt('wd-kexp', 'KEXP 90.3 FM', 'Сиэтл • инди, рок, живые сессии', 'https://kexp.streamguys1.com/kexp160.aac', 'AAC • 160 kbps', G('#b45309', '#1f2937'), ['https://kexp.streamguys1.com/kexp160.aac', 'https://kexp.streamguys1.com/kexp64.aac']),
+    mkSt('wd-rsp', 'Radio Swiss Pop', 'Без рекламы • Швейцария', 'https://stream.srg-ssr.ch/srgssr/rsp/mp3/128', 'MP3 • 128 kbps', G('#0f766e', '#1e3a8a'), ['https://stream.srg-ssr.ch/srgssr/rsp/mp3/128', 'https://stream.srg-ssr.ch/m/rsp/mp3_128'])
   ];
 
   const ELECTRO_CURATED_STATIONS = [
     mkSt('el-fip', 'FIP Electro', 'Radio France • Electro / House', 'https://icecast.radiofrance.fr/fipelectro-midfi.mp3?id=radiofrance', 'MP3 • 128 kbps', G('#0ea5e9', '#4f46e5'), rfUrls('fipelectro')),
     mkSt('el-plaza', 'Nightwave Plaza', 'Vaporwave / Chillwave 24/7', 'https://radio.plaza.one/mp3', 'MP3 • 128 kbps', G('#db2777', '#312e81'), ['https://radio.plaza.one/mp3', 'https://radio.plaza.one/mp3_low']),
     mkSt('el-lofi', 'Lofi Girl', 'Lofi Beats / Study & Chill', 'https://stream.zeno.fm/f3wvbbqmdg8uv', 'MP3 • Stream', G('#f59e0b', '#7c2d12'), ['https://stream.zeno.fm/f3wvbbqmdg8uv', 'https://streams.fluxfm.de/Chillhop/mp3-128/streams.fluxfm.de/']),
+    mkSt('el-flux-chillhop', 'FluxFM: Chillhop', 'Берлин • мягкие биты и чиллаут', 'https://streams.fluxfm.de/Chillhop/mp3-320/streams.fluxfm.de/', 'MP3 • 320 kbps', G('#059669', '#0f172a'), ['https://streams.fluxfm.de/Chillhop/mp3-320/streams.fluxfm.de/', 'https://streams.fluxfm.de/Chillhop/mp3-128/streams.fluxfm.de/']),
     {
       id: 'el-nr-main',
       sourceType: 'radio',
@@ -2890,23 +2759,20 @@
   const byId = (arr, id) => arr.find(s => s.id === id);
   const RB_FALLBACKS = {
     downtempo: [
-      byId(SOMAFM_STATIONS, 'soma-groovesalad'),
-      byId(SOMAFM_STATIONS, 'soma-lush'),
-      byId(SOMAFM_STATIONS, 'soma-fluid'),
+      byId(ELECTRO_CURATED_STATIONS, 'el-flux-chillhop'),
       byId(RP_STATIONS, 'rp-mellow'),
-      byId(ELECTRO_CURATED_STATIONS, 'el-nr-chill')
+      byId(ELECTRO_CURATED_STATIONS, 'el-nr-chill'),
+      byId(WORLD_STATIONS, 'wd-nts1')
     ].filter(Boolean),
     chillout: [
-      byId(SOMAFM_STATIONS, 'soma-groovesalad'),
-      byId(SOMAFM_STATIONS, 'soma-dronezone'),
+      byId(ELECTRO_CURATED_STATIONS, 'el-flux-chillhop'),
       byId(RP_STATIONS, 'rp-mellow'),
       byId(ELECTRO_CURATED_STATIONS, 'el-plaza'),
       byId(ELECTRO_CURATED_STATIONS, 'el-lofi')
     ].filter(Boolean),
     lounge: [
-      byId(SOMAFM_STATIONS, 'soma-secretagent'),
-      byId(VINYL_CURATED_STATIONS, 'vinyl-illstreet'),
       byId(ELECTRO_CURATED_STATIONS, 'el-ssl-lounge'),
+      byId(WORLD_STATIONS, 'wd-rsp'),
       byId(FIP_STATIONS, 'fip-main')
     ].filter(Boolean),
     trance: [
@@ -2916,8 +2782,8 @@
     ].filter(Boolean),
     techno: [
       byId(ELECTRO_CURATED_STATIONS, 'el-ssl-techno'),
-      byId(SOMAFM_STATIONS, 'soma-defcon'),
-      byId(ELECTRO_CURATED_STATIONS, 'el-nr-dark')
+      byId(ELECTRO_CURATED_STATIONS, 'el-nr-dark'),
+      byId(WORLD_STATIONS, 'wd-nts2')
     ].filter(Boolean),
     house: [
       byId(ELECTRO_CURATED_STATIONS, 'el-ssl-house'),
@@ -2926,7 +2792,7 @@
     ].filter(Boolean),
     dnb: [
       byId(ELECTRO_CURATED_STATIONS, 'el-nr-data'),
-      byId(SOMAFM_STATIONS, 'soma-defcon')
+      byId(WORLD_STATIONS, 'wd-nts2')
     ].filter(Boolean),
     classical: [
       byId(CLASSICAL_STATIONS, 'cl-rsc-de'),
@@ -2943,27 +2809,27 @@
       byId(JAZZ_STATIONS, 'jz-fmjazz')
     ].filter(Boolean),
     meditation: [
-      byId(SOMAFM_STATIONS, 'soma-dronezone'),
-      byId(SOMAFM_STATIONS, 'soma-groovesalad'),
-      byId(RP_STATIONS, 'rp-mellow')
+      byId(RP_STATIONS, 'rp-mellow'),
+      byId(ELECTRO_CURATED_STATIONS, 'el-flux-chillhop'),
+      byId(WORLD_STATIONS, 'wd-nts2')
     ].filter(Boolean),
     mantra: [
-      byId(SOMAFM_STATIONS, 'soma-goa'),
-      byId(SOMAFM_STATIONS, 'soma-dronezone')
+      byId(WORLD_STATIONS, 'wd-ocora'),
+      byId(RP_STATIONS, 'rp-mellow')
     ].filter(Boolean),
     bossanova: [
       byId(WORLD_STATIONS, 'wd-fipworld'),
-      byId(FIP_STATIONS, 'fip-main'),
-      byId(VINYL_CURATED_STATIONS, 'vinyl-illstreet')
+      byId(FIP_STATIONS, 'fip-main')
     ].filter(Boolean),
     tango: [
       byId(WORLD_STATIONS, 'wd-fipworld'),
       byId(FIP_STATIONS, 'fip-main')
     ].filter(Boolean),
     vinyl: [
-      byId(SOMAFM_STATIONS, 'soma-7soul'),
       byId(FIP_STATIONS, 'fip-groove'),
-      byId(JAZZ_STATIONS, 'jz-rsj')
+      byId(JAZZ_STATIONS, 'jz-rsj'),
+      byId(WORLD_STATIONS, 'wd-nts1'),
+      byId(WORLD_STATIONS, 'wd-kexp')
     ].filter(Boolean),
     workout: [
       byId(ELECTRO_CURATED_STATIONS, 'el-ssl-live'),
@@ -2972,9 +2838,9 @@
       byId(ELECTRO_CURATED_STATIONS, 'el-ssl-techno')
     ].filter(Boolean),
     focus: [
+      byId(ELECTRO_CURATED_STATIONS, 'el-flux-chillhop'),
       byId(ELECTRO_CURATED_STATIONS, 'el-lofi'),
       byId(ELECTRO_CURATED_STATIONS, 'el-nr-chill'),
-      byId(SOMAFM_STATIONS, 'soma-groovesalad'),
       byId(RP_STATIONS, 'rp-main')
     ].filter(Boolean)
   };
@@ -4543,7 +4409,7 @@
     }
 
     if (menuId === 'vinyl_curated') {
-      return mapStationsToMenu(VINYL_CURATED_STATIONS, ICONS.vinyl, () => 'LP', st => st.title.replace('SomaFM: ', ''));
+      return mapStationsToMenu(VINYL_CURATED_STATIONS, ICONS.vinyl, () => 'LP');
     }
 
     if (menuId === 'vinyl_78') {
@@ -4793,7 +4659,6 @@
         { label: 'Электроника (Nightride / Sunshine)', icon: ICONS.radio, arrow: true, action: () => openMenu('electro_curated') },
         { label: 'Radio France FIP', icon: ICONS.radio, arrow: true, action: () => openMenu('fip') },
         { label: 'Radio Paradise (Hi-Fi)', icon: ICONS.radio, arrow: true, action: () => openMenu('radioparadise') },
-        { label: 'SomaFM (Кураторское)', icon: ICONS.radio, arrow: true, action: () => openMenu('somafm') },
         {
           label: 'Radio Browser (HTTPS)',
           icon: ICONS.radio,
@@ -4907,14 +4772,6 @@
       }));
     }
 
-    if (menuId === 'somafm') {
-      return SOMAFM_STATIONS.map((st, idx) => ({
-        label: st.title.replace('SomaFM: ', ''),
-        icon: ICONS.radio,
-        meta: '128k',
-        action: () => playQueueItem(SOMAFM_STATIONS, idx, true)
-      }));
-    }
 
     if (menuId === 'rb_catalog') {
       if (state.rbStatus === 'loading') return [{ label: 'Загрузка HTTPS станций...' }];
@@ -5329,7 +5186,6 @@
       radio: 'Радио',
       fip: 'Radio France FIP',
       radioparadise: 'Radio Paradise',
-      somafm: 'SomaFM',
       rb_catalog: 'Radio Browser',
       catalogs: 'Открытые каталоги',
       archive: 'Internet Archive',
@@ -5759,7 +5615,7 @@
 'Корпус':'Carcasa','Белый':'Blanco','Графит':'Grafito','U2 Черн/Красн':'U2 Negro/Rojo','Динозавр':'Dinosaurio','Прозрачный':'Transparente','Кибер-дино':'Ciber-dino','Вояджер':'Voyager','Кассета 90-х':'Casete 90s','Кино-нуар':'Cine negro','Сюрприз дня':'Sorpresa del día','Динозаврики':'Dinosaurios','Поп-арт':'Pop Art','Классика арт':'Arte clásico','Модерн арт':'Arte moderno','Биржа и деньги':'Bolsa y dinero','Спорткар':'Coche deportivo','Ретро-реклама':'Publicidad retro','Авто':'Auto','Авто: ':'Auto: ','Язык':'Idioma','Выкл':'Apagado','Вкл':'Activado','вкл':'activado','выкл':'apagado','Все':'Todos','Один':'Uno','Перемешать':'Aleatorio','Перемешать все':'Mezclar todo','Подсветка экрана':'Retroiluminación','Вибрация':'Vibración','Щелчки колеса':'Clics de la rueda','Треск винила':'Crujido de vinilo','Треск пластинки':'Crujido de disco','Таймер сна':'Temporizador de sueño','Таймер сна: пауза':'Temporizador de sueño: pausa','Колесо':'Rueda','Гироскоп':'Giroscopio','Поддержка':'Soporte','Аудит кодеков':'Auditoría de códecs','Кодеки':'Códecs','Эквалайзер':'Ecualizador','Моя станция':'Mi emisora','Свой поток':'Emisora propia','Добавить URL потока':'Añadir URL de emisora','Станция добавлена':'Emisora añadida','Нужна ссылка http:// или https://':'Se necesita un enlace http:// o https://',
 'Тибетские мантры':'Mantras tibetanos','Ваджрасатва (100 слогов)':'Vajrasattva (100 sílabas)','Мантры: весь архив':'Mantras: todo el archivo','Киртан и санскрит':'Kirtan y sánscrito','Музыка для медитации':'Música para meditar','Эфир: мантры':'Radio: mantras','Эфир: медитация':'Radio: meditación','Эфир: джаз':'Radio: jazz','Эфир: классика':'Radio: clásica','Эфир: опера':'Radio: ópera',
 'Ищу тибетские мантры...':'Buscando mantras tibetanos...','Ищу мантру Ваджрасатвы...':'Buscando el mantra de Vajrasattva...','Ищу мантры по всему архиву...':'Buscando mantras en todo el archivo...','Ищу киртан и санскритские распевы...':'Buscando kirtan y cantos sánscritos...','Ищу музыку для медитации...':'Buscando música para meditar...','Ищу станции для медитации...':'Buscando emisoras de meditación...','Ищу станции с мантрами...':'Buscando emisoras de mantras...','Ищу джазовые станции...':'Buscando emisoras de jazz...','Ищу классические станции...':'Buscando emisoras de clásica...','Ищу оперные станции...':'Buscando emisoras de ópera...','Поиск в архиве...':'Buscando en el archivo...',
-'Классика и опера':'Clásica y ópera','Джаз без суеты':'Jazz sin prisas','Мир, культура, эксперимент':'Mundo, cultura, experimento','Встроенный синтез':'Síntesis integrada','Колыбельные и классика':'Nanas y clásica','Детская классика':'Clásica infantil','Виниловые станции':'Emisoras de vinilo','Винил Станции':'Emisoras de vinilo','Визуализаторы':'Visualizadores','Выбрать файлы...':'Elegir archivos...','Выбрать папку...':'Elegir carpeta...','Локальный файл':'Archivo local','Локальная папка':'Carpeta local','SomaFM (Кураторское)':'SomaFM (selección)','Музыка мира':'Música del mundo','Мягкая классика':'Clásica suave','Барокко и клавир':'Barroco y clave','Опера в эфире':'Ópera en directo','Джаз':'Jazz','Ранний джаз':'Jazz temprano','Соул и фанк':'Soul y funk',
+'Классика и опера':'Clásica y ópera','Джаз без суеты':'Jazz sin prisas','Мир, культура, эксперимент':'Mundo, cultura, experimento','Встроенный синтез':'Síntesis integrada','Колыбельные и классика':'Nanas y clásica','Детская классика':'Clásica infantil','Виниловые станции':'Emisoras de vinilo','Винил Станции':'Emisoras de vinilo','Визуализаторы':'Visualizadores','Выбрать файлы...':'Elegir archivos...','Выбрать папку...':'Elegir carpeta...','Локальный файл':'Archivo local','Локальная папка':'Carpeta local','Музыка мира':'Música del mundo','Мягкая классика':'Clásica suave','Барокко и клавир':'Barroco y clave','Опера в эфире':'Ópera en directo','Джаз':'Jazz','Ранний джаз':'Jazz temprano','Соул и фанк':'Soul y funk',
 'Полнометражное кино':'Largometrajes','Немое кино':'Cine mudo','Классическое ТВ':'TV clásica','NASA: космос':'NASA: espacio','Ретро-мультфильмы':'Dibujos animados retro','Кино-нуар':'Cine negro','Фантастика и ужасы':'Ciencia ficción y terror','Мрачные документалки':'Documentales sombríos','Видео недоступно':'Vídeo no disponible','Загрузка фильмов...':'Cargando películas...','Загрузка немого кино...':'Cargando cine mudo...','Загрузка ТВ-архива...':'Cargando archivo de TV...','Загрузка архива NASA...':'Cargando archivo de la NASA...','Загрузка мультфильмов...':'Cargando dibujos animados...','Загрузка нуара...':'Cargando cine negro...','Загрузка фантастики...':'Cargando ciencia ficción...','Загрузка хроники...':'Cargando noticiarios...','Загрузка Folkstreams...':'Cargando Folkstreams...','Загрузка HTTPS станций...':'Cargando emisoras HTTPS...','Загрузка виниловых станций...':'Cargando emisoras de vinilo...',
 'Нет трека':'Sin pista','Пауза':'Pausa','Играет':'Reproduciendo','В эфире':'En directo','Буфер...':'Búfer...','Буферизация...':'Almacenando en búfer...','Из кэша':'Desde la caché','Станции из кэша':'Emisoras de la caché','Не нашлось. Повторить':'No se encontró. Reintentar','Повторить загрузку':'Reintentar carga','Повторить запрос':'Reintentar solicitud','Повторить поиск':'Repetir búsqueda','Ошибка кодека или сети':'Error de códec o de red','Поток заблокирован или недоступен':'Emisora bloqueada o no disponible','Страница недоступна':'Página no disponible','Не удалось возобновить поток':'No se pudo reanudar la emisora','Аудиофайлы не найдены':'No se encontraron archivos de audio','Чтение тегов...':'Leyendo etiquetas...','Нажмите ▶ / Центр':'Pulsa ▶ / Centro','Центр — выбрать':'Centro: elegir','Продолжить':'Continuar','Куда?':'¿Adónde?','ДАЛЕЕ':'SIGUIENTE','Код доступа':'Código de acceso','Введите код':'Introduce el código','Неверный код':'Código incorrecto','Новый код':'Nuevo código','Код сохранён':'Código guardado','Сменить код':'Cambiar código','Заблокировать':'Bloquear','HOLD: заблокировано':'HOLD: bloqueado','HOLD: разблокировано':'HOLD: desbloqueado','Включена блокировка HOLD (H)':'Bloqueo HOLD activado (H)','Гироскоп включён':'Giroscopio activado','Гироскоп выключен':'Giroscopio desactivado','Гироскоп недоступен':'Giroscopio no disponible','Нет доступа к гироскопу':'Sin acceso al giroscopio','Гироскоп: коснитесь колеса':'Giroscopio: toca la rueda',
 'Змейка':'Serpiente','Тетрис':'Tetris','Сапёр':'Buscaminas','Шахматы':'Ajedrez','Косынка':'Solitario','Мемори':'Memoria','Мемори (кошки)':'Memoria (gatos)','Захватчики':'Invasores','Пары':'Parejas','Кирпичики':'Ladrillos','Лабиринт':'Laberinto','Прыжок вверх':'Salto al cielo','Волшебный экран':'Pizarra mágica','Золотой баланс':'Equilibrio áureo','Орбита':'Órbita','Гиро-синт':'Giro-Sinte','Студия':'Estudio','Звук диска HDD':'Sonido disco HDD','Резервная копия':'Copia de seguridad','Экран':'Pantalla','Светлый':'Claro','Тёмный':'Oscuro','Экспорт настроек (.json)':'Exportar ajustes (.json)','Импорт из файла...':'Importar archivo...','Копия сохранена':'Copia guardada','Настройки восстановлены':'Ajustes restaurados','Аналог':'Análogo','Хрусталь':'Cristal','Бас':'Bajo','Пэд':'Pad','Пентатоника':'Pentatónica','Космос':'Espacio','Минор':'Menor','Дорийский':'Dórico','Гиро + колесо':'Giro + rueda','Гироскоп':'Giroscopio','Гиро + тряска':'Giro + agitar','Ур. ':'Nv. ','Тряска — стереть':'Agita para borrar','Перо: вкл':'Lápiz: sí','Перо: выкл':'Lápiz: no','Мины':'Minas','Мины: ':'Minas: ','Очки: ':'Puntos: ','Очки ':'Puntos ','ОЧКИ':'PUNTOS','Жизни: ':'Vidas: ','ИГРА ОКОНЧЕНА':'FIN DEL JUEGO','ЗМЕЙКА ВРЕЗАЛАСЬ':'LA SERPIENTE CHOCÓ','РЕКОРД':'RÉCORD','Новый рекорд: ':'Nuevo récord: ','ПОБЕДА':'VICTORIA','ПОБЕДА! ':'¡VICTORIA! ','ТЫ ПОБЕДИЛ!':'¡HAS GANADO!','ПОБЕДИЛ КОМПЬЮТЕР':'GANÓ EL ORDENADOR','Ваш ход':'Tu turno','Ход белых':'Mueven blancas','Ход чёрных':'Mueven negras','Шах! ':'¡Jaque! ','Мат. Белые победили':'Jaque mate. Ganan las blancas','Мат. Чёрные победили':'Jaque mate. Ganan las negras','Мат. Вы победили':'Jaque mate. Has ganado','Мат. Вы проиграли':'Jaque mate. Has perdido','Пат. Ничья':'Tablas por ahogado','ХОДОВ НЕТ':'SIN MOVIMIENTOS','Ходов: ':'Movimientos: ','Ходы: ':'Jugadas: ','Думаю…':'Pensando…','Против ИИ':'Contra la IA','Вдвоём':'Dos jugadores','Легко':'Fácil','Средне':'Medio','Сложно':'Difícil','Молодец! 🐱':'¡Bien hecho! 🐱','Крути колесо для поворота':'Gira la rueda para rotar','Свайп':'Desliza','Тап':'Toca','ВЗРЫВ!':'¡BOOM!','ВТОРЖЕНИЕ!':'¡INVASIÓN!','СТОЛКНОВЕНИЕ':'COLISIÓN','Время: ':'Tiempo: ','Перевес: ':'Ventaja: ','Центр — заново':'Centro: reiniciar','Центр — меню':'Centro: menú','Центр — ход':'Centro: mover','• Центр — ещё раз':'• Centro: otra vez','• Центр — заново':'• Centro: de nuevo','• Центр — снова':'• Centro: de nuevo','· Центр — новая раздача':'· Centro: nueva mano','▼ — меню':'▼: menú','▼ — назад':'▼: atrás','▼ — отмена хода':'▼: deshacer','▶ Играет сейчас':'▶ Reproduciendo ahora','Мои записи':'Mis grabaciones','Добавить файлы...':'Añadir archivos...','Удалить запись':'Eliminar grabación','Пока пусто':'Todavía vacío','Загрузка...':'Cargando...','ещё раз':'otra vez','Нажмите ещё раз для удаления':'Pulsa otra vez para eliminar','Запись удалена':'Grabación eliminada','Добавлено: ':'Añadido: ','Не удалось сохранить':'No se pudo guardar','Посвящается Итану Гольдбергу':'Dedicado a Ethan Goldberg','Громкость: кнопками телефона':'Volumen: con los botones del teléfono','Артисты':'Artistas','Элитный звук (FLAC / Hi-Fi)':'Sonido de élite (FLAC / Hi-Fi)','YouTube (4K / Шоу)':'YouTube (4K / Shows)','Шедевры мирового кино':'Obras maestras del cine','Высокая мода и артхаус':'Alta costura y cine de autor','Добавить YouTube URL...':'Añadir URL de YouTube...','Очистить мои YouTube':'Borrar mis YouTube','Мои YouTube видео':'Mis vídeos de YouTube','Котики 4K':'Gatos 4K','Мотивация (Steve Jobs)':'Motivación (Steve Jobs)','Джаз и винил (4K)':'Jazz y vinilo (4K)','Cover Flow (Винил)':'Cover Flow (Vinilo)','О исполнителе':'Sobre el artista','Лучшие песни':'Mejores canciones','Альбомы':'Álbumes','Клипы':'Videoclips','YouTube: клипы':'YouTube: videoclips','Загрузка…':'Cargando…','Нет связи. Повторить':'Sin conexión. Reintentar','Ничего не найдено':'No se encontró nada','Нет доступных превью':'No hay avances disponibles','Пластинки 78 RPM':'Discos 78 RPM','Ранний джаз и блюз':'Jazz temprano y blues','Соул, фанк и лаунж':'Soul, funk y lounge','Детская папка':'Carpeta infantil','Сказки и аудиокниги':'Cuentos y audiolibros','Выбрать детскую папку...':'Elegir carpeta infantil...','Выбрать детские файлы...':'Elegir archivos infantiles...','Включить всё':'Reproducir todo','Осциллограф':'Osciloscopio','Спектр':'Espectro','Виниловая пластинка':'Disco de vinilo','Эфир: классика (поиск)':'Radio: clásica (búsqueda)','Эфир: опера (поиск)':'Radio: ópera (búsqueda)','Поиск пластинок 78 RPM...':'Buscando discos 78 RPM...','Поиск джаза и блюза...':'Buscando jazz y blues...','Поиск соула и фанка...':'Buscando soul y funk...','Поиск сказок и книг...':'Buscando cuentos y libros...','Франческа':'Francesca','Удалить станцию':'Eliminar emisora','Удалить видео':'Eliminar vídeo','Станция удалена':'Emisora eliminada','Видео удалено':'Vídeo eliminado','Видео добавлено':'Vídeo añadido','Неверная ссылка YouTube':'Enlace de YouTube no válido','Список очищен':'Lista borrada','Добавить поток':'Añadir emisora','Название станции':'Nombre de la emisora','Название видео':'Título del vídeo','На HTTPS сайте http:// поток может не играть':'En HTTPS, un flujo http:// puede no reproducirse','Центр: открыть на YouTube':'Centro: abrir en YouTube','Автор запретил встраивание':'El autor desactivó la inserción','Видео удалено или закрыто':'Vídeo eliminado o privado','Не удалось воспроизвести видео':'No se pudo reproducir el vídeo'
@@ -5879,7 +5735,6 @@ U2 Черн/Красн|U2 Black/Red|U2 Schwarz/Rot
 Выбрать папку...|Choose folder...|Ordner wählen...
 Локальный файл|Local file|Lokale Datei
 Локальная папка|Local folder|Lokaler Ordner
-SomaFM (Кураторское)|SomaFM (curated)|SomaFM (kuratiert)
 Музыка мира|World music|Weltmusik
 Мягкая классика|Soft classical|Sanfte Klassik
 Барокко и клавир|Baroque and harpsichord|Barock und Cembalo
@@ -6612,7 +6467,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
           <div class="info-row"><span>Модель</span><strong>Click Wheel φ</strong></div>
           <div class="info-row"><span>Пропорция</span><strong>1 : ${PHI.toFixed(3)}</strong></div>
           <div class="info-row"><span>Треков / Детских</span><strong>${state.localTracks.length} / ${state.kidsTracks.length}</strong></div>
-          <div class="info-row"><span>Винил и Радио</span><strong>${VINYL_CURATED_STATIONS.length + FIP_STATIONS.length + RP_STATIONS.length + SOMAFM_STATIONS.length + state.customStations.length} ст.</strong></div>
+          <div class="info-row"><span>Винил и Радио</span><strong>${VINYL_CURATED_STATIONS.length + FIP_STATIONS.length + RP_STATIONS.length + WORLD_STATIONS.length + state.customStations.length} ст.</strong></div>
           <div class="info-row"><span>Игр в памяти</span><strong>${getMenuItems('games').length}</strong></div>
           <div class="info-row"><span>Автор</span><strong>Ted Goldberg</strong></div>
           <div class="engrave">Посвящается Итану Гольдбергу</div>
@@ -6662,7 +6517,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     } else {
       state.cfList = state.localTracks.length
         ? [...state.localTracks]
-        : [...SYNTH_TRACKS, ...FIP_STATIONS, ...RP_STATIONS, ...SOMAFM_STATIONS];
+        : [...SYNTH_TRACKS, ...FIP_STATIONS, ...RP_STATIONS];
     }
     const curId = currentTrack().id;
     const foundIdx = state.cfList.findIndex(t => t.id === curId);
@@ -11154,7 +11009,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
   try {
     const last = JSON.parse(localStorage.getItem('ipod_last_v1') || 'null');
     if (last && last.id && last.title) {
-      const pools = [SYNTH_TRACKS, KIDS_SYNTH_TRACKS, VINYL_CURATED_STATIONS, ELECTRO_CURATED_STATIONS, FIP_STATIONS, RP_STATIONS, SOMAFM_STATIONS, state.customStations];
+      const pools = [SYNTH_TRACKS, KIDS_SYNTH_TRACKS, VINYL_CURATED_STATIONS, ELECTRO_CURATED_STATIONS, FIP_STATIONS, RP_STATIONS, WORLD_STATIONS, state.customStations];
       let done = false;
       for (const pool of pools) {
         const idx = pool.findIndex(t => t.id === last.id);

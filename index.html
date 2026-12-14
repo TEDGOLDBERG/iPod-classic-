@@ -1218,7 +1218,7 @@
       width: 100%;
       height: 100%;
       align-items: center;
-      padding: calc(6px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+      padding: calc(6px + env(safe-area-inset-top)) 10px max(8px, calc(env(safe-area-inset-bottom) - 14px));
       background: radial-gradient(circle at 50% 24%, #1e232d 0%, #0b0d12 100%);
     }
     .ipod {
@@ -1234,7 +1234,9 @@
     }
     .wheel-zone {
       height: 61.8%;
+      align-items: flex-end;
       padding-top: 10px;
+      padding-bottom: 14px;
     }
     .wheel-wrap {
       width: min(78%, 300px);

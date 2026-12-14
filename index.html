@@ -1261,6 +1261,57 @@
     }
   }
 
+  body.screen-evening .screen {
+    background: linear-gradient(180deg, #1e2531 0%, #141922 100%);
+    color: #e2e8f0;
+  }
+  body.screen-night .screen {
+    background: linear-gradient(180deg, #0d1016 0%, #05070a 100%);
+    color: #e5e7eb;
+  }
+  body.screen-evening .status-bar {
+    background: linear-gradient(180deg, #273040 0%, #1b222e 100%);
+    color: #e2e8f0;
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+  body.screen-night .status-bar {
+    background: linear-gradient(180deg, #181b22 0%, #0e1015 100%);
+    color: #e5e7eb;
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+  body.screen-evening .menu-item:hover:not(.active),
+  body.screen-night .menu-item:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.07);
+  }
+  body.screen-evening .menu-item.active {
+    background: linear-gradient(180deg, #3b72c9 0%, #254f96 100%);
+    color: #ffffff;
+  }
+  body.screen-night .menu-item.active {
+    background: linear-gradient(180deg, #2c5bb0 0%, #1a3b7a 100%);
+    color: #ffffff;
+  }
+  body.theme-u2.screen-night .menu-item.active {
+    background: linear-gradient(180deg, #c72830 0%, #8a141b 100%);
+    color: #ffffff;
+  }
+  body.screen-evening .np-artist,
+  body.screen-evening .np-album,
+  body.screen-evening .np-time,
+  body.screen-night .np-artist,
+  body.screen-night .np-album,
+  body.screen-night .np-time {
+    color: #94a3b8;
+  }
+  body.screen-evening .info-row,
+  body.screen-night .info-row {
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+  }
+  body.screen-evening .np-bar,
+  body.screen-night .np-bar {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1.6s; }
 </style>
 </head>
@@ -1408,6 +1459,7 @@
     vinylCrackle: false,
     hddSound: true,
     tetrisGyro: true,
+    screenMode: 'auto',
     gyroEnabled: false,
     vizMode: 0,
     hold: false,
@@ -1640,6 +1692,7 @@
       if (typeof saved.vinylCrackle === 'boolean') state.vinylCrackle = saved.vinylCrackle;
       if (typeof saved.hddSound === 'boolean') state.hddSound = saved.hddSound;
       if (typeof saved.tetrisGyro === 'boolean') state.tetrisGyro = saved.tetrisGyro;
+      if (saved.screenMode === 'auto' || saved.screenMode === 'light' || saved.screenMode === 'dark') state.screenMode = saved.screenMode;
       if (typeof saved.vizMode === 'number') state.vizMode = saved.vizMode % 3;
       if (saved.scores && typeof saved.scores === 'object') state.scores = saved.scores;
       if (saved.gyroWanted === true) { state.gyroWanted = true; state.gyroPending = true; }
@@ -1732,6 +1785,7 @@
         vinylCrackle: state.vinylCrackle,
         hddSound: state.hddSound,
         tetrisGyro: state.tetrisGyro,
+        screenMode: state.screenMode,
         shuffle: state.shuffle,
         repeat: state.repeat,
         theme: state.theme,
@@ -4958,6 +5012,17 @@
           action: () => openMenu('case_theme')
         },
         {
+          label: 'Экран',
+          meta: ({ auto: 'Авто', light: 'Светлый', dark: 'Тёмный' })[state.screenMode] || 'Авто',
+          action: () => {
+            const ord = ['auto', 'light', 'dark'];
+            state.screenMode = ord[(ord.indexOf(state.screenMode) + 1) % ord.length];
+            applyScreenMode();
+            saveState();
+            render();
+          }
+        },
+        {
           label: 'Резервная копия',
           arrow: true,
           action: () => openMenu('backup')
@@ -5399,6 +5464,19 @@
     return art.replace('<svg ', `<svg style="filter:hue-rotate(${hueShift}deg)" `).replace('</svg>', badge + '</svg>');
   }
 
+  function applyScreenMode() {
+    document.body.classList.remove('screen-evening', 'screen-night');
+    let resolved = state.screenMode || 'auto';
+    if (resolved === 'auto') {
+      const tod = autoThemeName();
+      if (tod === 'graphite') resolved = 'evening';
+      else if (tod === 'u2') resolved = 'dark';
+      else resolved = 'light';
+    }
+    if (resolved === 'evening') document.body.classList.add('screen-evening');
+    else if (resolved === 'dark') document.body.classList.add('screen-night');
+  }
+
   function applyTheme(animate) {
     const name = state.theme === 'auto' ? autoThemeName() : state.theme;
     const apply = () => {
@@ -5413,7 +5491,8 @@
         document.body.style.removeProperty(p);
       });
       document.body.classList.add('theme-' + name);
-      const artEl = document.getElementById('ipodArt');
+      applyScreenMode();
+    const artEl = document.getElementById('ipodArt');
       if (artEl) {
         artEl.innerHTML = name === 'surprise' ? buildDailySurpriseSkin() : (CASE_ART[name] || '');
       }
@@ -5445,7 +5524,7 @@
 'Классика и опера':'Clásica y ópera','Джаз без суеты':'Jazz sin prisas','Мир, культура, эксперимент':'Mundo, cultura, experimento','Встроенный синтез':'Síntesis integrada','Колыбельные и классика':'Nanas y clásica','Детская классика':'Clásica infantil','Виниловые станции':'Emisoras de vinilo','Винил Станции':'Emisoras de vinilo','Визуализаторы':'Visualizadores','Выбрать файлы...':'Elegir archivos...','Выбрать папку...':'Elegir carpeta...','Локальный файл':'Archivo local','Локальная папка':'Carpeta local','SomaFM (Кураторское)':'SomaFM (selección)','Музыка мира':'Música del mundo','Мягкая классика':'Clásica suave','Барокко и клавир':'Barroco y clave','Опера в эфире':'Ópera en directo','Джаз':'Jazz','Ранний джаз':'Jazz temprano','Соул и фанк':'Soul y funk',
 'Полнометражное кино':'Largometrajes','Немое кино':'Cine mudo','Классическое ТВ':'TV clásica','NASA: космос':'NASA: espacio','Ретро-мультфильмы':'Dibujos animados retro','Кино-нуар':'Cine negro','Фантастика и ужасы':'Ciencia ficción y terror','Мрачные документалки':'Documentales sombríos','Видео недоступно':'Vídeo no disponible','Загрузка фильмов...':'Cargando películas...','Загрузка немого кино...':'Cargando cine mudo...','Загрузка ТВ-архива...':'Cargando archivo de TV...','Загрузка архива NASA...':'Cargando archivo de la NASA...','Загрузка мультфильмов...':'Cargando dibujos animados...','Загрузка нуара...':'Cargando cine negro...','Загрузка фантастики...':'Cargando ciencia ficción...','Загрузка хроники...':'Cargando noticiarios...','Загрузка Folkstreams...':'Cargando Folkstreams...','Загрузка HTTPS станций...':'Cargando emisoras HTTPS...','Загрузка виниловых станций...':'Cargando emisoras de vinilo...',
 'Нет трека':'Sin pista','Пауза':'Pausa','Играет':'Reproduciendo','В эфире':'En directo','Буфер...':'Búfer...','Буферизация...':'Almacenando en búfer...','Из кэша':'Desde la caché','Станции из кэша':'Emisoras de la caché','Не нашлось. Повторить':'No se encontró. Reintentar','Повторить загрузку':'Reintentar carga','Повторить запрос':'Reintentar solicitud','Повторить поиск':'Repetir búsqueda','Ошибка кодека или сети':'Error de códec o de red','Поток заблокирован или недоступен':'Emisora bloqueada o no disponible','Страница недоступна':'Página no disponible','Не удалось возобновить поток':'No se pudo reanudar la emisora','Аудиофайлы не найдены':'No se encontraron archivos de audio','Чтение тегов...':'Leyendo etiquetas...','Нажмите ▶ / Центр':'Pulsa ▶ / Centro','Центр — выбрать':'Centro: elegir','Продолжить':'Continuar','Куда?':'¿Adónde?','ДАЛЕЕ':'SIGUIENTE','Код доступа':'Código de acceso','Введите код':'Introduce el código','Неверный код':'Código incorrecto','Новый код':'Nuevo código','Код сохранён':'Código guardado','Сменить код':'Cambiar código','Заблокировать':'Bloquear','HOLD: заблокировано':'HOLD: bloqueado','HOLD: разблокировано':'HOLD: desbloqueado','Включена блокировка HOLD (H)':'Bloqueo HOLD activado (H)','Гироскоп включён':'Giroscopio activado','Гироскоп выключен':'Giroscopio desactivado','Гироскоп недоступен':'Giroscopio no disponible','Нет доступа к гироскопу':'Sin acceso al giroscopio','Гироскоп: коснитесь колеса':'Giroscopio: toca la rueda',
-'Змейка':'Serpiente','Тетрис':'Tetris','Сапёр':'Buscaminas','Шахматы':'Ajedrez','Косынка':'Solitario','Мемори':'Memoria','Мемори (кошки)':'Memoria (gatos)','Захватчики':'Invasores','Пары':'Parejas','Кирпичики':'Ladrillos','Лабиринт':'Laberinto','Прыжок вверх':'Salto al cielo','Волшебный экран':'Pizarra mágica','Золотой баланс':'Equilibrio áureo','Орбита':'Órbita','Гиро-синт':'Giro-Sinte','Студия':'Estudio','Звук диска HDD':'Sonido disco HDD','Резервная копия':'Copia de seguridad','Экспорт настроек (.json)':'Exportar ajustes (.json)','Импорт из файла...':'Importar archivo...','Копия сохранена':'Copia guardada','Настройки восстановлены':'Ajustes restaurados','Аналог':'Análogo','Хрусталь':'Cristal','Бас':'Bajo','Пэд':'Pad','Пентатоника':'Pentatónica','Космос':'Espacio','Минор':'Menor','Дорийский':'Dórico','Гиро + колесо':'Giro + rueda','Гироскоп':'Giroscopio','Гиро + тряска':'Giro + agitar','Ур. ':'Nv. ','Тряска — стереть':'Agita para borrar','Перо: вкл':'Lápiz: sí','Перо: выкл':'Lápiz: no','Мины':'Minas','Мины: ':'Minas: ','Очки: ':'Puntos: ','Очки ':'Puntos ','ОЧКИ':'PUNTOS','Жизни: ':'Vidas: ','ИГРА ОКОНЧЕНА':'FIN DEL JUEGO','ЗМЕЙКА ВРЕЗАЛАСЬ':'LA SERPIENTE CHOCÓ','РЕКОРД':'RÉCORD','Новый рекорд: ':'Nuevo récord: ','ПОБЕДА':'VICTORIA','ПОБЕДА! ':'¡VICTORIA! ','ТЫ ПОБЕДИЛ!':'¡HAS GANADO!','ПОБЕДИЛ КОМПЬЮТЕР':'GANÓ EL ORDENADOR','Ваш ход':'Tu turno','Ход белых':'Mueven blancas','Ход чёрных':'Mueven negras','Шах! ':'¡Jaque! ','Мат. Белые победили':'Jaque mate. Ganan las blancas','Мат. Чёрные победили':'Jaque mate. Ganan las negras','Мат. Вы победили':'Jaque mate. Has ganado','Мат. Вы проиграли':'Jaque mate. Has perdido','Пат. Ничья':'Tablas por ahogado','ХОДОВ НЕТ':'SIN MOVIMIENTOS','Ходов: ':'Movimientos: ','Ходы: ':'Jugadas: ','Думаю…':'Pensando…','Против ИИ':'Contra la IA','Вдвоём':'Dos jugadores','Легко':'Fácil','Средне':'Medio','Сложно':'Difícil','Молодец! 🐱':'¡Bien hecho! 🐱','Крути колесо для поворота':'Gira la rueda para rotar','Свайп':'Desliza','Тап':'Toca','ВЗРЫВ!':'¡BOOM!','ВТОРЖЕНИЕ!':'¡INVASIÓN!','СТОЛКНОВЕНИЕ':'COLISIÓN','Время: ':'Tiempo: ','Перевес: ':'Ventaja: ','Центр — заново':'Centro: reiniciar','Центр — меню':'Centro: menú','Центр — ход':'Centro: mover','• Центр — ещё раз':'• Centro: otra vez','• Центр — заново':'• Centro: de nuevo','• Центр — снова':'• Centro: de nuevo','· Центр — новая раздача':'· Centro: nueva mano','▼ — меню':'▼: menú','▼ — назад':'▼: atrás','▼ — отмена хода':'▼: deshacer','▶ Играет сейчас':'▶ Reproduciendo ahora','Мои записи':'Mis grabaciones','Добавить файлы...':'Añadir archivos...','Удалить запись':'Eliminar grabación','Пока пусто':'Todavía vacío','Загрузка...':'Cargando...','ещё раз':'otra vez','Нажмите ещё раз для удаления':'Pulsa otra vez para eliminar','Запись удалена':'Grabación eliminada','Добавлено: ':'Añadido: ','Не удалось сохранить':'No se pudo guardar','Посвящается Итану Гольдбергу':'Dedicado a Ethan Goldberg','Громкость: кнопками телефона':'Volumen: con los botones del teléfono','Артисты':'Artistas','Элитный звук (FLAC / Hi-Fi)':'Sonido de élite (FLAC / Hi-Fi)','YouTube (4K / Шоу)':'YouTube (4K / Shows)','Шедевры мирового кино':'Obras maestras del cine','Высокая мода и артхаус':'Alta costura y cine de autor','Добавить YouTube URL...':'Añadir URL de YouTube...','Очистить мои YouTube':'Borrar mis YouTube','Мои YouTube видео':'Mis vídeos de YouTube','Котики 4K':'Gatos 4K','Мотивация (Steve Jobs)':'Motivación (Steve Jobs)','Джаз и винил (4K)':'Jazz y vinilo (4K)','Cover Flow (Винил)':'Cover Flow (Vinilo)','О исполнителе':'Sobre el artista','Лучшие песни':'Mejores canciones','Альбомы':'Álbumes','Клипы':'Videoclips','YouTube: клипы':'YouTube: videoclips','Загрузка…':'Cargando…','Нет связи. Повторить':'Sin conexión. Reintentar','Ничего не найдено':'No se encontró nada','Нет доступных превью':'No hay avances disponibles','Пластинки 78 RPM':'Discos 78 RPM','Ранний джаз и блюз':'Jazz temprano y blues','Соул, фанк и лаунж':'Soul, funk y lounge','Детская папка':'Carpeta infantil','Сказки и аудиокниги':'Cuentos y audiolibros','Выбрать детскую папку...':'Elegir carpeta infantil...','Выбрать детские файлы...':'Elegir archivos infantiles...','Включить всё':'Reproducir todo','Осциллограф':'Osciloscopio','Спектр':'Espectro','Виниловая пластинка':'Disco de vinilo','Эфир: классика (поиск)':'Radio: clásica (búsqueda)','Эфир: опера (поиск)':'Radio: ópera (búsqueda)','Поиск пластинок 78 RPM...':'Buscando discos 78 RPM...','Поиск джаза и блюза...':'Buscando jazz y blues...','Поиск соула и фанка...':'Buscando soul y funk...','Поиск сказок и книг...':'Buscando cuentos y libros...','Франческа':'Francesca','Удалить станцию':'Eliminar emisora','Удалить видео':'Eliminar vídeo','Станция удалена':'Emisora eliminada','Видео удалено':'Vídeo eliminado','Видео добавлено':'Vídeo añadido','Неверная ссылка YouTube':'Enlace de YouTube no válido','Список очищен':'Lista borrada','Добавить поток':'Añadir emisora','Название станции':'Nombre de la emisora','Название видео':'Título del vídeo','На HTTPS сайте http:// поток может не играть':'En HTTPS, un flujo http:// puede no reproducirse','Центр: открыть на YouTube':'Centro: abrir en YouTube','Автор запретил встраивание':'El autor desactivó la inserción','Видео удалено или закрыто':'Vídeo eliminado o privado','Не удалось воспроизвести видео':'No se pudo reproducir el vídeo'
+'Змейка':'Serpiente','Тетрис':'Tetris','Сапёр':'Buscaminas','Шахматы':'Ajedrez','Косынка':'Solitario','Мемори':'Memoria','Мемори (кошки)':'Memoria (gatos)','Захватчики':'Invasores','Пары':'Parejas','Кирпичики':'Ladrillos','Лабиринт':'Laberinto','Прыжок вверх':'Salto al cielo','Волшебный экран':'Pizarra mágica','Золотой баланс':'Equilibrio áureo','Орбита':'Órbita','Гиро-синт':'Giro-Sinte','Студия':'Estudio','Звук диска HDD':'Sonido disco HDD','Резервная копия':'Copia de seguridad','Экран':'Pantalla','Светлый':'Claro','Тёмный':'Oscuro','Экспорт настроек (.json)':'Exportar ajustes (.json)','Импорт из файла...':'Importar archivo...','Копия сохранена':'Copia guardada','Настройки восстановлены':'Ajustes restaurados','Аналог':'Análogo','Хрусталь':'Cristal','Бас':'Bajo','Пэд':'Pad','Пентатоника':'Pentatónica','Космос':'Espacio','Минор':'Menor','Дорийский':'Dórico','Гиро + колесо':'Giro + rueda','Гироскоп':'Giroscopio','Гиро + тряска':'Giro + agitar','Ур. ':'Nv. ','Тряска — стереть':'Agita para borrar','Перо: вкл':'Lápiz: sí','Перо: выкл':'Lápiz: no','Мины':'Minas','Мины: ':'Minas: ','Очки: ':'Puntos: ','Очки ':'Puntos ','ОЧКИ':'PUNTOS','Жизни: ':'Vidas: ','ИГРА ОКОНЧЕНА':'FIN DEL JUEGO','ЗМЕЙКА ВРЕЗАЛАСЬ':'LA SERPIENTE CHOCÓ','РЕКОРД':'RÉCORD','Новый рекорд: ':'Nuevo récord: ','ПОБЕДА':'VICTORIA','ПОБЕДА! ':'¡VICTORIA! ','ТЫ ПОБЕДИЛ!':'¡HAS GANADO!','ПОБЕДИЛ КОМПЬЮТЕР':'GANÓ EL ORDENADOR','Ваш ход':'Tu turno','Ход белых':'Mueven blancas','Ход чёрных':'Mueven negras','Шах! ':'¡Jaque! ','Мат. Белые победили':'Jaque mate. Ganan las blancas','Мат. Чёрные победили':'Jaque mate. Ganan las negras','Мат. Вы победили':'Jaque mate. Has ganado','Мат. Вы проиграли':'Jaque mate. Has perdido','Пат. Ничья':'Tablas por ahogado','ХОДОВ НЕТ':'SIN MOVIMIENTOS','Ходов: ':'Movimientos: ','Ходы: ':'Jugadas: ','Думаю…':'Pensando…','Против ИИ':'Contra la IA','Вдвоём':'Dos jugadores','Легко':'Fácil','Средне':'Medio','Сложно':'Difícil','Молодец! 🐱':'¡Bien hecho! 🐱','Крути колесо для поворота':'Gira la rueda para rotar','Свайп':'Desliza','Тап':'Toca','ВЗРЫВ!':'¡BOOM!','ВТОРЖЕНИЕ!':'¡INVASIÓN!','СТОЛКНОВЕНИЕ':'COLISIÓN','Время: ':'Tiempo: ','Перевес: ':'Ventaja: ','Центр — заново':'Centro: reiniciar','Центр — меню':'Centro: menú','Центр — ход':'Centro: mover','• Центр — ещё раз':'• Centro: otra vez','• Центр — заново':'• Centro: de nuevo','• Центр — снова':'• Centro: de nuevo','· Центр — новая раздача':'· Centro: nueva mano','▼ — меню':'▼: menú','▼ — назад':'▼: atrás','▼ — отмена хода':'▼: deshacer','▶ Играет сейчас':'▶ Reproduciendo ahora','Мои записи':'Mis grabaciones','Добавить файлы...':'Añadir archivos...','Удалить запись':'Eliminar grabación','Пока пусто':'Todavía vacío','Загрузка...':'Cargando...','ещё раз':'otra vez','Нажмите ещё раз для удаления':'Pulsa otra vez para eliminar','Запись удалена':'Grabación eliminada','Добавлено: ':'Añadido: ','Не удалось сохранить':'No se pudo guardar','Посвящается Итану Гольдбергу':'Dedicado a Ethan Goldberg','Громкость: кнопками телефона':'Volumen: con los botones del teléfono','Артисты':'Artistas','Элитный звук (FLAC / Hi-Fi)':'Sonido de élite (FLAC / Hi-Fi)','YouTube (4K / Шоу)':'YouTube (4K / Shows)','Шедевры мирового кино':'Obras maestras del cine','Высокая мода и артхаус':'Alta costura y cine de autor','Добавить YouTube URL...':'Añadir URL de YouTube...','Очистить мои YouTube':'Borrar mis YouTube','Мои YouTube видео':'Mis vídeos de YouTube','Котики 4K':'Gatos 4K','Мотивация (Steve Jobs)':'Motivación (Steve Jobs)','Джаз и винил (4K)':'Jazz y vinilo (4K)','Cover Flow (Винил)':'Cover Flow (Vinilo)','О исполнителе':'Sobre el artista','Лучшие песни':'Mejores canciones','Альбомы':'Álbumes','Клипы':'Videoclips','YouTube: клипы':'YouTube: videoclips','Загрузка…':'Cargando…','Нет связи. Повторить':'Sin conexión. Reintentar','Ничего не найдено':'No se encontró nada','Нет доступных превью':'No hay avances disponibles','Пластинки 78 RPM':'Discos 78 RPM','Ранний джаз и блюз':'Jazz temprano y blues','Соул, фанк и лаунж':'Soul, funk y lounge','Детская папка':'Carpeta infantil','Сказки и аудиокниги':'Cuentos y audiolibros','Выбрать детскую папку...':'Elegir carpeta infantil...','Выбрать детские файлы...':'Elegir archivos infantiles...','Включить всё':'Reproducir todo','Осциллограф':'Osciloscopio','Спектр':'Espectro','Виниловая пластинка':'Disco de vinilo','Эфир: классика (поиск)':'Radio: clásica (búsqueda)','Эфир: опера (поиск)':'Radio: ópera (búsqueda)','Поиск пластинок 78 RPM...':'Buscando discos 78 RPM...','Поиск джаза и блюза...':'Buscando jazz y blues...','Поиск соула и фанка...':'Buscando soul y funk...','Поиск сказок и книг...':'Buscando cuentos y libros...','Франческа':'Francesca','Удалить станцию':'Eliminar emisora','Удалить видео':'Eliminar vídeo','Станция удалена':'Emisora eliminada','Видео удалено':'Vídeo eliminado','Видео добавлено':'Vídeo añadido','Неверная ссылка YouTube':'Enlace de YouTube no válido','Список очищен':'Lista borrada','Добавить поток':'Añadir emisora','Название станции':'Nombre de la emisora','Название видео':'Título del vídeo','На HTTPS сайте http:// поток может не играть':'En HTTPS, un flujo http:// puede no reproducirse','Центр: открыть на YouTube':'Centro: abrir en YouTube','Автор запретил встраивание':'El autor desactivó la inserción','Видео удалено или закрыто':'Vídeo eliminado o privado','Не удалось воспроизвести видео':'No se pudo reproducir el vídeo'
   };
   const TRI = `Высокая мода и артхаус|Haute Couture & Arthouse|Haute Couture & Arthouse
 Шедевры мирового кино|World Cinema Masterpieces|Meisterwerke des Weltkinos
@@ -5647,6 +5726,9 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
 Студия|Studio|Studio
 Звук диска HDD|HDD Spin Sound|HDD-Geräusch
 Резервная копия|Backup|Backup
+Экран|Screen|Bildschirm
+Светлый|Light|Hell
+Тёмный|Dark|Dunkel
 Экспорт настроек (.json)|Export backup (.json)|Backup exportieren (.json)
 Импорт из файла...|Import from file...|Aus Datei importieren...
 Копия сохранена|Backup saved|Backup gespeichert

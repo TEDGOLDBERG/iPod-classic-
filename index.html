@@ -1446,6 +1446,30 @@
     fsCollapse: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2L9.5 6.5m0 0H13m-3.5 0V3M2 14l4.5-4.5m0 0H3m3.5 0V13"/></svg>'
   };
 
+  (function mountIconSprite() {
+    if (typeof document === 'undefined' || !document.body) return;
+    let defs = '';
+    for (const [k, raw] of Object.entries(ICONS)) {
+      const m = raw.match(/^<svg([^>]*)>([\s\S]*)<\/svg>$/);
+      if (!m) continue;
+      const attrs = m[1].trim();
+      const inner = m[2];
+      defs += `<symbol id="ipod-ico-${k}" ${attrs}>${inner}</symbol>`;
+      ICONS[k] = `<svg ${attrs} aria-hidden="true"><use href="#ipod-ico-${k}"/></svg>`;
+    }
+    if (defs) {
+      const wrap = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      wrap.id = 'ipodIconDefs';
+      wrap.setAttribute('aria-hidden', 'true');
+      wrap.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+      wrap.innerHTML = `<defs>${defs}</defs>`;
+      document.body.insertBefore(wrap, document.body.firstChild);
+    }
+  })();
+
+  const THEMES = ['auto', 'surprise', 'classic', 'graphite', 'u2', 'dino', 'nothing', 'cyberdino', 'voyager', 'walkman', 'noir', 'popart', 'classicart', 'modernart', 'stocks', 'cars', 'retroad'];
+  const practice = { target: 0, count: 0, timerEnd: 0, tick: null, bell: 'both', fade: true, bellRunning: false, baseVol: null, gain: null, tainted: false, log: { total: 0, days: {} } };
+
   const state = {
     view: 'menu',
     menuStack: [],
@@ -1522,7 +1546,8 @@
     photoList: [],
     photoIdx: 0,
     photoCap: true,
-    currentComic: null
+    currentComic: null,
+    sources: {}
   };
 
   const IA_AUDIO = {
@@ -1678,10 +1703,27 @@
     workout: { tag: 'workout', menu: 'Эфир: энергия', loading: 'Ищу энергичные станции...', color: 'linear-gradient(135deg, #dc2626, #7c2d12)' },
     focus: { tag: 'chillwave', menu: 'Эфир: фокус', loading: 'Ищу станции для фокуса...', color: 'linear-gradient(135deg, #0284c7, #312e81)' }
   };
-  Object.keys(IA_AUDIO).forEach(k => { state['ia_' + k + 'Status'] = 'idle'; state['ia_' + k + 'Tracks'] = []; });
-  Object.keys(IA_VIDEO).forEach(k => { state['v_' + k + 'Status'] = 'idle'; state['v_' + k + 'List'] = []; });
-  Object.keys(IA_COMICS).forEach(k => { state['cm_' + k + 'Status'] = 'idle'; state['cm_' + k + 'List'] = []; });
-  Object.keys(RB_TAGS).forEach(k => { state['rbx_' + k + 'Status'] = 'idle'; state['rbx_' + k + 'List'] = []; });
+  function initSourceBuckets(map, prefix, listSuffix) {
+    state.sources[prefix] = {};
+    Object.keys(map).forEach(k => {
+      const bucket = { status: 'idle', items: [] };
+      state.sources[prefix][k] = bucket;
+      Object.defineProperty(state, prefix + '_' + k + 'Status', {
+        enumerable: true,
+        get: () => bucket.status,
+        set: v => { bucket.status = v; }
+      });
+      Object.defineProperty(state, prefix + '_' + k + listSuffix, {
+        enumerable: true,
+        get: () => bucket.items,
+        set: v => { bucket.items = v; }
+      });
+    });
+  }
+  initSourceBuckets(IA_AUDIO, 'ia', 'Tracks');
+  initSourceBuckets(IA_VIDEO, 'v', 'List');
+  initSourceBuckets(IA_COMICS, 'cm', 'List');
+  initSourceBuckets(RB_TAGS, 'rbx', 'List');
 
   function loadState() {
     try {
@@ -1694,15 +1736,23 @@
         if (typeof saved.hddSound === 'boolean') state.hddSound = saved.hddSound;
         if (typeof saved.tetrisGyro === 'boolean') state.tetrisGyro = saved.tetrisGyro;
         if (saved.screenMode === 'auto' || saved.screenMode === 'light' || saved.screenMode === 'dark') state.screenMode = saved.screenMode;
-        if (typeof saved.vizMode === 'number') state.vizMode = saved.vizMode % 3;
-        if (saved.scores && typeof saved.scores === 'object') state.scores = saved.scores;
+        if (typeof saved.vizMode === 'number' && Number.isFinite(saved.vizMode)) state.vizMode = Math.abs(Math.floor(saved.vizMode)) % 3;
+        if (saved.scores && typeof saved.scores === 'object') {
+          const cleanScores = {};
+          for (const [k, v] of Object.entries(saved.scores)) {
+            if (typeof v === 'number' && Number.isFinite(v) && v >= 0) cleanScores[k] = Math.floor(v);
+          }
+          state.scores = cleanScores;
+        }
         if (saved.gyroWanted === true) { state.gyroWanted = true; state.gyroPending = true; }
         if (typeof saved.shuffle === 'boolean') state.shuffle = saved.shuffle;
         if (['off', 'all', 'one'].includes(saved.repeat)) state.repeat = saved.repeat;
-        if (['auto', 'surprise', 'classic', 'graphite', 'u2', 'dino', 'nothing', 'cyberdino', 'voyager', 'walkman', 'noir', 'popart', 'classicart', 'modernart', 'stocks', 'cars', 'retroad'].includes(saved.theme)) state.theme = saved.tv === 2 ? saved.theme : 'auto';
+        if (THEMES.includes(saved.theme)) state.theme = saved.tv === 2 ? saved.theme : 'auto';
         if (['ru', 'es', 'en', 'de'].includes(saved.lang)) state.lang = saved.lang;
-        if (typeof saved.volume === 'number') state.volume = Math.max(0, Math.min(1, saved.volume));
-        if (Array.isArray(saved.customStations)) state.customStations = saved.customStations;
+        if (typeof saved.volume === 'number' && Number.isFinite(saved.volume)) state.volume = Math.max(0, Math.min(1, saved.volume));
+        if (Array.isArray(saved.customStations)) {
+          state.customStations = saved.customStations.filter(s => s && typeof s === 'object' && typeof s.url === 'string' && /^https?:\/\//i.test(s.url.trim()));
+        }
         if (typeof saved.adultPin === 'string' && /^\d{4}$/.test(saved.adultPin)) state.adultPin = saved.adultPin;
         if (typeof saved.lockOn === 'boolean') state.lockOn = saved.lockOn;
         if (saved.locks && typeof saved.locks === 'object') state.locks = saved.locks;
@@ -1806,8 +1856,10 @@
     } catch (e) {}
   }
 
-  // --- Cache helpers (TTL ~18h) ---
+  // --- Cache helpers (TTL ~18h + LRU eviction) ---
   const CACHE_TTL_MS = 18 * 60 * 60 * 1000;
+  const CACHE_PREFIX = 'ipod_cache_';
+  const CACHE_MAX_ENTRIES = 40;
   const RB_ENDPOINTS = [
     'https://de1.api.radio-browser.info',
     'https://fi1.api.radio-browser.info',
@@ -1817,7 +1869,17 @@
     'https://de2.api.radio-browser.info'
   ];
 
-  function makeTimeoutSignal(ms) {
+  const activeFetchMap = new Map();
+  function makeTimeoutSignal(ms, abortKey) {
+    if (abortKey) {
+      const prev = activeFetchMap.get(abortKey);
+      if (prev) prev.abort();
+      const ctrl = new AbortController();
+      activeFetchMap.set(abortKey, ctrl);
+      const tid = setTimeout(() => ctrl.abort(), ms);
+      ctrl.signal.addEventListener('abort', () => clearTimeout(tid), { once: true });
+      return ctrl.signal;
+    }
     if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
       return AbortSignal.timeout(ms);
     }
@@ -1826,21 +1888,57 @@
     return c.signal;
   }
 
+  function pruneCache(maxKeep = CACHE_MAX_ENTRIES) {
+    try {
+      const now = Date.now();
+      const entries = [];
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(CACHE_PREFIX)) continue;
+        try {
+          const obj = JSON.parse(localStorage.getItem(k) || 'null');
+          if (!obj || typeof obj.ts !== 'number' || now - obj.ts > CACHE_TTL_MS) {
+            localStorage.removeItem(k);
+          } else {
+            entries.push({ k, ts: obj.ts });
+          }
+        } catch (err) {
+          localStorage.removeItem(k);
+        }
+      }
+      if (entries.length > maxKeep) {
+        entries.sort((a, b) => a.ts - b.ts);
+        const toRemove = entries.length - maxKeep;
+        for (let i = 0; i < toRemove; i++) localStorage.removeItem(entries[i].k);
+      }
+    } catch (e) {}
+  }
+
   function cacheGet(key) {
     try {
-      const raw = localStorage.getItem('ipod_cache_' + key);
+      const raw = localStorage.getItem(CACHE_PREFIX + key);
       if (!raw) return null;
       const obj = JSON.parse(raw);
       if (!obj || !obj.ts || !Array.isArray(obj.data)) return null;
-      if (Date.now() - obj.ts > CACHE_TTL_MS) return null;
+      if (Date.now() - obj.ts > CACHE_TTL_MS) {
+        localStorage.removeItem(CACHE_PREFIX + key);
+        return null;
+      }
       return obj.data;
     } catch (e) { return null; }
   }
 
   function cacheSet(key, data) {
+    const payload = JSON.stringify({ ts: Date.now(), data });
     try {
-      localStorage.setItem('ipod_cache_' + key, JSON.stringify({ ts: Date.now(), data }));
-    } catch (e) {}
+      pruneCache(CACHE_MAX_ENTRIES - 1);
+      localStorage.setItem(CACHE_PREFIX + key, payload);
+    } catch (e) {
+      try {
+        pruneCache(Math.floor(CACHE_MAX_ENTRIES / 2));
+        localStorage.setItem(CACHE_PREFIX + key, payload);
+      } catch (e2) {}
+    }
   }
 
   function probeCodecSupport() {
@@ -1936,8 +2034,12 @@
     const c = document.body.classList;
     return (c.contains('theme-u2') || c.contains('theme-noir') || c.contains('theme-cyberdino') || c.contains('theme-stocks')) ? { v: 0.65, p: 0.9 } : (c.contains('theme-graphite') || c.contains('theme-nothing') || c.contains('theme-walkman')) ? { v: 0.82, p: 0.96 } : { v: 1, p: 1 };
   }
+  let lastWheelClickAt = 0;
   function playWheelClick(pitch = 1) {
     if (!state.clickSound || practice.timerEnd) return;
+    const nowMs = performance.now();
+    if (nowMs - lastWheelClickAt < 36) return;
+    lastWheelClickAt = nowMs;
     const ctx = getAudioCtx();
     if (!ctx) return;
     const m = uiMood();
@@ -2219,18 +2321,18 @@
   })();
 
   const somaUrls = ch => [
+    `https://ice2.somafm.com/${ch}-128-mp3`,
+    `https://ice4.somafm.com/${ch}-128-mp3`,
+    `https://ice6.somafm.com/${ch}-128-mp3`,
+    `https://ice1.somafm.com/${ch}-128-mp3`,
+    `https://ice2.somafm.com/${ch}-128-aac`,
+    `https://ice4.somafm.com/${ch}-128-aac`,
+    `https://ice6.somafm.com/${ch}-128-aac`,
+    `https://ice2.somafm.com/${ch}-256-mp3`,
     ...(CAN_HLS ? [
       `https://hls.somafm.com/hls/${ch}/128k/program.m3u8`,
       `https://hls.somafm.com/hls/${ch}/320k/program.m3u8`
-    ] : []),
-    `https://ice1.somafm.com/${ch}-128-mp3`,
-    `https://ice3.somafm.com/${ch}-128-mp3`,
-    `https://ice4.somafm.com/${ch}-128-mp3`,
-    `https://ice6.somafm.com/${ch}-128-mp3`,
-    `https://ice2.somafm.com/${ch}-128-mp3`,
-    `https://ice5.somafm.com/${ch}-128-mp3`,
-    `https://ice1.somafm.com/${ch}-128-aac`,
-    `https://ice4.somafm.com/${ch}-128-aac`
+    ] : [])
   ];
 
   const rfUrls = n => [
@@ -2388,7 +2490,7 @@
       title: 'SomaFM: Seven Inch Soul',
       artist: '45 RPM Soul & Funk Vinyl',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice5.somafm.com/7soul-128-mp3',
+      url: 'https://ice2.somafm.com/7soul-128-mp3',
       urls: somaUrls('7soul'),
       color: 'linear-gradient(135deg, #92400e, #b45309)'
     },
@@ -2398,7 +2500,7 @@
       title: 'SomaFM: Illinois Street Lounge',
       artist: 'Exotica / Vintage Vinyl',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice5.somafm.com/illstreet-128-mp3',
+      url: 'https://ice2.somafm.com/illstreet-128-mp3',
       urls: somaUrls('illstreet'),
       color: 'linear-gradient(135deg, #78350f, #b45309)'
     },
@@ -2408,7 +2510,7 @@
       title: 'SomaFM: Boot Liquor',
       artist: 'Americana / Roots LP',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice5.somafm.com/bootliquor-128-mp3',
+      url: 'https://ice2.somafm.com/bootliquor-128-mp3',
       urls: somaUrls('bootliquor'),
       color: 'linear-gradient(135deg, #451a03, #92400e)'
     },
@@ -2418,7 +2520,7 @@
       title: 'SomaFM: Secret Agent',
       artist: '60s Lounge / Soundtrack',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice5.somafm.com/secretagent-128-mp3',
+      url: 'https://ice2.somafm.com/secretagent-128-mp3',
       urls: somaUrls('secretagent'),
       color: 'linear-gradient(135deg, #7f1d1d, #312e81)'
     },
@@ -2428,7 +2530,7 @@
       title: 'SomaFM: Groove Salad',
       artist: 'Downtempo / Warm Beats',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice5.somafm.com/groovesalad-128-mp3',
+      url: 'https://ice2.somafm.com/groovesalad-128-mp3',
       urls: somaUrls('groovesalad'),
       color: 'linear-gradient(135deg, #065f46, #0f766e)'
     },
@@ -2537,7 +2639,7 @@
       title: 'SomaFM: Seven Inch Soul',
       artist: '45 RPM Soul & Funk',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice5.somafm.com/7soul-128-mp3',
+      url: 'https://ice2.somafm.com/7soul-128-mp3',
       urls: somaUrls('7soul'),
       color: 'linear-gradient(135deg, #92400e, #b45309)'
     },
@@ -2547,7 +2649,7 @@
       title: 'SomaFM: Left Coast 70s',
       artist: 'Mellow 70s Album Rock',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice5.somafm.com/seventies-128-mp3',
+      url: 'https://ice2.somafm.com/seventies-128-mp3',
       urls: somaUrls('seventies'),
       color: 'linear-gradient(135deg, #b45309, #0f766e)'
     },
@@ -2557,7 +2659,7 @@
       title: 'SomaFM: Fluid',
       artist: 'Instrumental Hip-Hop / Soul',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice5.somafm.com/fluid-128-mp3',
+      url: 'https://ice2.somafm.com/fluid-128-mp3',
       urls: somaUrls('fluid'),
       color: 'linear-gradient(135deg, #2563eb, #4f46e5)'
     },
@@ -2567,7 +2669,7 @@
       title: 'SomaFM: Suburbs of Goa',
       artist: 'Desi-Influenced Asian Beats',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice5.somafm.com/suburbsofgoa-128-mp3',
+      url: 'https://ice2.somafm.com/suburbsofgoa-128-mp3',
       urls: somaUrls('suburbsofgoa'),
       color: 'linear-gradient(135deg, #be123c, #d97706)'
     },
@@ -2577,7 +2679,7 @@
       title: 'SomaFM: Groove Salad',
       artist: 'Ambient / Downtempo',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice5.somafm.com/groovesalad-128-mp3',
+      url: 'https://ice2.somafm.com/groovesalad-128-mp3',
       urls: somaUrls('groovesalad'),
       color: 'linear-gradient(135deg, #059669, #0284c7)'
     },
@@ -2587,7 +2689,7 @@
       title: 'SomaFM: Drone Zone',
       artist: 'Atmospheric / Space',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice5.somafm.com/dronezone-128-mp3',
+      url: 'https://ice2.somafm.com/dronezone-128-mp3',
       urls: somaUrls('dronezone'),
       color: 'linear-gradient(135deg, #1e3a8a, #4f46e5)'
     },
@@ -2597,7 +2699,7 @@
       title: 'SomaFM: DEF CON Radio',
       artist: 'Electronic / Hacker',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice5.somafm.com/defcon-128-mp3',
+      url: 'https://ice2.somafm.com/defcon-128-mp3',
       urls: somaUrls('defcon'),
       color: 'linear-gradient(135deg, #334155, #0f172a)'
     },
@@ -2607,7 +2709,7 @@
       title: 'SomaFM: Secret Agent',
       artist: 'Lounge / Soundtrack',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice5.somafm.com/secretagent-128-mp3',
+      url: 'https://ice2.somafm.com/secretagent-128-mp3',
       urls: somaUrls('secretagent'),
       color: 'linear-gradient(135deg, #b45309, #991b1b)'
     },
@@ -2617,7 +2719,7 @@
       title: 'SomaFM: Lush',
       artist: 'Electronica / Vocals',
       codec: 'MP3 • 128 kbps',
-      url: 'https://ice5.somafm.com/lush-128-mp3',
+      url: 'https://ice2.somafm.com/lush-128-mp3',
       urls: somaUrls('lush'),
       color: 'linear-gradient(135deg, #7c3aed, #db2777)'
     }
@@ -2840,16 +2942,22 @@
     if (streamRetryTimer) { clearTimeout(streamRetryTimer); streamRetryTimer = null; }
   }
 
+  const sessionWorkingMirrors = new Map();
   function getTrackUrls(tr) {
     if (!tr) return [];
     const list = Array.isArray(tr.urls) && tr.urls.length ? tr.urls : (tr.url ? [tr.url] : []);
-    return [...new Set(list.filter(Boolean))];
+    const unique = [...new Set(list.filter(Boolean))];
+    const preferred = tr.id ? sessionWorkingMirrors.get(tr.id) : null;
+    if (preferred && unique.includes(preferred)) {
+      return [preferred, ...unique.filter(u => u !== preferred)];
+    }
+    return unique;
   }
 
   function getMaxStreamAttempts(tr) {
     const urls = getTrackUrls(tr);
     if (!urls.length) return 0;
-    if (tr.sourceType === 'radio') return urls.length === 1 ? 2 : Math.min(urls.length, 5);
+    if (tr.sourceType === 'radio') return urls.length === 1 ? 2 : Math.min(urls.length, 8);
     return Math.max(urls.length, 2);
   }
 
@@ -2865,7 +2973,7 @@
     state.streamError = '';
     htmlAudio.volume = state.volume;
     htmlAudio.src = url;
-    armStreamWatchdog(tr, streamAttempt === 0 ? 7500 : 5000);
+    armStreamWatchdog(tr, streamAttempt === 0 ? 9000 : 6500);
     htmlAudio.play().catch(err => {
       if (!state.playing) return;
       if (err && err.name === 'AbortError') return;
@@ -3023,6 +3131,9 @@
   function bindAudio(htmlAudio) {
   htmlAudio.addEventListener('playing', () => {
     clearStreamTimers();
+    const activeTr = currentTrack();
+    const activeSrc = htmlAudio.currentSrc || htmlAudio.getAttribute('src');
+    if (activeTr && activeTr.id && activeSrc) sessionWorkingMirrors.set(activeTr.id, activeSrc);
     stationFailStreak = 0;
     streamStatusNote = '';
     state.buffering = false;
@@ -3077,7 +3188,6 @@
 
   // ===== Практика медитации: повтор со счётчиком, таймер, колокольчик, затухание =====
   const PR_KEY = 'ipod_practice_v1';
-  const practice = { target: 0, count: 0, timerEnd: 0, tick: null, bell: 'both', fade: true, bellRunning: false, baseVol: null, gain: null, tainted: false, log: { total: 0, days: {} } };
   try {
     const s = JSON.parse(localStorage.getItem(PR_KEY) || 'null');
     if (s) { practice.target = s.target | 0; practice.bell = s.bell || 'both'; practice.fade = s.fade !== false; practice.log = s.log || practice.log; }
@@ -3582,7 +3692,7 @@
           : isVinyl
             ? '/json/stations/search?tag=lofi&limit=60&order=votes&reverse=true&hidebroken=true&is_https=true'
             : '/json/stations/search?limit=35&order=votes&reverse=true&hidebroken=true&is_https=true';
-        const res = await fetch(base + path, { signal: makeTimeoutSignal(4500) });
+        const res = await fetch(base + path, { signal: makeTimeoutSignal(4500, 'rb:' + cacheKey) });
         if (!res.ok) continue;
         const data = await res.json();
         mapped = mapStations(data);
@@ -5502,13 +5612,7 @@
   function applyTheme(animate) {
     const name = state.theme === 'auto' ? autoThemeName() : state.theme;
     const apply = () => {
-      document.body.classList.remove(
-        'theme-classic', 'theme-graphite', 'theme-u2',
-        'theme-dino', 'theme-nothing', 'theme-cyberdino',
-        'theme-voyager', 'theme-walkman', 'theme-noir',
-        'theme-popart', 'theme-classicart', 'theme-modernart',
-        'theme-stocks', 'theme-cars', 'theme-retroad', 'theme-surprise'
-      );
+      document.body.classList.remove(...THEMES.filter(t => t !== 'auto').map(t => 'theme-' + t));
       ['--body-bg', '--body-border', '--wheel-bg', '--wheel-border', '--wheel-text', '--center-bg', '--center-border'].forEach(p => {
         document.body.style.removeProperty(p);
       });
@@ -5535,6 +5639,13 @@
       if (state.theme === 'auto' && Date.now() - hiddenAt > 600000) applyTheme(true);
     }
   });
+  let lastAutoTheme = autoThemeName();
+  setInterval(() => {
+    if (state.theme === 'auto' && !document.hidden) {
+      const cur = autoThemeName();
+      if (cur !== lastAutoTheme) { lastAutoTheme = cur; applyTheme(true); }
+    }
+  }, 300000);
 
   // ===== Язык: русский (по умолчанию) и испанский =====
   const ES = {
@@ -6955,8 +7066,13 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       saveState();
       window.removeEventListener('deviceorientation', handleOrientation);
       window.removeEventListener('devicemotion', handleMotion);
+      if (gyroScroll.raf) { cancelAnimationFrame(gyroScroll.raf); gyroScroll.raf = 0; }
+      gyroScroll.vel = 0;
+      gyroTiltState.hasSample = false;
       const body = document.querySelector('.ipod');
       if (body) body.style.transform = '';
+      const artEl = document.getElementById('ipodArt');
+      if (artEl) artEl.style.transform = '';
       showToast('Гироскоп выключен');
     }
     updateStatusBar();
@@ -10949,6 +11065,24 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     splashEl.classList.add('hide');
     if (state.gyroPending) showToast('Гироскоп: коснитесь колеса');
   }, 1700);
+
+  window.__ipodCheck = function () {
+    const checks = [];
+    const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
+    ok('THEMES_COUNT', Array.isArray(THEMES) && THEMES.length >= 16, `count=${THEMES.length}`);
+    ok('PRACTICE_INIT', typeof practice === 'object' && 'timerEnd' in practice);
+    ok('SOURCE_BUCKETS', ['ia', 'v', 'cm', 'rbx'].every(p => state.sources[p] && Object.keys(state.sources[p]).length > 0));
+    const sprite = document.getElementById('ipodIconDefs');
+    const symCount = sprite ? sprite.querySelectorAll('symbol').length : 0;
+    ok('ICON_SPRITE', symCount === Object.keys(ICONS).length, `symbols=${symCount}`);
+    const testKey = '__selftest_' + Date.now();
+    cacheSet(testKey, [{ ok: 1 }]);
+    const got = cacheGet(testKey);
+    try { localStorage.removeItem(CACHE_PREFIX + testKey); } catch (e) {}
+    ok('CACHE_ROUNDTRIP', Array.isArray(got) && got[0] && got[0].ok === 1);
+    const passed = checks.every(c => c.pass);
+    return { ok: passed, checks };
+  };
 })();
 </script>
 </body>

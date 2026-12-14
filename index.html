@@ -406,9 +406,22 @@
     position: fixed !important;
     inset: 0 !important;
     width: 100vw !important;
-    height: 100vh !important;
+    height: 100dvh !important;
     z-index: 9999 !important;
     border-radius: 0 !important;
+  }
+  .fs-expanded .fs-btn {
+    top: calc(10px + env(safe-area-inset-top));
+    right: calc(10px + env(safe-area-inset-right));
+    width: 30px;
+    height: 30px;
+  }
+  .photo-wrap.fs-expanded .photo-cap {
+    padding: 20px 16px calc(14px + env(safe-area-inset-bottom));
+    font-size: 12px;
+  }
+  .photo-wrap.fs-expanded .photo-cap b {
+    font-size: 14px;
   }
 
   .cf-wrap {
@@ -528,13 +541,13 @@
   }
 
   .menu-item {
-    height: 24px;
+    height: 26px;
     padding: 0 9px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    font-size: 12.5px;
+    font-size: 13.5px;
     font-weight: 600;
     color: #151b23;
     cursor: pointer;
@@ -558,8 +571,8 @@
   }
 
   .menu-ico {
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
@@ -1009,37 +1022,45 @@
   @media (max-width: 520px) {
     html {
       height: 100%;
-      background: #cfd4dc;
+      background: #0b0d12;
     }
-    html:has(body.theme-graphite) { background: #15171b; }
-    html:has(body.theme-u2) { background: #0c0d0f; }
     body {
       position: fixed;
       inset: 0;
       width: 100%;
-      height: auto;
-      min-height: 100%;
-      padding: 0;
-      background: var(--body-bg);
+      height: 100dvh;
+      min-height: 100dvh;
+      padding: calc(8px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+      background: radial-gradient(circle at 50% 24%, #1e232d 0%, #0b0d12 100%);
     }
     .ipod {
-      width: 100%;
-      height: 100%;
-      max-height: none;
-      aspect-ratio: auto;
-      border-radius: 0;
-      border: none;
-      box-shadow: none;
-      padding: calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
+      width: min(368px, 92vw);
+      aspect-ratio: 1 / 1.618;
+      max-height: 84dvh;
+      border-radius: 34px;
+      padding: 18px;
     }
     .screen-bezel {
-      height: 43%;
+      height: 38.2%;
     }
     .wheel-zone {
-      height: 54%;
+      height: 61.8%;
     }
     .wheel-wrap {
-      width: min(78vw, 316px);
+      width: 72%;
+    }
+    .menu-item {
+      height: 32px;
+      padding: 0 11px;
+      gap: 9px;
+      font-size: 15px;
+    }
+    .menu-ico {
+      width: 15px;
+      height: 15px;
+    }
+    .menu-item .meta {
+      font-size: 12px;
     }
     .hint {
       display: none;
@@ -3726,7 +3747,50 @@
   function renderPhoto() {
     const n = state.photoList.length, p = state.photoList[state.photoIdx];
     const star = isFavPhoto(p) ? '★ ' : '';
-    screenBody.innerHTML = `<div class="photo-wrap"><img src="${escapeHtml(p.u)}" alt="" onerror="if(this.src.includes('~medium.'))this.src=this.src.replace('~medium.','~thumb.');"><div class="photo-cap ${state.photoCap ? '' : 'off'}"><b>${star}${escapeHtml(p.t || '')}</b><span>${escapeHtml(p.a || '')}</span><i>${state.photoIdx + 1} / ${n}</i></div></div>`;
+    let wrap = screenBody.querySelector('.photo-wrap');
+    if (!wrap) {
+      screenBody.innerHTML = `<div class="photo-wrap"><img alt=""><button class="fs-btn" title="На весь экран">${ICONS.fsExpand}</button><div class="photo-cap"><b></b><span></span><i></i></div></div>`;
+      wrap = screenBody.querySelector('.photo-wrap');
+      const img = wrap.querySelector('img');
+      const fsBtn = wrap.querySelector('.fs-btn');
+      img.addEventListener('error', () => {
+        if (img.src.includes('~medium.')) img.src = img.src.replace('~medium.', '~thumb.');
+      });
+      fsBtn.addEventListener('pointerup', e => e.stopPropagation());
+      fsBtn.addEventListener('click', e => { e.stopPropagation(); toggleContainerFullscreen(wrap, fsBtn, null); });
+      let sx = 0, sy = 0;
+      wrap.addEventListener('pointerdown', e => {
+        if (e.target.closest('.fs-btn')) return;
+        sx = e.clientX; sy = e.clientY;
+      });
+      wrap.addEventListener('pointerup', e => {
+        if (e.target.closest('.fs-btn')) return;
+        const dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.abs(dx) > 36 && Math.abs(dy) < 48) {
+          const k = state.photoIdx + (dx < 0 ? 1 : -1);
+          if (k >= 0 && k < state.photoList.length) { state.photoIdx = k; renderPhoto(); uiSound('click'); haptic(6); } else uiSound('bump');
+          return;
+        }
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
+          const r = wrap.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+          if (x < 0.28) {
+            if (state.photoIdx > 0) { state.photoIdx--; renderPhoto(); uiSound('click'); haptic(6); } else uiSound('bump');
+          } else if (x > 0.72) {
+            if (state.photoIdx < state.photoList.length - 1) { state.photoIdx++; renderPhoto(); uiSound('click'); haptic(6); } else uiSound('bump');
+          } else {
+            state.photoCap = !state.photoCap;
+            renderPhoto();
+          }
+        }
+      });
+    }
+    const img = wrap.querySelector('img');
+    const cap = wrap.querySelector('.photo-cap');
+    if (img.getAttribute('src') !== p.u) img.src = p.u;
+    cap.className = 'photo-cap' + (state.photoCap ? '' : ' off');
+    cap.querySelector('b').textContent = star + (p.t || '');
+    cap.querySelector('span').textContent = p.a || '';
+    cap.querySelector('i').textContent = `${state.photoIdx + 1} / ${n}`;
     [1, 2, -1].forEach(d => { const q = state.photoList[state.photoIdx + d]; if (q) new Image().src = q.u; });
   }
   // ===== Код доступа: замок на выбранные разделы =====
@@ -5446,7 +5510,8 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 
     if (state.view === 'menu') {
       const items = getMenuItems(state.currentMenu);
-      const visibleCount = Math.max(6, Math.floor(((screenBody.clientHeight || 160) - 4) / 24));
+      const itemH = window.matchMedia('(max-width: 520px)').matches ? 32 : 26;
+      const visibleCount = Math.max(5, Math.floor(((screenBody.clientHeight || 160) - 4) / itemH));
       if (state.selectedIndex >= items.length) state.selectedIndex = Math.max(0, items.length - 1);
       if (state.selectedIndex < state.scrollOffset) state.scrollOffset = state.selectedIndex;
       else if (state.selectedIndex >= state.scrollOffset + visibleCount) {

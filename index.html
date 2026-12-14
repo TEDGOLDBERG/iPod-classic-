@@ -7082,9 +7082,9 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
   function onGameCleanup(fn) {
     if (typeof fn === 'function') _gameCleanups.push(fn);
   }
-  function readGyroTilt(beta0 = 35, dead = 2.2, range = 22) {
-    if (!state.gyroEnabled) return { x: 0, y: 0 };
-    const g = gyroScroll.gamma;
+  function readGyroTilt(beta0 = 35, dead = 2.8, range = 22, gamma0 = 0) {
+    if (!state.gyroEnabled || !gyroTiltState.hasSample) return { x: 0, y: 0 };
+    const g = gyroScroll.gamma - gamma0;
     const b = gyroScroll.beta - beta0;
     const nx = Math.abs(g) > dead ? Math.sign(g) * Math.min(1, (Math.abs(g) - dead) / range) : 0;
     const ny = Math.abs(b) > dead ? Math.sign(b) * Math.min(1, (Math.abs(b) - dead) / range) : 0;
@@ -7142,7 +7142,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     ctx.fill();
   }
 
-  function initLabyrinth(w, h, gctx) {
+  function initLabyrinth(w, h, gctx, canvas) {
     const cols = 13, rows = 8; // 13/8 = 1.625 ≈ φ
     const padX = 10, padTop = 18, padBot = 16;
     const cellW = (w - padX * 2) / cols;
@@ -7156,7 +7156,8 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     let score = 0;
     let lives = 3;
     let over = false;
-    let beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
+    let beta0 = (state.gyroEnabled && gyroTiltState.hasSample) ? gyroScroll.beta : null;
+    let gamma0 = 0;
     let lastWallHit = 0;
     let winFlash = 0;
     let fallAnim = null;
@@ -7280,21 +7281,45 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 
     buildLevel();
 
+    let ptrTarget = null;
+    if (canvas) {
+      const setPtr = e => {
+        const rect = canvas.getBoundingClientRect();
+        ptrTarget = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      };
+      const onDown = e => {
+        if (over) { level = 1; score = 0; lives = 3; over = false; fallAnim = null; buildLevel(); return; }
+        setPtr(e);
+      };
+      const onMove = e => { if (ptrTarget) setPtr(e); };
+      const onUp = () => { ptrTarget = null; };
+      canvas.addEventListener('pointerdown', onDown);
+      canvas.addEventListener('pointermove', onMove);
+      canvas.addEventListener('pointerup', onUp);
+      canvas.addEventListener('pointercancel', onUp);
+      onGameCleanup(() => {
+        canvas.removeEventListener('pointerdown', onDown);
+        canvas.removeEventListener('pointermove', onMove);
+        canvas.removeEventListener('pointerup', onUp);
+        canvas.removeEventListener('pointercancel', onUp);
+      });
+    }
+
     gameInputHandler = (ev, val) => {
       if (over) {
         if (ev === 'center' || ev === 'shake') {
           level = 1; score = 0; lives = 3; over = false; fallAnim = null;
-          beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
+          if (state.gyroEnabled && gyroTiltState.hasSample) { beta0 = gyroScroll.beta; gamma0 = gyroScroll.gamma; }
           buildLevel();
         }
         return;
       }
       if (fallAnim) return;
       if (ev === 'center') {
-        beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
+        if (state.gyroEnabled && gyroTiltState.hasSample) { beta0 = gyroScroll.beta; gamma0 = gyroScroll.gamma; }
         playWheelClick(1.1);
       } else if (ev === 'shake') {
-        beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
+        if (state.gyroEnabled && gyroTiltState.hasSample) { beta0 = gyroScroll.beta; gamma0 = gyroScroll.gamma; }
         buildLevel();
         haptic(12);
       } else if (ev === 'wheel') {
@@ -7372,13 +7397,19 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
             }
           }
         } else {
-          if (state.gyroEnabled) {
-            const g = gyroScroll.gamma;
-            const b = gyroScroll.beta - beta0;
-            const ax = Math.abs(g) > 2.0 ? Math.max(-1, Math.min(1, g / 20)) * 0.52 : 0;
-            const ay = Math.abs(b) > 2.0 ? Math.max(-1, Math.min(1, b / 20)) * 0.52 : 0;
-            ball.vx += ax;
-            ball.vy += ay;
+          if (ptrTarget) {
+            const dx = ptrTarget.x - ball.x;
+            const dy = ptrTarget.y - ball.y;
+            const d = Math.hypot(dx, dy) || 1;
+            if (d > 3) {
+              ball.vx += (dx / d) * Math.min(0.45, d * 0.025);
+              ball.vy += (dy / d) * Math.min(0.45, d * 0.025);
+            }
+          } else if (state.gyroEnabled && gyroTiltState.hasSample) {
+            if (beta0 === null) { beta0 = gyroScroll.beta; gamma0 = gyroScroll.gamma; }
+            const tilt = readGyroTilt(beta0, 3.0, 22, gamma0);
+            ball.vx += tilt.x * 0.46;
+            ball.vy += tilt.y * 0.46;
           }
           ball.vx *= 0.93;
           ball.vy *= 0.93;
@@ -7842,66 +7873,113 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     off.height = Math.round(h * dpr);
     const octx = off.getContext('2d');
     octx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const inks = ['#1e293b', '#2563eb', '#d97706', '#dc2626', '#059669'];
-    const inkWaves = ['sine', 'triangle', 'triangle', 'sawtooth', 'sine'];
-    const SCALE = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00];
-    let inkIdx = 0;
+
+    const patches = [
+      { name: 'Хрусталь', col: '#38bdf8', wave: 'triangle', sub: 'sine', atk: 0.01, rel: 0.36 },
+      { name: 'Пэд',      col: '#a855f7', wave: 'sawtooth', sub: 'triangle', atk: 0.05, rel: 0.52 },
+      { name: 'Лид',      col: '#fbbf24', wave: 'sawtooth', sub: 'square', atk: 0.015, rel: 0.24 },
+      { name: 'Бас',      col: '#34d399', wave: 'triangle', sub: 'sine', atk: 0.01, rel: 0.30 },
+      { name: 'Щипок',    col: '#f43f5e', wave: 'square',   sub: 'triangle', atk: 0.008, rel: 0.18 }
+    ];
+    const scales = [
+      { name: 'Пентатоника', notes: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99] },
+      { name: 'Космос',      notes: [220.00, 261.63, 329.63, 392.00, 493.88, 523.25, 659.25, 783.99, 987.77] },
+      { name: 'Дорийский',   notes: [293.66, 329.63, 349.23, 392.00, 440.00, 493.88, 523.25, 587.33, 659.25] },
+      { name: 'Минор',       notes: [220.00, 246.94, 261.63, 293.66, 329.63, 349.23, 440.00, 523.25, 659.25] },
+      { name: 'Блюз',        notes: [261.63, 311.13, 349.23, 369.99, 392.00, 466.16, 523.25, 622.25, 698.46] }
+    ];
+
+    let patchIdx = 0;
+    let scaleIdx = 0;
     let penDown = true;
     let synthOn = true;
     let px = w / 2, py = h / 2;
-    let beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
+    let beta0 = (state.gyroEnabled && gyroTiltState.hasSample) ? gyroScroll.beta : null;
+    let gamma0 = 0;
     let shakeFrames = 0;
-    let lastSynthAt = 0;
-    let lastNoteIdx = -1;
+    let lastNoteAt = 0;
+    let stepIdx = 0;
+    let ripples = [];
     let activeOscs = [];
     let dragging = false;
 
+    // Shared Delay/Echo bus for lush Kaoss Pad atmosphere
+    const ctx = getAudioCtx();
+    let masterBus = null;
+    if (ctx) {
+      const dry = ctx.createGain();
+      const delay = ctx.createDelay(0.6);
+      const fb = ctx.createGain();
+      const wetFilter = ctx.createBiquadFilter();
+      const wet = ctx.createGain();
+      delay.delayTime.value = 0.26;
+      fb.gain.value = 0.36;
+      wetFilter.type = 'lowpass';
+      wetFilter.frequency.value = 2100;
+      dry.gain.value = 0.85;
+      wet.gain.value = 0.42;
+      dry.connect(ctx.destination);
+      dry.connect(delay);
+      delay.connect(wetFilter);
+      wetFilter.connect(fb);
+      fb.connect(delay);
+      wetFilter.connect(wet);
+      wet.connect(ctx.destination);
+      masterBus = dry;
+    }
+
     function playEtchNote(x, y, dist) {
-      if (!synthOn || !penDown) return;
+      if (!synthOn || !penDown || !ctx || !masterBus) return;
       const nowMs = performance.now();
-      const minGap = Math.max(58, 165 - dist * 16);
-      if (nowMs - lastSynthAt < minGap) return;
+      const minGap = Math.max(85, 195 - dist * 12);
+      if (nowMs - lastNoteAt < minGap) return;
+      lastNoteAt = nowMs;
+
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const pt = patches[patchIdx];
+      const sc = scales[scaleIdx].notes;
       const nx = Math.max(0, Math.min(0.999, (x - 8) / Math.max(1, w - 16)));
       const ny = Math.max(0, Math.min(1, 1 - (y - 18) / Math.max(1, h - 36)));
-      const noteIdx = Math.floor(nx * SCALE.length);
-      if (noteIdx === lastNoteIdx && nowMs - lastSynthAt < 185) return;
-      lastSynthAt = nowMs;
-      lastNoteIdx = noteIdx;
 
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const arp = [0, 2, 1, 4, 2, 3];
+      const baseIdx = Math.floor(nx * sc.length);
+      const idx = (baseIdx + arp[stepIdx % arp.length]) % sc.length;
+      const oct = baseIdx + arp[stepIdx % arp.length] >= sc.length ? 2 : 1;
+      stepIdx++;
+
+      const freq = sc[idx] * oct * (patchIdx === 3 ? 0.5 : 1);
       const t = ctx.currentTime;
       const osc = ctx.createOscillator();
       const sub = ctx.createOscillator();
       const filter = ctx.createBiquadFilter();
       const gain = ctx.createGain();
 
-      const freq = SCALE[noteIdx];
-      osc.type = inkWaves[inkIdx];
+      osc.type = pt.wave;
       osc.frequency.setValueAtTime(freq, t);
-      sub.type = 'sine';
-      sub.frequency.setValueAtTime(freq * 0.5, t);
+      sub.type = pt.sub;
+      sub.frequency.setValueAtTime(freq * 1.004, t);
 
       filter.type = 'lowpass';
-      filter.Q.value = 2.4;
-      filter.frequency.setValueAtTime(360 + Math.pow(ny, 1.4) * 2600, t);
+      filter.Q.value = patchIdx === 2 ? 4.8 : 2.6;
+      filter.frequency.setValueAtTime(340 + Math.pow(ny, 1.45) * 3400, t);
 
-      const peak = Math.min(0.085, 0.032 + dist * 0.008);
+      const peak = Math.min(0.085, 0.042 + dist * 0.005);
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.linearRampToValueAtTime(peak, t + 0.014);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+      gain.gain.linearRampToValueAtTime(peak, t + pt.atk);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + pt.atk + pt.rel);
 
       osc.connect(filter);
       sub.connect(filter);
       filter.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(masterBus);
       osc.start(t);
       sub.start(t);
-      osc.stop(t + 0.36);
-      sub.stop(t + 0.36);
+      osc.stop(t + pt.atk + pt.rel + 0.03);
+      sub.stop(t + pt.atk + pt.rel + 0.03);
       activeOscs.push(osc, sub);
-      if (activeOscs.length > 24) activeOscs.splice(0, 2);
+      if (activeOscs.length > 28) activeOscs.splice(0, 2);
+
+      ripples.push({ x, y, r: 4, a: 0.72, c: pt.col });
     }
 
     function clearCanvas() {
@@ -7916,13 +7994,18 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       const ny = Math.max(18, Math.min(h - 18, py + dy));
       const dist = Math.hypot(nx - px, ny - py);
       if (penDown && dist > 0.05) {
-        octx.strokeStyle = inks[inkIdx];
-        octx.lineWidth = 2.2;
+        const pt = patches[patchIdx];
+        octx.save();
+        octx.strokeStyle = pt.col;
+        octx.shadowColor = pt.col;
+        octx.shadowBlur = 6;
+        octx.lineWidth = 2.4;
         octx.lineCap = 'round';
         octx.beginPath();
         octx.moveTo(px, py);
         octx.lineTo(nx, ny);
         octx.stroke();
+        octx.restore();
         playEtchNote(nx, ny, dist);
       }
       px = nx;
@@ -7931,12 +8014,18 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 
     const onDown = e => {
       if (!canvas) return;
-      dragging = true;
       const rect = canvas.getBoundingClientRect();
       const tx = Math.max(8, Math.min(w - 8, e.clientX - rect.left));
       const ty = Math.max(18, Math.min(h - 18, e.clientY - rect.top));
+      if (e.clientY - rect.top < 17) {
+        if (tx > w - 70) synthOn = !synthOn;
+        else scaleIdx = (scaleIdx + 1) % scales.length;
+        playWheelClick(1.1);
+        return;
+      }
+      dragging = true;
       px = tx; py = ty;
-      playEtchNote(px, py, 2.5);
+      playEtchNote(px, py, 3.0);
     };
     const onMove = e => {
       if (!dragging || !canvas) return;
@@ -7952,52 +8041,50 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       canvas.addEventListener('pointerup', onUp);
       canvas.addEventListener('pointercancel', onUp);
     }
-    gameCleanup = () => {
+    onGameCleanup(() => {
       for (const o of activeOscs) { try { o.stop(); } catch (_) {} }
       activeOscs = [];
+      if (masterBus) { try { masterBus.disconnect(); } catch (_) {} }
       if (canvas) {
         canvas.removeEventListener('pointerdown', onDown);
         canvas.removeEventListener('pointermove', onMove);
         canvas.removeEventListener('pointerup', onUp);
         canvas.removeEventListener('pointercancel', onUp);
       }
-    };
+    });
 
     gameInputHandler = (ev, val) => {
       if (ev === 'shake' || ev === 'play') {
-        beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
+        if (state.gyroEnabled && gyroTiltState.hasSample) { beta0 = gyroScroll.beta; gamma0 = gyroScroll.gamma; }
         clearCanvas();
       } else if (ev === 'center') {
         penDown = !penDown;
+        if (state.gyroEnabled && gyroTiltState.hasSample) { beta0 = gyroScroll.beta; gamma0 = gyroScroll.gamma; }
         playWheelClick(penDown ? 1.3 : 0.85);
         haptic(8);
       } else if (ev === 'wheel') {
-        if (state.gyroEnabled) {
-          inkIdx = (inkIdx + (val > 0 ? 1 : inks.length - 1)) % inks.length;
-          playWheelClick(1.1);
-        } else {
-          movePen(val * 4, 0);
-        }
+        patchIdx = (patchIdx + (val > 0 ? 1 : patches.length - 1)) % patches.length;
+        playWheelClick(1.15);
       } else if (ev === 'prev') {
-        movePen(-6, 0);
+        scaleIdx = (scaleIdx + scales.length - 1) % scales.length;
+        playWheelClick(0.95);
       } else if (ev === 'next') {
-        movePen(6, 0);
+        scaleIdx = (scaleIdx + 1) % scales.length;
+        playWheelClick(1.05);
       } else if (ev === 'up') {
-        movePen(0, -6);
+        movePen(0, -7);
       } else if (ev === 'down') {
-        movePen(0, 6);
+        movePen(0, 7);
       }
     };
 
     function tick() {
       if (state.view !== 'game' || state.activeGame !== 'etch') return;
 
-      if (state.gyroEnabled) {
-        const g = gyroScroll.gamma;
-        const b = gyroScroll.beta - beta0;
-        const dx = Math.abs(g) > 2.0 ? Math.max(-1, Math.min(1, g / 20)) * 3.4 : 0;
-        const dy = Math.abs(b) > 2.0 ? Math.max(-1, Math.min(1, b / 20)) * 3.4 : 0;
-        if (dx || dy) movePen(dx, dy);
+      if (state.gyroEnabled && gyroTiltState.hasSample && !dragging) {
+        if (beta0 === null) { beta0 = gyroScroll.beta; gamma0 = gyroScroll.gamma; }
+        const tilt = readGyroTilt(beta0, 3.0, 22, gamma0);
+        if (tilt.x || tilt.y) movePen(tilt.x * 3.1, tilt.y * 3.1);
       }
 
       const sx = shakeFrames > 0 ? (Math.random() - 0.5) * 6 : 0;
@@ -8005,12 +8092,15 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       if (shakeFrames > 0) shakeFrames--;
 
       gctx.save();
-      gctx.fillStyle = '#dde2ea';
+      const bg = gctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#090e1a');
+      bg.addColorStop(1, '#111827');
+      gctx.fillStyle = bg;
       gctx.fillRect(0, 0, w, h);
       gctx.translate(sx, sy);
 
-      // Subtle Golden Ratio guides
-      gctx.strokeStyle = 'rgba(15, 23, 42, 0.06)';
+      // Golden Ratio Kaoss grid
+      gctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
       gctx.lineWidth = 1;
       gctx.beginPath();
       gctx.moveTo(w * 0.382, 16); gctx.lineTo(w * 0.382, h - 16);
@@ -8021,24 +8111,48 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 
       gctx.drawImage(off, 0, 0, w, h);
 
-      // Stylus nib
-      gctx.fillStyle = inks[inkIdx];
+      for (const rp of ripples) {
+        rp.r += 1.25;
+        rp.a *= 0.92;
+        gctx.strokeStyle = rp.c;
+        gctx.globalAlpha = Math.max(0, rp.a);
+        gctx.lineWidth = 1.3;
+        gctx.beginPath();
+        gctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        gctx.stroke();
+      }
+      gctx.globalAlpha = 1;
+      ripples = ripples.filter(rp => rp.a > 0.04);
+
+      const pt = patches[patchIdx];
+      const cg = gctx.createRadialGradient(px, py, 1, px, py, 12);
+      cg.addColorStop(0, '#ffffff');
+      cg.addColorStop(0.45, pt.col);
+      cg.addColorStop(1, 'rgba(0,0,0,0)');
+      gctx.fillStyle = cg;
       gctx.beginPath();
-      gctx.arc(px, py, penDown ? 3 : 2, 0, Math.PI * 2);
+      gctx.arc(px, py, 12, 0, Math.PI * 2);
       gctx.fill();
+
       if (!penDown) {
-        gctx.strokeStyle = inks[inkIdx];
+        gctx.strokeStyle = '#94a3b8';
         gctx.lineWidth = 1;
         gctx.beginPath();
-        gctx.arc(px, py, 5, 0, Math.PI * 2);
+        gctx.arc(px, py, 6, 0, Math.PI * 2);
         gctx.stroke();
       }
       gctx.restore();
 
-      gctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+      gctx.fillStyle = pt.col;
       gctx.font = 'bold 9.5px sans-serif';
-      gctx.fillText((penDown ? T('Перо: вкл') : T('Перо: выкл')) + '  •  ♪ ' + (synthOn ? 'ВКЛ' : 'ВЫКЛ'), 8, 12);
-      gctx.fillText(T('Тряска — стереть'), w - 98, h - 5);
+      gctx.fillText(pt.name + ' • ' + scales[scaleIdx].name, 8, 12);
+      gctx.fillStyle = synthOn ? '#34d399' : '#94a3b8';
+      gctx.textAlign = 'right';
+      gctx.fillText((penDown ? '✎' : '○') + ' ♪ ' + (synthOn ? 'ВКЛ' : 'ВЫКЛ'), w - 8, 12);
+      gctx.fillStyle = 'rgba(255,255,255,0.42)';
+      gctx.font = '8.5px sans-serif';
+      gctx.fillText('Колесо: тембр • ◀▶: гамма • Тряска: стереть', w - 8, h - 4);
+      gctx.textAlign = 'left';
 
       gameRaf = frame60(tick);
     }
@@ -8185,7 +8299,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
   function initOrbit(w, h, gctx, canvas) {
     const cx = w / 2, cy = h / 2;
     const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
-    let beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
+    let beta0 = (state.gyroEnabled && gyroTiltState.hasSample) ? gyroScroll.beta : 35;
     let px = cx, py = cy + Math.min(w, h) * 0.24;
     let pvx = 0, pvy = 0;
     let particles = [];
@@ -8490,7 +8604,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     let scaleIdx = 0;
     let beatIdx = 0;
     let grooveOn = true;
-    let beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
+    let beta0 = (state.gyroEnabled && gyroTiltState.hasSample) ? gyroScroll.beta : 35;
     let cxNorm = 0.5, cyNorm = 0.5;
     let stepIdx = 0;
     let lastStepAt = 0;
@@ -9233,7 +9347,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       { dx: 0, dy: -1 }
     ];
 
-    let beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
+    let beta0 = (state.gyroEnabled && gyroTiltState.hasSample) ? gyroScroll.beta : 35;
 
     const s = {
       body: [
@@ -9607,12 +9721,13 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
   }
 
   function initViuViu(w, h, gctx, canvas) {
-    const Hy = h * 0.36;
+    const HyBase = h * 0.36;
     const Py = h * 0.90;
     const Z0 = 90;
     const ZMAX = 720;
 
-    let beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
+    let beta0 = (state.gyroEnabled && gyroTiltState.hasSample) ? gyroScroll.beta : null;
+    let gamma0 = 0;
     let ptrSteer = 0;
 
     const v = {
@@ -9621,13 +9736,15 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       py: 0,
       vy: 0,
       dist: 0,
-      speed: 230,
+      speed: 235,
       curve: 0,
       targetCurve: 0,
       curveTimer: 2.5,
-      nitro: 0.35,
+      hillPhase: 0,
+      nitro: 0.4,
       turbo: 0,
       shake: 0,
+      stage: 1,
       score: 0,
       lives: 3,
       inv: 0,
@@ -9635,13 +9752,38 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       objs: [],
       sparks: [],
       pop: null,
-      spawnT: 0.9,
+      spawnT: 0.85,
       lastT: performance.now()
     };
 
-    function proj(lat, z, curveShift = 0) {
+    // Subtle warm engine purr
+    const ctx = getAudioCtx();
+    let engOsc = null, engGain = null;
+    if (ctx) {
+      try {
+        engOsc = ctx.createOscillator();
+        const engFilt = ctx.createBiquadFilter();
+        engGain = ctx.createGain();
+        engOsc.type = 'triangle';
+        engOsc.frequency.value = 58;
+        engFilt.type = 'lowpass';
+        engFilt.frequency.value = 210;
+        engGain.gain.value = 0.014;
+        engOsc.connect(engFilt);
+        engFilt.connect(engGain);
+        engGain.connect(ctx.destination);
+        engOsc.start();
+      } catch (_) { engOsc = null; }
+    }
+
+    onGameCleanup(() => {
+      if (engOsc) { try { engOsc.stop(); } catch (_) {} }
+      if (engGain) { try { engGain.disconnect(); } catch (_) {} }
+    });
+
+    function proj(lat, z, curveShift = 0, hy = HyBase) {
       const s = Z0 / (Z0 + z);
-      const y = Hy + (Py - Hy) * s;
+      const y = hy + (Py - hy) * s;
       const laneW = w * 0.23;
       const x = w / 2 + lat * laneW * s * 1.45 + curveShift;
       return { x, y, s };
@@ -9650,14 +9792,14 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     function activateTurboOrRestart() {
       if (v.over) {
         v.lat = 0; v.targetLat = 0; v.py = 0; v.vy = 0;
-        v.speed = 230; v.curve = 0; v.targetCurve = 0; v.curveTimer = 2.5;
-        v.nitro = 0.35; v.turbo = 0; v.shake = 0;
+        v.speed = 235; v.curve = 0; v.targetCurve = 0; v.curveTimer = 2.5;
+        v.nitro = 0.4; v.turbo = 0; v.shake = 0; v.stage = 1;
         v.score = 0; v.lives = 3; v.inv = 0; v.over = false;
         v.objs = []; v.sparks = []; v.pop = null;
         return;
       }
       if (v.nitro >= 0.25 && v.turbo <= 0) {
-        v.turbo = 1.8;
+        v.turbo = 1.9;
         v.nitro = Math.max(0, v.nitro - 0.5);
         playGameTone(520, 0.09, 'sawtooth', 0.06);
         setTimeout(() => playGameTone(780, 0.14, 'triangle', 0.06), 60);
@@ -9701,10 +9843,10 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 
     gameInputHandler = (ev, val) => {
       if (ev === 'wheel') v.targetLat = Math.max(-1.45, Math.min(1.45, v.targetLat + val * 0.32));
-      else if (ev === 'prev') v.targetLat = Math.max(-1.45, v.targetLat - 0.55);
+      else if (ev === 'prev') v.targetLat = Math.max(-1.45, Math.min(1.45, v.targetLat - 0.55));
       else if (ev === 'next') v.targetLat = Math.min(1.45, v.targetLat + 0.55);
       else if (ev === 'center' || ev === 'play') activateTurboOrRestart();
-      else if (ev === 'shake') beta0 = state.gyroEnabled ? gyroScroll.beta : 35;
+      else if (ev === 'shake' && state.gyroEnabled && gyroTiltState.hasSample) { beta0 = gyroScroll.beta; gamma0 = gyroScroll.gamma; }
     };
 
     function tick(now) {
@@ -9715,33 +9857,47 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       if (!v.over) {
         v.curveTimer -= dt;
         if (v.curveTimer <= 0) {
-          v.curveTimer = 2.6 + Math.random() * 2.4;
-          v.targetCurve = (Math.random() - 0.5) * 2.2;
+          v.curveTimer = 2.4 + Math.random() * 2.2;
+          v.targetCurve = (Math.random() - 0.5) * 2.4;
         }
-        v.curve += (v.targetCurve - v.curve) * Math.min(1, dt * 1.4);
+        v.curve += (v.targetCurve - v.curve) * Math.min(1, dt * 1.45);
+        v.hillPhase += dt * (v.speed / 260);
 
         if (ptrSteer !== 0) {
-          v.targetLat = Math.max(-1.45, Math.min(1.45, v.targetLat + ptrSteer * dt * 2.7));
-        } else if (state.gyroEnabled) {
-          const tilt = readGyroTilt(beta0, 2.2, 22);
+          v.targetLat = Math.max(-1.45, Math.min(1.45, v.targetLat + ptrSteer * dt * 2.75));
+        } else if (state.gyroEnabled && gyroTiltState.hasSample) {
+          if (beta0 === null) { beta0 = gyroScroll.beta; gamma0 = gyroScroll.gamma; }
+          const tilt = readGyroTilt(beta0, 2.5, 22, gamma0);
           v.targetLat = Math.max(-1.45, Math.min(1.45, tilt.x * 1.45));
         }
 
-        // Centrifugal pull on curves
-        v.targetLat = Math.max(-1.55, Math.min(1.55, v.targetLat - v.curve * dt * (v.speed / 420)));
+        v.targetLat = Math.max(-1.55, Math.min(1.55, v.targetLat - v.curve * dt * (v.speed / 410)));
         v.lat += (v.targetLat - v.lat) * Math.min(1, dt * 9.5);
 
         const offRoad = Math.abs(v.lat) > 1.24;
         if (v.turbo > 0) {
           v.turbo -= dt;
-          v.speed += (470 - v.speed) * Math.min(1, dt * 5);
+          v.speed += (485 - v.speed) * Math.min(1, dt * 5.5);
         } else {
-          const maxSpd = offRoad ? 155 : Math.min(370, 235 + v.score * 0.08);
-          v.speed += (maxSpd - v.speed) * Math.min(1, dt * (offRoad ? 4 : 1.5));
+          const maxSpd = offRoad ? 155 : Math.min(395, 235 + (v.stage - 1) * 22 + v.score * 0.05);
+          v.speed += (maxSpd - v.speed) * Math.min(1, dt * (offRoad ? 4 : 1.6));
         }
         v.dist += v.speed * dt;
         if (v.inv > 0) v.inv -= dt;
         if (v.shake > 0) v.shake = Math.max(0, v.shake - dt * 18);
+
+        if (engOsc && engGain && ctx) {
+          engOsc.frequency.setTargetAtTime(44 + v.speed * 0.17 + (v.turbo > 0 ? 22 : 0), ctx.currentTime, 0.05);
+          engGain.gain.setTargetAtTime(v.turbo > 0 ? 0.022 : 0.013, ctx.currentTime, 0.06);
+        }
+
+        const newStage = 1 + Math.floor(v.score / 450);
+        if (newStage > v.stage) {
+          v.stage = newStage;
+          v.pop = { txt: 'ЭТАП ' + v.stage + '!', life: 38 };
+          playGameTone(587.33, 0.09, 'triangle', 0.07);
+          setTimeout(() => playGameTone(880, 0.12, 'triangle', 0.07), 70);
+        }
 
         if (v.py > 0 || v.vy > 0) {
           v.py += v.vy * dt;
@@ -9751,16 +9907,16 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 
         v.spawnT -= dt * (v.speed / 230);
         if (v.spawnT <= 0) {
-          v.spawnT = 0.65 + Math.random() * 0.55;
+          v.spawnT = Math.max(0.42, 0.78 - v.stage * 0.05) + Math.random() * 0.48;
           const lane = Math.floor(Math.random() * 3) - 1;
           const r = Math.random();
-          const kind = r < 0.16 ? 'ramp' : (r < 0.34 ? 'cone' : 'racer');
+          const kind = r < 0.14 ? 'coin' : (r < 0.28 ? 'ramp' : (r < 0.44 ? 'cone' : 'racer'));
           const colors = ['#ef4444', '#f59e0b', '#a855f7', '#10b981', '#38bdf8'];
           v.objs.push({
             kind,
             lat: lane * 0.9,
             z: ZMAX,
-            relSpd: kind === 'racer' ? (0.55 + Math.random() * 0.25) : 1,
+            relSpd: kind === 'racer' ? (0.52 + Math.random() * 0.28) : 1,
             col: colors[Math.floor(Math.random() * colors.length)],
             hit: false,
             neared: false
@@ -9772,7 +9928,13 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
           const dLat = Math.abs(o.lat - v.lat);
           if (!o.hit && o.z < 28 && o.z > -18 && dLat < 0.46) {
             o.hit = true;
-            if (o.kind === 'ramp') {
+            if (o.kind === 'coin') {
+              v.score += 25;
+              v.nitro = Math.min(1, v.nitro + 0.35);
+              v.pop = { txt: '⚡ +25', life: 24 };
+              playGameTone(987.77, 0.08, 'sine', 0.06);
+              haptic(8);
+            } else if (o.kind === 'ramp') {
               v.vy = 195;
               v.py = 2;
               v.score += 30;
@@ -9788,12 +9950,16 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
               v.speed = Math.max(140, v.speed * 0.6);
               playGameTone(150, 0.2, 'sawtooth', 0.08);
               haptic([24, 24, 24]);
-              const cp = proj(v.lat, 0);
+              const cp = proj(v.lat, 0, 0, HyBase);
               for (let k = 0; k < 10; k++) {
                 const a = (Math.PI * 2 * k) / 10;
                 v.sparks.push({ x: cp.x, y: cp.y - 10, vx: Math.cos(a) * 2.2, vy: Math.sin(a) * 2.2 - 1, c: '#fbbf24', life: 16 });
               }
-              if (v.lives <= 0) { v.over = true; submitScore('viuviu', v.score); }
+              if (v.lives <= 0) {
+                v.over = true;
+                submitScore('viuviu', v.score);
+                if (engGain && ctx) engGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.05);
+              }
             }
           } else if (!o.hit && !o.neared && o.kind === 'racer' && o.z < 24 && o.z > -10 && dLat >= 0.46 && dLat < 0.72) {
             o.neared = true;
@@ -9803,18 +9969,18 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
             playGameTone(720, 0.06, 'sine', 0.05);
           } else if (!o.hit && o.z <= -18) {
             o.hit = true;
-            if (o.kind !== 'ramp') v.score += 5;
+            if (o.kind !== 'ramp' && o.kind !== 'coin') v.score += 5;
           }
         }
         v.objs = v.objs.filter(o => o.z > -40);
       }
 
+      const Hy = HyBase + Math.sin(v.hillPhase) * 6;
       const sx = v.shake > 0 ? (Math.random() - 0.5) * v.shake : 0;
       const sy = v.shake > 0 ? (Math.random() - 0.5) * v.shake : 0;
       gctx.save();
       gctx.translate(sx, sy);
 
-      // Dusk OutRun sky + sun
       const sky = gctx.createLinearGradient(0, 0, 0, Hy);
       sky.addColorStop(0, '#090d1a');
       sky.addColorStop(0.65, '#312e81');
@@ -9823,12 +9989,11 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       gctx.fillRect(0, 0, w, Hy);
 
       const sunX = w / 2 - v.curve * 28;
-      gctx.fillStyle = 'rgba(253, 224, 71, 0.75)';
+      gctx.fillStyle = 'rgba(253, 224, 71, 0.78)';
       gctx.beginPath();
       gctx.arc(sunX, Hy - 4, 16, Math.PI, 0);
       gctx.fill();
 
-      // Road slices with curves
       const SLICES = 20;
       for (let i = SLICES - 1; i >= 0; i--) {
         const z1 = (i / SLICES) * ZMAX;
@@ -9836,14 +10001,13 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         const f1 = z1 / ZMAX, f2 = z2 / ZMAX;
         const sh1 = v.curve * f1 * f1 * w * 0.42;
         const sh2 = v.curve * f2 * f2 * w * 0.42;
-        const L1 = proj(-1.4, z1, sh1), R1 = proj(1.4, z1, sh1);
-        const L2 = proj(-1.4, z2, sh2), R2 = proj(1.4, z2, sh2);
+        const L1 = proj(-1.4, z1, sh1, Hy), R1 = proj(1.4, z1, sh1, Hy);
+        const L2 = proj(-1.4, z2, sh2, Hy), R2 = proj(1.4, z2, sh2, Hy);
 
         const stripe = Math.floor((v.dist + z1) / 55) % 2 === 0;
         gctx.fillStyle = stripe ? '#14532d' : '#166534';
         gctx.fillRect(0, L2.y, w, Math.max(1, L1.y - L2.y + 1));
 
-        // Rumble curbs
         const curbW1 = (R1.x - L1.x) * 0.06, curbW2 = (R2.x - L2.x) * 0.06;
         gctx.fillStyle = stripe ? '#ef4444' : '#f8fafc';
         gctx.beginPath();
@@ -9852,7 +10016,6 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         gctx.closePath();
         gctx.fill();
 
-        // Asphalt
         gctx.fillStyle = stripe ? '#1e293b' : '#263347';
         gctx.beginPath();
         gctx.moveTo(L1.x, L1.y); gctx.lineTo(R1.x, R1.y);
@@ -9860,14 +10023,29 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         gctx.closePath();
         gctx.fill();
 
-        // Lane dividers
         if (stripe) {
           gctx.strokeStyle = 'rgba(255,255,255,0.55)';
           gctx.lineWidth = Math.max(0.8, 1.8 * L1.s);
           for (const lx of [-0.45, 0.45]) {
-            const d1 = proj(lx, z1, sh1), d2 = proj(lx, z2, sh2);
+            const d1 = proj(lx, z1, sh1, Hy), d2 = proj(lx, z2, sh2, Hy);
             gctx.beginPath(); gctx.moveTo(d1.x, d1.y); gctx.lineTo(d2.x, d2.y); gctx.stroke();
           }
+        }
+      }
+
+      // Roadside neon light poles rushing past
+      for (let z = ZMAX - (v.dist % 140); z > 5; z -= 140) {
+        const f = z / ZMAX;
+        const sh = v.curve * f * f * w * 0.42;
+        for (const side of [-1.75, 1.75]) {
+          const pp = proj(side, z, sh, Hy);
+          const ph = 24 * pp.s;
+          gctx.fillStyle = '#475569';
+          gctx.fillRect(pp.x - 1 * pp.s, pp.y - ph, Math.max(1, 2 * pp.s), ph);
+          gctx.fillStyle = '#fde047';
+          gctx.beginPath();
+          gctx.arc(pp.x, pp.y - ph, Math.max(1.2, 2.5 * pp.s), 0, Math.PI * 2);
+          gctx.fill();
         }
       }
 
@@ -9876,10 +10054,19 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         if (o.z < -10) continue;
         const f = o.z / ZMAX;
         const sh = v.curve * f * f * w * 0.42;
-        const p = proj(o.lat, o.z, sh);
+        const p = proj(o.lat, o.z, sh, Hy);
         const bw = 36 * p.s;
         const bh = 20 * p.s;
-        if (o.kind === 'ramp') {
+        if (o.kind === 'coin') {
+          gctx.fillStyle = '#fbbf24';
+          gctx.beginPath();
+          gctx.arc(p.x, p.y - 8 * p.s, Math.max(2.5, 8 * p.s), 0, Math.PI * 2);
+          gctx.fill();
+          gctx.fillStyle = '#fef08a';
+          gctx.beginPath();
+          gctx.arc(p.x - 1.5 * p.s, p.y - 9.5 * p.s, Math.max(1, 3 * p.s), 0, Math.PI * 2);
+          gctx.fill();
+        } else if (o.kind === 'ramp') {
           gctx.fillStyle = '#fbbf24';
           fillRoundRect(gctx, p.x - bw * 0.45, p.y - 4 * p.s, bw * 0.9, 5 * p.s, 1.5);
         } else if (o.kind === 'cone') {
@@ -9901,8 +10088,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         }
       }
 
-      // Player car
-      const cp = proj(v.lat, 0, 0);
+      const cp = proj(v.lat, 0, 0, Hy);
       const cy = cp.y - v.py * 0.75;
       if (v.inv <= 0 || Math.floor(now / 90) % 2 === 0) {
         gctx.fillStyle = 'rgba(0,0,0,0.4)';
@@ -9926,6 +10112,16 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         gctx.fillRect(cp.x, cy - 26, 8, 3);
       }
 
+      if (v.turbo > 0 && !v.over) {
+        gctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        gctx.lineWidth = 1.4;
+        for (let i = 0; i < 6; i++) {
+          const lx = (i < 3 ? 12 + i * 14 : w - 12 - (i - 3) * 14);
+          const ly = ((now * 0.4 + i * 27) % (h - Hy)) + Hy;
+          gctx.beginPath(); gctx.moveTo(lx, ly); gctx.lineTo(lx, ly + 14); gctx.stroke();
+        }
+      }
+
       for (const sp of v.sparks) {
         sp.x += sp.vx; sp.y += sp.vy; sp.life--;
         gctx.fillStyle = sp.c;
@@ -9934,14 +10130,12 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       v.sparks = v.sparks.filter(sp => sp.life > 0);
       gctx.restore();
 
-      // HUD
       gctx.fillStyle = '#ffffff';
       gctx.font = 'bold 10px sans-serif';
       gctx.fillText(T('Очки: ') + v.score, 7, 13);
       gctx.fillStyle = '#38bdf8';
       gctx.fillText(Math.round(v.speed * 0.65) + ' км/ч', 7, 25);
 
-      // Nitro bar
       gctx.fillStyle = 'rgba(255,255,255,0.2)';
       fillRoundRect(gctx, w / 2 - 26, 6, 52, 6, 3);
       gctx.fillStyle = v.turbo > 0 ? '#fde047' : (v.nitro >= 0.25 ? '#38bdf8' : '#64748b');

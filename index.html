@@ -296,6 +296,8 @@
 
   .screen-bezel {
     z-index: 2;
+    transform: translateZ(0);
+    contain: layout paint;
     width: 100%;
     height: 39.5%;
     background: #111318;
@@ -1021,6 +1023,7 @@
   .wheel-zone {
     position: relative;
     z-index: 2;
+    transform: translateZ(0);
     width: 100%;
     height: 57%;
     display: flex;
@@ -1214,8 +1217,8 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      align-items: flex-end;
-      padding: calc(8px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom));
+      align-items: center;
+      padding: calc(8px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
       background: radial-gradient(circle at 50% 24%, #1e232d 0%, #0b0d12 100%);
     }
     .ipod {
@@ -6596,6 +6599,8 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     }
   }
 
+  let gyroTiltState = { rx: 0, ry: 0, lastGamma: 0 };
+
   function handleOrientation(e) {
     if (!state.gyroEnabled) return;
     const gamma = typeof e.gamma === 'number' ? e.gamma : 0;
@@ -6603,9 +6608,19 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     gyroScroll.gamma = gamma;
     const body = document.querySelector('.ipod');
     if (body && !fsTargetEl) {
-      const rx = Math.max(-4, Math.min(4, (beta - 35) * 0.08));
-      const ry = Math.max(-4, Math.min(4, gamma * 0.1));
-      body.style.transform = `perspective(700px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      if (state.view === 'coverflow' || state.view === 'photo') {
+        if (body.style.transform) body.style.transform = '';
+      } else {
+        const spike = Math.abs(gamma - gyroTiltState.lastGamma) > 45;
+        gyroTiltState.lastGamma = gamma;
+        if (!spike) {
+          const targetRx = Math.max(-4, Math.min(4, (beta - 35) * 0.08));
+          const targetRy = Math.max(-4, Math.min(4, gamma * 0.1));
+          gyroTiltState.rx += (targetRx - gyroTiltState.rx) * 0.25;
+          gyroTiltState.ry += (targetRy - gyroTiltState.ry) * 0.25;
+          body.style.transform = `perspective(700px) rotateX(${gyroTiltState.rx.toFixed(2)}deg) rotateY(${gyroTiltState.ry.toFixed(2)}deg)`;
+        }
+      }
     }
     if (!state.hold && (state.view === 'coverflow' || state.view === 'photo')) {
       if (!gyroScroll.raf && (Math.abs(gamma) > 12 || Math.abs(gyroScroll.vel) > 0.25)) {

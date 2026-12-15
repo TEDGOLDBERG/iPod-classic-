@@ -3717,7 +3717,7 @@
     if (!state.playing || !tr || tr.sourceType === 'synth') return;
     const urls = getTrackUrls(tr);
     if (!urls.length) return;
-    const url = urls[streamAttempt % urls.length];
+    const url = (tr.sourceType === 'local' && tr.memUrl) ? tr.memUrl : urls[streamAttempt % urls.length];
     const maxAttempts = getMaxStreamAttempts(tr);
     streamStatusNote = streamAttempt > 0 ? `Зеркало ${streamAttempt + 1}/${maxAttempts}...` : '';
     state.buffering = tr.sourceType === 'radio';
@@ -3725,7 +3725,7 @@
     htmlAudio.preload = tr.sourceType === 'local' ? 'auto' : 'none';
     htmlAudio.volume = state.volume;
     htmlAudio.src = url;
-    if (tr.sourceType === 'local') { try { htmlAudio.load(); } catch (e) {} }
+    if (tr.sourceType === 'local') warmNextLocalTrack();
     armStreamWatchdog(tr, streamAttempt === 0 ? 9000 : 6500);
     htmlAudio.play().catch(err => {
       if (!state.playing) return;
@@ -4257,7 +4257,8 @@
   function updateMediaSession(tr) {
     if (!('mediaSession' in navigator)) return;
     try {
-      const artSrc = tr.coverUrl || archiveThumbUrl(tr) || genCover(tr);
+      const rawArt = tr.coverUrl || archiveThumbUrl(tr) || genCover(tr);
+      const artSrc = (rawArt && rawArt.startsWith('blob:')) ? genCover(tr) : rawArt;
       let artwork = [];
       if (artSrc) {
         const artType = artSrc.startsWith('data:image/png') ? 'image/png'
@@ -4302,8 +4303,28 @@
   function revokeTrackListUrls(list) {
     for (const t of list) {
       if (t.url) URL.revokeObjectURL(t.url);
+      if (t.memUrl) URL.revokeObjectURL(t.memUrl);
       if (t.coverUrl && t.coverUrl.startsWith('blob:')) URL.revokeObjectURL(t.coverUrl);
+      t.fileRef = null;
     }
+  }
+  async function warmNextLocalTrack() {
+    try {
+      if (!state.queue || state.queue.length < 2) return;
+      const nextIdx = (state.queueIndex + 1) % state.queue.length;
+      const nxt = state.queue[nextIdx];
+      if (!nxt || nxt.sourceType !== 'local' || !nxt.fileRef || nxt.memUrl || nxt.fileRef.size > 60 * 1024 * 1024) return;
+      const buf = await nxt.fileRef.arrayBuffer();
+      if (!state.queue.includes(nxt) || nxt.memUrl) return;
+      nxt.memUrl = URL.createObjectURL(new Blob([buf], { type: nxt.fileRef.type || 'audio/mpeg' }));
+      for (let i = 0; i < state.queue.length; i++) {
+        const it = state.queue[i];
+        if (it !== nxt && i !== state.queueIndex && it && it.memUrl) {
+          URL.revokeObjectURL(it.memUrl);
+          it.memUrl = '';
+        }
+      }
+    } catch (_) {}
   }
 
   async function parseId3Basic(file) {
@@ -4403,6 +4424,8 @@
         codec: detectFormatFromNameOrMime(f.name, f.type),
         duration: 0,
         url: URL.createObjectURL(f),
+        fileRef: f,
+        memUrl: '',
         coverUrl: parsed.coverUrl,
         coverMime: parsed.coverMime || '',
         color: target === 'kids'
@@ -4426,10 +4449,14 @@
     }
   }
 
-  folderInput.addEventListener('change', e => { handlePickedFiles(e.target.files, 'main'); e.target.value = ''; });
-  filesInput.addEventListener('change', e => { handlePickedFiles(e.target.files, 'main'); e.target.value = ''; });
-  kidsFolderInput.addEventListener('change', e => { handlePickedFiles(e.target.files, 'kids'); e.target.value = ''; });
-  kidsFilesInput.addEventListener('change', e => { handlePickedFiles(e.target.files, 'kids'); e.target.value = ''; });
+  const bindFileInput = (el, target) => el.addEventListener('change', async e => {
+    const picked = Array.from(e.target.files || []);
+    try { await handlePickedFiles(picked, target); } finally { e.target.value = ''; }
+  });
+  bindFileInput(folderInput, 'main');
+  bindFileInput(filesInput, 'main');
+  bindFileInput(kidsFolderInput, 'kids');
+  bindFileInput(kidsFilesInput, 'kids');
 
   // ===== Мои записи: личные файлы в памяти браузера (IndexedDB), в репозиторий и в страницу не попадают =====
   const myInput = document.getElementById('myInput');

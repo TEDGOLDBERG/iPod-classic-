@@ -4416,14 +4416,18 @@
       const f = files[i];
       const baseName = f.name.replace(/\.[^/.]+$/, '');
       const parsed = i < 40 ? await parseId3Basic(f) : { title: '', artist: '', coverUrl: '' };
+      const ext = (f.name.split('.').pop() || '').toLowerCase();
+      const mimeMap = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', alac: 'audio/mp4', flac: 'audio/flac', wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg', webm: 'audio/webm' };
+      const mime = (f.type && f.type.startsWith('audio/')) ? f.type : (mimeMap[ext] || 'audio/mpeg');
+      const typedBlob = (f.type === mime) ? f : f.slice(0, f.size, mime);
       tracks.push({
         id: (target === 'kids' ? 'kids-' : 'local-') + i,
         sourceType: 'local',
         title: parsed.title || baseName,
         artist: parsed.artist || (target === 'kids' ? 'Детская папка' : 'Локальный файл'),
-        codec: detectFormatFromNameOrMime(f.name, f.type),
+        codec: detectFormatFromNameOrMime(f.name, mime),
         duration: 0,
-        url: URL.createObjectURL(f),
+        url: URL.createObjectURL(typedBlob),
         fileRef: f,
         memUrl: '',
         coverUrl: parsed.coverUrl,
@@ -6906,7 +6910,12 @@
   }
   let hiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) hiddenAt = Date.now();
+    if (document.hidden) {
+      hiddenAt = Date.now();
+      if (actx && actx.state === 'running' && state.sourceType !== 'synth' && !state.vinylCrackle && !practice.tainted) {
+        actx.suspend().catch(() => {});
+      }
+    }
     else {
       if (hiddenAt && Date.now() - hiddenAt > 120000) {
         state.adultUnlocked = false;

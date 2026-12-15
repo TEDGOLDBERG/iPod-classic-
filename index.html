@@ -4043,7 +4043,9 @@
       if (wasPlaying) htmlAudio.play().catch(() => {});
     }
   }
+  const IS_IOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
   function ensureGain(forFade = false) {
+    if (IS_IOS) return false;
     if (!forFade && state.eqPreset === 'off') return false;
     if (practice.gain) {
       applyEqPreset();
@@ -6278,7 +6280,7 @@
               applyEqPreset();
             }
             saveState();
-            showToast('Эквалайзер: ' + EQ_PRESETS[state.eqPreset].label + ' (локальные и синт)');
+            showToast('Эквалайзер: ' + EQ_PRESETS[state.eqPreset].label + (IS_IOS ? ' (на iOS — только синт)' : ' (локальные и синт)'));
             render();
           }
         },
@@ -16669,7 +16671,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     return true;
   }
   // На iOS громкость не эмулируется: если браузер реально не поддерживает audio.volume, колесо работает только на перемотку.
-  const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // IS_IOS declared earlier for audio & gestures
   const VOL_REAL = !IS_IOS && (() => { try { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; } catch (e) { return false; } })();
   function volumeIsReal() {
     return VOL_REAL;

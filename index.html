@@ -4927,6 +4927,7 @@
   function setVolume(val) {
     state.volume = Math.max(0, Math.min(1, val));
     htmlAudio.volume = state.volume;
+    if (typeof activeVideoEl !== 'undefined' && activeVideoEl) activeVideoEl.volume = state.volume;
     syncVinylCrackle();
     saveState();
     if (volumeIsReal()) showVolumeOverlay();
@@ -13209,10 +13210,27 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       bricks: makeBricks(0),
       drops: [],
       sparks: [],
+      padGlow: 0,
       score: 0,
       lives: 3,
       over: false
     };
+
+    function playPadDing() {
+      playGameTone(987.77, 0.085, 'sine', 0.065);
+      playGameTone(1479.98, 0.065, 'sine', 0.028);
+    }
+
+    function playBrickDing(row, combo, armoredLeft) {
+      if (armoredLeft) {
+        playGameTone(1174.66, 0.055, 'triangle', 0.045);
+        return;
+      }
+      const base = rowNotes[row] || 587.33;
+      const pitch = Math.min(1320, base + Math.min(260, (combo - 1) * 38));
+      playGameTone(pitch, 0.08, 'sine', 0.06);
+      playGameTone(pitch * 1.5, 0.05, 'sine', 0.022);
+    }
 
     function resetBall(dir) {
       const ang = (dir || (Math.random() < 0.5 ? -1 : 1)) * 0.45;
@@ -13313,7 +13331,12 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
               ball.vx = (nvx / mag) * g.speed;
               ball.vy = Math.min(-0.9, (nvy / mag) * g.speed);
               g.combo = 0;
-              playGameTone(440, 0.055, 'sine', 0.065);
+              g.padGlow = 1;
+              playPadDing();
+              for (let k = 0; k < 4; k++) {
+                const a = -Math.PI * (0.2 + 0.6 * Math.random());
+                g.sparks.push({ x: ball.bx, y: padY, vx: Math.cos(a) * (0.8 + Math.random() * 0.8), vy: Math.sin(a) * (0.9 + Math.random() * 0.8), c: '#bae6fd', life: 12 });
+              }
               haptic(8);
             }
 
@@ -13332,7 +13355,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
                 }
                 g.combo++;
                 g.score += 10 + Math.min(20, (g.combo - 1) * 5);
-                playGameTone(rowNotes[b.row] + Math.min(240, (g.combo - 1) * 35), 0.07, 'triangle', 0.065);
+                playBrickDing(b.row, g.combo, b.hp > 0);
                 haptic(8);
                 if (!b.alive && Math.random() < 0.17) {
                   const kind = Math.random() < 0.38 ? 'W' : (Math.random() < 0.55 ? 'M' : 'F');
@@ -13411,6 +13434,8 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
         if (!b.alive) continue;
         gctx.fillStyle = b.c;
         fillRoundRect(gctx, b.x, b.y, b.w, b.h, 2);
+        gctx.fillStyle = 'rgba(255,255,255,0.22)';
+        gctx.fillRect(b.x + 1.5, b.y + 1, b.w - 3, 1.5);
         if (b.maxHp > 1) {
           gctx.strokeStyle = b.hp === 2 ? '#e2e8f0' : '#475569';
           gctx.lineWidth = 1;
@@ -13437,8 +13462,11 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       gctx.globalAlpha = 1;
       g.sparks = g.sparks.filter(sp => sp.life > 0);
 
-      gctx.fillStyle = g.wideTimer > 0 ? '#38bdf8' : '#60a5fa';
+      if (g.padGlow > 0) g.padGlow = Math.max(0, g.padGlow - 0.085);
+      gctx.fillStyle = g.padGlow > 0.35 ? '#bae6fd' : (g.wideTimer > 0 ? '#38bdf8' : '#60a5fa');
       fillRoundRect(gctx, g.px, g.h - 14, g.pw, 5, 2.5);
+      gctx.fillStyle = `rgba(255,255,255,${(0.25 + g.padGlow * 0.5).toFixed(2)})`;
+      gctx.fillRect(g.px + 2, g.h - 13.5, Math.max(0, g.pw - 4), 1.3);
 
       for (const ball of g.balls) {
         for (let t = 0; t < ball.trail.length; t++) {
@@ -13508,7 +13536,8 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       lines: 0,
       over: false,
       lastDrop: performance.now(),
-      interval: 520
+      interval: 520,
+      sparks: []
     };
 
     function spawnPiece() {
@@ -13558,6 +13587,9 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       let cleared = 0;
       for (let r = ROWS - 1; r >= 0; r--) {
         if (t.board[r].every(cellVal => cellVal !== null)) {
+          for (let c = 0; c < COLS; c++) {
+            t.sparks.push({ x: ox + (c + 0.5) * cell, y: oy + (r + 0.5) * cell, vx: (Math.random() - 0.5) * 2.2, vy: -0.6 - Math.random() * 1.4, c: t.board[r][c] || '#ffffff', life: 18 });
+          }
           t.board.splice(r, 1);
           t.board.unshift(Array(COLS).fill(null));
           cleared++;
@@ -13568,7 +13600,8 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
         t.lines += cleared;
         t.score += cleared * cleared * 100;
         t.interval = Math.max(160, 520 - t.lines * 14);
-        playGameTone(660 + cleared * 110, 0.12, 'triangle', 0.08);
+        playGameTone(659.25 + cleared * 110, 0.11, 'sine', 0.075);
+        setTimeout(() => playGameTone(987.77 + cleared * 110, 0.12, 'sine', 0.055), 55);
         haptic(15);
       } else {
         playWheelClick(0.9);
@@ -13604,6 +13637,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       t.score = 0;
       t.lines = 0;
       t.interval = 520;
+      t.sparks = [];
       t.over = false;
       spawnPiece();
     }
@@ -13628,9 +13662,11 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
         } else if (!collides(rot, t.px - 1, t.py)) {
           t.px -= 1;
           t.cur.m = rot;
+          playGameTone(520, 0.05, 'sine', 0.05);
         } else if (!collides(rot, t.px + 1, t.py)) {
           t.px += 1;
           t.cur.m = rot;
+          playGameTone(520, 0.05, 'sine', 0.05);
         }
       } else if (ev === 'play') {
         while (!collides(t.cur.m, t.px, t.py + 1)) t.py++;
@@ -13664,20 +13700,46 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
           if (t.board[r][c]) {
             gctx.fillStyle = t.board[r][c];
             gctx.fillRect(ox + c * cell + 1, oy + r * cell + 1, cell - 2, cell - 2);
+            gctx.fillStyle = 'rgba(255,255,255,0.22)';
+            gctx.fillRect(ox + c * cell + 1, oy + r * cell + 1, cell - 2, 1.5);
           }
         }
       }
 
       if (t.cur && !t.over) {
-        gctx.fillStyle = t.cur.c;
+        let gy = t.py;
+        while (!collides(t.cur.m, t.px, gy + 1)) gy++;
+        if (gy > t.py) {
+          gctx.strokeStyle = 'rgba(148,163,184,0.35)';
+          gctx.lineWidth = 1;
+          for (let r = 0; r < t.cur.m.length; r++) {
+            for (let c = 0; c < t.cur.m[r].length; c++) {
+              if (t.cur.m[r][c] && gy + r >= 0) {
+                gctx.strokeRect(ox + (t.px + c) * cell + 1.5, oy + (gy + r) * cell + 1.5, cell - 3, cell - 3);
+              }
+            }
+          }
+        }
         for (let r = 0; r < t.cur.m.length; r++) {
           for (let c = 0; c < t.cur.m[r].length; c++) {
             if (t.cur.m[r][c] && t.py + r >= 0) {
+              gctx.fillStyle = t.cur.c;
               gctx.fillRect(ox + (t.px + c) * cell + 1, oy + (t.py + r) * cell + 1, cell - 2, cell - 2);
+              gctx.fillStyle = 'rgba(255,255,255,0.24)';
+              gctx.fillRect(ox + (t.px + c) * cell + 1, oy + (t.py + r) * cell + 1, cell - 2, 1.5);
             }
           }
         }
       }
+
+      for (const sp of t.sparks) {
+        sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.08; sp.life--;
+        gctx.fillStyle = sp.c;
+        gctx.globalAlpha = Math.max(0, sp.life / 18);
+        gctx.fillRect(sp.x - 1.5, sp.y - 1.5, 3, 3);
+      }
+      gctx.globalAlpha = 1;
+      t.sparks = t.sparks.filter(sp => sp.life > 0);
 
       const infoX = ox + boardW + 10;
       gctx.fillStyle = '#94a3b8';
@@ -18700,6 +18762,8 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
   // На iOS громкость не эмулируется: если браузер реально не поддерживает audio.volume, колесо работает только на перемотку.
   // IS_IOS declared earlier for audio & gestures
   const VOL_REAL = !IS_IOS && (() => { try { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; } catch (e) { return false; } })();
+  const CAN_WHEEL_VOLUME = VOL_REAL;
+  let wheelControlMode = CAN_WHEEL_VOLUME ? 'volume' : 'seek';
   function volumeIsReal() {
     return VOL_REAL;
   }
@@ -18758,15 +18822,21 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
           haptic([6, 18, 6]);
         }
       }
-    } else if ((state.view === 'nowPlaying' || state.view === 'visualizer') && seekWheel(dir)) {
-      // перемотка по треку колесом
     } else if (state.view === 'nowPlaying' || state.view === 'visualizer') {
-      wheelVolume(dir);
+      if (CAN_WHEEL_VOLUME && wheelControlMode === 'volume') {
+        wheelVolume(dir);
+      } else if (!seekWheel(dir)) {
+        wheelVolume(dir);
+      }
     } else if (state.view === 'photo') {
       const k = state.photoIdx + dir;
       if (k >= 0 && k < state.photoList.length) { state.photoIdx = k; render(); } else uiSound('bump');
     } else if (state.view === 'videoPlayer' && activeVideoEl) {
-      activeVideoEl.currentTime = Math.max(0, activeVideoEl.currentTime + dir * 5);
+      if (CAN_WHEEL_VOLUME && wheelControlMode === 'volume') {
+        wheelVolume(dir);
+      } else {
+        activeVideoEl.currentTime = Math.max(0, activeVideoEl.currentTime + dir * 5);
+      }
     } else if (isInputView() && gameInputHandler) {
       gameInputHandler('wheel', dir);
     }
@@ -18805,12 +18875,23 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     } else if (state.view === 'coverflow') {
       activateCoverFlowCenter();
     } else if (state.view === 'nowPlaying') {
-      togglePlay();
+      const tr = state.queue.length ? currentTrack() : null;
+      if (CAN_WHEEL_VOLUME && tr && tr.sourceType !== 'radio') {
+        wheelControlMode = wheelControlMode === 'volume' ? 'seek' : 'volume';
+        showToast(wheelControlMode === 'seek' ? 'Колесо: перемотка' : 'Колесо: громкость');
+      } else {
+        togglePlay();
+      }
     } else if (state.view === 'visualizer') {
       startVisualizer((state.vizMode + 1) % 3);
     } else if (state.view === 'videoPlayer' && activeVideoEl) {
-      if (activeVideoEl.paused) activeVideoEl.play();
-      else activeVideoEl.pause();
+      if (CAN_WHEEL_VOLUME) {
+        wheelControlMode = wheelControlMode === 'volume' ? 'seek' : 'volume';
+        showToast(wheelControlMode === 'seek' ? 'Колесо: перемотка видео' : 'Колесо: громкость видео');
+      } else {
+        if (activeVideoEl.paused) activeVideoEl.play();
+        else activeVideoEl.pause();
+      }
     } else if (isInputView() && gameInputHandler) {
       gameInputHandler('center', 1);
     }

@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAFTklEQVR42u3d3WocZRjA8dklV+CRikraxiQQoRZTpHjghdiKHvqB3kJvQfHjUNF6IR6UUCK0ORBqaNNcgbcQTzplEnc3s5uZ2Xmf5/cHodBk7cz8+vSdfXc3k9ff2jqrpCBNnQIBLQEtAS0BLaAloCWgJaCldm1MJhNnQSa0BLQEtAS0gJbKbyPTwf76+x9pL/Rn9z5JcZyTN95+9wxiuIEuEPKd2zfTIj44PEoBOyToJubMiNvgjoZ68uY722FA//LbA5BXhP35p3dDHNMU5rw1z1Pz/AE90oukfOcrBOh6usB8NdQRpvQUZkVCbadQoSr6WY6203nz2g1X+mWnL54v/P36mY9Sn/UIP6FhznU+pi4e1JYcBSw3Zl20f56dpEW8s3W99fKj5GVHmvcUZsZcH/8s1AunXYE2pjDnQh09T9sJaAloCWgJaAEtxSjFu74/vv+vK21CSwVOaJ8+qnnZKZSAloCWgBbQEtAS0FIHpdgp/PP+a670y3YexD4+E1qxJrSdQs3LTqEEtAS0BLSAloCWgJaAloBW4OwUam52CiWgJaAloAW0BLQEtAS0BLQCZ6dQc7NTKAEtAS3lBb3sz7h2HoB2MR3/KAr72XanL55Xm9duQL3g/JjQLprzArSL53xYcriIWg20nULNy06hBLQEtAS0gJaAloCWgJaAVuDsFPbQX4//bv21+7f2RnscJdrYwG84vG2/f8zIgU6IeHtrs/VjHT87Xfj4cAM9KORl8LbF30Re/z/BBnrUkNsgBxvoXiH3ifiy6V3jBntxnrZrgXl7a3NwzLNwN/8MV70ZBTox5jEFtSVHCMjz1tiWICZ00ZhN60smtJ3CMjE3/7zNG8YuJ7X3FMJsUgMNM9RAwww10JchcDxAFz2do178+rgyTukpzBXUQJe/bnbcQFtnOk6gLTUsPYbMTqHmZqfQdDal1z2hzaH+enp8Mvf3drf9vBegC7jDX4R43tcNibvrFzABHfiO/yLmjz58f+7XPnz05Nz39Y26+ao8E1qtIS9CPA/7w0dPXj2GpYibwrXeDK6CeRHutksWN4cJQY9xMq8btQmtpTCO4XGA1srTuWuE9eOZ0iuCnkwmVYn/RcQ8NtQlugg7obPvDma9MbTkENDWzv3fwFlLAy0BLaAloCWgJaCVGrSdwuWqX97ZfD1zH9WPv86Xk9oplCw5+ql+m1GGd2ksU30+or4Ny4Qe4bJjDMsNoKGGGegYdYW67xtNoNVqSneBsfn9pjPQa7sx7AL1UJij3xBWlY8x6BT10+OTczjbfi6HqQz0StOp73ev7G5fP/f65bYTewjMWZ6+DP/po/u39gZ9u1ET5xg/226Z5UaJNiw5BsItN4VF3RyOfbkV/WYwFWiZ0Ka06Qx0aRfZcQIdYkpnK9NxT7Ne3OjTK9tSI/WSIzrqrJjTgo68zsz+hoa0P6ewuYM4xLb40Ji7mM5+TmHBN0ulT7auMVtyDNw3X31RVVVVHRwepUfdJeb6fNbnF2iT2mQGGmqYu2mys/fBWckH8P2PP1dVVVV3bt/s7DGbLzcd481iX5BLX26Y0AVOa1M5+ITua0pfnNTrntYX/2J1jTnCdA4Duk/Us2APhXvWvw59TOUomKsq4DtWDg6POkddI2rCrrH1AXsoyE3MYZYcu+/tn0U5mO9++OnVr/uY1Ism9qrT+7I1ep/r5Cbmb7/+EujssNvgvupNKchA/w/1ULhXQT7UMxWzlhbRMIcGvQh29iJCTgMa7viI04JW/OwUCmgJaAloabnSvqdQJrQEtAS0BLQEtICWgJaAloBW6v4DLO4+52eoSSEAAAAASUVORK5CYII=">
 <title>iPod Click Wheel</title>
 <style>
+  /* ===== 01. Base, Tokens & Layout ===== */
   :root {
     --phi: 1.61803398875;
     --inv-phi: 0.61803398875;
@@ -1410,41 +1411,7 @@
   }
 
 
-  @media (max-width: 520px) {
-    html {
-      height: 100%;
-      background: #0b0d12;
-    }
-    body {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      align-items: center;
-      justify-content: center;
-      padding: calc(6px + env(safe-area-inset-top)) 7px max(8px, calc(6px + env(safe-area-inset-bottom) * var(--inv-phi) * var(--inv-phi)));
-      background: radial-gradient(circle at 50% 24%, #1e232d 0%, #0b0d12 100%);
-    }
-    .ipod {
-      border-radius: 34px;
-      padding: 21px;
-    }
-    .menu-item {
-      height: 32px;
-      padding: 0 11px;
-      gap: 9px;
-      font-size: 15px;
-    }
-    .menu-ico {
-      width: 15px;
-      height: 15px;
-    }
-    .menu-item .meta {
-      font-size: 12px;
-    }
-
-  }
-
+  /* ===== 02. Themes, Evening/Night & Mac OS X 10.4.11 Tiger ===== */
   body.screen-evening .screen {
     background: linear-gradient(180deg, #1e2531 0%, #141922 100%);
     color: #e2e8f0;
@@ -1531,144 +1498,203 @@
       inset 0 3px 6px rgba(0, 0, 0, 0.22);
   }
 
-  body.os-tiger-aqua .screen,
+  /* Tiger OS 2026: Aqua (глянцевые pinstripes + леденцовый синий) & Graphite (матовая сталь PowerBook) */
+  body.os-tiger-aqua .screen {
+    background:
+      repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0 1px, rgba(226, 236, 248, 0.55) 1px 3px),
+      linear-gradient(180deg, #f6faff 0%, #e4edf8 100%);
+  }
   body.os-tiger-graphite .screen {
-    background: linear-gradient(180deg, #f7fafe 0%, #ecf1f8 100%);
+    background:
+      linear-gradient(180deg, #eceff4 0%, #dde2ea 50%, #d2d8e2 100%);
   }
   body.os-tiger-aqua.screen-evening .screen,
-  body.os-tiger-graphite.screen-evening .screen {
-    background: linear-gradient(180deg, #1b2230 0%, #131823 100%);
+  body.os-tiger-aqua.screen-night .screen {
+    background: linear-gradient(180deg, #0f172a 0%, #090e1a 100%);
   }
-  body.os-tiger-aqua.screen-night .screen,
+  body.os-tiger-graphite.screen-evening .screen,
   body.os-tiger-graphite.screen-night .screen {
-    background: linear-gradient(180deg, #121721 0%, #0b0e15 100%);
+    background: linear-gradient(180deg, #181c24 0%, #0e1117 100%);
   }
 
-  body.os-tiger-aqua .status-bar,
+  body.os-tiger-aqua .status-bar {
+    background: linear-gradient(180deg, #ffffff 0%, #e7f0fc 48%, #d2e1f5 52%, #e8f1fc 100%);
+    border-bottom: 1px solid #9db4d0;
+    box-shadow: inset 0 1px 0 #ffffff, 0 2px 5px rgba(15, 23, 42, 0.14);
+  }
   body.os-tiger-graphite .status-bar {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(232, 239, 248, 0.88) 54%, rgba(218, 227, 239, 0.95) 100%);
-    border-bottom-color: rgba(148, 163, 184, 0.55);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 3px rgba(15, 23, 42, 0.08);
+    background: linear-gradient(180deg, #f3f5f8 0%, #d8dee7 48%, #c2cad6 52%, #d5dce6 100%);
+    border-bottom: 1px solid #8a95a5;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 5px rgba(15, 23, 42, 0.16);
   }
   body.os-tiger-aqua.screen-evening .status-bar,
+  body.os-tiger-aqua.screen-night .status-bar {
+    background: linear-gradient(180deg, #2b384e 0%, #1c2638 50%, #141c2b 52%, #1d283b 100%);
+    border-bottom-color: rgba(147, 197, 253, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 2px 6px rgba(0, 0, 0, 0.45);
+  }
   body.os-tiger-graphite.screen-evening .status-bar,
-  body.os-tiger-aqua.screen-night .status-bar,
   body.os-tiger-graphite.screen-night .status-bar {
-    background: linear-gradient(180deg, rgba(44, 52, 66, 0.92) 0%, rgba(26, 32, 42, 0.88) 54%, rgba(20, 24, 33, 0.94) 100%);
-    border-bottom-color: rgba(255, 255, 255, 0.12);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 4px rgba(0, 0, 0, 0.35);
+    background: linear-gradient(180deg, #323842 0%, #222730 50%, #191d24 52%, #242933 100%);
+    border-bottom-color: rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 6px rgba(0, 0, 0, 0.45);
   }
 
   body.os-tiger-aqua .menu-item,
   body.os-tiger-graphite .menu-item {
-    border-radius: 6px;
-    margin: 0 4px;
-    padding: 0 7px;
+    border-radius: 7px;
+    margin: 1px 5px;
+    padding: 0 8px;
+  }
+  body.os-tiger-aqua .menu-item:nth-child(even):not(.active) {
+    background: rgba(219, 234, 254, 0.38);
+  }
+  body.os-tiger-graphite .menu-item:nth-child(even):not(.active) {
+    background: rgba(148, 163, 184, 0.14);
+  }
+  body.os-tiger-aqua.screen-evening .menu-item:nth-child(even):not(.active),
+  body.os-tiger-aqua.screen-night .menu-item:nth-child(even):not(.active),
+  body.os-tiger-graphite.screen-evening .menu-item:nth-child(even):not(.active),
+  body.os-tiger-graphite.screen-night .menu-item:nth-child(even):not(.active) {
+    background: rgba(255, 255, 255, 0.04);
   }
   body.os-tiger-aqua .menu-item.active {
-    background: linear-gradient(180deg, #62adff 0%, #247cf2 49%, #1463d8 52%, #1e74e8 100%);
+    background: linear-gradient(180deg, #7ec2ff 0%, #2a85ff 46%, #0b5ed7 52%, #1d75f0 100%);
     color: #ffffff;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58), 0 1px 3px rgba(20, 99, 216, 0.35);
+    font-weight: 700;
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 2px 6px rgba(11, 94, 215, 0.42);
   }
   body.os-tiger-graphite .menu-item.active {
-    background: linear-gradient(180deg, #8c98a8 0%, #636f80 49%, #4b5564 52%, #5c6778 100%);
+    background: linear-gradient(180deg, #8b9bb0 0%, #526175 46%, #364252 52%, #4a596d 100%);
     color: #ffffff;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 3px rgba(15, 23, 42, 0.32);
+    font-weight: 700;
+    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 6px rgba(15, 23, 42, 0.42);
+  }
+  body.os-tiger-graphite.screen-evening .menu-item.active,
+  body.os-tiger-graphite.screen-night .menu-item.active {
+    background: linear-gradient(180deg, #9fb0c7 0%, #64748b 46%, #475569 52%, #5b6b82 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.3);
   }
 
-  body.os-tiger-aqua .status-play { color: #1463d8; }
+  body.os-tiger-aqua .status-play { color: #0b5ed7; }
   body.os-tiger-aqua.screen-evening .status-play,
   body.os-tiger-aqua.screen-night .status-play { color: #6eb5ff; }
-  body.os-tiger-graphite .status-play { color: #4b5564; }
+  body.os-tiger-graphite .status-play { color: #364252; }
   body.os-tiger-graphite.screen-evening .status-play,
-  body.os-tiger-graphite.screen-night .status-play { color: #a7b3c4; }
+  body.os-tiger-graphite.screen-night .status-play { color: #cbd5e1; }
 
   body.os-tiger-aqua .np-bar,
   body.os-tiger-graphite .np-bar {
     border-radius: 999px;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+    border: 1px solid rgba(100, 116, 139, 0.35);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.25);
   }
   body.os-tiger-aqua .np-bar-fill,
   body.os-tiger-aqua .vol-fill {
-    background: linear-gradient(180deg, #6cb4ff 0%, #247cf2 52%, #125fd1 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    background:
+      repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.22) 0 6px, transparent 6px 12px),
+      linear-gradient(180deg, #7cc2ff 0%, #247cf2 50%, #0b5ed7 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
     border-radius: 999px;
   }
   body.os-tiger-graphite .np-bar-fill,
   body.os-tiger-graphite .vol-fill {
-    background: linear-gradient(180deg, #98a4b5 0%, #647082 52%, #4a5463 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.50);
+    background:
+      repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.16) 0 6px, transparent 6px 12px),
+      linear-gradient(180deg, #a7b6c9 0%, #64748b 50%, #3b4758 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
     border-radius: 999px;
   }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1.6s; }
-  /* Quick Dock (Tiger OS 2026 / удержание MENU) */
+  /* ===== 03. Quick Dock Overlay ===== */
+  /* Quick Dock: крупный высококонтрастный интерфейс */
   .quick-dock {
     position: absolute;
     inset: 21px 0 0 0;
     z-index: 25;
-    background: rgba(15, 23, 42, 0.88);
+    background: #0b1120;
     color: #f8fafc;
     display: flex;
     flex-direction: column;
-    padding: 8px 10px;
-    gap: 5px;
-    animation: qdFade 0.16s ease-out;
+    padding: 7px 9px;
+    gap: 6px;
+    animation: qdFade 0.1s ease-out;
   }
   body.os-tiger-aqua .quick-dock,
   body.os-tiger-graphite .quick-dock {
-    background: linear-gradient(180deg, rgba(242, 247, 255, 0.96) 0%, rgba(224, 234, 248, 0.96) 100%);
-    color: #0f172a;
-    border-top: 1px solid rgba(255, 255, 255, 0.9);
+    background: #ffffff;
+    color: #090d16;
+    border-top: 2px solid #94a3b8;
   }
   body.os-tiger-aqua.screen-night .quick-dock,
   body.os-tiger-graphite.screen-night .quick-dock,
   body.os-tiger-aqua.screen-evening .quick-dock,
   body.os-tiger-graphite.screen-evening .quick-dock {
-    background: linear-gradient(180deg, rgba(24, 31, 44, 0.96) 0%, rgba(14, 18, 27, 0.97) 100%);
-    color: #f1f5f9;
-    border-top-color: rgba(255, 255, 255, 0.12);
+    background: #0b0f19;
+    color: #f8fafc;
+    border-top-color: rgba(255, 255, 255, 0.24);
   }
   @keyframes qdFade {
-    from { opacity: 0; transform: translateY(-6px); }
+    from { opacity: 0; transform: translateY(-4px); }
     to { opacity: 1; transform: translateY(0); }
   }
   .qd-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    opacity: 0.72;
-    padding: 0 4px 3px;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    padding: 0 4px 4px;
+    border-bottom: 1.5px solid rgba(148, 163, 184, 0.45);
   }
   .qd-list {
     flex: 1;
-    overflow: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
+    padding: 2px;
   }
+  .qd-list::-webkit-scrollbar { display: none; }
   .qd-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 4px 8px;
-    border-radius: 6px;
-    font-size: 11.5px;
-    font-weight: 600;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.15;
+    border: 1.5px solid transparent;
+    flex-shrink: 0;
   }
   .qd-item.active {
-    background: var(--sel-bg);
+    background: #1463d8;
     color: #ffffff;
-    box-shadow: 0 1px 4px rgba(37, 99, 235, 0.28);
+    border-color: #ffffff;
+    box-shadow: 0 2px 8px rgba(20, 99, 216, 0.55);
+  }
+  body.os-tiger-aqua .qd-item.active,
+  body.os-tiger-graphite .qd-item.active {
+    border-color: #090d16;
+  }
+  body.os-tiger-aqua.screen-night .qd-item.active,
+  body.os-tiger-graphite.screen-night .qd-item.active,
+  body.os-tiger-aqua.screen-evening .qd-item.active,
+  body.os-tiger-graphite.screen-evening .qd-item.active {
+    border-color: #ffffff;
   }
   .qd-meta {
-    font-size: 10px;
-    font-weight: 500;
-    opacity: 0.8;
+    font-size: 12.5px;
+    font-weight: 800;
+    opacity: 0.95;
+    white-space: nowrap;
   }
   body.os-tiger-aqua .menu-list::-webkit-scrollbar,
   body.os-tiger-graphite .menu-list::-webkit-scrollbar {
@@ -1682,6 +1708,255 @@
     background: linear-gradient(180deg, #94a3b8, #475569);
     border-radius: 99px;
   }
+  /* ===== 04. Utilities (Calendar, Calculator, Stopwatch, World Clock) ===== */
+  /* Утилиты в стиле Apple / Tiger Dashboard */
+  .util-wrap {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 6px 8px;
+    gap: 5px;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+    color: #fff;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  .cal-dow {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 9px;
+    font-weight: 700;
+    opacity: 0.65;
+  }
+  .cal-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    grid-auto-rows: 1fr;
+    gap: 2px;
+  }
+  .cal-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    border-radius: 5px;
+    position: relative;
+    border: 1.5px solid transparent;
+  }
+  .cal-cell.today {
+    background: rgba(239, 68, 68, 0.2);
+    color: #dc2626;
+    font-weight: 800;
+  }
+  body.screen-night .cal-cell.today,
+  body.screen-evening .cal-cell.today { color: #f87171; }
+  .cal-cell.sel {
+    background: #1463d8;
+    color: #ffffff;
+    border-color: #ffffff;
+    font-weight: 800;
+  }
+  .cal-dot {
+    width: 3.5px;
+    height: 3.5px;
+    border-radius: 50%;
+    background: #f59e0b;
+    margin-top: 1px;
+  }
+  .cal-foot {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    opacity: 0.7;
+    padding: 0 2px;
+  }
+
+  /* Калькулятор Apple / Braun */
+  .calc-disp {
+    background: #111827;
+    color: #f8fafc;
+    border-radius: 7px;
+    padding: 5px 9px;
+    text-align: right;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .calc-expr {
+    font-size: 9.5px;
+    opacity: 0.65;
+    min-height: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .calc-val {
+    font-size: 20px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .calc-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+    gap: 3px;
+  }
+  .calc-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+    color: #0f172a;
+    border: 1.5px solid rgba(15, 23, 42, 0.15);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+  body.screen-night .calc-btn,
+  body.screen-evening .calc-btn {
+    background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+    color: #f8fafc;
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .calc-btn.fn {
+    background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 100%);
+    color: #0f172a;
+  }
+  .calc-btn.op {
+    background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  .calc-btn.active {
+    outline: 2px solid #2563eb;
+    outline-offset: -1px;
+    box-shadow: 0 0 0 2px #ffffff, 0 2px 6px rgba(37, 99, 235, 0.5);
+    transform: scale(0.97);
+  }
+
+  /* Секундомер */
+  .sw-time {
+    text-align: center;
+    font-size: 26px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.5px;
+    padding: 8px 4px 4px;
+  }
+  .sw-hint {
+    text-align: center;
+    font-size: 9.5px;
+    opacity: 0.7;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+  }
+  .sw-laps {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 3px;
+  }
+  .sw-laps::-webkit-scrollbar { display: none; }
+  .sw-lap {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 6px;
+    border-radius: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .sw-lap.active {
+    background: var(--sel-bg);
+    color: #ffffff;
+  }
+
+  /* Мировое время */
+  .wc-list {
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .wc-list::-webkit-scrollbar { display: none; }
+  .wc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .wc-row.active {
+    background: var(--sel-bg);
+    color: #ffffff;
+  }
+  .wc-city { display: flex; flex-direction: column; }
+  .wc-sub { font-size: 9px; opacity: 0.72; font-weight: 500; }
+  .wc-clk { font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  /* ===== 05. Mobile Responsive (@media max-width: 520px) ===== */
+  @media (max-width: 520px) {
+    html {
+      height: 100%;
+      background: #0b0d12;
+    }
+    body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      padding: calc(6px + env(safe-area-inset-top)) 7px max(8px, calc(6px + env(safe-area-inset-bottom) * var(--inv-phi) * var(--inv-phi)));
+      background: radial-gradient(circle at 50% 24%, #1e232d 0%, #0b0d12 100%);
+    }
+    .ipod {
+      border-radius: 34px;
+      padding: 21px;
+    }
+    .menu-item {
+      height: 32px;
+      padding: 0 11px;
+      gap: 9px;
+      font-size: 15px;
+    }
+    .menu-ico {
+      width: 15px;
+      height: 15px;
+    }
+    .menu-item .meta {
+      font-size: 12px;
+    }
+
+  }
+
 </style>
 </head>
 <body class="theme-classic">
@@ -1788,6 +2063,17 @@
    *    собственной операционной системы: удобной, лёгкой и безотказной в работе.
    *    Эстетический ориентир — Apple Mac OS X 10.4.11 Tiger, переосмысленный для 2026 года,
    *    с бережным использованием элементов Aqua и Aqua Graphite.
+   */
+
+  /*
+   * ОГЛАВЛЕНИЕ МОДУЛЕЙ:
+   * 01. Константы, иконки и темы оформления (PHI, ICONS, THEMES, IA_VIDEO)
+   * 02. Встроенный Медиа-робот и кэширование (mediaRobotRun, cacheGet/Set)
+   * 03. Аудио, радио, медитация, Мои записи (IndexedDB) и Фото-коллекции
+   * 04. Состояние, PIN-код доступа и локализация (ES, TRI, T)
+   * 05. Cover Flow, Quick Dock и Утилиты (Календарь, Калькулятор, Секундомер, Мир)
+   * 06. Игры (24 встроенные игры) и рендер меню/плеера
+   * 07. Click Wheel, клавиатура и самопроверка (__ipodCheck)
    */
 
   const PHI = 1.61803398875;
@@ -1899,6 +2185,10 @@
     archiveStatus: 'idle',
     kidsArchiveTracks: [],
     kidsArchiveStatus: 'idle',
+    kidsArchivePage: 1,
+    kidsSongsTracks: [],
+    kidsSongsStatus: 'idle',
+    kidsSongsPage: 1,
     vinylJazzTracks: [],
     vinylJazzStatus: 'idle',
     vinylSoulTracks: [],
@@ -2273,6 +2563,30 @@
   ],
   "acclaimed": [
     {
+      "id": "ac-apocalypse-now",
+      "title": "Апокалипсис сегодня (Apocalypse Now)",
+      "searchTitle": "Apocalypse Now",
+      "year": 1979,
+      "release": "1979",
+      "genre": "Военная драма • Фрэнсис Форд Коппола",
+      "rating": "IMDb 8.4 • Золотая пальмовая ветвь",
+      "note": "Гипнотическая одиссея по реке вглубь тьмы: Марлон Брандо, Мартин Шин и монументальная режиссура Копполы.",
+      "poster": "",
+      "urls": []
+    },
+    {
+      "id": "ac-once-america",
+      "title": "Однажды в Америке (Once Upon a Time in America)",
+      "searchTitle": "Once Upon a Time in America",
+      "year": 1984,
+      "release": "1984",
+      "genre": "Криминальная сага • Серджо Леоне",
+      "rating": "IMDb 8.3 • Музыка Эннио Морриконе",
+      "note": "Великая гангстерская эпопея Леоне о дружбе, предательстве и ускользающем времени с Робертом Де Ниро.",
+      "poster": "",
+      "urls": []
+    },
+    {
       "id": "ac-odyssey",
       "title": "Одиссея (The Odyssey)",
       "searchTitle": "The Odyssey Christopher Nolan",
@@ -2523,7 +2837,26 @@
     cartoons: { menu: 'Ретро-мультфильмы', loading: 'Загрузка мультфильмов...', q: 'mediatype:movies AND collection:classic_cartoons' },
     silent: { menu: 'Немое кино', loading: 'Загрузка немого кино...', q: 'mediatype:movies AND collection:silent_films' },
     noir: { menu: 'Кино-нуар', loading: 'Загрузка нуара...', q: 'mediatype:movies AND collection:film_noir', sort: true },
-    features: { menu: 'Полнометражное кино', loading: 'Загрузка фильмов...', q: 'mediatype:movies AND collection:feature_films', sort: true },
+    auteur: {
+      menu: 'Авторское и классика', loading: 'Загрузка классики...',
+      q: 'mediatype:movies AND (lumiere OR melies OR eisenstein OR vertov OR "fritz lang" OR hitchcock OR nosferatu OR caligari OR "arrival of a train") AND format:"MPEG4"',
+      sort: true, rows: 28, metas: 24
+    },
+    features: {
+      menu: 'Полнометражное кино', loading: 'Загрузка фильмов...',
+      q: 'mediatype:movies AND (collection:feature_films OR collection:classic_cinema OR collection:comedy_films) AND format:"MPEG4" AND NOT (sex OR erotica OR adult OR nudity OR stag OR "blue movie" OR porn)',
+      sort: true, rows: 32, metas: 24
+    },
+    comedy: {
+      menu: 'Комедии и золотой век', loading: 'Загрузка комедий...',
+      q: 'mediatype:movies AND collection:comedy_films AND format:"MPEG4" AND NOT (sex OR erotica OR adult)',
+      sort: true, rows: 24, metas: 20
+    },
+    docs: {
+      menu: 'Документальное кино', loading: 'Загрузка документалок...',
+      q: 'mediatype:movies AND collection:opensource_movies AND documentary AND format:"MPEG4" AND NOT (sex OR erotica OR adult)',
+      sort: true, rows: 24, metas: 20
+    },
     opera: {
       menu: 'Опера, балет, оркестр', loading: 'Ищу записи спектаклей...',
       q: 'mediatype:movies AND (opera OR ballet OR symphony OR philharmonic OR concerto OR "string quartet") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)', sort: true
@@ -2533,7 +2866,7 @@
     nasa: { menu: 'NASA: космос', loading: 'Загрузка архива NASA...', q: 'mediatype:movies AND collection:nasa', sort: true },
     folkstreams: { menu: 'Фолк-документалки', loading: 'Загрузка Folkstreams...', q: 'mediatype:movies AND collection:folkstreams', sort: true },
     scifi: { menu: 'Фантастика и ужасы', loading: 'Загрузка фантастики...', q: 'mediatype:movies AND collection:SciFi_Horror', sort: true },
-    fashion: { menu: 'Мода и показы', loading: 'Ищу показы и моду...', q: 'mediatype:movies AND ("fashion show" OR "fashion week" OR "haute couture" OR lingerie OR swimsuit) AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:prelinger)', sort: true },
+    fashion: { menu: 'Мода и 18+ ретро', loading: 'Ищу показы и ретро 18+...', q: 'mediatype:movies AND ("fashion show" OR lingerie OR swimsuit OR burlesque OR "pin-up" OR striptease OR glamour OR "exploitation") AND format:"MPEG4"', sort: true, rows: 28, metas: 24 },
     cats: { menu: 'Котики', loading: 'Ищу видео с котиками...', q: 'mediatype:movies AND ("felix the cat" OR "krazy kat" OR kitten OR kittens OR "cat video") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:classic_cartoons)', sort: true },
     memes: { menu: 'Мемы и ретро-приколы', loading: 'Ищу приколы и рекламу...', q: 'mediatype:movies AND (funny OR parody OR blooper OR comedy) AND (collection:classic_tv_commercials OR collection:prelinger OR licenseurl:*creativecommons*)', sort: true },
     motivation: { menu: 'Мотивация и преодоление', loading: 'Ищу вдохновляющие видео...', q: 'mediatype:movies AND (motivation OR inspirational OR astronaut OR olympic OR everest OR "space walk") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:nasa OR collection:prelinger)', sort: true }
@@ -2665,10 +2998,15 @@
   }
 
   const FAV_KEY = 'ipod_fav_v1';
-  state.favs = { tracks: [], photos: [] };
+  state.favs = { tracks: [], photos: [], videos: [], comics: [] };
   try {
     const sf = JSON.parse(localStorage.getItem(FAV_KEY) || 'null');
-    if (sf && Array.isArray(sf.tracks) && Array.isArray(sf.photos)) state.favs = sf;
+    if (sf && typeof sf === 'object') {
+      if (Array.isArray(sf.tracks)) state.favs.tracks = sf.tracks;
+      if (Array.isArray(sf.photos)) state.favs.photos = sf.photos;
+      if (Array.isArray(sf.videos)) state.favs.videos = sf.videos;
+      if (Array.isArray(sf.comics)) state.favs.comics = sf.comics;
+    }
   } catch (e) {}
   function saveFavs() {
     try { localStorage.setItem(FAV_KEY, JSON.stringify(state.favs)); } catch (e) {}
@@ -2710,6 +3048,57 @@
     }
     saveFavs();
     if (state.view === 'photo' || state.currentMenu === 'fav_photos') render();
+  }
+  function isFavVideo(v) {
+    return !!(v && v.url && state.favs.videos.some(x => x.url === v.url));
+  }
+  function toggleFavVideo(v) {
+    if (!v || !v.url) return;
+    const idx = state.favs.videos.findIndex(x => x.url === v.url);
+    if (idx >= 0) {
+      state.favs.videos.splice(idx, 1);
+      showToast('Фильм удалён из ★');
+    } else {
+      state.favs.videos.unshift({ id: v.id || ('fv-' + Date.now()), title: v.title || 'Видео', creator: v.creator || '', url: v.url });
+      showToast('★ Фильм в Избранном');
+    }
+    saveFavs();
+    if (state.currentMenu === 'fav_videos') render();
+  }
+  function isFavComic(c) {
+    return !!(c && c.id && state.favs.comics.some(x => x.id === c.id));
+  }
+  function toggleFavComic(c) {
+    if (!c || !c.id) return;
+    const idx = state.favs.comics.findIndex(x => x.id === c.id);
+    if (idx >= 0) {
+      state.favs.comics.splice(idx, 1);
+      showToast('Комикс удалён из ★');
+    } else {
+      state.favs.comics.unshift({ id: c.id, identifier: c.identifier || c.id, title: c.title || 'Комикс', creator: c.creator || '' });
+      showToast('★ Комикс в Избранном');
+    }
+    saveFavs();
+    if (state.currentMenu === 'fav_comics') render();
+  }
+
+  // ===== Встроенный Медиа-робот: живая ротация страниц без потери Избранного ★ =====
+  const ROBOT_KEY = 'ipod_robot_v1';
+  const mediaRobot = { ts: 0, epoch: 0, running: false };
+  try {
+    const sr = JSON.parse(localStorage.getItem(ROBOT_KEY) || 'null');
+    if (sr && typeof sr === 'object') {
+      mediaRobot.ts = Number(sr.ts) || 0;
+      mediaRobot.epoch = Number(sr.epoch) || 0;
+    }
+  } catch (e) {}
+  function saveRobot() {
+    try { localStorage.setItem(ROBOT_KEY, JSON.stringify({ ts: mediaRobot.ts, epoch: mediaRobot.epoch })); } catch (e) {}
+  }
+  function robotPageFor(key, span = 4) {
+    let h = 0;
+    for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) | 0;
+    return 1 + ((Math.abs(h) + mediaRobot.epoch) % span);
   }
 
   function saveState() {
@@ -3794,15 +4183,17 @@
 
   function launchStreamAttempt(tr) {
     clearStreamTimers();
-    if (!state.playing || !tr || tr.sourceType === 'synth') return;
-    const urls = getTrackUrls(tr);
+    if (!state.playing || !tr) return;
+    const synthUrl = tr.sourceType === 'synth' ? synthTrackUrl(tr) : null;
+    if (tr.sourceType === 'synth' && !synthUrl) return;
+    const urls = synthUrl ? [synthUrl] : getTrackUrls(tr);
     if (!urls.length) return;
     const url = urls[streamAttempt % urls.length];
-    const maxAttempts = getMaxStreamAttempts(tr);
-    streamStatusNote = streamAttempt > 0 ? `Зеркало ${streamAttempt + 1}/${maxAttempts}...` : '';
+    const maxAttempts = synthUrl ? 1 : getMaxStreamAttempts(tr);
+    streamStatusNote = (!synthUrl && streamAttempt > 0) ? `Зеркало ${streamAttempt + 1}/${maxAttempts}...` : '';
     state.buffering = tr.sourceType === 'radio';
     state.streamError = '';
-    htmlAudio.preload = tr.sourceType === 'local' ? 'auto' : 'none';
+    htmlAudio.preload = (tr.sourceType === 'local' || tr.sourceType === 'archive' || tr.sourceType === 'synth') ? 'auto' : 'none';
     htmlAudio.volume = state.volume;
     htmlAudio.src = url;
     armStreamWatchdog(tr, streamAttempt === 0 ? 9000 : 6500);
@@ -3897,6 +4288,63 @@
     return state.queue[state.queueIndex] || SYNTH_TRACKS[0];
   }
 
+  // Синтез трека в WAV Blob URL, чтобы синтезированная музыка играла в фоне и при блокировке экрана на iOS
+  const synthWavCache = new Map();
+  function synthTrackUrl(tr) {
+    if (!tr || !Array.isArray(tr.notes) || !tr.notes.length || typeof Blob === 'undefined' || !URL || !URL.createObjectURL) return null;
+    if (synthWavCache.has(tr.id)) {
+      const u = synthWavCache.get(tr.id);
+      synthWavCache.delete(tr.id);
+      synthWavCache.set(tr.id, u);
+      return u;
+    }
+    try {
+      const sr = 22050;
+      const dur = Math.max(4, Math.min(90, tr.duration || 24));
+      const n = Math.floor(sr * dur);
+      const stepSec = Math.max(0.08, (tr.tempo || 500) / 1000);
+      const noteDur = stepSec * 0.92;
+      const f = new Float32Array(n);
+      const totalSteps = Math.ceil(dur / stepSec);
+      for (let s = 0; s < totalSteps; s++) {
+        const freq = tr.notes[s % tr.notes.length];
+        if (!freq || freq <= 0) continue;
+        const start = Math.floor(s * stepSec * sr);
+        const len = Math.min(n - start, Math.floor(noteDur * sr));
+        if (len <= 0) break;
+        const attack = Math.min(len, Math.floor(sr * 0.012));
+        const w = 2 * Math.PI * freq / sr;
+        for (let i = 0; i < len; i++) {
+          const env = (i < attack ? i / attack : 1) * Math.exp(-3.6 * (i / len));
+          f[start + i] += Math.sin(w * i) * 0.24 * env;
+        }
+      }
+      const buf = new ArrayBuffer(44 + n * 2);
+      const dv = new DataView(buf);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); ws(8, 'WAVEfmt ');
+      dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+      dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true);
+      dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+      ws(36, 'data'); dv.setUint32(40, n * 2, true);
+      for (let i = 0; i < n; i++) {
+        const v = Math.max(-1, Math.min(1, f[i]));
+        dv.setInt16(44 + i * 2, Math.round(v * 32767), true);
+      }
+      const url = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+      if (synthWavCache.size >= 10) {
+        const oldestKey = synthWavCache.keys().next().value;
+        const oldestUrl = synthWavCache.get(oldestKey);
+        synthWavCache.delete(oldestKey);
+        try { URL.revokeObjectURL(oldestUrl); } catch (e) {}
+      }
+      synthWavCache.set(tr.id, url);
+      return url;
+    } catch (e) {
+      return null;
+    }
+  }
+
   function startSynthLoop(tr) {
     stopSynthLoop();
     synthTimer = setInterval(() => {
@@ -3938,7 +4386,8 @@
       try { htmlAudio.pause(); } catch (e) {}
       freshAudio();
     }
-    if (tr.sourceType === 'synth') {
+    const synthWav = tr.sourceType === 'synth' ? synthTrackUrl(tr) : null;
+    if (tr.sourceType === 'synth' && !synthWav) {
       stopHtmlAudio(true);
     } else {
       clearStreamTimers();
@@ -3954,7 +4403,7 @@
     streamAttempt = 0;
     streamStatusNote = '';
     if (!isFailover && !document.hidden) playHddSpinUp();
-    if (tr.sourceType === 'synth') {
+    if (tr.sourceType === 'synth' && !synthWav) {
       state.playing = true;
       getAudioCtx();
       startSynthLoop(tr);
@@ -4165,6 +4614,7 @@
     state.playing = false;
     try { htmlAudio.pause(); } catch (e) {}
     restoreVolume();
+    if ('mediaSession' in navigator) { try { navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused'; } catch (e) {} }
     syncVinylCrackle();
     updateStatusBar();
     showToast('Практика окончена');
@@ -4233,7 +4683,7 @@
     const tr = currentTrack();
     state.playing = !state.playing;
     uiSound(state.playing ? 'play' : 'pause');
-    if (tr.sourceType === 'synth') {
+    if (tr.sourceType === 'synth' && !synthTrackUrl(tr)) {
       if (state.playing) {
         getAudioCtx();
         startSynthLoop(tr);
@@ -4353,6 +4803,7 @@
         album: 'iPod Click Wheel',
         artwork
       });
+      navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused';
       navigator.mediaSession.setActionHandler('play', () => {
         if (!state.playing) togglePlay();
         else if (tr.sourceType !== 'synth' && htmlAudio.paused) htmlAudio.play().catch(() => launchStreamAttempt(tr));
@@ -4362,7 +4813,7 @@
       navigator.mediaSession.setActionHandler('nexttrack', () => nextTrack(true));
       navigator.mediaSession.setActionHandler('seekto', tr.sourceType === 'radio' ? null : (d => {
         if (!d || typeof d.seekTime !== 'number') return;
-        if (tr.sourceType === 'synth') {
+        if (tr.sourceType === 'synth' && !htmlAudio.getAttribute('src')) {
           state.trackPos = Math.max(0, Math.min(tr.duration || 60, d.seekTime));
           noteStep = Math.max(0, Math.floor((state.trackPos * 1000) / (tr.tempo || 500)));
         } else if (isFinite(htmlAudio.duration) && htmlAudio.duration > 0) {
@@ -4730,16 +5181,17 @@
     }));
     return out.filter(Boolean);
   }
-  function iaSearchUrl(q, sort, rows) {
+  function iaSearchUrl(q, sort, rows, page = 1) {
     return 'https://archive.org/advancedsearch.php?q=' + encodeURIComponent(q) +
-      '&fl[]=identifier,title,creator&rows=' + rows + '&page=1&output=json' +
+      '&fl[]=identifier,title,creator&rows=' + rows + '&page=' + page + '&output=json' +
       (sort ? '&sort%5B%5D=downloads+desc' : '');
   }
 
-  async function loadArchiveAudio(mode = 'general') {
+  async function loadArchiveAudio(mode = 'general', append = false) {
     const extra = IA_AUDIO[mode] || null;
     const statusMap = {
       kids: ['kidsArchiveStatus', 'kidsArchiveTracks', 'kids_archive'],
+      kidsSongs: ['kidsSongsStatus', 'kidsSongsTracks', 'kids_songs'],
       vinyl78: ['vinyl78Status', 'vinyl78Tracks', 'vinyl_78'],
       vinylJazz: ['vinylJazzStatus', 'vinylJazzTracks', 'vinyl_jazz'],
       vinylSoul: ['vinylSoulStatus', 'vinylSoulTracks', 'vinyl_soul'],
@@ -4754,7 +5206,8 @@
     render();
 
     const queries = {
-      kids: 'mediatype:audio AND (children OR lullaby OR fairytale OR audiobook)',
+      kids: 'mediatype:audio AND (children OR fairytale OR "fairy tale" OR "children\'s" OR "story time" OR librivox) AND (kids OR children OR fable OR tale)',
+      kidsSongs: 'mediatype:audio AND (lullaby OR "nursery rhymes" OR "children\'s songs" OR "kids songs")',
       vinyl78: 'collection:78rpm AND mediatype:audio',
       vinylJazz: 'collection:78rpm AND (jazz OR blues) AND mediatype:audio',
       vinylSoul: 'mediatype:audio AND (soul OR funk OR "bossa nova" OR lounge) AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)',
@@ -4765,11 +5218,15 @@
 
     let tracks = [];
     let fromCache = false;
+    const pageKey = mode === 'kids' ? 'kidsArchivePage' : (mode === 'kidsSongs' ? 'kidsSongsPage' : null);
 
     try {
+      const aPage = pageKey
+        ? (append ? (state[pageKey] || 1) + 1 : (state[pageKey] || robotPageFor('a_' + mode, 5)))
+        : robotPageFor('a_' + mode, 4);
       const searchUrl = extra
-        ? iaSearchUrl(extra.q, extra.sort, 16)
-        : iaSearchUrl(queries[mode] || queries.general, true, 18);
+        ? iaSearchUrl(extra.q, extra.sort, 16, aPage)
+        : iaSearchUrl(queries[mode] || queries.general, true, 18, aPage);
       const sRes = await fetch(searchUrl, { signal: makeTimeoutSignal(10000) });
       if (!sRes.ok) throw new Error('Search error');
       const sJson = await sRes.json();
@@ -4818,7 +5275,13 @@
     }
 
     if (tracks.length) {
-      state[listKey] = tracks;
+      if (append && Array.isArray(state[listKey]) && state[listKey].length) {
+        const seen = new Set(state[listKey].map(t => t.id));
+        state[listKey] = state[listKey].concat(tracks.filter(t => !seen.has(t.id)));
+        if (pageKey && !fromCache) state[pageKey] = (state[pageKey] || 1) + 1;
+      } else {
+        state[listKey] = tracks;
+      }
       state[stKey] = fromCache ? 'cached' : 'ready';
       if (fromCache) showToast('Из кэша');
     } else {
@@ -4827,40 +5290,48 @@
     if (state.currentMenu === menuName) render();
   }
 
-  async function loadArchiveVideo(mode = 'cartoons') {
+  async function loadArchiveVideo(mode = 'cartoons', nextPage = false) {
     const def = IA_VIDEO[mode];
     if (!def) return;
     const stKey = 'v_' + mode + 'Status';
     const listKey = 'v_' + mode + 'List';
+    const pgKey = 'v_' + mode + 'Page';
     const menuName = 'v_' + mode;
     const cacheKey = 'ia_video_' + mode;
     if (state[stKey] === 'loading') return;
-    state[stKey] = 'loading';
+    const page = nextPage ? ((state[pgKey] || robotPageFor('v_' + mode, 4)) + 1) : robotPageFor('v_' + mode, 4);
+    if (!nextPage) state[stKey] = 'loading';
+    else showToast('Загрузка следующей страницы...');
     render();
 
-    let videos = [];
+    let videos = nextPage && Array.isArray(state[listKey]) ? state[listKey].slice() : [];
+    const seenIds = new Set(videos.map(v => v.id));
     let fromCache = false;
 
     try {
-      const sRes = await fetch(iaSearchUrl(def.q, def.sort, 16), { signal: makeTimeoutSignal(10000) });
+      const sRes = await fetch(iaSearchUrl(def.q, def.sort, def.rows || 20, page), { signal: makeTimeoutSignal(10000) });
       if (!sRes.ok) throw new Error('Video search error');
       const sJson = await sRes.json();
       const docs = (sJson.response && sJson.response.docs) || [];
-      const metas = await iaFetchMetas(docs, 12);
+      const metas = await iaFetchMetas(docs, def.metas || 16);
 
       for (const { doc, files } of metas) {
         const mp4s = files.filter(f => /\.mp4$/i.test(f.name));
         const vidFile = mp4s.find(f => !/_512kb/i.test(f.name)) || mp4s[0];
         if (!vidFile) continue;
+        const vidId = `vid-${mode}-${doc.identifier}`;
+        if (seenIds.has(vidId)) continue;
+        seenIds.add(vidId);
         videos.push({
-          id: `vid-${mode}-${doc.identifier}`,
+          id: vidId,
           title: doc.title || doc.identifier,
           creator: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || 'Internet Archive'),
           url: 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + String(vidFile.name || '').split('/').map(encodeURIComponent).join('/'),
           fromCache: false
         });
       }
-      if (videos.length) cacheSet(cacheKey, videos);
+      state[pgKey] = page;
+      if (videos.length) cacheSet(cacheKey, videos.slice(0, 40));
     } catch (e) {
       videos = [];
     }
@@ -4882,6 +5353,50 @@
     }
     if (state.currentMenu === menuName) render();
   }
+
+  async function mediaRobotRun(force = false) {
+    if (mediaRobot.running) return;
+    const due = Date.now() - mediaRobot.ts >= CACHE_TTL_MS;
+    if (!force && !due) return;
+    mediaRobot.running = true;
+    try {
+      if (force || due) {
+        mediaRobot.epoch = (mediaRobot.epoch + 1) % 1000;
+        mediaRobot.ts = Date.now();
+        saveRobot();
+        deadStationIds.clear();
+        Object.keys(IA_VIDEO).forEach(k => {
+          if (state.currentMenu !== 'v_' + k) state['v_' + k + 'Status'] = 'idle';
+          state['v_' + k + 'Page'] = robotPageFor('v_' + k, 4);
+        });
+        Object.keys(IA_AUDIO).forEach(k => {
+          if (state.currentMenu !== 'ia_' + k) state['ia_' + k + 'Status'] = 'idle';
+        });
+        Object.keys(IA_COMICS).forEach(k => {
+          if (state.currentMenu !== 'cm_' + k) state['cm_' + k + 'Status'] = 'idle';
+        });
+        Object.keys(RB_TAGS).forEach(k => {
+          if (state.currentMenu !== 'rbx_' + k) state['rbx_' + k + 'Status'] = 'idle';
+        });
+        if (state.currentMenu !== 'kids_archive') state.kidsArchiveStatus = 'idle';
+        state.kidsArchivePage = robotPageFor('a_kids', 5);
+        if (state.currentMenu !== 'kids_songs') state.kidsSongsStatus = 'idle';
+        state.kidsSongsPage = robotPageFor('a_kidsSongs', 5);
+        if (force) {
+          showToast('Робот: витрина обновлена');
+          render();
+        }
+        if (!document.hidden && state.view !== 'game') {
+          loadArchiveVideo('features').catch(() => {});
+          loadArchiveVideo('auteur').catch(() => {});
+          loadArchiveAudio('kids').catch(() => {});
+        }
+      }
+    } finally {
+      mediaRobot.running = false;
+    }
+  }
+  setTimeout(() => { if (!document.hidden) mediaRobotRun(false); }, 2800);
 
   state.tr_topmoviesStatus = 'idle';
   state.tr_topmoviesList = Array.isArray(TRAILERS_DATA.topMovies) ? TRAILERS_DATA.topMovies : [];
@@ -5488,6 +6003,7 @@
         { label: 'Фото', icon: ICONS.photo, arrow: true, action: gated('photo', () => openMenu('photo')) },
         { label: 'Комиксы', icon: ICONS.book, arrow: true, action: gated('comics', () => openMenu('comics')) },
         { label: 'Игры', icon: ICONS.game, arrow: true, action: () => openMenu('games') },
+        { label: 'Утилиты', icon: ICONS.settings, arrow: true, action: () => openMenu('utilities') },
         { label: 'Настройки', icon: ICONS.settings, arrow: true, action: () => openMenu('settings') },
         { label: 'О плеере', icon: ICONS.info, arrow: true, action: () => openView('about') },
         { label: 'Language', icon: ICONS.globe, arrow: true, action: () => openMenu('language') }
@@ -5497,10 +6013,22 @@
     }
 
     if (menuId === 'comics') {
-      return ['classics', 'crime', 'scifi'].map(id => ({
-        label: IA_COMICS[id].menu, icon: ICONS.book, arrow: true,
-        action: () => { openMenu('cm_' + id); if (state['cm_' + id + 'Status'] === 'idle') loadComics(id); }
+      return [
+        ...['classics', 'crime', 'scifi'].map(id => ({
+          label: IA_COMICS[id].menu, icon: ICONS.book, arrow: true,
+          action: () => { openMenu('cm_' + id); if (state['cm_' + id + 'Status'] === 'idle') loadComics(id); }
+        })),
+        { label: 'Избранное ★', icon: ICONS.star, arrow: true, meta: state.favs.comics.length ? String(state.favs.comics.length) : '', action: () => openMenu('fav_comics') }
+      ];
+    }
+    if (menuId === 'fav_comics') {
+      if (!state.favs.comics.length) return [{ label: 'Пока пусто' }, { label: 'Удерживайте Центр в комиксе' }];
+      const items = state.favs.comics.map(c => ({
+        label: c.title, icon: ICONS.star, meta: '★',
+        action: () => openComic(c)
       }));
+      items.push({ label: 'Очистить избранное', icon: ICONS.settings, action: () => { state.favs.comics = []; saveFavs(); showToast('Избранное очищено'); render(); } });
+      return items;
     }
 
     if (menuId === 'electronic') {
@@ -5644,7 +6172,7 @@
     }
 
     if (menuId === 'video') {
-      const order = ['cats', 'memes', 'motivation', 'features', 'silent', 'noir', 'scifi', 'classictv', 'cartoons', 'prelinger', 'folkstreams', 'concerts', 'nature', 'newsreels', 'nasa', 'opera'];
+      const order = ['cats', 'memes', 'motivation', 'auteur', 'features', 'comedy', 'docs', 'silent', 'noir', 'scifi', 'classictv', 'cartoons', 'prelinger', 'folkstreams', 'concerts', 'nature', 'newsreels', 'nasa', 'opera'];
       const items = order.map(id => ({
         label: IA_VIDEO[id].menu,
         icon: ICONS.video,
@@ -5670,7 +6198,17 @@
           refreshAllTrailers(false);
         }
       });
+      items.push({ label: 'Избранное ★', icon: ICONS.star, arrow: true, meta: state.favs.videos.length ? String(state.favs.videos.length) : '', action: () => openMenu('fav_videos') });
       items.push({ label: 'Визуализаторы', icon: ICONS.viz, arrow: true, action: () => openMenu('visualizers') });
+      return items;
+    }
+    if (menuId === 'fav_videos') {
+      if (!state.favs.videos.length) return [{ label: 'Пока пусто' }, { label: 'Удерживайте Центр на видео' }];
+      const items = state.favs.videos.map(v => ({
+        label: v.title, icon: ICONS.star, meta: 'MP4',
+        action: () => startVideoPlayer(v)
+      }));
+      items.push({ label: 'Очистить избранное', icon: ICONS.settings, action: () => { state.favs.videos = []; saveFavs(); showToast('Избранное очищено'); render(); } });
       return items;
     }
 
@@ -5680,12 +6218,21 @@
       const st = state['v_' + id + 'Status'];
       if (st === 'loading') return [{ label: def.loading }];
       if (st === 'error') return [{ label: 'Повторить поиск', action: () => loadArchiveVideo(id) }];
-      return state['v_' + id + 'List'].map(v => ({
+      const items = state['v_' + id + 'List'].map(v => ({
         label: v.title,
         icon: ICONS.video,
         meta: 'MP4',
         action: () => startVideoPlayer(v)
       }));
+      if (items.length) {
+        items.push({
+          label: 'Загрузить ещё...',
+          icon: ICONS.plus,
+          meta: 'стр. ' + ((state['v_' + id + 'Page'] || 1) + 1),
+          action: () => loadArchiveVideo(id, true)
+        });
+      }
+      return items;
     }
 
     if (menuId === 'visualizers') {
@@ -5800,10 +6347,13 @@
       return [
         { label: 'Колыбельные и классика', icon: ICONS.kids, arrow: true, action: () => openMenu('kids_synth') },
         {
-          label: 'Детская папка',
-          icon: ICONS.folder,
-          meta: state.kidsTracks.length ? state.kidsTracks.length + ' тр.' : '›',
-          action: () => openMenu('kids_local')
+          label: 'Песенки и колыбельные (Архив)',
+          icon: ICONS.music,
+          arrow: true,
+          action: () => {
+            openMenu('kids_songs');
+            if (state.kidsSongsStatus === 'idle') loadArchiveAudio('kidsSongs');
+          }
         },
         {
           label: 'Сказки и аудиокниги',
@@ -5815,10 +6365,27 @@
           }
         },
         {
+          label: 'Мультфильмы',
+          icon: ICONS.video,
+          arrow: true,
+          action: () => {
+            openMenu('v_cartoons');
+            if (state.v_cartoonsStatus === 'idle') loadArchiveVideo('cartoons');
+          }
+        },
+        {
+          label: 'Детская папка',
+          icon: ICONS.folder,
+          meta: state.kidsTracks.length ? state.kidsTracks.length + ' тр.' : '›',
+          action: () => openMenu('kids_local')
+        },
+        {
           label: 'Включить всё',
           icon: ICONS.play,
           action: () => {
-            const pool = state.kidsTracks.length ? state.kidsTracks : KIDS_SYNTH_TRACKS;
+            const pool = state.kidsTracks.length ? state.kidsTracks
+              : (state.kidsSongsTracks.length ? state.kidsSongsTracks
+              : (state.kidsArchiveTracks.length ? state.kidsArchiveTracks : KIDS_SYNTH_TRACKS));
             playQueueItem(pool, 0, true);
           }
         }
@@ -5851,14 +6418,48 @@
     }
 
     if (menuId === 'kids_archive') {
-      if (state.kidsArchiveStatus === 'loading') return [{ label: 'Поиск сказок и книг...' }];
-      if (state.kidsArchiveStatus === 'error') return [{ label: 'Повторить поиск', action: () => loadArchiveAudio('kids') }];
-      return state.kidsArchiveTracks.map((tr, idx) => ({
+      if (state.kidsArchiveStatus === 'loading' && !state.kidsArchiveTracks.length) return [{ label: 'Поиск сказок и книг...' }];
+      if (state.kidsArchiveStatus === 'error' && !state.kidsArchiveTracks.length) return [{ label: 'Повторить поиск', action: () => loadArchiveAudio('kids') }];
+      const rows = state.kidsArchiveTracks.map((tr, idx) => ({
         label: tr.title,
         icon: ICONS.track,
         meta: tr.codec.split('•')[0].trim(),
         action: () => playQueueItem(state.kidsArchiveTracks, idx, true)
       }));
+      rows.push({
+        label: state.kidsArchiveStatus === 'loading' ? 'Загрузка...' : 'Загрузить ещё...',
+        icon: ICONS.plus,
+        meta: '↻',
+        action: () => loadArchiveAudio('kids', true)
+      });
+      return rows;
+    }
+
+    if (menuId === 'kids_songs') {
+      if (state.kidsSongsStatus === 'loading' && !state.kidsSongsTracks.length) return [{ label: 'Поиск песенок...' }];
+      if (state.kidsSongsStatus === 'error' && !state.kidsSongsTracks.length) return [{ label: 'Повторить поиск', action: () => loadArchiveAudio('kidsSongs') }];
+      const rows = state.kidsSongsTracks.map((tr, idx) => ({
+        label: tr.title,
+        icon: ICONS.music,
+        meta: tr.codec.split('•')[0].trim(),
+        action: () => playQueueItem(state.kidsSongsTracks, idx, true)
+      }));
+      rows.push({
+        label: state.kidsSongsStatus === 'loading' ? 'Загрузка...' : 'Загрузить ещё...',
+        icon: ICONS.plus,
+        meta: '↻',
+        action: () => loadArchiveAudio('kidsSongs', true)
+      });
+      return rows;
+    }
+
+    if (menuId === 'utilities') {
+      return [
+        { label: 'Календарь', icon: ICONS.info, arrow: true, meta: 'iCal', action: () => openUtility('calendar') },
+        { label: 'Калькулятор', icon: ICONS.settings, arrow: true, meta: 'Apple', action: () => openUtility('calculator') },
+        { label: 'Секундомер', icon: ICONS.play, arrow: true, meta: '00:00', action: () => openUtility('stopwatch') },
+        { label: 'Мировое время', icon: ICONS.globe, arrow: true, meta: 'UTC', action: () => openUtility('worldclock') }
+      ];
     }
 
     if (menuId === 'games') {
@@ -6517,6 +7118,9 @@
   function getMenuTitle(menuId) {
     const titles = {
       root: 'iPod',
+      utilities: 'Утилиты',
+      fav_videos: 'Избранное ★',
+      fav_comics: 'Избранное ★',
       music: 'Музыка',
       classical: 'Классика',
       spoken: 'Книги и слово',
@@ -6568,6 +7172,7 @@
       kids_synth: 'Колыбельные и классика',
       kids_local: 'Детская папка',
       kids_archive: 'Сказки и книги',
+      kids_songs: 'Песенки и колыбельные',
       local: 'Локальная папка',
       synth: 'Синтезатор',
       radio: 'Радио',
@@ -6611,10 +7216,11 @@
     render();
   }
 
-  const isInputView = () => state.view === 'game' || state.view === 'pin' || state.view === 'comic' || state.view === 'trailer';
+  const isInputView = () => state.view === 'game' || state.view === 'pin' || state.view === 'comic' || state.view === 'trailer' || state.view === 'utility';
 
   function goBack() {
     if (state.view === 'game') stopGame();
+    if (state.view === 'utility') stopUtility();
     if (state.view === 'pin' || state.view === 'comic' || state.view === 'trailer') gameInputHandler = null;
     if (state.view === 'visualizer') stopVisualizer();
     if (state.view === 'videoPlayer') stopVideoPlayer();
@@ -7563,7 +8169,67 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 Ищу классические станции...|Searching for classical stations...|Suche Klassiksender...
 Ищу джазовые станции...|Searching for jazz stations...|Suche Jazzsender...
 Стиль экрана|Screen style|Bildschirmstil
-Код по умолчанию — смените его|Default code: please change it|Standardcode: bitte ändern|Código predeterminado: cámbialo`;
+Код по умолчанию — смените его|Default code: please change it|Standardcode: bitte ändern|Código predeterminado: cámbialo
+Авторское и классика|Auteur & Classics|Autorenkino & Klassiker|Cine de autor y clásicos
+Документальное кино|Documentaries|Dokumentarfilme|Documentales
+Комедии и золотой век|Comedies & Golden Age|Komödien & Goldenes Zeitalter|Comedias y Edad de Oro
+Мода и 18+ ретро|Fashion & 18+ Retro|Mode & 18+ Retro|Moda y 18+ retro
+Загрузка документалок...|Loading documentaries...|Lade Dokumentarfilme...|Cargando documentales...
+Загрузка классики...|Loading classics...|Lade Klassiker...|Cargando clásicos...
+Загрузка комедий...|Loading comedies...|Lade Komödien...|Cargando comedias...
+Ищу показы и ретро 18+...|Searching runway & 18+ retro...|Suche Modenschauen & 18+ Retro...|Buscando desfiles y 18+ retro...
+Комикс|Comic|Comic|Cómic
+Комикс удалён из ★|Comic removed from ★|Comic aus ★ entfernt|Cómic quitado de ★
+Фильм удалён из ★|Film removed from ★|Film aus ★ entfernt|Película quitada de ★
+★ Комикс в Избранном|★ Comic in Favorites|★ Comic in Favoriten|★ Cómic en Favoritos
+★ Фильм в Избранном|★ Film in Favorites|★ Film in Favoriten|★ Película en Favoritos
+Файл|File|Datei|Archivo
+Центр — снова|Center — retry|Mitte — erneut|Centro — reintentar
+Утилиты|Utilities|Dienstprogramme|Utilidades
+Календарь|Calendar|Kalender|Calendario
+Калькулятор|Calculator|Taschenrechner|Calculadora
+Секундомер|Stopwatch|Stoppuhr|Cronómetro
+Мировое время|World Clock|Weltuhr|Reloj mundial
+Январь|January|Januar|Enero
+Февраль|February|Februar|Febrero
+Март|March|März|Marzo
+Апрель|April|April|Abril
+Май|May|Mai|Mayo
+Июнь|June|Juni|Junio
+Июль|July|Juli|Julio
+Август|August|August|Agosto
+Сентябрь|September|September|Septiembre
+Октябрь|October|Oktober|Octubre
+Ноябрь|November|November|Noviembre
+Декабрь|December|Dezember|Diciembre
+Москва|Moscow|Moskau|Moscú
+Лондон|London|London|Londres
+Нью-Йорк|New York|New York|Nueva York
+Токио|Tokyo|Tokio|Tokio
+Париж|Paris|Paris|París
+Иерусалим|Jerusalem|Jerusalem|Jerusalén
+Ошибка|Error|Fehler|Error
+Метка снята|Mark removed|Markierung entfernt|Marca quitada
+Метка на |Mark on |Markierung am |Marca el 
+Центр: Пауза • ▶▶ Круг|Center: Pause • ▶▶ Lap|Mitte: Pause • ▶▶ Runde|Centro: Pausa • ▶▶ Vuelta
+Центр: Старт • ◀◀ Сброс|Center: Start • ◀◀ Reset|Mitte: Start • ◀◀ Reset|Centro: Inicio • ◀◀ Reiniciar
+Кругов пока нет|No laps yet|Noch keine Runden|Sin vueltas aún
+Стиль ОС|OS Style|OS-Stil|Estilo OS
+Подсветка|Backlight|Hintergrundbeleuchtung|Luz de fondo
+Обновить витрину|Refresh Showcase|Schaufenster aktualisieren|Actualizar escaparate
+На главный экран|Main Screen|Hauptbildschirm|Pantalla principal
+Таймер сна выкл|Sleep timer off|Sleep-Timer aus|Temporizador apagado
+День|Day|Tag|Día
+Классик|Classic|Klassik|Clásico
+Чёрный|Black|Schwarz|Negro
+MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
+Сначала выберите папку|Select a folder first|Zuerst einen Ordner wählen|Primero elige una carpeta
+Сохранение в Мои записи...|Saving to My Recordings...|Speichere in Meine Aufnahmen...|Guardando en Mis grabaciones...
+Все треки уже в Моих записях|All tracks already in My Recordings|Alle Titel bereits in Meine Aufnahmen|Todas las pistas ya en Mis grabaciones
+Не удалось сохранить папку|Could not save folder|Ordner konnte nicht gespeichert werden|No se pudo guardar la carpeta
+Песенки и колыбельные (Архив)|Songs & Lullabies (Archive)|Lieder & Schlaflieder (Archiv)|Canciones y nanas (Archivo)
+Песенки и колыбельные|Songs & Lullabies|Lieder & Schlaflieder|Canciones y nanas
+Поиск песенок...|Searching for songs...|Suche Kinderlieder...|Buscando canciones...`;
   const DICT = { es: ES, en: {}, de: {} };
   TRI.split('\n').forEach(line => {
     const p = line.split('|');
@@ -7646,6 +8312,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     else if (state.view === 'comic') statusTitle.textContent = state.currentComic ? state.currentComic.title : 'Комикс';
     else if (state.view === 'about') statusTitle.textContent = 'О плеере';
     else if (state.view === 'photo') statusTitle.textContent = 'Фото';
+    else if (state.view === 'utility') statusTitle.textContent = utilState.title || 'Утилиты';
 
     statusPlay.innerHTML = state.playing
       ? '<svg width="9" height="9" viewBox="0 0 12 12" fill="currentColor"><path d="M2 1.5l8.5 4.5L2 10.5v-9z"/></svg>'
@@ -7851,6 +8518,138 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     const cur = list[state.cfIndex] || list[0];
     d.titleEl.textContent = cur.title || '';
     d.artistEl.textContent = cur.artist || '';
+  }
+
+  // ===== Quick Dock (долгое нажатие MENU) =====
+  const quickDock = { open: false, idx: 0 };
+  function getQuickDockItems() {
+    const styleLabels = { auto: 'Авто', classic: 'Классика', tiger_aqua: 'Tiger Aqua', tiger_graphite: 'Tiger Graphite' };
+    const scrLabels = { auto: 'Авто', day: 'День', evening: 'Вечер', night: 'Ночь' };
+    const themeLabels = {
+      auto: 'Авто', silver: 'Классик', black: 'Чёрный', u2: 'U2',
+      tiger_aqua: 'Tiger Aqua', tiger_graphite: 'Tiger Graphite'
+    };
+    const sleepLeft = state.sleepMinutes > 0 && state.sleepEndsAt > Date.now()
+      ? Math.max(1, Math.ceil((state.sleepEndsAt - Date.now()) / 60000)) + ' м'
+      : 'Выкл';
+    return [
+      {
+        label: 'Стиль ОС',
+        meta: styleLabels[state.uiStyle] || 'Авто',
+        action: () => {
+          const order = ['auto', 'classic', 'tiger_aqua', 'tiger_graphite'];
+          state.uiStyle = order[(order.indexOf(state.uiStyle) + 1) % order.length];
+          applyTheme(false); saveState();
+        }
+      },
+      {
+        label: 'Корпус',
+        meta: themeLabels[state.theme] || state.theme,
+        action: () => {
+          const order = ['auto', 'silver', 'black', 'u2', 'tiger_aqua', 'tiger_graphite'];
+          const cur = order.includes(state.theme) ? order.indexOf(state.theme) : 0;
+          state.theme = order[(cur + 1) % order.length];
+          applyTheme(false); saveState();
+        }
+      },
+      {
+        label: 'Подсветка',
+        meta: state.backlight ? 'Вкл' : 'Выкл',
+        action: () => {
+          state.backlight = !state.backlight;
+          saveState(); updateStatusBar();
+        }
+      },
+      {
+        label: 'Экран',
+        meta: scrLabels[state.screenMode] || 'Авто',
+        action: () => {
+          const order = ['auto', 'day', 'evening', 'night'];
+          state.screenMode = order[(order.indexOf(state.screenMode) + 1) % order.length];
+          applyTheme(false); saveState();
+        }
+      },
+      {
+        label: 'Таймер сна',
+        meta: sleepLeft,
+        action: () => {
+          const opts = [0, 15, 30, 60];
+          const cur = opts.indexOf(state.sleepMinutes);
+          const next = opts[(cur + 1) % opts.length];
+          state.sleepMinutes = next;
+          state.sleepEndsAt = next ? Date.now() + next * 60000 : 0;
+          saveState();
+          showToast(next ? `Сон: ${next} мин` : 'Таймер сна выкл');
+        }
+      },
+      {
+        label: 'Винил',
+        meta: state.vinylCrackle ? 'Вкл' : 'Выкл',
+        action: () => {
+          state.vinylCrackle = !state.vinylCrackle;
+          syncVinylCrackle(); saveState(); updateStatusBar();
+        }
+      },
+      {
+        label: 'Обновить витрину',
+        meta: '↻',
+        action: () => {
+          closeQuickDock();
+          mediaRobotRun(true);
+        }
+      },
+      {
+        label: 'На главный экран',
+        meta: '⌂',
+        action: () => {
+          closeQuickDock();
+          if (state.view === 'game') stopGame();
+          if (state.view === 'utility') stopUtility();
+          if (state.view === 'visualizer') stopVisualizer();
+          if (state.view === 'videoPlayer') stopVideoPlayer();
+          while (state.menuStack.length) state.menuStack.pop();
+          openMenu('root');
+        }
+      }
+    ];
+  }
+  function renderQuickDock() {
+    let el = document.getElementById('quickDockOverlay');
+    if (!quickDock.open) {
+      if (el) el.remove();
+      return;
+    }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'quickDockOverlay';
+      el.className = 'quick-dock';
+      screenEl.appendChild(el);
+    }
+    const items = getQuickDockItems();
+    quickDock.idx = Math.max(0, Math.min(items.length - 1, quickDock.idx));
+    el.innerHTML = `
+      <div class="qd-head"><span>QUICK DOCK</span><span>${T('MENU — выход')}</span></div>
+      <div class="qd-list">
+        ${items.map((it, i) => `
+          <div class="qd-item${i === quickDock.idx ? ' active' : ''}">
+            <span>${i === quickDock.idx ? '▸ ' : ''}${T(it.label)}</span>
+            <span class="qd-meta">${T(it.meta)}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    const activeRow = el.querySelector('.qd-item.active');
+    if (activeRow && activeRow.scrollIntoView) activeRow.scrollIntoView({ block: 'nearest' });
+  }
+  function openQuickDock() {
+    quickDock.open = true;
+    quickDock.idx = 0;
+    renderQuickDock();
+  }
+  function closeQuickDock() {
+    if (!quickDock.open) return;
+    quickDock.open = false;
+    renderQuickDock();
   }
 
   function render() {
@@ -8396,6 +9195,274 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     };
 
     renderCard(true);
+  }
+
+  const utilState = { kind: '', title: '', raf: 0, timer: 0 };
+  function stopUtility() {
+    if (utilState.raf) { cancelAnimationFrame(utilState.raf); utilState.raf = 0; }
+    if (utilState.timer) { clearInterval(utilState.timer); utilState.timer = 0; }
+    gameInputHandler = null;
+    utilState.kind = '';
+  }
+  function openUtility(kind) {
+    stopUtility();
+    utilState.kind = kind;
+    const titles = { calendar: 'Календарь', calculator: 'Калькулятор', stopwatch: 'Секундомер', worldclock: 'Мировое время' };
+    utilState.title = titles[kind] || 'Утилиты';
+    openView('utility');
+
+    if (kind === 'calendar') {
+      const CAL_KEY = 'ipod_cal_marks_v1';
+      let marks = {};
+      try { marks = JSON.parse(localStorage.getItem(CAL_KEY) || '{}') || {}; } catch (_) {}
+      const now = new Date();
+      let curY = now.getFullYear(), curM = now.getMonth(), selD = now.getDate();
+      const months = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+      const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
+      const keyOf = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+
+      function drawCal() {
+        if (state.view !== 'utility' || utilState.kind !== 'calendar') return;
+        const total = daysIn(curY, curM);
+        if (selD > total) selD = total;
+        const firstDow = (new Date(curY, curM, 1).getDay() + 6) % 7;
+        const isCurMonth = curY === now.getFullYear() && curM === now.getMonth();
+        let cells = '';
+        for (let i = 0; i < firstDow; i++) cells += '<div class="cal-cell"></div>';
+        for (let d = 1; d <= total; d++) {
+          const k = keyOf(curY, curM, d);
+          const cls = ['cal-cell'];
+          if (isCurMonth && d === now.getDate()) cls.push('today');
+          if (d === selD) cls.push('sel');
+          cells += `<div class="${cls.join(' ')}"><span>${d}</span>${marks[k] ? '<span class="cal-dot"></span>' : ''}</div>`;
+        }
+        screenBody.innerHTML = `
+          <div class="util-wrap">
+            <div class="cal-head"><span>◀ ${months[curM]} ${curY} ▶</span><span>${selD}.${String(curM + 1).padStart(2, '0')}</span></div>
+            <div class="cal-dow"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+            <div class="cal-grid">${cells}</div>
+            <div class="cal-foot"><span>◀▶ месяц • Колесо: день</span><span>Центр: ★ метка</span></div>
+          </div>
+        `;
+      }
+      gameInputHandler = (ev, val) => {
+        const total = daysIn(curY, curM);
+        if (ev === 'wheel') {
+          selD += val > 0 ? 1 : -1;
+          if (selD < 1) { curM--; if (curM < 0) { curM = 11; curY--; } selD = daysIn(curY, curM); }
+          else if (selD > total) { curM++; if (curM > 11) { curM = 0; curY++; } selD = 1; }
+          drawCal();
+        } else if (ev === 'next') {
+          curM++; if (curM > 11) { curM = 0; curY++; } drawCal();
+        } else if (ev === 'prev') {
+          curM--; if (curM < 0) { curM = 11; curY--; } drawCal();
+        } else if (ev === 'center') {
+          const k = keyOf(curY, curM, selD);
+          if (marks[k]) { delete marks[k]; showToast('Метка снята'); }
+          else { marks[k] = 1; showToast('Метка на ' + selD + '.' + String(curM + 1).padStart(2, '0')); }
+          try { localStorage.setItem(CAL_KEY, JSON.stringify(marks)); } catch (_) {}
+          drawCal();
+        } else if (ev === 'play') {
+          curY = now.getFullYear(); curM = now.getMonth(); selD = now.getDate();
+          drawCal();
+        }
+      };
+      drawCal();
+      return;
+    }
+
+    if (kind === 'calculator') {
+      const keys = [
+        'AC','±','%','÷',
+        '7','8','9','×',
+        '4','5','6','−',
+        '1','2','3','+',
+        '0','.','⌫','='
+      ];
+      let idx = 19, disp = '0', acc = null, op = null, fresh = true;
+      const fmt = n => {
+        if (!isFinite(n)) return 'Ошибка';
+        const s = String(Number(n.toPrecision(10)));
+        return s.length > 12 ? n.toExponential(5) : s;
+      };
+      const calcOp = (a, b, o) => o === '+' ? a + b : o === '−' ? a - b : o === '×' ? a * b : o === '÷' ? (b === 0 ? NaN : a / b) : b;
+      function pressKey(k) {
+        if (/^[0-9]$/.test(k)) {
+          disp = (fresh || disp === '0') ? k : (disp.length < 12 ? disp + k : disp);
+          fresh = false;
+        } else if (k === '.') {
+          if (fresh) { disp = '0.'; fresh = false; }
+          else if (!disp.includes('.')) disp += '.';
+        } else if (k === 'AC') {
+          disp = '0'; acc = null; op = null; fresh = true;
+        } else if (k === '⌫') {
+          disp = (!fresh && disp.length > 1) ? disp.slice(0, -1) : '0';
+          if (disp === '0') fresh = true;
+        } else if (k === '±') {
+          const v = parseFloat(disp) || 0;
+          disp = fmt(-v);
+        } else if (k === '%') {
+          const v = parseFloat(disp) || 0;
+          disp = fmt(v / 100);
+          fresh = true;
+        } else if (['+','−','×','÷'].includes(k)) {
+          const v = parseFloat(disp) || 0;
+          if (acc !== null && op && !fresh) {
+            acc = calcOp(acc, v, op);
+            disp = fmt(acc);
+          } else {
+            acc = v;
+          }
+          op = k;
+          fresh = true;
+        } else if (k === '=') {
+          if (acc !== null && op) {
+            const v = parseFloat(disp) || 0;
+            disp = fmt(calcOp(acc, v, op));
+            acc = null; op = null; fresh = true;
+          }
+        }
+      }
+      function drawCalc() {
+        if (state.view !== 'utility' || utilState.kind !== 'calculator') return;
+        const expr = acc !== null && op ? `${fmt(acc)} ${op}` : '';
+        screenBody.innerHTML = `
+          <div class="util-wrap">
+            <div class="calc-disp">
+              <div class="calc-expr">${escapeHtml(expr)}</div>
+              <div class="calc-val">${escapeHtml(disp)}</div>
+            </div>
+            <div class="calc-grid">
+              ${keys.map((k, i) => {
+                const cls = ['calc-btn'];
+                if (['AC','±','%'].includes(k)) cls.push('fn');
+                if (['÷','×','−','+','='].includes(k)) cls.push('op');
+                if (i === idx) cls.push('active');
+                return `<div class="${cls.join(' ')}">${k}</div>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+      gameInputHandler = (ev, val) => {
+        if (ev === 'wheel') {
+          idx = (idx + (val > 0 ? 1 : -1) + keys.length) % keys.length;
+          drawCalc();
+        } else if (ev === 'center') {
+          pressKey(keys[idx]);
+          drawCalc();
+        } else if (ev === 'play') {
+          pressKey('=');
+          drawCalc();
+        } else if (ev === 'prev') {
+          pressKey('⌫');
+          drawCalc();
+        } else if (ev === 'next') {
+          idx = 19;
+          drawCalc();
+        }
+      };
+      drawCalc();
+      return;
+    }
+
+    if (kind === 'stopwatch') {
+      let running = false, elapsed = 0, t0 = 0, laps = [], lapIdx = 0;
+      const fmtSw = ms => {
+        const tot = Math.floor(ms / 10);
+        const cs = tot % 100;
+        const s = Math.floor(tot / 100) % 60;
+        const m = Math.floor(tot / 6000);
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+      };
+      function renderSw() {
+        if (state.view !== 'utility' || utilState.kind !== 'stopwatch') return;
+        const cur = running ? elapsed + (performance.now() - t0) : elapsed;
+        screenBody.innerHTML = `
+          <div class="util-wrap">
+            <div class="sw-time" id="swDisp">${fmtSw(cur)}</div>
+            <div class="sw-hint">${running ? 'Центр: Пауза • ▶▶ Круг' : 'Центр: Старт • ◀◀ Сброс'}</div>
+            <div class="sw-laps">
+              ${laps.length ? laps.map((l, i) => `<div class="sw-lap${i === lapIdx ? ' active' : ''}"><span>Круг ${laps.length - i}</span><span>${fmtSw(l)}</span></div>`).join('') : `<div class="sw-hint" style="border:none;padding-top:16px">${T('Кругов пока нет')}</div>`}
+            </div>
+          </div>
+        `;
+        const act = screenBody.querySelector('.sw-lap.active');
+        if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest' });
+      }
+      function swTick() {
+        if (state.view !== 'utility' || utilState.kind !== 'stopwatch') return;
+        const d = document.getElementById('swDisp');
+        if (d && running) d.textContent = fmtSw(elapsed + (performance.now() - t0));
+        if (running) utilState.raf = requestAnimationFrame(swTick);
+      }
+      gameInputHandler = (ev, val) => {
+        if (ev === 'center' || ev === 'play') {
+          if (running) {
+            elapsed += performance.now() - t0;
+            running = false;
+            if (utilState.raf) { cancelAnimationFrame(utilState.raf); utilState.raf = 0; }
+          } else {
+            t0 = performance.now();
+            running = true;
+            utilState.raf = requestAnimationFrame(swTick);
+          }
+          renderSw();
+        } else if (ev === 'next') {
+          const cur = running ? elapsed + (performance.now() - t0) : elapsed;
+          if (cur > 0) { laps.unshift(cur); lapIdx = 0; renderSw(); }
+        } else if (ev === 'prev') {
+          running = false; elapsed = 0; laps = []; lapIdx = 0;
+          if (utilState.raf) { cancelAnimationFrame(utilState.raf); utilState.raf = 0; }
+          renderSw();
+        } else if (ev === 'wheel' && laps.length) {
+          lapIdx = Math.max(0, Math.min(laps.length - 1, lapIdx + (val > 0 ? 1 : -1)));
+          renderSw();
+        }
+      };
+      renderSw();
+      return;
+    }
+
+    if (kind === 'worldclock') {
+      const zones = [
+        { city: 'Иерусалим', tz: 'Asia/Jerusalem' },
+        { city: 'Москва', tz: 'Europe/Moscow' },
+        { city: 'Лондон', tz: 'Europe/London' },
+        { city: 'Париж', tz: 'Europe/Paris' },
+        { city: 'Нью-Йорк', tz: 'America/New_York' },
+        { city: 'Токио', tz: 'Asia/Tokyo' }
+      ];
+      let wcIdx = 0;
+      function drawWc() {
+        if (state.view !== 'utility' || utilState.kind !== 'worldclock') return;
+        const now = new Date();
+        screenBody.innerHTML = `
+          <div class="util-wrap">
+            <div class="wc-list">
+              ${zones.map((z, i) => {
+                let tm = '--:--', dt = '';
+                try {
+                  tm = new Intl.DateTimeFormat('ru-RU', { timeZone: z.tz, hour: '2-digit', minute: '2-digit', second: '2-digit' }).format(now);
+                  dt = new Intl.DateTimeFormat('ru-RU', { timeZone: z.tz, weekday: 'short', day: 'numeric', month: 'short' }).format(now);
+                } catch (_) {}
+                return `<div class="wc-row${i === wcIdx ? ' active' : ''}"><div class="wc-city"><span>${z.city}</span><span class="wc-sub">${dt}</span></div><span class="wc-clk">${tm}</span></div>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        const act = screenBody.querySelector('.wc-row.active');
+        if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest' });
+      }
+      gameInputHandler = (ev, val) => {
+        if (ev === 'wheel') {
+          wcIdx = Math.max(0, Math.min(zones.length - 1, wcIdx + (val > 0 ? 1 : -1)));
+          drawWc();
+        }
+      };
+      drawWc();
+      utilState.timer = setInterval(() => { if (!document.hidden) drawWc(); }, 1000);
+    }
   }
 
   function stopVideoPlayer() {
@@ -16778,7 +17845,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     const now = Date.now();
     const step = (now - lastSeekAt < 140 ? 15 : 5) * dir;
     lastSeekAt = now;
-    if (tr.sourceType === 'synth') {
+    if (tr.sourceType === 'synth' && !htmlAudio.getAttribute('src')) {
       const dur = tr.duration || 60;
       const p = Math.max(0, Math.min(dur - 1, (state.trackPos || 0) + step));
       state.trackPos = p;
@@ -16813,126 +17880,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     }
   }
 
-  const quickDock = { open: false, idx: 0 };
-  function getQuickDockItems() {
-    const styleLabels = { auto: 'Авто', classic: 'Классика', tiger_aqua: 'Tiger Aqua', tiger_graphite: 'Tiger Graphite' };
-    const scrLabels = { auto: 'Авто', day: 'День', evening: 'Вечер', night: 'Ночь' };
-    const themeLabels = {
-      auto: 'Авто', silver: 'Классик', black: 'Чёрный', u2: 'U2',
-      tiger_aqua: 'Tiger Aqua', tiger_graphite: 'Tiger Graphite'
-    };
-    const sleepLeft = state.sleepMinutes > 0 && state.sleepEndsAt > Date.now()
-      ? Math.max(1, Math.ceil((state.sleepEndsAt - Date.now()) / 60000)) + ' м'
-      : 'Выкл';
-    return [
-      {
-        label: 'Стиль ОС',
-        meta: styleLabels[state.uiStyle] || 'Авто',
-        action: () => {
-          const order = ['auto', 'classic', 'tiger_aqua', 'tiger_graphite'];
-          state.uiStyle = order[(order.indexOf(state.uiStyle) + 1) % order.length];
-          applyTheme(true); saveState();
-        }
-      },
-      {
-        label: 'Корпус',
-        meta: themeLabels[state.theme] || state.theme,
-        action: () => {
-          const order = ['auto', 'silver', 'black', 'u2', 'tiger_aqua', 'tiger_graphite'];
-          const cur = order.includes(state.theme) ? order.indexOf(state.theme) : 0;
-          state.theme = order[(cur + 1) % order.length];
-          applyTheme(true); saveState();
-        }
-      },
-      {
-        label: 'Подсветка',
-        meta: state.backlight ? 'Вкл' : 'Выкл',
-        action: () => {
-          state.backlight = !state.backlight;
-          saveState(); updateStatusBar();
-        }
-      },
-      {
-        label: 'Экран',
-        meta: scrLabels[state.screenMode] || 'Авто',
-        action: () => {
-          const order = ['auto', 'day', 'evening', 'night'];
-          state.screenMode = order[(order.indexOf(state.screenMode) + 1) % order.length];
-          applyTheme(true); saveState();
-        }
-      },
-      {
-        label: 'Таймер сна',
-        meta: sleepLeft,
-        action: () => {
-          const opts = [0, 15, 30, 60];
-          const cur = opts.indexOf(state.sleepMinutes);
-          const next = opts[(cur + 1) % opts.length];
-          state.sleepMinutes = next;
-          state.sleepEndsAt = next ? Date.now() + next * 60000 : 0;
-          saveState();
-          showToast(next ? `Сон: ${next} мин` : 'Таймер сна выкл');
-        }
-      },
-      {
-        label: 'Винил',
-        meta: state.vinylCrackle ? 'Вкл' : 'Выкл',
-        action: () => {
-          state.vinylCrackle = !state.vinylCrackle;
-          syncVinylCrackle(); saveState(); updateStatusBar();
-        }
-      },
-      {
-        label: 'На главный экран',
-        meta: '⌂',
-        action: () => {
-          closeQuickDock();
-          if (state.view === 'game') stopGame();
-          if (state.view === 'visualizer') stopVisualizer();
-          if (state.view === 'videoPlayer') stopVideoPlayer();
-          while (state.menuStack.length) state.menuStack.pop();
-          openMenu('root');
-        }
-      }
-    ];
-  }
-  function renderQuickDock() {
-    let el = document.getElementById('quickDockOverlay');
-    if (!quickDock.open) {
-      if (el) el.remove();
-      return;
-    }
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'quickDockOverlay';
-      el.className = 'quick-dock';
-      screenEl.appendChild(el);
-    }
-    const items = getQuickDockItems();
-    quickDock.idx = Math.max(0, Math.min(items.length - 1, quickDock.idx));
-    el.innerHTML = `
-      <div class="qd-head"><span>QUICK DOCK</span><span>MENU — закрыть</span></div>
-      <div class="qd-list">
-        ${items.map((it, i) => `
-          <div class="qd-item${i === quickDock.idx ? ' active' : ''}">
-            <span>${T(it.label)}</span>
-            <span class="qd-meta">${T(it.meta)}</span>
-          </div>
-        `).join('')}
-      </div>
-    `;
-  }
-  function openQuickDock() {
-    quickDock.open = true;
-    quickDock.idx = 0;
-    renderQuickDock();
-  }
-  function closeQuickDock() {
-    if (!quickDock.open) return;
-    quickDock.open = false;
-    renderQuickDock();
-  }
-
+  // ===== 07. Click Wheel, Keyboard & Self-Check =====
   function onWheelStep(dir) {
     if (checkHoldGuard()) return;
     if (quickDock.open) {
@@ -17086,7 +18034,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     downZone = detectZone(m.dx, m.dy);
     menuHoldFired = false;
     clearMenuHold();
-    if (downZone === 'top' && !isInputView()) {
+    if (downZone === 'top' && state.view !== 'game' && state.view !== 'pin') {
       menuHoldTimer = setTimeout(() => {
         menuHoldTimer = null;
         if (pointerMoved || checkHoldGuard()) return;
@@ -17241,6 +18189,16 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         haptic([12, 20, 12]);
         uiSound('select');
         toggleFavPhoto(state.photoList[state.photoIdx]);
+      } else if (state.view === 'videoPlayer' && state.currentVideo) {
+        centerHoldFired = true;
+        haptic([12, 20, 12]);
+        uiSound('select');
+        toggleFavVideo(state.currentVideo);
+      } else if (state.view === 'comic' && state.currentComic) {
+        centerHoldFired = true;
+        haptic([12, 20, 12]);
+        uiSound('select');
+        toggleFavComic(state.currentComic);
       }
     }, 520);
   });

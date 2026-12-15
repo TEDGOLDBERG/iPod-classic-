@@ -2916,15 +2916,20 @@
   const IA_COMICS = {
     classics: {
       menu: 'Газетные ленты', loading: 'Открываю газетные ленты...',
-      q: 'mediatype:texts AND ("little nemo" OR "krazy kat" OR "winsor mccay" OR "george herriman")'
+      q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("little nemo" OR "krazy kat" OR "winsor mccay" OR "george herriman")',
+      minPages: 2, requireComicFile: false
     },
     crime: {
       menu: 'Криминал и ужасы 40–50-х', loading: 'Ищу золотой век...',
-      q: 'mediatype:texts AND (subject:comics OR subject:"comic books" OR collection:comics) AND (crime OR horror OR mystery OR weird OR "tales of")'
+      q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (format:("Comic Book ZIP" OR "Comic Book RAR") OR collection:webcomicuniverse) AND (crime OR horror OR mystery OR weird OR terror OR suspense OR "tales of" OR "haunt of" OR "vault of" OR "chamber of" OR "adventures into")',
+      fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND collection:comics AND (crime OR horror OR mystery OR terror OR suspense OR "chamber of chills" OR "adventures into the unknown" OR "crime does not pay")',
+      minPages: 6, requireComicFile: true
     },
     scifi: {
       menu: 'Фантастика 40–50-х', loading: 'Ищу фантастику...',
-      q: 'mediatype:texts AND (subject:comics OR subject:"comic books" OR collection:comics) AND (science OR space OR "weird fantasy" OR planet OR rocket)'
+      q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (format:("Comic Book ZIP" OR "Comic Book RAR") OR collection:webcomicuniverse) AND (science OR space OR "weird fantasy" OR "weird science" OR planet OR rocket OR cosmic OR "strange worlds" OR "unexplored worlds" OR atomic OR mars)',
+      fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND collection:comics AND ("planet comics" OR "space adventures" OR "weird fantasy" OR "weird science" OR "strange worlds" OR "space detective" OR rocket OR planet)',
+      minPages: 6, requireComicFile: true
     }
   };
   const RB_TAGS = {
@@ -5689,31 +5694,60 @@
     const def = IA_COMICS[mode];
     if (!def) return;
     const stKey = 'cm_' + mode + 'Status', listKey = 'cm_' + mode + 'List', menuName = 'cm_' + mode;
-    const cacheKey = 'ia_comics_' + mode;
+    const cacheKey = 'ia_comics_v2_' + mode;
     if (state[stKey] === 'loading') return;
     state[stKey] = 'loading';
     render();
     let list = [];
     let fromCache = false;
-    try {
-      const sRes = await fetch(iaSearchUrl(def.q, true, 20), { signal: makeTimeoutSignal(10000) });
-      if (!sRes.ok) throw new Error('Comics search error');
-      const docs = ((await sRes.json()).response || {}).docs || [];
-      const out = await Promise.all(docs.slice(0, 14).map(async doc => {
+    const minPages = def.minPages || 2;
+    const nonComicRe = /\b(bibliography|encyclopedia|catalog|catalogue|thesis|dissertation|index to|guide to|companion|history of|essays on|traps for the young|dictionary|symposium|conference|proceedings)\b/i;
+    const inspectDocs = async (docs, seen) => {
+      const out = await Promise.all(docs.map(async doc => {
+        if (!doc || !doc.identifier || seen.has(doc.identifier)) return null;
+        seen.add(doc.identifier);
+        const titleStr = String(doc.title || doc.identifier || '');
+        if (def.requireComicFile && nonComicRe.test(titleStr)) return null;
         try {
           const r = await fetch('https://archive.org/metadata/' + encodeURIComponent(doc.identifier), { signal: makeTimeoutSignal(8000) });
           if (!r.ok) return null;
           const m = await r.json();
           const meta = m.metadata || {};
           if (meta['access-restricted-item'] === 'true' || meta['access-restricted-item'] === true) return null;
-          const col = Array.isArray(meta.collection) ? meta.collection : [meta.collection];
+          const col = (Array.isArray(meta.collection) ? meta.collection : [meta.collection]).filter(Boolean).map(String);
           if (col.includes('inlibrary')) return null;
           const pages = parseInt(meta.imagecount, 10) || 0;
-          if (pages < 2) return null;
+          if (pages < minPages) return null;
+          if (def.requireComicFile) {
+            const fullTitle = String(meta.title || titleStr);
+            if (nonComicRe.test(fullTitle)) return null;
+            const subj = (Array.isArray(meta.subject) ? meta.subject.join(' ') : String(meta.subject || ''));
+            if (/\b(history and criticism|bibliography|study and teaching|catalogs)\b/i.test(subj)) return null;
+            const files = Array.isArray(m.files) ? m.files : [];
+            const hasComicFile = files.some(f => /\.(cbz|cbr)$/i.test(f.name || '') || /comic book/i.test(f.format || ''));
+            const isComicCol = col.some(c => /^(webcomicuniverse|comics_inbox|goldenagecomics|fourcolorcomics)$/i.test(c));
+            if (!hasComicFile && !isComicCol) return null;
+          }
           return { id: 'cm-' + doc.identifier, identifier: doc.identifier, title: doc.title || doc.identifier, creator: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || ''), pages };
         } catch (e) { return null; }
       }));
-      list = out.filter(Boolean);
+      return out.filter(Boolean);
+    };
+    try {
+      const seen = new Set();
+      const sRes = await fetch(iaSearchUrl(def.q, true, 40), { signal: makeTimeoutSignal(10000) });
+      if (!sRes.ok) throw new Error('Comics search error');
+      const docs = ((await sRes.json()).response || {}).docs || [];
+      list = await inspectDocs(docs.slice(0, 28), seen);
+      if (list.length < 4 && def.fallbackQ) {
+        const fbRes = await fetch(iaSearchUrl(def.fallbackQ, true, 40), { signal: makeTimeoutSignal(10000) });
+        if (fbRes.ok) {
+          const fbDocs = ((await fbRes.json()).response || {}).docs || [];
+          const more = await inspectDocs(fbDocs.slice(0, 28), seen);
+          list = list.concat(more);
+        }
+      }
+      list = list.slice(0, 14);
       if (list.length) cacheSet(cacheKey, list);
     } catch (e) { list = []; }
     if (!list.length) {
@@ -5787,10 +5821,22 @@
 
   // ===== Фото: открытые коллекции (NASA, Art Institute of Chicago, Cleveland Museum of Art) =====
   const PHOTO_CATS = {
-    hubble: { menu: 'Туманности и галактики', src: 'nasa', q: 'hubble nebula galaxy' },
-    planets: { menu: 'Планеты и Луна', src: 'nasa', q: 'jupiter saturn mars moon surface' },
-    earth: { menu: 'Земля из космоса', src: 'nasa', q: 'earth from space station' },
-    astro: { menu: 'Астронавты и полёты', src: 'nasa', q: 'apollo astronaut spacewalk' },
+    hubble: {
+      menu: 'Туманности и галактики',
+      sources: [{ src: 'nasa', q: 'hubble webb nebula galaxy' }, { src: 'wiki', q: 'Hubble Space Telescope nebula galaxy JWST' }]
+    },
+    planets: {
+      menu: 'Планеты и Луна',
+      sources: [{ src: 'nasa', q: 'jupiter saturn mars moon surface' }, { src: 'wiki', q: 'NASA Jupiter Saturn Mars Moon planet' }]
+    },
+    earth: {
+      menu: 'Земля из космоса',
+      sources: [{ src: 'nasa', q: 'earth from space station' }, { src: 'wiki', q: 'Earth from space ISS NASA' }]
+    },
+    astro: {
+      menu: 'Астронавты и полёты',
+      sources: [{ src: 'nasa', q: 'apollo astronaut spacewalk' }, { src: 'wiki', q: 'NASA astronaut spacewalk Apollo EVA' }]
+    },
     arch: { menu: 'Архитектура', src: 'aic', q: 'architecture building' },
     poster: { menu: 'Дизайн: плакаты', src: 'aic', q: 'poster' },
     objects: { menu: 'Дизайн: предметы', src: 'aic', q: 'chair furniture design' },
@@ -5871,11 +5917,18 @@
       }));
     }
     if (s.src === 'nasa') {
-      const r = await (await phFetch('https://images-api.nasa.gov/search?q=' + enc + '&media_type=image&page_size=30')).json();
-      return (((r.collection || {}).items) || []).filter(x => x.links && x.links[0] && x.data && x.data[0]).map(x => ({
-        t: x.data[0].title, a: 'NASA' + (x.data[0].date_created ? ', ' + x.data[0].date_created.slice(0, 4) : ''),
-        u: x.links[0].href.replace(/^http:/, 'https:').replace(/~thumb(\.\w+)$/i, '~medium$1')
-      }));
+      const res = await phFetch('https://images-api.nasa.gov/search?q=' + enc + '&media_type=image&page_size=30');
+      if (!res.ok) throw new Error('NASA HTTP ' + res.status);
+      const r = await res.json();
+      return (((r.collection || {}).items) || []).map(x => {
+        const lnk = Array.isArray(x.links) && (x.links.find(l => l && l.href && (l.render === 'image' || l.rel === 'preview')) || x.links[0]);
+        if (!lnk || !lnk.href || !x.data || !x.data[0]) return null;
+        return {
+          t: x.data[0].title,
+          a: 'NASA' + (x.data[0].date_created ? ', ' + x.data[0].date_created.slice(0, 4) : ''),
+          u: lnk.href.replace(/^http:/, 'https:').replace(/~thumb(\.\w+)$/i, '~medium$1')
+        };
+      }).filter(Boolean);
     }
     if (s.src === 'cle') {
       const r = await (await phFetch('https://openaccess-api.clevelandart.org/api/artworks/?q=' + enc + (s.type ? '&type=' + encodeURIComponent(s.type) : '') + '&has_image=1&limit=30')).json();

@@ -300,7 +300,7 @@
 
   .ipod {
     width: 360px;
-    height: 582px;
+    height: var(--ipod-h, 582px);
     flex-shrink: 0;
     transform: scale(var(--ipod-scale, 1));
     transform-origin: center center;
@@ -340,7 +340,7 @@
     transform: translateZ(0);
     contain: layout paint;
     width: 100%;
-    height: 39.5%;
+    height: var(--screen-pct, 39.5%);
     background: #111318;
     border-radius: 13px;
     padding: 6px;
@@ -635,6 +635,11 @@
     height: 100dvh !important;
     z-index: 9999 !important;
     border-radius: 0 !important;
+  }
+  .viz-wrap.fs-expanded {
+    background: #0d1117;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    box-sizing: border-box;
   }
   /* Fallback-полный экран (iPhone без requestFullscreen): убираем transform/contain/filter у предков,
      иначе position:fixed привязывается к рамке экрана, а не к окну, и колесо рисуется поверх. */
@@ -1229,7 +1234,8 @@
     z-index: 2;
     transform: translateZ(0);
     width: 100%;
-    height: 57%;
+    height: var(--wheel-pct, 57%);
+    padding-top: var(--wheel-shift, 0px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1543,8 +1549,6 @@
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(232, 239, 248, 0.88) 54%, rgba(218, 227, 239, 0.95) 100%);
     border-bottom-color: rgba(148, 163, 184, 0.55);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 3px rgba(15, 23, 42, 0.08);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
   }
   body.os-tiger-aqua.screen-evening .status-bar,
   body.os-tiger-graphite.screen-evening .status-bar,
@@ -1708,6 +1712,7 @@
 
   const PHI = 1.61803398875;
   let ipodScale = 1;
+  let lastIpodH = 582;
 
   const ICONS = {
     lock: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a3.2 3.2 0 0 0-3.2 3.2V6H4a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-.8V4.7A3.2 3.2 0 0 0 8 1.5zm-1.7 3.2a1.7 1.7 0 0 1 3.4 0V6H6.3V4.7zM8 8.4a1.1 1.1 0 0 1 .6 2v1.4H7.4v-1.4a1.1 1.1 0 0 1 .6-2z"/></svg>',
@@ -3649,11 +3654,19 @@
     ].filter(Boolean)
   };
 
+  function mountAudioEl(el) {
+    if (!el) return;
+    el.hidden = true;
+    el.style.display = 'none';
+    el.setAttribute('playsinline', '');
+    el.setAttribute('webkit-playsinline', '');
+    el.setAttribute('x-webkit-airplay', 'allow');
+    if (document.body && !el.parentNode) document.body.appendChild(el);
+  }
   let htmlAudio = new Audio();
   htmlAudio.preload = 'none';
-  htmlAudio.setAttribute('playsinline', '');
-  htmlAudio.setAttribute('x-webkit-airplay', 'allow');
   htmlAudio.volume = state.volume;
+  mountAudioEl(htmlAudio);
 
   let synthTimer = null;
   let noteStep = 0;
@@ -3709,8 +3722,10 @@
     streamStatusNote = streamAttempt > 0 ? `Зеркало ${streamAttempt + 1}/${maxAttempts}...` : '';
     state.buffering = tr.sourceType === 'radio';
     state.streamError = '';
+    htmlAudio.preload = tr.sourceType === 'local' ? 'auto' : 'none';
     htmlAudio.volume = state.volume;
     htmlAudio.src = url;
+    if (tr.sourceType === 'local') { try { htmlAudio.load(); } catch (e) {} }
     armStreamWatchdog(tr, streamAttempt === 0 ? 9000 : 6500);
     htmlAudio.play().catch(err => {
       if (!state.playing) return;
@@ -3995,11 +4010,12 @@
     return (bellCache[strikes] = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
   }
   function freshAudio() {
+    const prev = htmlAudio;
     const a = new Audio();
     a.preload = 'none';
-    a.setAttribute('playsinline', '');
-    a.setAttribute('x-webkit-airplay', 'allow');
     a.volume = state.volume;
+    mountAudioEl(a);
+    if (prev && prev.parentNode) { try { prev.parentNode.removeChild(prev); } catch (e) {} }
     bindAudio(a);
     htmlAudio = a;
     practice.gain = null;
@@ -4242,14 +4258,23 @@
     if (!('mediaSession' in navigator)) return;
     try {
       const artSrc = tr.coverUrl || archiveThumbUrl(tr) || genCover(tr);
-      const artwork = artSrc ? [{ src: artSrc, sizes: '256x256', type: 'image/jpeg' }] : [];
+      let artwork = [];
+      if (artSrc) {
+        const artType = artSrc.startsWith('data:image/png') ? 'image/png'
+          : artSrc.startsWith('data:image/jpeg') ? 'image/jpeg'
+          : (tr.coverMime || (artSrc.startsWith('blob:') ? '' : 'image/jpeg'));
+        artwork = [artType ? { src: artSrc, sizes: '256x256', type: artType } : { src: artSrc, sizes: '256x256' }];
+      }
       navigator.mediaSession.metadata = new MediaMetadata({
         title: tr.title,
         artist: tr.artist,
         album: 'iPod Click Wheel',
         artwork
       });
-      navigator.mediaSession.setActionHandler('play', () => { if (!state.playing) togglePlay(); });
+      navigator.mediaSession.setActionHandler('play', () => {
+        if (!state.playing) togglePlay();
+        else if (tr.sourceType !== 'synth' && htmlAudio.paused) htmlAudio.play().catch(() => launchStreamAttempt(tr));
+      });
       navigator.mediaSession.setActionHandler('pause', () => { if (state.playing) togglePlay(); });
       navigator.mediaSession.setActionHandler('previoustrack', () => prevTrack());
       navigator.mediaSession.setActionHandler('nexttrack', () => nextTrack(true));
@@ -4282,7 +4307,7 @@
   }
 
   async function parseId3Basic(file) {
-    const meta = { title: '', artist: '', coverUrl: '' };
+    const meta = { title: '', artist: '', coverUrl: '', coverMime: '' };
     try {
       const slice = file.slice(0, 262144);
       const buf = await slice.arrayBuffer();
@@ -4344,6 +4369,7 @@
             if (i < bytes.length) {
               const imgBlob = new Blob([bytes.subarray(i)], { type: mime });
               meta.coverUrl = URL.createObjectURL(imgBlob);
+              meta.coverMime = mime;
             }
           }
           pos += 10 + frameSize;
@@ -4378,6 +4404,7 @@
         duration: 0,
         url: URL.createObjectURL(f),
         coverUrl: parsed.coverUrl,
+        coverMime: parsed.coverMime || '',
         color: target === 'kids'
           ? 'linear-gradient(135deg, #34d399, #60a5fa)'
           : 'linear-gradient(135deg, #1d4ed8, #0f766e)'
@@ -6034,7 +6061,7 @@
                   const data = JSON.parse(String(r.result || '{}'));
                   if (!data || !data.storage || typeof data.storage !== 'object') throw new Error('bad');
                   for (const [k, v] of Object.entries(data.storage)) {
-                    if (k.startsWith('ipod') && typeof v === 'string') localStorage.setItem(k, v);
+                    if (k.startsWith('ipod') && typeof v === 'string') { try { localStorage.setItem(k, v); } catch (_) {} }
                   }
                   loadState();
                   applyTheme();
@@ -7513,6 +7540,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
   function genCover(tr) {
     const key = String(tr.id) + '|' + tr.title;
     if (cfCoverCache.has(key)) return cfCoverCache.get(key);
+    if (cfCoverCache.size >= 120) cfCoverCache.delete(cfCoverCache.keys().next().value);
     const S = 120;
     const cv = document.createElement('canvas');
     cv.width = S; cv.height = S;
@@ -8256,8 +8284,8 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     const canvas = document.getElementById('vizCanvas');
     const vctx = canvas.getContext('2d');
     function syncVizSize() {
-      const cw = vizWrap.clientWidth || canvas.clientWidth || 280;
-      const ch = vizWrap.clientHeight || canvas.clientHeight || 160;
+      const cw = canvas.clientWidth || vizWrap.clientWidth || 280;
+      const ch = canvas.clientHeight || vizWrap.clientHeight || 160;
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
       const pw = Math.round(cw * dpr);
       const ph = Math.round(ch * dpr);
@@ -8276,8 +8304,12 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     let { cw: w, ch: h } = syncVizSize();
 
     let phase = 0;
-    function draw() {
+    let lastVizT = 0;
+    function draw(now) {
       if (state.view !== 'visualizer') return;
+      if (document.hidden) { vizRaf = requestAnimationFrame(draw); return; }
+      if (now && lastVizT && now - lastVizT < 15.5) { vizRaf = requestAnimationFrame(draw); return; }
+      lastVizT = now || performance.now();
       const sz = syncVizSize();
       w = sz.cw;
       h = sz.ch;
@@ -8714,16 +8746,50 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     try {
       const vw = window.innerWidth || 360;
       const vh = window.innerHeight || 582;
-      const padX = vw < 500 ? 6 : 16;
-      const padY = vh < 700 ? 8 : 18;
-      const fit = Math.min((vw - padX) / 360, (vh - padY) / 582);
-      if (typeof state !== 'undefined' && state.ipodSize === 'original') {
+      const cs = document.body && typeof getComputedStyle === 'function' ? getComputedStyle(document.body) : null;
+      const bodyPadX = cs ? ((parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0)) : 0;
+      const bodyPadY = cs ? ((parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)) : 0;
+      const padX = Math.max(vw < 500 ? 6 : 16, bodyPadX);
+      const padY = Math.max(vh < 700 ? 8 : 18, bodyPadY);
+      const isOrig = typeof state !== 'undefined' && state.ipodSize === 'original';
+      let ipodH = 582;
+      let screenPct = 39.5;
+      let wheelPct = 57;
+      let wheelShift = 0;
+
+      if (isOrig) {
+        const fit = Math.min((vw - padX) / 360, (vh - padY) / 582);
         ipodScale = Math.max(0.5, Math.min(1, fit));
       } else {
-        ipodScale = Math.max(0.5, fit);
+        const scaleW = Math.max(0.5, (vw - padX) / 360);
+        const availH = (vh - padY) / scaleW;
+        if (availH > 588 && vw < 600) {
+          ipodH = Math.round(Math.min(availH, 740));
+          ipodScale = scaleW;
+          const t = Math.min(1, (ipodH - 582) / 140);
+          screenPct = +(39.5 - 1.3 * t).toFixed(2);
+          wheelPct = +(57 + 1.8 * t).toFixed(2);
+          const innerH = ipodH - 42;
+          const zoneH = innerH * (wheelPct / 100);
+          const wheelSize = 318 * 0.764;
+          const slack = Math.max(0, zoneH - wheelSize);
+          wheelShift = Math.round(slack * 0.236 * t);
+        } else {
+          const fit = Math.min((vw - padX) / 360, (vh - padY) / 582);
+          ipodScale = Math.max(0.5, fit);
+        }
       }
-      if (document.documentElement && document.documentElement.style) {
-        document.documentElement.style.setProperty('--ipod-scale', ipodScale.toFixed(4));
+      const root = document.documentElement;
+      if (root && root.style) {
+        root.style.setProperty('--ipod-scale', ipodScale.toFixed(4));
+        root.style.setProperty('--ipod-h', ipodH + 'px');
+        root.style.setProperty('--screen-pct', screenPct + '%');
+        root.style.setProperty('--wheel-pct', wheelPct + '%');
+        root.style.setProperty('--wheel-shift', wheelShift + 'px');
+      }
+      if (ipodH !== lastIpodH) {
+        lastIpodH = ipodH;
+        if (typeof render === 'function' && typeof state !== 'undefined') render();
       }
     } catch (_) {}
   }
@@ -16803,8 +16869,22 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 
   wheelEl.style.touchAction = 'none';
   let activePid = null;
+  function resetWheelPointer() {
+    if (activePid !== null || pointerActive) {
+      activePid = null;
+      pointerActive = false;
+      downZone = null;
+      wheelEl.classList.remove('dragging');
+      clearZonePress();
+    }
+  }
+  window.addEventListener('blur', resetWheelPointer);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) resetWheelPointer(); });
   wheelEl.addEventListener('pointerdown', e => {
-    if (activePid !== null) return;
+    if (activePid !== null) {
+      if (e.isPrimary && !pointerActive) resetWheelPointer();
+      else return;
+    }
     e.preventDefault();
     activePid = e.pointerId;
     try { wheelEl.setPointerCapture(e.pointerId); } catch (_) {}

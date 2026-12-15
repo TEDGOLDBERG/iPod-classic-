@@ -44,6 +44,34 @@
     --center-border: #121419;
   }
 
+  body.theme-tiger_aqua {
+    --body-bg: linear-gradient(155deg, #eef3f8 0%, #d4dce6 48%, #b9c3d0 100%);
+    --body-border: #9aa6b5;
+    --body-shadow:
+      0 30px 64px rgba(10, 22, 42, 0.50),
+      inset 0 1px 2px rgba(255, 255, 255, 0.94),
+      inset 0 -4px 10px rgba(70, 92, 120, 0.22);
+    --wheel-bg: radial-gradient(circle at 36% 28%, rgba(255, 255, 255, 0.97) 0%, rgba(232, 241, 252, 0.94) 62%, rgba(204, 221, 243, 0.96) 100%);
+    --wheel-border: rgba(132, 162, 198, 0.78);
+    --wheel-text: #3c5474;
+    --center-bg: linear-gradient(145deg, #c4dbf7 0%, #f4f9ff 52%, #d3e5fb 100%);
+    --center-border: #89afde;
+  }
+
+  body.theme-tiger_graphite {
+    --body-bg: linear-gradient(155deg, #545b66 0%, #363c46 50%, #232830 100%);
+    --body-border: #191d23;
+    --body-shadow:
+      0 30px 64px rgba(0, 0, 0, 0.66),
+      inset 0 1px 2px rgba(255, 255, 255, 0.26),
+      inset 0 -4px 10px rgba(0, 0, 0, 0.50);
+    --wheel-bg: radial-gradient(circle at 36% 28%, rgba(96, 106, 120, 0.96) 0%, rgba(57, 64, 75, 0.97) 64%, rgba(38, 43, 52, 0.98) 100%);
+    --wheel-border: #1f242c;
+    --wheel-text: #c9d2de;
+    --center-bg: linear-gradient(145deg, #2d333d 0%, #5c6676 52%, #39404c 100%);
+    --center-border: #1b2028;
+  }
+
   body.theme-u2 {
     --body-bg: linear-gradient(155deg, #27292e 0%, #16171a 52%, #0c0d0f 100%);
     --body-border: #070709;
@@ -271,9 +299,11 @@
   }
 
   .ipod {
-    width: min(354px, 92vw, calc(94dvh / 1.618));
-    aspect-ratio: 1 / 1.618;
-    max-height: 94vh;
+    width: 360px;
+    height: 582px;
+    flex-shrink: 0;
+    transform: scale(var(--ipod-scale, 1));
+    transform-origin: center center;
     margin: auto;
     background: var(--body-bg);
     border: 1.5px solid var(--body-border);
@@ -605,6 +635,20 @@
     height: 100dvh !important;
     z-index: 9999 !important;
     border-radius: 0 !important;
+  }
+  /* Fallback-полный экран (iPhone без requestFullscreen): убираем transform/contain/filter у предков,
+     иначе position:fixed привязывается к рамке экрана, а не к окну, и колесо рисуется поверх. */
+  body.fs-open .ipod {
+    transform: none !important;
+    overflow: visible !important;
+  }
+  body.fs-open .screen-bezel {
+    transform: none !important;
+    contain: none !important;
+    z-index: 10 !important;
+  }
+  body.fs-open .screen {
+    filter: none !important;
   }
   .tr-digest {
     position: relative;
@@ -1154,13 +1198,16 @@
     box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.7);
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 -1px 0 rgba(0, 0, 0, 0.22);
   }
-  body.theme-graphite .engrave, body.theme-u2 .engrave, body.theme-nothing .engrave, body.theme-cyberdino .engrave, body.theme-walkman .engrave, body.theme-noir .engrave, body.theme-stocks .engrave {
+  body.theme-graphite .engrave, body.theme-tiger_graphite .engrave, body.theme-u2 .engrave, body.theme-nothing .engrave, body.theme-cyberdino .engrave, body.theme-walkman .engrave, body.theme-noir .engrave, body.theme-stocks .engrave {
     color: #6b7482; background: linear-gradient(#262a31, #1a1d22);
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.08);
     text-shadow: 0 1px 0 rgba(255, 255, 255, 0.1), 0 -1px 0 rgba(0, 0, 0, 0.6);
   }
   .photo-wrap { position: relative; height: 100%; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .photo-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+  .photo-err { display: none; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 16px; text-align: center; color: #94a3b8; font-size: 11px; background: #0b1120; pointer-events: none; }
+  .photo-wrap.is-err img { opacity: 0; }
+  .photo-wrap.is-err .photo-err { display: flex; }
   .photo-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 5px; color: #fff; text-align: center; font-size: 9px; line-height: 1.3; background: linear-gradient(transparent, rgba(0, 0, 0, 0.78)); transition: opacity 0.2s; }
   .photo-cap.off { opacity: 0; }
   .photo-cap b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 10px; }
@@ -1373,25 +1420,8 @@
       background: radial-gradient(circle at 50% 24%, #1e232d 0%, #0b0d12 100%);
     }
     .ipod {
-      width: min(440px, 100%);
-      margin: auto;
-      height: 100%;
-      max-height: 100%;
-      aspect-ratio: auto;
       border-radius: 34px;
-      padding: 18px;
-    }
-    .screen-bezel {
-      height: 50%;
-    }
-    .wheel-zone {
-      height: 50%;
-      align-items: flex-end;
-      padding-top: 10px;
-      padding-bottom: 26px;
-    }
-    .wheel-wrap {
-      width: min(76.4%, 300px, 38.2dvh);
+      padding: 21px;
     }
     .menu-item {
       height: 32px;
@@ -1466,6 +1496,105 @@
   body.screen-evening .np-bar,
   body.screen-night .np-bar {
     background: rgba(255, 255, 255, 0.14);
+  }
+
+  /* ===== Mac OS X 10.4.11 Tiger (2026): Aqua & Aqua Graphite ===== */
+  body.theme-tiger_aqua .screen,
+  body.theme-tiger_graphite .screen {
+    box-shadow:
+      inset 0 1px 3px rgba(0, 0, 0, 0.28),
+      0 0 0 1px rgba(255, 255, 255, 0.42);
+  }
+  body.theme-tiger_aqua .wheel,
+  body.theme-tiger_graphite .wheel {
+    box-shadow:
+      inset 0 2px 4px rgba(255, 255, 255, 0.45),
+      inset 0 -3px 8px rgba(0, 0, 0, 0.14),
+      0 4px 12px rgba(0, 0, 0, 0.16);
+  }
+  body.theme-tiger_aqua .center-btn,
+  body.theme-tiger_graphite .center-btn {
+    box-shadow:
+      inset 0 1px 2px rgba(255, 255, 255, 0.72),
+      0 2px 6px rgba(0, 0, 0, 0.22);
+  }
+  body.theme-tiger_aqua .center-btn.pressed,
+  body.theme-tiger_graphite .center-btn.pressed {
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.24),
+      inset 0 3px 6px rgba(0, 0, 0, 0.22);
+  }
+
+  body.os-tiger-aqua .screen,
+  body.os-tiger-graphite .screen {
+    background: linear-gradient(180deg, #f7fafe 0%, #ecf1f8 100%);
+  }
+  body.os-tiger-aqua.screen-evening .screen,
+  body.os-tiger-graphite.screen-evening .screen {
+    background: linear-gradient(180deg, #1b2230 0%, #131823 100%);
+  }
+  body.os-tiger-aqua.screen-night .screen,
+  body.os-tiger-graphite.screen-night .screen {
+    background: linear-gradient(180deg, #121721 0%, #0b0e15 100%);
+  }
+
+  body.os-tiger-aqua .status-bar,
+  body.os-tiger-graphite .status-bar {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(232, 239, 248, 0.88) 54%, rgba(218, 227, 239, 0.95) 100%);
+    border-bottom-color: rgba(148, 163, 184, 0.55);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 3px rgba(15, 23, 42, 0.08);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  body.os-tiger-aqua.screen-evening .status-bar,
+  body.os-tiger-graphite.screen-evening .status-bar,
+  body.os-tiger-aqua.screen-night .status-bar,
+  body.os-tiger-graphite.screen-night .status-bar {
+    background: linear-gradient(180deg, rgba(44, 52, 66, 0.92) 0%, rgba(26, 32, 42, 0.88) 54%, rgba(20, 24, 33, 0.94) 100%);
+    border-bottom-color: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 4px rgba(0, 0, 0, 0.35);
+  }
+
+  body.os-tiger-aqua .menu-item,
+  body.os-tiger-graphite .menu-item {
+    border-radius: 6px;
+    margin: 0 4px;
+    padding: 0 7px;
+  }
+  body.os-tiger-aqua .menu-item.active {
+    background: linear-gradient(180deg, #62adff 0%, #247cf2 49%, #1463d8 52%, #1e74e8 100%);
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58), 0 1px 3px rgba(20, 99, 216, 0.35);
+  }
+  body.os-tiger-graphite .menu-item.active {
+    background: linear-gradient(180deg, #8c98a8 0%, #636f80 49%, #4b5564 52%, #5c6778 100%);
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 3px rgba(15, 23, 42, 0.32);
+  }
+
+  body.os-tiger-aqua .status-play { color: #1463d8; }
+  body.os-tiger-aqua.screen-evening .status-play,
+  body.os-tiger-aqua.screen-night .status-play { color: #6eb5ff; }
+  body.os-tiger-graphite .status-play { color: #4b5564; }
+  body.os-tiger-graphite.screen-evening .status-play,
+  body.os-tiger-graphite.screen-night .status-play { color: #a7b3c4; }
+
+  body.os-tiger-aqua .np-bar,
+  body.os-tiger-graphite .np-bar {
+    border-radius: 999px;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+  }
+  body.os-tiger-aqua .np-bar-fill,
+  body.os-tiger-aqua .vol-fill {
+    background: linear-gradient(180deg, #6cb4ff 0%, #247cf2 52%, #125fd1 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    border-radius: 999px;
+  }
+  body.os-tiger-graphite .np-bar-fill,
+  body.os-tiger-graphite .vol-fill {
+    background: linear-gradient(180deg, #98a4b5 0%, #647082 52%, #4a5463 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.50);
+    border-radius: 999px;
   }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1.6s; }
@@ -1564,16 +1693,21 @@
    *    в Readme.md фиксируются только реально работающие возможности.
    * 2. Эстетика Apple и золотое сечение (1.618): пропорции 38.2% / 61.8%,
    *    чистые системные шрифты, Retina DPR (до 3x) на всех холстах,
-   *    удобный хват под большой палец (.wheel-zone padding-bottom: 26px).
+   *    колесо занимает нижние 57% корпуса — удобный хват под большой палец.
    * 3. Приватность и защита данных: никакой рекламы, аналитики и трекеров;
    *    личные файлы, настройки и избранное живут только локально (IndexedDB / localStorage).
    * 4. Чистый код и совместимость: функция перевода — T(s); вместо ctx.roundRect
    *    используем fillRoundRect(); обязательная проверка node --check и тест с реальными глобалами.
    * 5. Гироскоп 60 fps без лагов: отсечка скачков ±90° (>50°), EMA-сглаживание,
    *    отключение 3D-наклона корпуса в coverflow/photo/game, плавные игры в ANALOG_GYRO_GAMES.
+   * 6. Вектор и долгосрочная цель (OS Vision): этот проект — первый шаг к созданию
+   *    собственной операционной системы: удобной, лёгкой и безотказной в работе.
+   *    Эстетический ориентир — Apple Mac OS X 10.4.11 Tiger, переосмысленный для 2026 года,
+   *    с бережным использованием элементов Aqua и Aqua Graphite.
    */
 
   const PHI = 1.61803398875;
+  let ipodScale = 1;
 
   const ICONS = {
     lock: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a3.2 3.2 0 0 0-3.2 3.2V6H4a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-.8V4.7A3.2 3.2 0 0 0 8 1.5zm-1.7 3.2a1.7 1.7 0 0 1 3.4 0V6H6.3V4.7zM8 8.4a1.1 1.1 0 0 1 .6 2v1.4H7.4v-1.4a1.1 1.1 0 0 1 .6-2z"/></svg>',
@@ -1622,7 +1756,7 @@
     }
   })();
 
-  const THEMES = ['auto', 'surprise', 'classic', 'graphite', 'u2', 'dino', 'nothing', 'cyberdino', 'voyager', 'walkman', 'noir', 'popart', 'classicart', 'modernart', 'stocks', 'cars', 'retroad'];
+  const THEMES = ['auto', 'surprise', 'tiger_aqua', 'tiger_graphite', 'classic', 'graphite', 'u2', 'dino', 'nothing', 'cyberdino', 'voyager', 'walkman', 'noir', 'popart', 'classicart', 'modernart', 'stocks', 'cars', 'retroad'];
   const practice = { target: 0, count: 0, timerEnd: 0, tick: null, bell: 'both', fade: true, bellRunning: false, baseVol: null, gain: null, tainted: false, log: { total: 0, days: {} } };
 
   const state = {
@@ -1640,6 +1774,7 @@
     tetrisGyro: true,
     snakeGyro: true,
     screenMode: 'auto',
+    uiStyle: 'auto',
     gyroEnabled: false,
     wheelHold: { left: false, right: false, bottom: false, top: false, center: false },
     vizMode: 0,
@@ -1697,6 +1832,7 @@
     scores: {},
     gyroWanted: false,
     gyroPending: false,
+    ipodSize: 'full',
     adultPin: '0000',
     adultUnlocked: false,
     lockOn: true,
@@ -2371,6 +2507,17 @@
   initSourceBuckets(IA_COMICS, 'cm', 'List');
   initSourceBuckets(RB_TAGS, 'rbx', 'List');
 
+  const EQ_PRESETS = {
+    off: { label: 'Выкл', gains: [0, 0, 0, 0, 0] },
+    bass: { label: 'Bass Boost', gains: [9, 5, -1, 0, 1] },
+    acoustic: { label: 'Акустика', gains: [3, 1, 2, 4, 4] },
+    electronic: { label: 'Электро', gains: [7, 3, -3, 3, 6] },
+    rock: { label: 'Рок', gains: [6, 2, -4, 4, 6] },
+    jazz: { label: 'Джаз', gains: [4, 2, -2, 3, 4] },
+    vocal: { label: 'Вокал', gains: [-5, -2, 6, 5, 2] },
+    late: { label: 'Ночь', gains: [4, 2, -1, -4, -6] }
+  };
+
   function loadState() {
     try {
       const saved = JSON.parse(localStorage.getItem('ipod_phi_v3') || 'null');
@@ -2383,6 +2530,7 @@
         if (typeof saved.tetrisGyro === 'boolean') state.tetrisGyro = saved.tetrisGyro;
         if (typeof saved.snakeGyro === 'boolean') state.snakeGyro = saved.snakeGyro;
         if (saved.screenMode === 'auto' || saved.screenMode === 'light' || saved.screenMode === 'dark') state.screenMode = saved.screenMode;
+      if (['auto', 'classic', 'tiger_aqua', 'tiger_graphite'].includes(saved.uiStyle)) state.uiStyle = saved.uiStyle;
         if (typeof saved.vizMode === 'number' && Number.isFinite(saved.vizMode)) state.vizMode = Math.abs(Math.floor(saved.vizMode)) % 3;
         if (typeof saved.eqPreset === 'string' && EQ_PRESETS[saved.eqPreset]) state.eqPreset = saved.eqPreset;
         if (saved.scores && typeof saved.scores === 'object') {
@@ -2401,13 +2549,15 @@
         if (Array.isArray(saved.customStations)) {
           state.customStations = saved.customStations.filter(s => s && typeof s === 'object' && typeof s.url === 'string' && /^https?:\/\//i.test(s.url.trim()));
         }
-        if (typeof saved.adultPin === 'string' && /^\d{4}$/.test(saved.adultPin)) state.adultPin = saved.adultPin;
+        if (typeof saved.adultPin === 'string' && /^(\d{4}|h1:[0-9a-f]{32}:[0-9a-f]{64})$/.test(saved.adultPin)) state.adultPin = saved.adultPin;
         if (typeof saved.lockOn === 'boolean') state.lockOn = saved.lockOn;
         if (saved.locks && typeof saved.locks === 'object') state.locks = saved.locks;
+        if (saved.ipodSize === 'full' || saved.ipodSize === 'original') state.ipodSize = saved.ipodSize;
       }
     } catch (e) {}
   }
   loadState();
+  updateIpodScale();
 
   function submitScore(kind, sc) {
     sc = Math.floor(sc);
@@ -2488,6 +2638,7 @@
         tetrisGyro: state.tetrisGyro,
         snakeGyro: state.snakeGyro,
         screenMode: state.screenMode,
+      uiStyle: state.uiStyle,
         shuffle: state.shuffle,
         repeat: state.repeat,
         theme: state.theme,
@@ -2501,7 +2652,8 @@
         customStations: state.customStations,
         adultPin: state.adultPin,
         lockOn: state.lockOn,
-        locks: state.locks
+        locks: state.locks,
+        ipodSize: state.ipodSize
       }));
     } catch (e) {}
   }
@@ -2649,16 +2801,6 @@
     { freq: 3600, type: 'peaking', q: 0.85 },
     { freq: 11500, type: 'highshelf' }
   ];
-  const EQ_PRESETS = {
-    off: { label: 'Выкл', gains: [0, 0, 0, 0, 0] },
-    bass: { label: 'Bass Boost', gains: [9, 5, -1, 0, 1] },
-    acoustic: { label: 'Акустика', gains: [3, 1, 2, 4, 4] },
-    electronic: { label: 'Электро', gains: [7, 3, -3, 3, 6] },
-    rock: { label: 'Рок', gains: [6, 2, -4, 4, 6] },
-    jazz: { label: 'Джаз', gains: [4, 2, -2, 3, 4] },
-    vocal: { label: 'Вокал', gains: [-5, -2, 6, 5, 2] },
-    late: { label: 'Ночь', gains: [4, 2, -1, -4, -6] }
-  };
   let eqNodes = null;
   let eqComp = null;
   let eqCtx = null;
@@ -2707,6 +2849,7 @@
   }
 
   function syncVinylCrackle() {
+    if (!state.vinylCrackle && !crackleGain) return;
     const ctx = getAudioCtx();
     if (!ctx) return;
     if (state.vinylCrackle && state.playing) {
@@ -3034,13 +3177,6 @@
       tempo: 240
     }
   ];
-
-  const CAN_HLS = (() => {
-    try {
-      const a = document.createElement('audio');
-      return !!(a.canPlayType && (a.canPlayType('application/vnd.apple.mpegurl') || a.canPlayType('application/x-mpegURL')));
-    } catch (e) { return false; }
-  })();
 
 
   const rfUrls = n => [
@@ -3629,6 +3765,7 @@
     state.streamError = reason || 'Поток недоступен';
     uiSound('error');
     syncVinylCrackle();
+    syncMediaSessionPosition(tr);
     updateStatusBar();
     if (state.view === 'nowPlaying') render();
     return false;
@@ -3703,7 +3840,16 @@
     if (tr.sourceType !== 'local') saveLastTrack(tr);
 
     stopSynthLoop();
-    stopHtmlAudio(tr.sourceType === 'synth');
+    if (practice.tainted && (tr.sourceType !== 'local' || state.eqPreset === 'off')) {
+      try { htmlAudio.pause(); } catch (e) {}
+      freshAudio();
+    }
+    if (tr.sourceType === 'synth') {
+      stopHtmlAudio(true);
+    } else {
+      clearStreamTimers();
+      streamStatusNote = '';
+    }
     state.streamError = '';
     state.buffering = false;
     state.trackPos = 0;
@@ -3713,7 +3859,7 @@
 
     streamAttempt = 0;
     streamStatusNote = '';
-    if (!isFailover) playHddSpinUp();
+    if (!isFailover && !document.hidden) playHddSpinUp();
     if (tr.sourceType === 'synth') {
       state.playing = true;
       getAudioCtx();
@@ -3746,6 +3892,7 @@
     state.buffering = false;
     state.streamError = '';
     syncVinylCrackle();
+    syncMediaSessionPosition(activeTr);
     updateStatusBar();
     if (state.view === 'nowPlaying') render();
   });
@@ -3770,6 +3917,7 @@
       state.trackDur = htmlAudio.duration;
       const tr = currentTrack();
       if (tr) tr.duration = htmlAudio.duration;
+      syncMediaSessionPosition(tr);
       if (state.view === 'nowPlaying') updateNowPlayingUI();
     }
   });
@@ -3862,7 +4010,26 @@
     try { htmlAudio.volume = state.volume; } catch (e) {}
     if (practice.gain) practice.gain.gain.value = 1;
   }
-  function ensureGain() {
+  function detachAudioFromWebAudio() {
+    if (!practice.tainted) return;
+    const src = htmlAudio.getAttribute('src') || '';
+    const pos = isFinite(htmlAudio.currentTime) ? htmlAudio.currentTime : 0;
+    const wasPlaying = state.playing && !htmlAudio.paused;
+    try { htmlAudio.pause(); } catch (e) {}
+    freshAudio();
+    if (src) {
+      htmlAudio.src = src;
+      const restorePos = () => {
+        if (htmlAudio.getAttribute('src') === src && pos > 0 && isFinite(htmlAudio.duration) && pos < htmlAudio.duration) {
+          try { htmlAudio.currentTime = pos; } catch (e) {}
+        }
+      };
+      htmlAudio.addEventListener('loadedmetadata', restorePos, { once: true });
+      if (wasPlaying) htmlAudio.play().catch(() => {});
+    }
+  }
+  function ensureGain(forFade = false) {
+    if (!forFade && state.eqPreset === 'off') return false;
     if (practice.gain) {
       applyEqPreset();
       return true;
@@ -3890,7 +4057,7 @@
     const tr = state.queue.length ? currentTrack() : null;
     if (!tr || tr.sourceType === 'synth') return;
     try { htmlAudio.volume = state.volume; } catch (e) {}
-    if (Math.abs(htmlAudio.volume - state.volume) > 0.02 && ensureGain()) practice.gain.gain.value = g;
+    if (Math.abs(htmlAudio.volume - state.volume) > 0.02 && ensureGain(true)) practice.gain.gain.value = g;
   }
   function endPractice() {
     clearInterval(practice.tick);
@@ -4012,6 +4179,7 @@
         state.playing = false;
         stopSynthLoop();
         syncVinylCrackle();
+        syncMediaSessionPosition();
         updateStatusBar();
         if (state.view === 'nowPlaying') render();
         return;
@@ -4045,6 +4213,31 @@
     if (volumeIsReal()) showVolumeOverlay();
   }
 
+  function syncMediaSessionPosition(tr = currentTrack()) {
+    if (!('mediaSession' in navigator)) return;
+    try {
+      navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused';
+      if (typeof navigator.mediaSession.setPositionState !== 'function') return;
+      if (!tr || tr.sourceType === 'radio') {
+        try { navigator.mediaSession.setPositionState(null); } catch (e) {}
+        return;
+      }
+      const dur = tr.sourceType === 'synth'
+        ? (tr.duration || 60)
+        : (isFinite(htmlAudio.duration) && htmlAudio.duration > 0 ? htmlAudio.duration : (tr.duration || 0));
+      const pos = tr.sourceType === 'synth'
+        ? (state.trackPos || 0)
+        : (isFinite(htmlAudio.currentTime) ? htmlAudio.currentTime : (state.trackPos || 0));
+      if (isFinite(dur) && dur > 0) {
+        navigator.mediaSession.setPositionState({
+          duration: dur,
+          playbackRate: state.playing ? 1 : 0,
+          position: Math.max(0, Math.min(dur, pos))
+        });
+      }
+    } catch (e) {}
+  }
+
   function updateMediaSession(tr) {
     if (!('mediaSession' in navigator)) return;
     try {
@@ -4069,8 +4262,10 @@
           htmlAudio.currentTime = Math.max(0, Math.min(htmlAudio.duration, d.seekTime));
           state.trackPos = htmlAudio.currentTime;
         }
+        syncMediaSessionPosition(tr);
         if (state.view === 'nowPlaying') updateNowPlayingUI();
       }));
+      syncMediaSessionPosition(tr);
     } catch (e) {}
   }
 
@@ -4127,6 +4322,7 @@
                 : decUtf16.decode(raw.length >= 2 && raw[0] === 0xff && raw[1] === 0xfe ? raw.subarray(2) : raw);
             } else {
               txt = decUtf8.decode(raw);
+              if (txt.includes('\ufffd')) { try { txt = new TextDecoder('windows-1251').decode(raw); } catch (e) {} }
             }
             txt = txt.replace(/\0/g, '').trim();
             if (frameId === 'TIT2' && txt) meta.title = txt;
@@ -5067,13 +5263,15 @@
     const star = isFavPhoto(p) ? '★ ' : '';
     let wrap = screenBody.querySelector('.photo-wrap');
     if (!wrap) {
-      screenBody.innerHTML = `<div class="photo-wrap"><img alt=""><button class="fs-btn" title="На весь экран">${ICONS.fsExpand}</button><div class="photo-cap"><b></b><span></span><i></i></div></div>`;
+      screenBody.innerHTML = `<div class="photo-wrap"><img alt=""><div class="photo-err"><b>${escapeHtml(T('Не удалось загрузить фото'))}</b><span>${escapeHtml(T('Колесо / свайп — следующее'))}</span></div><button class="fs-btn" title="На весь экран">${ICONS.fsExpand}</button><div class="photo-cap"><b></b><span></span><i></i></div></div>`;
       wrap = screenBody.querySelector('.photo-wrap');
       const img = wrap.querySelector('img');
       const fsBtn = wrap.querySelector('.fs-btn');
+      img.addEventListener('load', () => wrap.classList.remove('is-err'));
       img.addEventListener('error', () => {
         if (img.src.includes('~medium.')) img.src = img.src.replace('~medium.', '~thumb.');
         else if (img.src.includes('/full/1200,/')) img.src = img.src.replace('/full/1200,/', '/full/843,/');
+        else wrap.classList.add('is-err');
       });
       fsBtn.addEventListener('pointerup', e => e.stopPropagation());
       fsBtn.addEventListener('click', e => { e.stopPropagation(); toggleContainerFullscreen(wrap, fsBtn, null); });
@@ -5105,7 +5303,7 @@
     }
     const img = wrap.querySelector('img');
     const cap = wrap.querySelector('.photo-cap');
-    if (img.getAttribute('src') !== p.u) img.src = p.u;
+    if (img.getAttribute('src') !== p.u) { wrap.classList.remove('is-err'); img.src = p.u; }
     cap.className = 'photo-cap' + (state.photoCap ? '' : ' off');
     cap.querySelector('b').textContent = star + (p.t || '');
     cap.querySelector('span').textContent = p.a || '';
@@ -5115,7 +5313,12 @@
   // ===== Код доступа: замок на выбранные разделы =====
   const LOCKABLE = [['video', 'Видео'], ['comics', 'Комиксы'], ['photo', 'Фото'], ['photo_nude', 'Ню в искусстве'], ['fashion', 'Мода и Victoria’s Secret'], ['evening', 'Вечер']];
   function needCode() { return state.lockOn && !state.adultUnlocked; }
-  function gated(id, fn) { return () => (needCode() && state.locks[id]) ? startPin('unlock', fn) : fn(); }
+  // Разделы с замком, в которые вошли с момента последнего возврата на главный экран.
+  const openedLocks = new Set();
+  function gated(id, fn) {
+    const enter = () => { if (state.locks[id]) openedLocks.add(id); fn(); };
+    return () => (needCode() && state.locks[id]) ? startPin('unlock', enter) : enter();
+  }
   const iaItem = (id, icon) => ({ label: IA_AUDIO[id].menu, icon: icon || ICONS.archive, arrow: true, action: () => { openMenu('ia_' + id); if (state['ia_' + id + 'Status'] === 'idle') loadArchiveAudio(id); } });
   const rbItem = id => ({ label: RB_TAGS[id].menu, icon: ICONS.radio, arrow: true, action: () => { openMenu('rbx_' + id); if (state['rbx_' + id + 'Status'] === 'idle') loadRadioBrowserStations(id); } });
   const vItem = id => ({ label: IA_VIDEO[id].menu, icon: ICONS.video, arrow: true, action: () => { openMenu('v_' + id); if (state['v_' + id + 'Status'] === 'idle') loadArchiveVideo(id); } });
@@ -5231,7 +5434,7 @@
         : (state.tr_lastSync ? state.tr_lastSync : '18ч');
       return [
         { label: 'Ждём (Топ-20 новинок)', icon: ICONS.video, arrow: true, meta: String(TRAILERS_DATA.upcoming.length), action: () => openMenu('tr_upcoming') },
-        { label: 'Выбор критиков (Топ-20)', icon: ICONS.star || ICONS.video, arrow: true, meta: String(TRAILERS_DATA.acclaimed.length), action: () => openMenu('tr_acclaimed') },
+        { label: 'Выбор критиков (Топ-20)', icon: ICONS.video, arrow: true, meta: String(TRAILERS_DATA.acclaimed.length), action: () => openMenu('tr_acclaimed') },
         {
           label: 'Сейчас в топе (Apple Live)', icon: ICONS.video, arrow: true, meta: 'HD',
           action: () => {
@@ -5854,6 +6057,8 @@
       const opts = [
         ['auto', 'Авто'],
         ['surprise', 'Сюрприз дня'],
+        ['tiger_aqua', 'Tiger Aqua'],
+        ['tiger_graphite', 'Tiger Graphite'],
         ['classic', 'Белый'],
         ['graphite', 'Графит'],
         ['u2', 'U2 Черн/Красн'],
@@ -5996,7 +6201,7 @@
 
     if (menuId === 'settings') {
       const themeNames = {
-        surprise: 'Сюрприз дня', classic: 'Белый', graphite: 'Графит', u2: 'U2 Черн/Красн',
+        surprise: 'Сюрприз дня', tiger_aqua: 'Tiger Aqua', tiger_graphite: 'Tiger Graphite', classic: 'Белый', graphite: 'Графит', u2: 'U2 Черн/Красн',
         dino: 'Динозаврики', cyberdino: 'Кибер-дино', nothing: 'Прозрачный', voyager: 'Вояджер',
         walkman: 'Кассета 90-х', noir: 'Кино-нуар', popart: 'Поп-арт', classicart: 'Классика арт',
         modernart: 'Модерн арт', stocks: 'Биржа и деньги', cars: 'Спорткар', retroad: 'Ретро-реклама'
@@ -6011,16 +6216,32 @@
           action: () => { state.gyroPending = false; toggleGyroscope(); }
         },
         {
+          label: 'Размер',
+          icon: ICONS.fsExpand,
+          meta: state.ipodSize === 'original' ? 'Оригинал' : 'Полный экран',
+          action: () => {
+            state.ipodSize = state.ipodSize === 'original' ? 'full' : 'original';
+            updateIpodScale();
+            saveState();
+            showToast(state.ipodSize === 'original' ? T('Оригинал') : T('Полный экран'));
+            render();
+          }
+        },
+        {
           label: 'Эквалайзер',
           icon: ICONS.viz,
           meta: (EQ_PRESETS[state.eqPreset] || EQ_PRESETS.off).label,
           action: () => {
             const keys = Object.keys(EQ_PRESETS);
             state.eqPreset = keys[(keys.indexOf(state.eqPreset) + 1) % keys.length];
-            getAudioCtx();
             const tr = state.queue.length ? currentTrack() : null;
-            if (tr && tr.sourceType === 'local') ensureGain();
-            applyEqPreset();
+            if (state.eqPreset === 'off') {
+              detachAudioFromWebAudio();
+            } else {
+              getAudioCtx();
+              if (tr && tr.sourceType === 'local') ensureGain();
+              applyEqPreset();
+            }
             saveState();
             showToast('Эквалайзер: ' + EQ_PRESETS[state.eqPreset].label + ' (локальные и синт)');
             render();
@@ -6097,6 +6318,17 @@
             const ord = ['auto', 'light', 'dark'];
             state.screenMode = ord[(ord.indexOf(state.screenMode) + 1) % ord.length];
             applyScreenMode();
+            saveState();
+            render();
+          }
+        },
+        {
+          label: 'Стиль экрана',
+          meta: ({ auto: 'Авто', classic: 'Классика iPod', tiger_aqua: 'Tiger Aqua', tiger_graphite: 'Tiger Graphite' })[state.uiStyle] || 'Авто',
+          action: () => {
+            const ord = ['auto', 'classic', 'tiger_aqua', 'tiger_graphite'];
+            state.uiStyle = ord[(ord.indexOf(state.uiStyle) + 1) % ord.length];
+            applyUiStyle();
             saveState();
             render();
           }
@@ -6232,6 +6464,7 @@
       state.selectedIndex = prev.index;
       state.scrollOffset = prev.offset;
       state.view = 'menu';
+      if (!state.menuStack.length) openedLocks.clear();
       render();
     } else {
       haptic([8, 18, 8]);
@@ -6309,6 +6542,32 @@
     } else if (!g) ask();
   }
   const CASE_ART = {
+    tiger_aqua: `<svg viewBox="0 0 320 530" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="ta_sheen" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.38"/>
+          <stop offset="48%" stop-color="#93c5fd" stop-opacity="0.10"/>
+          <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.08"/>
+        </linearGradient>
+      </defs>
+      <rect width="320" height="530" fill="url(#ta_sheen)"/>
+      <g stroke="#64748b" stroke-width="0.6" opacity="0.10">
+        <line x1="18" y1="16" x2="302" y2="16"/><line x1="18" y1="514" x2="302" y2="514"/>
+      </g>
+    </svg>`,
+    tiger_graphite: `<svg viewBox="0 0 320 530" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="tg_sheen" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.16"/>
+          <stop offset="50%" stop-color="#64748b" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="#0f172a" stop-opacity="0.24"/>
+        </linearGradient>
+      </defs>
+      <rect width="320" height="530" fill="url(#tg_sheen)"/>
+      <g stroke="#cbd5e1" stroke-width="0.6" opacity="0.08">
+        <line x1="18" y1="16" x2="302" y2="16"/><line x1="18" y1="514" x2="302" y2="514"/>
+      </g>
+    </svg>`,
     dino: `<svg viewBox="0 0 344 556" preserveAspectRatio="xMidYMid slice">
       <defs>
         <filter id="engraveDino" x="-10%" y="-10%" width="120%" height="120%">
@@ -6560,6 +6819,17 @@
     else if (resolved === 'dark') document.body.classList.add('screen-night');
   }
 
+  function applyUiStyle() {
+    document.body.classList.remove('os-tiger-aqua', 'os-tiger-graphite');
+    const activeTheme = state.theme === 'auto' ? autoThemeName() : state.theme;
+    let style = state.uiStyle || 'auto';
+    if (style === 'auto') {
+      style = (activeTheme === 'tiger_aqua' || activeTheme === 'tiger_graphite') ? activeTheme : 'classic';
+    }
+    if (style === 'tiger_aqua') document.body.classList.add('os-tiger-aqua');
+    else if (style === 'tiger_graphite') document.body.classList.add('os-tiger-graphite');
+  }
+
   function applyTheme(animate) {
     const name = state.theme === 'auto' ? autoThemeName() : state.theme;
     const apply = () => {
@@ -6569,6 +6839,7 @@
       });
       document.body.classList.add('theme-' + name);
       applyScreenMode();
+      applyUiStyle();
     const artEl = document.getElementById('ipodArt');
       if (artEl) {
         artEl.innerHTML = name === 'surprise' ? buildDailySurpriseSkin() : (CASE_ART[name] || '');
@@ -6585,7 +6856,7 @@
     else {
       if (hiddenAt && Date.now() - hiddenAt > 120000) {
         state.adultUnlocked = false;
-        if (needCode() && state.locks[state.currentMenu]) { while (state.currentMenu !== 'root' && state.menuStack.length) goBack(); }
+        if (needCode() && openedLocks.size) { while (state.menuStack.length) goBack(); }
       }
       if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
       if (state.theme === 'auto' && Date.now() - hiddenAt > 600000) applyTheme(true);
@@ -6611,11 +6882,11 @@
 'Тибетские мантры':'Mantras tibetanos','Ваджрасатва (100 слогов)':'Vajrasattva (100 sílabas)','Мантры: весь архив':'Mantras: todo el archivo','Киртан и санскрит':'Kirtan y sánscrito','Музыка для медитации':'Música para meditar','Эфир: мантры':'Radio: mantras','Эфир: медитация':'Radio: meditación','Эфир: джаз':'Radio: jazz','Эфир: классика':'Radio: clásica','Эфир: опера':'Radio: ópera',
 'Ищу тибетские мантры...':'Buscando mantras tibetanos...','Ищу мантру Ваджрасатвы...':'Buscando el mantra de Vajrasattva...','Ищу мантры по всему архиву...':'Buscando mantras en todo el archivo...','Ищу киртан и санскритские распевы...':'Buscando kirtan y cantos sánscritos...','Ищу музыку для медитации...':'Buscando música para meditar...','Ищу станции для медитации...':'Buscando emisoras de meditación...','Ищу станции с мантрами...':'Buscando emisoras de mantras...','Ищу джазовые станции...':'Buscando emisoras de jazz...','Ищу классические станции...':'Buscando emisoras de clásica...','Ищу оперные станции...':'Buscando emisoras de ópera...','Поиск в архиве...':'Buscando en el archivo...',
 'Классика и опера':'Clásica y ópera','Джаз без суеты':'Jazz sin prisas','Мир, культура, эксперимент':'Mundo, cultura, experimento','Встроенный синтез':'Síntesis integrada','Колыбельные и классика':'Nanas y clásica','Детская классика':'Clásica infantil','Виниловые станции':'Emisoras de vinilo','Винил Станции':'Emisoras de vinilo','Визуализаторы':'Visualizadores','Выбрать файлы...':'Elegir archivos...','Выбрать папку...':'Elegir carpeta...','Локальный файл':'Archivo local','Локальная папка':'Carpeta local','Музыка мира':'Música del mundo','Мягкая классика':'Clásica suave','Барокко и клавир':'Barroco y clave','Опера в эфире':'Ópera en directo','Джаз':'Jazz','Ранний джаз':'Jazz temprano','Соул и фанк':'Soul y funk',
-'Полнометражное кино':'Largometrajes','Немое кино':'Cine mudo','Классическое ТВ':'TV clásica','NASA: космос':'NASA: espacio','Ретро-мультфильмы':'Dibujos animados retro','Кино-нуар':'Cine negro','Фантастика и ужасы':'Ciencia ficción y terror','Мрачные документалки':'Documentales sombríos','Видео недоступно':'Vídeo no disponible','Загрузка фильмов...':'Cargando películas...','Загрузка немого кино...':'Cargando cine mudo...','Загрузка ТВ-архива...':'Cargando archivo de TV...','Загрузка архива NASA...':'Cargando archivo de la NASA...','Загрузка мультфильмов...':'Cargando dibujos animados...','Загрузка нуара...':'Cargando cine negro...','Загрузка фантастики...':'Cargando ciencia ficción...','Загрузка хроники...':'Cargando noticiarios...','Загрузка Folkstreams...':'Cargando Folkstreams...','Загрузка HTTPS станций...':'Cargando emisoras HTTPS...','Загрузка виниловых станций...':'Cargando emisoras de vinilo...',
+'Полнометражное кино':'Largometrajes','Немое кино':'Cine mudo','Классическое ТВ':'TV clásica','NASA: космос':'NASA: espacio','Ретро-мультфильмы':'Dibujos animados retro','Фантастика и ужасы':'Ciencia ficción y terror','Мрачные документалки':'Documentales sombríos','Видео недоступно':'Vídeo no disponible','Загрузка фильмов...':'Cargando películas...','Загрузка немого кино...':'Cargando cine mudo...','Загрузка ТВ-архива...':'Cargando archivo de TV...','Загрузка архива NASA...':'Cargando archivo de la NASA...','Загрузка мультфильмов...':'Cargando dibujos animados...','Загрузка нуара...':'Cargando cine negro...','Загрузка фантастики...':'Cargando ciencia ficción...','Загрузка хроники...':'Cargando noticiarios...','Загрузка Folkstreams...':'Cargando Folkstreams...','Загрузка HTTPS станций...':'Cargando emisoras HTTPS...','Загрузка виниловых станций...':'Cargando emisoras de vinilo...',
 'Нет трека':'Sin pista','Пауза':'Pausa','Играет':'Reproduciendo','В эфире':'En directo','Буфер...':'Búfer...','Буферизация...':'Almacenando en búfer...','Из кэша':'Desde la caché','Станции из кэша':'Emisoras de la caché','Не нашлось. Повторить':'No se encontró. Reintentar','Повторить загрузку':'Reintentar carga','Повторить запрос':'Reintentar solicitud','Повторить поиск':'Repetir búsqueda','Ошибка кодека или сети':'Error de códec o de red','Поток заблокирован или недоступен':'Emisora bloqueada o no disponible','Страница недоступна':'Página no disponible','Не удалось возобновить поток':'No se pudo reanudar la emisora','Аудиофайлы не найдены':'No se encontraron archivos de audio','Чтение тегов...':'Leyendo etiquetas...','Нажмите ▶ / Центр':'Pulsa ▶ / Centro','Центр — выбрать':'Centro: elegir','Продолжить':'Continuar','Куда?':'¿Adónde?','ДАЛЕЕ':'SIGUIENTE','Код доступа':'Código de acceso','Введите код':'Introduce el código','Неверный код':'Código incorrecto','Новый код':'Nuevo código','Код сохранён':'Código guardado','Сменить код':'Cambiar código','Заблокировать':'Bloquear','HOLD: заблокировано':'HOLD: bloqueado','HOLD: разблокировано':'HOLD: desbloqueado','Включена блокировка HOLD (H)':'Bloqueo HOLD activado (H)','Гироскоп включён':'Giroscopio activado','Гироскоп выключен':'Giroscopio desactivado','Гироскоп недоступен':'Giroscopio no disponible','Нет доступа к гироскопу':'Sin acceso al giroscopio','Гироскоп: коснитесь колеса':'Giroscopio: toca la rueda',
-'Змейка':'Serpiente','Тетрис':'Tetris','Сапёр':'Buscaminas','Шахматы':'Ajedrez','Косынка':'Solitario','Мемори':'Memoria','Мемори (кошки)':'Memoria (gatos)','Захватчики':'Invasores','Пары':'Parejas','Кирпичики':'Ladrillos','Лабиринт':'Laberinto','Прыжок вверх':'Salto al cielo','Волшебный экран':'Pizarra mágica','Золотой баланс':'Equilibrio áureo','Орбита':'Órbita','Гиро-синт':'Giro-Sinte','Студия':'Estudio','Звук диска HDD':'Sonido disco HDD','Резервная копия':'Copia de seguridad','Экран':'Pantalla','Светлый':'Claro','Тёмный':'Oscuro','Экспорт настроек (.json)':'Exportar ajustes (.json)','Импорт из файла...':'Importar archivo...','Копия сохранена':'Copia guardada','Настройки восстановлены':'Ajustes restaurados','Аналог':'Análogo','Хрусталь':'Cristal','Бас':'Bajo','Пэд':'Pad','Пентатоника':'Pentatónica','Космос':'Espacio','Минор':'Menor','Дорийский':'Dórico','Гиро + колесо':'Giro + rueda','Гироскоп':'Giroscopio','Гиро + тряска':'Giro + agitar','Ур. ':'Nv. ','Тряска — стереть':'Agita para borrar','Перо: вкл':'Lápiz: sí','Перо: выкл':'Lápiz: no','Мины':'Minas','Мины: ':'Minas: ','Очки: ':'Puntos: ','Очки ':'Puntos ','ОЧКИ':'PUNTOS','Жизни: ':'Vidas: ','ИГРА ОКОНЧЕНА':'FIN DEL JUEGO','ЗМЕЙКА ВРЕЗАЛАСЬ':'LA SERPIENTE CHOCÓ','РЕКОРД':'RÉCORD','Новый рекорд: ':'Nuevo récord: ','ПОБЕДА':'VICTORIA','ПОБЕДА! ':'¡VICTORIA! ','ТЫ ПОБЕДИЛ!':'¡HAS GANADO!','ПОБЕДИЛ КОМПЬЮТЕР':'GANÓ EL ORDENADOR','Ваш ход':'Tu turno','Ход белых':'Mueven blancas','Ход чёрных':'Mueven negras','Шах! ':'¡Jaque! ','Мат. Белые победили':'Jaque mate. Ganan las blancas','Мат. Чёрные победили':'Jaque mate. Ganan las negras','Мат. Вы победили':'Jaque mate. Has ganado','Мат. Вы проиграли':'Jaque mate. Has perdido','Пат. Ничья':'Tablas por ahogado','ХОДОВ НЕТ':'SIN MOVIMIENTOS','Ходов: ':'Movimientos: ','Ходы: ':'Jugadas: ','Думаю…':'Pensando…','Против ИИ':'Contra la IA','Вдвоём':'Dos jugadores','Легко':'Fácil','Средне':'Medio','Сложно':'Difícil','Молодец! 🐱':'¡Bien hecho! 🐱','Крути колесо для поворота':'Gira la rueda para rotar','Свайп':'Desliza','Тап':'Toca','ВЗРЫВ!':'¡BOOM!','ВТОРЖЕНИЕ!':'¡INVASIÓN!','СТОЛКНОВЕНИЕ':'COLISIÓN','Время: ':'Tiempo: ','Перевес: ':'Ventaja: ','Центр — заново':'Centro: reiniciar','Центр — меню':'Centro: menú','Центр — ход':'Centro: mover','• Центр — ещё раз':'• Centro: otra vez','• Центр — заново':'• Centro: de nuevo','• Центр — снова':'• Centro: de nuevo','· Центр — новая раздача':'· Centro: nueva mano','▼ — меню':'▼: menú','▼ — назад':'▼: atrás','▼ — отмена хода':'▼: deshacer','▶ Играет сейчас':'▶ Reproduciendo ahora','Мои записи':'Mis grabaciones','Добавить файлы...':'Añadir archivos...','Удалить запись':'Eliminar grabación','Пока пусто':'Todavía vacío','Загрузка...':'Cargando...','ещё раз':'otra vez','Нажмите ещё раз для удаления':'Pulsa otra vez para eliminar','Запись удалена':'Grabación eliminada','Добавлено: ':'Añadido: ','Не удалось сохранить':'No se pudo guardar','Посвящается Итану Гольдбергу':'Dedicado a Ethan Goldberg','Громкость: кнопками телефона':'Volumen: con los botones del teléfono','Артисты':'Artistas','Элитный звук (FLAC / Hi-Fi)':'Sonido de élite (FLAC / Hi-Fi)','YouTube (4K / Шоу)':'YouTube (4K / Shows)','Шедевры мирового кино':'Obras maestras del cine','Высокая мода и артхаус':'Alta costura y cine de autor','Добавить YouTube URL...':'Añadir URL de YouTube...','Очистить мои YouTube':'Borrar mis YouTube','Мои YouTube видео':'Mis vídeos de YouTube','Котики 4K':'Gatos 4K','Мотивация (Steve Jobs)':'Motivación (Steve Jobs)','Джаз и винил (4K)':'Jazz y vinilo (4K)','Cover Flow (Винил)':'Cover Flow (Vinilo)','О исполнителе':'Sobre el artista','Лучшие песни':'Mejores canciones','Альбомы':'Álbumes','Клипы':'Videoclips','YouTube: клипы':'YouTube: videoclips','Загрузка…':'Cargando…','Нет связи. Повторить':'Sin conexión. Reintentar','Ничего не найдено':'No se encontró nada','Нет доступных превью':'No hay avances disponibles','Пластинки 78 RPM':'Discos 78 RPM','Ранний джаз и блюз':'Jazz temprano y blues','Соул, фанк и лаунж':'Soul, funk y lounge','Детская папка':'Carpeta infantil','Сказки и аудиокниги':'Cuentos y audiolibros','Выбрать детскую папку...':'Elegir carpeta infantil...','Выбрать детские файлы...':'Elegir archivos infantiles...','Включить всё':'Reproducir todo','Осциллограф':'Osciloscopio','Спектр':'Espectro','Виниловая пластинка':'Disco de vinilo','Эфир: классика (поиск)':'Radio: clásica (búsqueda)','Эфир: опера (поиск)':'Radio: ópera (búsqueda)','Поиск пластинок 78 RPM...':'Buscando discos 78 RPM...','Поиск джаза и блюза...':'Buscando jazz y blues...','Поиск соула и фанка...':'Buscando soul y funk...','Поиск сказок и книг...':'Buscando cuentos y libros...','Франческа':'Francesca','Удалить станцию':'Eliminar emisora','Удалить видео':'Eliminar vídeo','Станция удалена':'Emisora eliminada','Видео удалено':'Vídeo eliminado','Видео добавлено':'Vídeo añadido','Неверная ссылка YouTube':'Enlace de YouTube no válido','Список очищен':'Lista borrada','Добавить поток':'Añadir emisora','Название станции':'Nombre de la emisora','Название видео':'Título del vídeo','На HTTPS сайте http:// поток может не играть':'En HTTPS, un flujo http:// puede no reproducirse','Центр: открыть на YouTube':'Centro: abrir en YouTube','Автор запретил встраивание':'El autor desactivó la inserción','Видео удалено или закрыто':'Vídeo eliminado o privado','Не удалось воспроизвести видео':'No se pudo reproducir el vídeo','Танчики':'Battle City','Денди • ♪':'NES • ♪','БАЗА РАЗРУШЕНА':'BASE DESTRUIDA','Враги: ':'Enemigos: ','ПОБЕДА!':'¡VICTORIA!','Конус φ':'Cono φ','Колесо + Гиро':'Rueda + Giro','Крути колесо • Центр — тормоз':'Gira la rueda • Centro: freno','Колесо/свайп — ход • Центр — огонь':'Rueda/desliza: mover • Centro: fuego','ШАРИК В ЦЕНТРЕ!':'¡BOLA EN EL CENTRO!','СЛЕТАЕТ!':'¡FUERA DEL BORDE!','Моно-дека':'Mono Deck','Патефон / DJ':'Gramófono / DJ','Загрузить трек':'Cargar pista','Дека • Колесо':'Plato • Rueda','Колесо — скретч • Центр — пуск':'Rueda: scratch • Centro: play','Мокрый дрифт':'Drift mojado','Руль + Нитро':'Volante + Nitro','Колесо — руль • Центр — нитро':'Rueda: volante • Centro: nitro','ДРИФТ!':'¡DRIFT!','НИТРО':'NITRO','Сейф':'Caja fuerte','Медвежатник':'A oído • Rueda','Крути тихо • Центр — открыть':'Gira suave • Centro: abrir','ОТКРЫТО!':'¡ABIERTO!','ЩЕЛЧОК!':'¡CLIC!','Гончарный круг':'Torno alfarero','Лепка • Колесо':'Arcilla • Rueda','Колесо — высота • ◄► — лепить':'Rueda: altura • ◄►: moldear','ГОТОВО!':'¡LISTO!'
+'Змейка':'Serpiente','Тетрис':'Tetris','Сапёр':'Buscaminas','Шахматы':'Ajedrez','Косынка':'Solitario','Мемори':'Memoria','Мемори (кошки)':'Memoria (gatos)','Захватчики':'Invasores','Пары':'Parejas','Кирпичики':'Ladrillos','Лабиринт':'Laberinto','Прыжок вверх':'Salto al cielo','Волшебный экран':'Pizarra mágica','Золотой баланс':'Equilibrio áureo','Орбита':'Órbita','Гиро-синт':'Giro-Sinte','Студия':'Estudio','Звук диска HDD':'Sonido disco HDD','Резервная копия':'Copia de seguridad','Экран':'Pantalla','Стиль экрана':'Estilo de pantalla','Классика iPod':'iPod clásico','Не удалось загрузить фото':'No se pudo cargar la foto','Колесо / свайп — следующее':'Rueda / desliza: siguiente','Светлый':'Claro','Тёмный':'Oscuro','Экспорт настроек (.json)':'Exportar ajustes (.json)','Импорт из файла...':'Importar archivo...','Копия сохранена':'Copia guardada','Настройки восстановлены':'Ajustes restaurados','Аналог':'Análogo','Хрусталь':'Cristal','Бас':'Bajo','Пэд':'Pad','Пентатоника':'Pentatónica','Космос':'Espacio','Минор':'Menor','Дорийский':'Dórico','Гиро + колесо':'Giro + rueda','Гиро + тряска':'Giro + agitar','Ур. ':'Nv. ','Тряска — стереть':'Agita para borrar','Перо: вкл':'Lápiz: sí','Перо: выкл':'Lápiz: no','Мины':'Minas','Мины: ':'Minas: ','Очки: ':'Puntos: ','Очки ':'Puntos ','ОЧКИ':'PUNTOS','Жизни: ':'Vidas: ','ИГРА ОКОНЧЕНА':'FIN DEL JUEGO','ЗМЕЙКА ВРЕЗАЛАСЬ':'LA SERPIENTE CHOCÓ','РЕКОРД':'RÉCORD','Новый рекорд: ':'Nuevo récord: ','ПОБЕДА':'VICTORIA','ПОБЕДА! ':'¡VICTORIA! ','ТЫ ПОБЕДИЛ!':'¡HAS GANADO!','ПОБЕДИЛ КОМПЬЮТЕР':'GANÓ EL ORDENADOR','Ваш ход':'Tu turno','Ход белых':'Mueven blancas','Ход чёрных':'Mueven negras','Шах! ':'¡Jaque! ','Мат. Белые победили':'Jaque mate. Ganan las blancas','Мат. Чёрные победили':'Jaque mate. Ganan las negras','Мат. Вы победили':'Jaque mate. Has ganado','Мат. Вы проиграли':'Jaque mate. Has perdido','Пат. Ничья':'Tablas por ahogado','ХОДОВ НЕТ':'SIN MOVIMIENTOS','Ходов: ':'Movimientos: ','Ходы: ':'Jugadas: ','Думаю…':'Pensando…','Против ИИ':'Contra la IA','Вдвоём':'Dos jugadores','Легко':'Fácil','Средне':'Medio','Сложно':'Difícil','Молодец! 🐱':'¡Bien hecho! 🐱','Крути колесо для поворота':'Gira la rueda para rotar','Свайп':'Desliza','Тап':'Toca','ВЗРЫВ!':'¡BOOM!','ВТОРЖЕНИЕ!':'¡INVASIÓN!','СТОЛКНОВЕНИЕ':'COLISIÓN','Время: ':'Tiempo: ','Перевес: ':'Ventaja: ','Центр — заново':'Centro: reiniciar','Центр — меню':'Centro: menú','Центр — ход':'Centro: mover','• Центр — ещё раз':'• Centro: otra vez','• Центр — заново':'• Centro: de nuevo','• Центр — снова':'• Centro: de nuevo','· Центр — новая раздача':'· Centro: nueva mano','▼ — меню':'▼: menú','▼ — назад':'▼: atrás','▼ — отмена хода':'▼: deshacer','▶ Играет сейчас':'▶ Reproduciendo ahora','Мои записи':'Mis grabaciones','Добавить файлы...':'Añadir archivos...','Удалить запись':'Eliminar grabación','Пока пусто':'Todavía vacío','Загрузка...':'Cargando...','ещё раз':'otra vez','Нажмите ещё раз для удаления':'Pulsa otra vez para eliminar','Запись удалена':'Grabación eliminada','Добавлено: ':'Añadido: ','Не удалось сохранить':'No se pudo guardar','Посвящается Итану Гольдбергу':'Dedicado a Ethan Goldberg','Громкость: кнопками телефона':'Volumen: con los botones del teléfono','Артисты':'Artistas','Элитный звук (FLAC / Hi-Fi)':'Sonido de élite (FLAC / Hi-Fi)','YouTube (4K / Шоу)':'YouTube (4K / Shows)','Шедевры мирового кино':'Obras maestras del cine','Высокая мода и артхаус':'Alta costura y cine de autor','Добавить YouTube URL...':'Añadir URL de YouTube...','Очистить мои YouTube':'Borrar mis YouTube','Мои YouTube видео':'Mis vídeos de YouTube','Котики 4K':'Gatos 4K','Мотивация (Steve Jobs)':'Motivación (Steve Jobs)','Джаз и винил (4K)':'Jazz y vinilo (4K)','Cover Flow (Винил)':'Cover Flow (Vinilo)','О исполнителе':'Sobre el artista','Лучшие песни':'Mejores canciones','Альбомы':'Álbumes','Клипы':'Videoclips','YouTube: клипы':'YouTube: videoclips','Загрузка…':'Cargando…','Нет связи. Повторить':'Sin conexión. Reintentar','Ничего не найдено':'No se encontró nada','Нет доступных превью':'No hay avances disponibles','Пластинки 78 RPM':'Discos 78 RPM','Ранний джаз и блюз':'Jazz temprano y blues','Соул, фанк и лаунж':'Soul, funk y lounge','Детская папка':'Carpeta infantil','Сказки и аудиокниги':'Cuentos y audiolibros','Выбрать детскую папку...':'Elegir carpeta infantil...','Выбрать детские файлы...':'Elegir archivos infantiles...','Включить всё':'Reproducir todo','Осциллограф':'Osciloscopio','Спектр':'Espectro','Виниловая пластинка':'Disco de vinilo','Эфир: классика (поиск)':'Radio: clásica (búsqueda)','Эфир: опера (поиск)':'Radio: ópera (búsqueda)','Поиск пластинок 78 RPM...':'Buscando discos 78 RPM...','Поиск джаза и блюза...':'Buscando jazz y blues...','Поиск соула и фанка...':'Buscando soul y funk...','Поиск сказок и книг...':'Buscando cuentos y libros...','Франческа':'Francesca','Удалить станцию':'Eliminar emisora','Удалить видео':'Eliminar vídeo','Станция удалена':'Emisora eliminada','Видео удалено':'Vídeo eliminado','Видео добавлено':'Vídeo añadido','Неверная ссылка YouTube':'Enlace de YouTube no válido','Список очищен':'Lista borrada','Добавить поток':'Añadir emisora','Название станции':'Nombre de la emisora','Название видео':'Título del vídeo','На HTTPS сайте http:// поток может не играть':'En HTTPS, un flujo http:// puede no reproducirse','Центр: открыть на YouTube':'Centro: abrir en YouTube','Автор запретил встраивание':'El autor desactivó la inserción','Видео удалено или закрыто':'Vídeo eliminado o privado','Не удалось воспроизвести видео':'No se pudo reproducir el vídeo','Танчики':'Battle City','Денди • ♪':'NES • ♪','БАЗА РАЗРУШЕНА':'BASE DESTRUIDA','Враги: ':'Enemigos: ','ПОБЕДА!':'¡VICTORIA!','Конус φ':'Cono φ','Колесо + Гиро':'Rueda + Giro','Крути колесо • Центр — тормоз':'Gira la rueda • Centro: freno','Колесо/свайп — ход • Центр — огонь':'Rueda/desliza: mover • Centro: fuego','ШАРИК В ЦЕНТРЕ!':'¡BOLA EN EL CENTRO!','СЛЕТАЕТ!':'¡FUERA DEL BORDE!','Моно-дека':'Mono Deck','Патефон / DJ':'Gramófono / DJ','Загрузить трек':'Cargar pista','Дека • Колесо':'Plato • Rueda','Колесо — скретч • Центр — пуск':'Rueda: scratch • Centro: play','Мокрый дрифт':'Drift mojado','Руль + Нитро':'Volante + Nitro','Колесо — руль • Центр — нитро':'Rueda: volante • Centro: nitro','ДРИФТ!':'¡DRIFT!','НИТРО':'NITRO','Сейф':'Caja fuerte','Медвежатник':'A oído • Rueda','Крути тихо • Центр — открыть':'Gira suave • Centro: abrir','ОТКРЫТО!':'¡ABIERTO!','ЩЕЛЧОК!':'¡CLIC!','Гончарный круг':'Torno alfarero','Лепка • Колесо':'Arcilla • Rueda','Колесо — высота • ◄► — лепить':'Rueda: altura • ◄►: moldear','ГОТОВО!':'¡LISTO!','Размер':'Tamaño','Полный экран':'Pantalla completa','Оригинал':'Original'
   };
-  const TRI = `Трейлеры|Trailers|Trailers
+  const TRI = `Трейлеры|Trailers|Trailers|Tráileres
 Танчики|Battle City|Battle City
 Конус φ|Cone φ|Kegel φ
 Колесо + Гиро|Wheel + Gyro|Rad + Gyro
@@ -6642,13 +6913,16 @@
 Лепка • Колесо|Clay • Wheel|Ton • Rad
 Колесо — высота • ◄► — лепить|Wheel: height • ◄►: sculpt|Rad: Höhe • ◄►: formen
 ГОТОВО!|GLAZED!|FERTIG!
+Размер|Size|Größe
+Полный экран|Full Screen|Vollbild
+Оригинал|Original|Original
 Денди • ♪|NES • ♪|NES • ♪
 БАЗА РАЗРУШЕНА|BASE DESTROYED|BASIS ZERSTÖRT
 Враги: |Enemies: |Gegner: 
-Ждём (Топ-20 новинок)|Upcoming (Top 20)|Demnächst (Top 20)
-Выбор критиков (Топ-20)|Critics' Picks (Top 20)|Kritiker-Tipps (Top 20)
-Сейчас в топе (Apple Live)|Top Charts (Apple Live)|Top-Charts (Apple Live)
-Архив трейлеров (Archive)|Trailer Archive (Archive.org)|Trailer-Archiv (Archive.org)
+Ждём (Топ-20 новинок)|Upcoming (Top 20)|Demnächst (Top 20)|Próximamente (Top 20 novedades)
+Выбор критиков (Топ-20)|Critics' Picks (Top 20)|Kritiker-Tipps (Top 20)|Elección de la crítica (Top 20)
+Сейчас в топе (Apple Live)|Top Charts (Apple Live)|Top-Charts (Apple Live)|Ahora en el top (Apple Live)
+Архив трейлеров (Archive)|Trailer Archive (Archive.org)|Trailer-Archiv (Archive.org)|Archivo de tráileres (Archive)
 Ждём (Топ-20)|Upcoming (Top 20)|Demnächst (Top 20)
 Выбор критиков|Critics' Picks|Kritiker-Tipps
 Топ-25 Apple|Apple Top 25|Apple Top 25
@@ -7087,7 +7361,42 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 Центр: открыть на YouTube|Center: open on YouTube|Mitte: auf YouTube öffnen
 Автор запретил встраивание|Embedding disabled by owner|Einbettung vom Urheber deaktiviert
 Видео удалено или закрыто|Video removed or private|Video entfernt oder privat
-Не удалось воспроизвести видео|Could not play video|Video konnte nicht abgespielt werden`;
+Не удалось воспроизвести видео|Could not play video|Video konnte nicht abgespielt werden
+Акустика|Acoustic|Akustik|Acústica
+Аудиокниги LibriVox|LibriVox audiobooks|LibriVox-Hörbücher|Audiolibros LibriVox
+Вокал|Vocal|Gesang|Voz
+Восковые цилиндры|Wax cylinders|Wachswalzen|Cilindros de cera
+Газетные ленты|Newspaper strips|Zeitungscomics|Tiras de prensa
+Ищу барокко...|Searching for baroque...|Suche Barock...|Buscando barroco...
+Ищу детективы и триллеры...|Searching for crime and thrillers...|Suche Krimis und Thriller...|Buscando policiacos y thrillers...
+Ищу записи спектаклей...|Searching for stage recordings...|Suche Aufführungsaufnahmen...|Buscando grabaciones de funciones...
+Ищу золотой век...|Searching for the golden age...|Suche das goldene Zeitalter...|Buscando la edad de oro...
+Ищу оперные пластинки...|Searching for opera records...|Suche Opernplatten...|Buscando discos de ópera...
+Ищу радиоспектакли...|Searching for radio plays...|Suche Hörspiele...|Buscando radioteatro...
+Ищу симфонии и камерную музыку...|Searching for symphonies and chamber music...|Suche Sinfonien und Kammermusik...|Buscando sinfonías y música de cámara...
+Ищу тяжёлую классику...|Searching for heavyweight classics...|Suche schwere Klassik...|Buscando clásica intensa...
+Ищу фантастику...|Searching for sci-fi...|Suche Science-Fiction...|Buscando ciencia ficción...
+Ищу цилиндры Эдисона...|Searching for Edison cylinders...|Suche Edison-Walzen...|Buscando cilindros de Edison...
+Криминал и ужасы 40–50-х|Crime and horror of the 40s–50s|Krimi und Horror der 40er–50er|Crimen y terror de los 40–50
+Ночь|Night|Nacht|Noche
+Опера, балет, оркестр|Opera, ballet, orchestra|Oper, Ballett, Orchester|Ópera, ballet, orquesta
+Оперные пластинки 78|Opera records 78|Opernplatten 78|Discos de ópera 78
+Открываю Достоевского...|Opening Dostoevsky...|Öffne Dostojewski...|Abriendo a Dostoievski...
+Открываю библиотеку LibriVox...|Opening the LibriVox library...|Öffne die LibriVox-Bibliothek...|Abriendo la biblioteca LibriVox...
+Открываю газетные ленты...|Opening newspaper strips...|Öffne Zeitungscomics...|Abriendo tiras de prensa...
+Открываю мрачную классику...|Opening dark classics...|Öffne düstere Klassiker...|Abriendo clásicos sombríos...
+Радиотеатр|Radio theater|Hörspieltheater|Radioteatro
+Рок|Rock|Rock|Rock
+Симфоническая и камерная|Symphonic and chamber|Sinfonik und Kammermusik|Sinfónica y de cámara
+Фантастика 40–50-х|Sci-fi of the 40s–50s|Science-Fiction der 40er–50er|Ciencia ficción de los 40–50
+Фолк-документалки|Folk documentaries|Folk-Dokus|Documentales folk
+Хроника Prelinger|Prelinger newsreels|Prelinger-Wochenschauen|Noticiarios Prelinger
+Электро|Electro|Elektro|Electro
+Ищу оперные станции...|Searching for opera stations...|Suche Opernsender...
+Ищу классические станции...|Searching for classical stations...|Suche Klassiksender...
+Ищу джазовые станции...|Searching for jazz stations...|Suche Jazzsender...
+Стиль экрана|Screen style|Bildschirmstil
+Код по умолчанию — смените его|Default code: please change it|Standardcode: bitte ändern|Código predeterminado: cámbialo`;
   const DICT = { es: ES, en: {}, de: {} };
   TRI.split('\n').forEach(line => {
     const p = line.split('|');
@@ -7377,6 +7686,10 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
   }
 
   function render() {
+    renderBase();
+    trDOM();
+  }
+  function renderBase() {
     updateStatusBar();
 
     if (state.view === 'menu') {
@@ -7602,6 +7915,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       document.exitFullscreen().catch(() => {});
     }
     if (fsTargetEl) fsTargetEl.classList.remove('fs-expanded');
+    document.body.classList.remove('fs-open');
     if (fsBtnEl) fsBtnEl.innerHTML = ICONS.fsExpand;
     fsTargetEl = null;
     fsBtnEl = null;
@@ -7617,17 +7931,18 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     fsTargetEl = el;
     fsBtnEl = btn;
     btn.innerHTML = ICONS.fsCollapse;
+    const fsFallback = () => { el.classList.add('fs-expanded'); document.body.classList.add('fs-open'); };
     const ipodBody = document.querySelector('.ipod');
     if (ipodBody) ipodBody.style.transform = '';
     if (el.requestFullscreen) {
       el.requestFullscreen().catch(() => {
-        el.classList.add('fs-expanded');
+        fsFallback();
         if (onResize) setTimeout(onResize, 40);
       });
     } else if (videoEl && videoEl.webkitEnterFullscreen) {
-      try { videoEl.webkitEnterFullscreen(); } catch (e) { el.classList.add('fs-expanded'); }
+      try { videoEl.webkitEnterFullscreen(); } catch (e) { fsFallback(); }
     } else {
-      el.classList.add('fs-expanded');
+      fsFallback();
       if (onResize) setTimeout(onResize, 40);
     }
   }
@@ -7636,14 +7951,45 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     if (!document.fullscreenElement && fsBtnEl) {
       fsBtnEl.innerHTML = ICONS.fsExpand;
       if (fsTargetEl) fsTargetEl.classList.remove('fs-expanded');
+      document.body.classList.remove('fs-open');
       fsTargetEl = null;
       fsBtnEl = null;
     }
   });
 
+  // Код доступа: PBKDF2-SHA256 с солью. Старые версии хранили 4 цифры открытым текстом,
+  // такой код проверяется как раньше и при первом верном вводе переводится в хеш.
+  // Без crypto.subtle (не HTTPS) код остаётся в открытом виде.
+  const pinHex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+  const pinCanHash = () => !!(window.crypto && crypto.subtle && crypto.getRandomValues);
+  async function pinDerive(code, saltHex) {
+    const salt = new Uint8Array(saltHex.match(/../g).map(h => parseInt(h, 16)));
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveBits']);
+    return pinHex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 100000 }, key, 256));
+  }
+  async function pinStore(code) {
+    if (!pinCanHash()) { state.adultPin = code; return; }
+    const salt = pinHex(crypto.getRandomValues(new Uint8Array(16)));
+    state.adultPin = 'h1:' + salt + ':' + await pinDerive(code, salt);
+  }
+  async function pinCheck(code) {
+    const stored = state.adultPin;
+    if (/^\d{4}$/.test(stored)) {
+      if (code !== stored) return false;
+      if (pinCanHash()) {
+        try { await pinStore(code); saveState(); } catch (e) {}
+      }
+      if (stored === '0000') setTimeout(() => showToast('Код по умолчанию — смените его'), 700);
+      return true;
+    }
+    const m = /^h1:([0-9a-f]{32}):([0-9a-f]{64})$/.exec(stored);
+    if (!m) return false;
+    try { return (await pinDerive(code, m[1])) === m[2]; } catch (e) { return false; }
+  }
+
   function startPin(mode, then) {
     openView('pin');
-    const P = { d: [0, 0, 0, 0], pos: 0 };
+    const P = { d: [0, 0, 0, 0], pos: 0, busy: false };
     const draw = () => {
       screenBody.innerHTML = `
         <div class="pin-wrap">
@@ -7652,28 +7998,42 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
           <div class="pin-hint">Колесо — цифра • Центр — далее • ⏮ — назад</div>
         </div>`;
     };
-    const finish = () => {
+    const finish = async () => {
+      if (P.busy) return;
+      P.busy = true;
       const code = P.d.join('');
-      if (mode === 'set') {
-        state.adultPin = code;
-        saveState();
-        gameInputHandler = null;
-        goBack();
-        showToast('Код сохранён');
-      } else if (code === state.adultPin) {
-        gameInputHandler = null;
-        goBack();
-        state.adultUnlocked = true;
-        if (then) then();
-      } else {
-        haptic([20, 40, 20]);
-        uiSound('error');
-        showToast('Неверный код');
-        P.d = [0, 0, 0, 0]; P.pos = 0;
-        draw();
+      try {
+        if (mode === 'set') {
+          await pinStore(code);
+          if (state.view !== 'pin') return;
+          saveState();
+          gameInputHandler = null;
+          goBack();
+          showToast('Код сохранён');
+        } else {
+          const ok = await pinCheck(code);
+          if (state.view !== 'pin') return;
+          if (ok) {
+            gameInputHandler = null;
+            goBack();
+            state.adultUnlocked = true;
+            if (then) then();
+          } else {
+            haptic([20, 40, 20]);
+            uiSound('error');
+            showToast('Неверный код');
+            P.d = [0, 0, 0, 0]; P.pos = 0;
+            draw();
+          }
+        }
+      } catch (e) {
+        showToast('Не удалось сохранить');
+      } finally {
+        P.busy = false;
       }
     };
     gameInputHandler = (ev, val) => {
+      if (P.busy) return;
       if (ev === 'wheel') { P.d[P.pos] = (P.d[P.pos] + (val > 0 ? 1 : 9)) % 10; draw(); }
       else if (ev === 'center') { P.pos++; if (P.pos >= 4) finish(); else { P.d[P.pos] = 0; draw(); } }
       else if (ev === 'prev') { if (P.pos > 0) { P.pos--; draw(); } }
@@ -8160,7 +8520,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         const targetRy = Math.max(-4, Math.min(4, gamma * 0.1));
         gyroTiltState.rx += (targetRx - gyroTiltState.rx) * 0.25;
         gyroTiltState.ry += (targetRy - gyroTiltState.ry) * 0.25;
-        body.style.transform = `perspective(700px) rotateX(${gyroTiltState.rx.toFixed(2)}deg) rotateY(${gyroTiltState.ry.toFixed(2)}deg)`;
+        body.style.transform = `scale(var(--ipod-scale, 1)) perspective(700px) rotateX(${gyroTiltState.rx.toFixed(2)}deg) rotateY(${gyroTiltState.ry.toFixed(2)}deg)`;
       }
     }
     if (!state.hold && (state.view === 'coverflow' || state.view === 'photo')) {
@@ -8350,6 +8710,36 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     return { read, recalibrate, drawLevel, isReady: () => count >= SAMPLES };
   }
 
+  function updateIpodScale() {
+    try {
+      const vw = window.innerWidth || 360;
+      const vh = window.innerHeight || 582;
+      const padX = vw < 500 ? 6 : 16;
+      const padY = vh < 700 ? 8 : 18;
+      const fit = Math.min((vw - padX) / 360, (vh - padY) / 582);
+      if (typeof state !== 'undefined' && state.ipodSize === 'original') {
+        ipodScale = Math.max(0.5, Math.min(1, fit));
+      } else {
+        ipodScale = Math.max(0.5, fit);
+      }
+      if (document.documentElement && document.documentElement.style) {
+        document.documentElement.style.setProperty('--ipod-scale', ipodScale.toFixed(4));
+      }
+    } catch (_) {}
+  }
+  try {
+    updateIpodScale();
+    window.addEventListener('resize', updateIpodScale);
+    window.addEventListener('orientationchange', updateIpodScale);
+  } catch (_) {}
+
+  function ptrXY(canvas, e) {
+    const rect = canvas.getBoundingClientRect();
+    const sx = (canvas.clientWidth || 1) / (rect.width || 1);
+    const sy = (canvas.clientHeight || 1) / (rect.height || 1);
+    return { x: (e.clientX - rect.left) * sx, y: (e.clientY - rect.top) * sy };
+  }
+
   function startGame(kind = 'bricks') {
     stopGame();
     gameAcc = 0; gameLast = 0;
@@ -8360,7 +8750,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     const gctx = canvas.getContext('2d');
     const w = canvas.clientWidth || 280;
     const h = canvas.clientHeight || 160;
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const dpr = Math.min((window.devicePixelRatio || 1) * Math.max(1, ipodScale), 3);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -8572,13 +8962,11 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     let ptrTarget = null;
     if (canvas) {
       const setPtr = e => {
-        const rect = canvas.getBoundingClientRect();
-        ptrTarget = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        ptrTarget = ptrXY(canvas, e);
       };
       const onDown = e => {
-        const rect = canvas.getBoundingClientRect();
-        const tx = e.clientX - rect.left;
-        const ty = e.clientY - rect.top;
+        const _p = ptrXY(canvas, e);
+        const tx = _p.x, ty = _p.y;
         if (ty < 20 && tx > w / 2 - 24 && tx < w / 2 + 24 && state.gyroEnabled) {
           gyroCal.recalibrate();
           playWheelClick(1.1);
@@ -9369,10 +9757,10 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 
     const onDown = e => {
       if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const tx = Math.max(8, Math.min(w - 8, e.clientX - rect.left));
-      const ty = Math.max(18, Math.min(h - 18, e.clientY - rect.top));
-      if (e.clientY - rect.top < 17) {
+      const _p = ptrXY(canvas, e);
+      const tx = Math.max(8, Math.min(w - 8, _p.x));
+      const ty = Math.max(18, Math.min(h - 18, _p.y));
+      if (_p.y < 17) {
         if (tx > w - 70) synthOn = !synthOn;
         else scaleIdx = (scaleIdx + 1) % scales.length;
         playWheelClick(1.1);
@@ -9384,9 +9772,9 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     };
     const onMove = e => {
       if (!dragging || !canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const tx = e.clientX - rect.left;
-      const ty = e.clientY - rect.top;
+      const _p = ptrXY(canvas, e);
+      const tx = _p.x;
+      const ty = _p.y;
       movePen(tx - px, ty - py);
     };
     const onUp = () => { dragging = false; };
@@ -9714,10 +10102,10 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     if (canvas) {
       let lastTap = 0;
       const setPtr = e => {
-        const rect = canvas.getBoundingClientRect();
+        const _p = ptrXY(canvas, e);
         ptrTarget = {
-          x: Math.max(8, Math.min(w - 8, e.clientX - rect.left)),
-          y: Math.max(16, Math.min(h - 8, e.clientY - rect.top))
+          x: Math.max(8, Math.min(w - 8, _p.x)),
+          y: Math.max(16, Math.min(h - 8, _p.y))
         };
       };
       const onDown = e => {
@@ -9970,17 +10358,17 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 
     const onPadDown = e => {
       if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const tx = e.clientX - rect.left;
-      const ty = e.clientY - rect.top;
+      const _p = ptrXY(canvas, e);
+      const tx = _p.x;
+      const ty = _p.y;
       if (ty < 18 && tx > w - 68) {
         beatIdx = (beatIdx + 1) % beats.length;
         playWheelClick(1.1);
         return;
       }
       padDragging = true;
-      cxNorm = Math.max(0, Math.min(1, tx / Math.max(1, rect.width)));
-      cyNorm = Math.max(0, Math.min(1, 1 - ty / Math.max(1, rect.height)));
+      cxNorm = Math.max(0, Math.min(1, tx / Math.max(1, w)));
+      cyNorm = Math.max(0, Math.min(1, 1 - ty / Math.max(1, h)));
     };
     const onPadMove = e => {
       if (!padDragging || !canvas) return;
@@ -10242,8 +10630,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     if (canvas) {
       const onPtr = e => {
         if (g.over) return;
-        const rect = canvas.getBoundingClientRect();
-        const tx = e.clientX - rect.left;
+        const tx = ptrXY(canvas, e).x;
         g.px = Math.max(4, Math.min(g.w - g.pw - 4, tx - g.pw / 2));
       };
       const onPtrMove = e => { if (e.buttons > 0 || e.pointerType === 'touch') onPtr(e); };
@@ -10532,8 +10919,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 
     if (canvas) {
       const onTap = e => {
-        const rect = canvas.getBoundingClientRect();
-        const tx = e.clientX - rect.left;
+        const tx = ptrXY(canvas, e).x;
         if (tx >= ox + boardW) {
           state.tetrisGyro = !state.tetrisGyro;
           saveState();
@@ -10801,9 +11187,8 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     let swipeStart = null;
     if (canvas) {
       const onDown = e => {
-        const rect = canvas.getBoundingClientRect();
-        const tx = e.clientX - rect.left;
-        const ty = e.clientY - rect.top;
+        const _p = ptrXY(canvas, e);
+        const tx = _p.x, ty = _p.y;
         if (state.gyroEnabled && ty < oy && tx > w - 66) {
           state.snakeGyro = !state.snakeGyro;
           saveState();
@@ -10816,13 +11201,13 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       };
       const onMove = e => {
         if (!swipeStart || s.over || s.paused) return;
-        const rect = canvas.getBoundingClientRect();
-        const dx = (e.clientX - rect.left) - swipeStart.x;
-        const dy = (e.clientY - rect.top) - swipeStart.y;
+        const _p = ptrXY(canvas, e);
+        const dx = _p.x - swipeStart.x;
+        const dy = _p.y - swipeStart.y;
         if (Math.hypot(dx, dy) > 14) {
           if (Math.abs(dx) > Math.abs(dy)) queueCardinal(dx > 0 ? 0 : 2);
           else queueCardinal(dy > 0 ? 1 : 3);
-          swipeStart = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+          swipeStart = { x: _p.x, y: _p.y };
         }
       };
       const onUp = () => { swipeStart = null; };
@@ -11704,7 +12089,6 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
   // НОВЫЕ ИГРЫ: Косынка, Pong, 2048, Сапёр, Мемори (кошки), Захватчики
   // =====================================================================
   function initSolitaire(w, h, gctx, canvas) {
-    const SUITS = ['♠', '♣', '♥', '♦'];
     const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
     const ORDER = ['stock', 'waste', 't0', 't1', 't2', 't3', 't4', 't5', 't6', 'f0', 'f1', 'f2', 'f3'];
     // Crisp rendering: draw at device pixel ratio, work in logical units.
@@ -12233,8 +12617,8 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     const onDown = e => {
       if (checkHoldGuard()) return;
       getAudioCtx();
-      const r = canvas.getBoundingClientRect();
-      if (e.clientY - r.top < 20 && e.clientX - r.left > w - 65) {
+      const _q = ptrXY(canvas, e);
+      if (_q.y < 20 && _q.x > w - 65) {
         P.diff = (P.diff + 1) % DIFFS.length;
         playWheelClick(1.1);
         return;
@@ -12387,6 +12771,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       }
     }
     reset();
+    onGameCleanup(() => { if (score > 0) submitScore('g2048', score); });
 
     gameInputHandler = (ev, val) => {
       if (ev === 'center' && over) { reset(); return; }
@@ -13436,14 +13821,6 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     return { sfx, startMusic, stopMusic, setMuted, isMuted: () => musicMuted };
   }
 
-  // Note frequency helpers
-  const N = {
-    _: 0,
-    C3: 130.81, D3: 146.83, Eb3: 155.56, E3: 164.81, F3: 174.61, Fs3: 185.00, G3: 196.00, Ab3: 207.65, A3: 220.00, Bb3: 233.08, B3: 246.94,
-    C4: 261.63, Cs4: 277.18, D4: 293.66, Eb4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.00, Ab4: 415.30, A4: 440.00, Bb4: 466.16, B4: 493.88,
-    C5: 523.25, Cs5: 554.37, D5: 587.33, Eb5: 622.25, E5: 659.25, F5: 698.46, Fs5: 739.99, G5: 783.99, Ab5: 830.61, A5: 880.00, Bb5: 932.33, B5: 987.77,
-    C6: 1046.50
-  };
 
   // ==================== 1. МАРИО (SUPER PIXEL BROS) ====================
   function initPottery(w, h, gctx, canvas) {
@@ -13495,6 +13872,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       matchPct = Math.max(0, Math.min(100, Math.round(100 - (avgErr / (maxR * 0.42)) * 100)));
     }
 
+    let lastClaySfx = 0;
     function sculptAt(idx, delta) {
       if (glazeFlash > 0) return;
       for (let i = 0; i < N; i++) {
@@ -13503,6 +13881,11 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
           const wgt = d === 0 ? 1.0 : (d === 1 ? 0.55 : 0.22);
           radii[i] = Math.max(8, Math.min(maxR * 1.05, radii[i] + delta * wgt));
         }
+      }
+      const now = Date.now();
+      if (now - lastClaySfx > 65) {
+        lastClaySfx = now;
+        playGameTone(115 + idx * 7, 0.028, 'sine', 0.016);
       }
       computeMatch();
       if (matchPct >= 90 && glazeFlash === 0) {
@@ -13530,9 +13913,8 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     if (canvas) {
       const onDown = e => {
         getAudioCtx();
-        const rect = canvas.getBoundingClientRect();
-        const tx = e.clientX - rect.left;
-        const ty = e.clientY - rect.top;
+        const _p = ptrXY(canvas, e);
+        const tx = _p.x, ty = _p.y;
         if (glazeFlash > 0) return;
         const u = Math.max(0, Math.min(1, (baseY - ty) / vaseH));
         cursor = Math.round(u * (N - 1));
@@ -13540,9 +13922,8 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       };
       const onMove = e => {
         if (!drag || glazeFlash > 0) return;
-        const rect = canvas.getBoundingClientRect();
-        const tx = e.clientX - rect.left;
-        const ty = e.clientY - rect.top;
+        const _p = ptrXY(canvas, e);
+        const tx = _p.x, ty = _p.y;
         const u = Math.max(0, Math.min(1, (baseY - ty) / vaseH));
         cursor = Math.round(u * (N - 1));
         const dx = tx - drag.lastX;
@@ -13665,15 +14046,22 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       }
       gctx.fillStyle = clayGrad;
       gctx.beginPath();
-      for (let i = 0; i < N; i++) {
-        const y = baseY - (i / (N - 1)) * vaseH;
-        const x = cx - radii[i];
-        if (i === 0) gctx.moveTo(x, y); else gctx.lineTo(x, y);
+      const leftPts = radii.map((r, i) => ({ x: cx - r, y: baseY - (i / (N - 1)) * vaseH }));
+      const rightPts = radii.map((r, i) => ({ x: cx + r, y: baseY - (i / (N - 1)) * vaseH }));
+      gctx.moveTo(leftPts[0].x, leftPts[0].y);
+      for (let i = 1; i < N - 1; i++) {
+        const mx = (leftPts[i].x + leftPts[i + 1].x) * 0.5;
+        const my = (leftPts[i].y + leftPts[i + 1].y) * 0.5;
+        gctx.quadraticCurveTo(leftPts[i].x, leftPts[i].y, mx, my);
       }
-      for (let i = N - 1; i >= 0; i--) {
-        const y = baseY - (i / (N - 1)) * vaseH;
-        gctx.lineTo(cx + radii[i], y);
+      gctx.lineTo(leftPts[N - 1].x, leftPts[N - 1].y);
+      gctx.lineTo(rightPts[N - 1].x, rightPts[N - 1].y);
+      for (let i = N - 2; i > 0; i--) {
+        const mx = (rightPts[i].x + rightPts[i - 1].x) * 0.5;
+        const my = (rightPts[i].y + rightPts[i - 1].y) * 0.5;
+        gctx.quadraticCurveTo(rightPts[i].x, rightPts[i].y, mx, my);
       }
+      gctx.lineTo(rightPts[0].x, rightPts[0].y);
       gctx.closePath();
       gctx.fill();
 
@@ -13833,17 +14221,15 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     if (canvas) {
       const onDown = e => {
         getAudioCtx();
-        const rect = canvas.getBoundingClientRect();
-        const tx = e.clientX - rect.left;
-        const ty = e.clientY - rect.top;
+        const _p = ptrXY(canvas, e);
+        const tx = _p.x, ty = _p.y;
         if (over) { level = 1; score = 0; lives = 3; over = false; buildVault(1); return; }
         drag = { angle: Math.atan2(ty - cy, tx - cx), moved: false };
       };
       const onMove = e => {
         if (!drag || over || openFlash > 0) return;
-        const rect = canvas.getBoundingClientRect();
-        const tx = e.clientX - rect.left;
-        const ty = e.clientY - rect.top;
+        const _p = ptrXY(canvas, e);
+        const tx = _p.x, ty = _p.y;
         const a = Math.atan2(ty - cy, tx - cx);
         let da = a - drag.angle;
         if (da > Math.PI) da -= Math.PI * 2;
@@ -13999,6 +14385,13 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       gctx.lineTo(cx + 3.5, cy - rDial - 6);
       gctx.closePath();
       gctx.fill();
+
+      // Subtle glass sheen across vault dial
+      const sheen = gctx.createLinearGradient(cx - rDial, cy - rDial, cx + rDial, cy + rDial);
+      sheen.addColorStop(0, 'rgba(255,255,255,0.09)');
+      sheen.addColorStop(0.45, 'rgba(255,255,255,0)');
+      gctx.fillStyle = sheen;
+      gctx.beginPath(); gctx.arc(cx, cy, rDial, 0, Math.PI * 2); gctx.fill();
 
       // Current dial number readout inside knob
       const curNum = Math.round(dialVal) % 100;
@@ -14188,9 +14581,8 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     if (canvas) {
       const onDown = e => {
         getAudioCtx();
-        const rect = canvas.getBoundingClientRect();
-        const tx = e.clientX - rect.left;
-        const ty = e.clientY - rect.top;
+        const _p = ptrXY(canvas, e);
+        const tx = _p.x, ty = _p.y;
         if (ty < 20 && tx > w / 2 - 24 && tx < w / 2 + 24 && state.gyroEnabled) {
           gyroCal.recalibrate();
           playWheelClick(1.1);
@@ -14734,9 +15126,8 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     if (canvas) {
       const onDown = e => {
         getAudioCtx();
-        const rect = canvas.getBoundingClientRect();
-        const tx = e.clientX - rect.left;
-        const ty = e.clientY - rect.top;
+        const _p = ptrXY(canvas, e);
+        const tx = _p.x, ty = _p.y;
         if (ty < 20 && tx > w - 48) { deckInput.click(); playWheelClick(1.1); return; }
         if (ty < 20 && tx < 74) {
           vintageMode = !vintageMode;
@@ -14761,9 +15152,8 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         platterDrag = { angle: Math.atan2(ty - cy, tx - cx), moved: false };
       };
       const onMove = e => {
-        const rect = canvas.getBoundingClientRect();
-        const tx = e.clientX - rect.left;
-        const ty = e.clientY - rect.top;
+        const _p = ptrXY(canvas, e);
+        const tx = _p.x, ty = _p.y;
         if (faderDrag) {
           const f = Math.max(0, Math.min(1, (ty - 32) / (h - 66)));
           pitchAdjust = (f - 0.5) * 0.32;
@@ -15022,12 +15412,15 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
         gctx.font = '8px sans-serif';
         gctx.fillText('PITCH ' + (pitchAdjust >= 0 ? '+' : '') + (pitchAdjust * 100).toFixed(0) + '%', px + 6, 65);
 
-        // Glowing PLAY / CUE LEDs
+        // Glowing beat-synced PLAY / CUE LEDs
+        const beatPulse = motorOn ? (0.75 + 0.25 * Math.sin(playHead * Math.PI * 3.66)) : 1;
+        gctx.globalAlpha = beatPulse;
         gctx.fillStyle = motorOn ? '#34d399' : '#fb923c';
         fillRoundRect(gctx, px + 6, 74, 28, 12, 3);
         gctx.fillStyle = '#0f172a';
         gctx.font = 'bold 7.5px sans-serif';
         gctx.fillText(Math.abs(scratchVel) > 0.12 ? 'SCR' : (motorOn ? 'PLAY' : 'CUE'), px + 9, 83);
+        gctx.globalAlpha = 1;
 
         // Vertical Pitch Fader Rail on far right
         const fx = px + pw - 13;
@@ -15180,9 +15573,8 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     let drag = null;
     if (canvas) {
       const onDown = e => {
-        const rect = canvas.getBoundingClientRect();
-        const tx = e.clientX - rect.left;
-        const ty = e.clientY - rect.top;
+        const _p = ptrXY(canvas, e);
+        const tx = _p.x, ty = _p.y;
         if (ty < 20 && tx > w / 2 - 24 && tx < w / 2 + 24 && state.gyroEnabled) {
           gyroCal.recalibrate();
           playWheelClick(1.1);
@@ -15201,9 +15593,8 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       };
       const onMove = e => {
         if (!drag || over || sinking > 0) return;
-        const rect = canvas.getBoundingClientRect();
-        const tx = e.clientX - rect.left;
-        const ty = e.clientY - rect.top;
+        const _p = ptrXY(canvas, e);
+        const tx = _p.x, ty = _p.y;
         const a = Math.atan2(ty - cy, tx - cx);
         let da = a - drag.angle;
         if (da > Math.PI) da -= Math.PI * 2;
@@ -15755,9 +16146,8 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     let moveHoldTimer = 0;
     if (canvas) {
       const onDown = e => {
-        const rect = canvas.getBoundingClientRect();
-        const tx = e.clientX - rect.left;
-        const ty = e.clientY - rect.top;
+        const _p = ptrXY(canvas, e);
+        const tx = _p.x, ty = _p.y;
         if (ty < 16 && tx > w - 42) {
           nes.setMuted(!nes.isMuted());
           playWheelClick(1.1);
@@ -15774,17 +16164,17 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
       };
       const onMove = e => {
         if (!swipe || over) return;
-        const rect = canvas.getBoundingClientRect();
-        const dx = (e.clientX - rect.left) - swipe.x;
-        const dy = (e.clientY - rect.top) - swipe.y;
+        const _p = ptrXY(canvas, e);
+        const dx = _p.x - swipe.x;
+        const dy = _p.y - swipe.y;
         if (Math.hypot(dx, dy) > 9) {
           swipe.moved = true;
           if (Math.abs(dx) > Math.abs(dy)) player.dir = dx > 0 ? 1 : 3;
           else player.dir = dy > 0 ? 2 : 0;
           moveHoldDir = player.dir;
           moveHoldTimer = 16;
-          swipe.x = e.clientX - rect.left;
-          swipe.y = e.clientY - rect.top;
+          swipe.x = _p.x;
+          swipe.y = _p.y;
         }
       };
       const onUp = () => {
@@ -16567,8 +16957,6 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
   applyTheme();
   ensureGeo();
   window.addEventListener('resize', () => { if (state.view === 'menu') render(); });
-  const renderOrig = render;
-  render = function () { renderOrig.apply(this, arguments); trDOM(); };
   render();
   const splashEl = document.getElementById('splash');
   if (splashEl) setTimeout(() => {
@@ -16593,6 +16981,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     const checks = [];
     const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
     ok('THEMES_COUNT', Array.isArray(THEMES) && THEMES.length >= 16, `count=${THEMES.length}`);
+    ok('TIGER_THEMES', THEMES.includes('tiger_aqua') && THEMES.includes('tiger_graphite') && 'uiStyle' in state);
     ok('PRACTICE_INIT', typeof practice === 'object' && 'timerEnd' in practice);
     ok('SOURCE_BUCKETS', ['ia', 'v', 'cm', 'rbx'].every(p => state.sources[p] && Object.keys(state.sources[p]).length > 0));
     ok('TRAILERS_DATA', typeof TRAILERS_DATA === 'object' && Array.isArray(TRAILERS_DATA.upcoming) && TRAILERS_DATA.upcoming.length === 20 && Array.isArray(TRAILERS_DATA.acclaimed) && TRAILERS_DATA.acclaimed.length === 20);

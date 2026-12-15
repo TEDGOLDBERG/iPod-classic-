@@ -464,31 +464,93 @@
     display: inline-block;
   }
 
+  .battery-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .battery-pct {
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: #1e293b;
+    font-variant-numeric: tabular-nums;
+  }
+  .battery-pct.hidden { display: none; }
   .battery {
-    width: 21px;
-    height: 10px;
-    border: 1.5px solid #354152;
-    border-radius: 2px;
-    padding: 1px;
+    width: 24px;
+    height: 11px;
+    border: 1.5px solid #1e293b;
+    border-radius: 2.5px;
+    padding: 1.5px;
     position: relative;
     display: flex;
     align-items: center;
+    background: rgba(255, 255, 255, 0.25);
   }
   .battery::after {
     content: "";
     position: absolute;
     right: -3.5px;
-    top: 2px;
+    top: 2.5px;
     width: 2px;
     height: 4px;
-    background: #354152;
+    background: #1e293b;
     border-radius: 0 1px 1px 0;
   }
   .battery-fill {
     width: 84%;
     height: 100%;
-    background: linear-gradient(180deg, #6de37b 0%, #26a637 100%);
+    background: #1e293b;
     border-radius: 1px;
+    transition: width 0.25s ease, background-color 0.2s ease;
+  }
+  .battery-segs {
+    position: absolute;
+    inset: 1.5px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    pointer-events: none;
+  }
+  .battery-segs span {
+    border-right: 1px solid rgba(255, 255, 255, 0.45);
+  }
+  .battery-segs span:last-child { border-right: none; }
+  .battery.low {
+    border-style: dashed;
+  }
+  body.screen-evening .battery-pct,
+  body.screen-night .battery-pct {
+    color: #e2e8f0;
+  }
+  body.screen-evening .battery,
+  body.screen-night .battery {
+    border-color: #e2e8f0;
+    background: rgba(15, 23, 42, 0.45);
+  }
+  body.screen-evening .battery::after,
+  body.screen-night .battery::after,
+  body.screen-evening .battery-fill,
+  body.screen-night .battery-fill {
+    background: #e2e8f0;
+  }
+  body.screen-evening .battery-segs span,
+  body.screen-night .battery-segs span {
+    border-right-color: rgba(15, 23, 42, 0.65);
+  }
+  body.cb-mode .battery-fill {
+    background: #2563eb;
+  }
+  body.cb-mode.screen-evening .battery-fill,
+  body.cb-mode.screen-night .battery-fill {
+    background: #60a5fa;
+  }
+  body.cb-mode .battery.charging .battery-fill {
+    background: #0284c7;
+  }
+  body.cb-mode .battery.low .battery-fill {
+    background: #d97706;
   }
 
   .screen-body {
@@ -2069,8 +2131,12 @@
             <span class="gyro-badge" id="gyroBadge" aria-hidden="true">GYRO</span>
             <span class="vinyl-badge" id="vinylBadge" aria-hidden="true">LP</span>
             <span class="hold-badge" id="holdBadge" aria-hidden="true">HOLD</span>
-            <div class="battery" title="Заряд 84%" role="img" aria-label="Заряд батареи 84%">
-              <div class="battery-fill"></div>
+            <div class="battery-wrap" id="batteryWrap" title="Заряд 84%" aria-label="Заряд батареи 84%">
+              <span class="battery-pct" id="batteryPct">84%</span>
+              <div class="battery" id="batteryIcon" role="img" aria-hidden="true">
+                <div class="battery-fill" id="batteryFill"></div>
+                <div class="battery-segs" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+              </div>
             </div>
           </div>
         </header>
@@ -2172,7 +2238,7 @@
    * 03. Аудио, радио, медитация, Мои записи (IndexedDB) и Фото-коллекции
    * 04. Состояние, PIN-код доступа и локализация (ES, TRI, T)
    * 05. Cover Flow, Quick Dock и Утилиты (Календарь, Калькулятор, Секундомер, Мир)
-   * 06. Игры (24 встроенные игры) и рендер меню/плеера
+   * 06. Игры (20 встроенных игр) и рендер меню/плеера
    * 07. Click Wheel, клавиатура и самопроверка (__ipodCheck)
    */
 
@@ -2246,6 +2312,8 @@
     tetrisGyro: true,
     snakeGyro: true,
     screenMode: 'auto',
+    colorblindMode: false,
+    batteryShowPct: true,
     uiStyle: 'auto',
     gyroEnabled: false,
     wheelHold: { left: false, right: false, bottom: false, top: false, center: false },
@@ -3172,6 +3240,8 @@
       if (saved) {
         if (typeof saved.clickSound === 'boolean') state.clickSound = saved.clickSound;
         if (typeof saved.vibrateOn === 'boolean') state.vibrateOn = saved.vibrateOn;
+        if (typeof saved.colorblindMode === 'boolean') state.colorblindMode = saved.colorblindMode;
+        if (typeof saved.batteryShowPct === 'boolean') state.batteryShowPct = saved.batteryShowPct;
         if (typeof saved.backlight === 'boolean') state.backlight = saved.backlight;
         if (typeof saved.vinylCrackle === 'boolean') state.vinylCrackle = saved.vinylCrackle;
         if (typeof saved.hddSound === 'boolean') state.hddSound = saved.hddSound;
@@ -3336,6 +3406,8 @@
       localStorage.setItem('ipod_phi_v3', JSON.stringify({
         clickSound: state.clickSound,
         vibrateOn: state.vibrateOn,
+        colorblindMode: state.colorblindMode,
+        batteryShowPct: state.batteryShowPct,
         backlight: state.backlight,
         vinylCrackle: state.vinylCrackle,
         hddSound: state.hddSound,
@@ -7850,6 +7922,16 @@
           action: () => { state.backlight = !state.backlight; saveState(); render(); }
         },
         {
+          label: 'Режим для дальтоников',
+          meta: state.colorblindMode ? 'Вкл' : 'Выкл',
+          action: () => { state.colorblindMode = !state.colorblindMode; applyAccessibility(); saveState(); render(); }
+        },
+        {
+          label: 'Процент заряда',
+          meta: state.batteryShowPct ? 'Вкл' : 'Выкл',
+          action: () => { state.batteryShowPct = !state.batteryShowPct; applyAccessibility(); saveState(); render(); }
+        },
+        {
           label: 'Корпус',
           arrow: true,
           meta: themeMeta,
@@ -8370,6 +8452,45 @@
     }
     if (resolved === 'evening') document.body.classList.add('screen-evening');
     else if (resolved === 'dark') document.body.classList.add('screen-night');
+  }
+
+  function applyAccessibility() {
+    document.body.classList.toggle('cb-mode', !!state.colorblindMode);
+    const pctEl = document.getElementById('batteryPct');
+    if (pctEl) pctEl.classList.toggle('hidden', state.batteryShowPct === false);
+  }
+
+  function updateBatteryUI(level, charging) {
+    const pct = Math.max(1, Math.min(100, Math.round(level * 100)));
+    const wrap = document.getElementById('batteryWrap');
+    const icon = document.getElementById('batteryIcon');
+    const fill = document.getElementById('batteryFill');
+    const pctEl = document.getElementById('batteryPct');
+    if (fill) fill.style.width = pct + '%';
+    if (icon) {
+      icon.classList.toggle('low', !charging && pct < 20);
+      icon.classList.toggle('charging', !!charging);
+    }
+    const prefix = charging ? '⚡' : (!charging && pct < 20 ? '!' : '');
+    if (pctEl) pctEl.textContent = prefix + pct + '%';
+    if (wrap) {
+      const label = T('Заряд батареи ') + pct + '%' + (charging ? ' (' + T('зарядка') + ')' : '');
+      wrap.title = label;
+      wrap.setAttribute('aria-label', label);
+    }
+  }
+
+  function initBatteryMonitor() {
+    applyAccessibility();
+    updateBatteryUI(0.84, false);
+    if (typeof navigator !== 'undefined' && typeof navigator.getBattery === 'function') {
+      navigator.getBattery().then((bat) => {
+        const sync = () => updateBatteryUI(bat.level, bat.charging);
+        sync();
+        bat.addEventListener('levelchange', sync);
+        bat.addEventListener('chargingchange', sync);
+      }).catch(() => {});
+    }
   }
 
   function applyUiStyle() {
@@ -10350,6 +10471,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
   }
 
   const utilState = { kind: '', title: '', raf: 0, timer: 0 };
+  let utilTimer = null;
   function stopUtility() {
     if (utilState.raf) { cancelAnimationFrame(utilState.raf); utilState.raf = 0; }
     if (utilState.timer) { clearInterval(utilState.timer); utilState.timer = 0; }
@@ -13439,6 +13561,45 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     let pulseCharge = 0.5;
     let over = false;
     let hintFrames = 180;
+    function reset() {
+      px = cx;
+      py = cy + Math.min(w, h) * 0.24;
+      pvx = 0;
+      pvy = 0;
+      particles = [];
+      waves = [];
+      spawnIdx = 0;
+      spawnTimer = 0;
+      scoreTicks = 0;
+      bonusScore = 0;
+      slowEnergy = 1;
+      slowActive = 0;
+      pulseCharge = 0.5;
+      over = false;
+      hintFrames = 180;
+    }
+    function triggerPulseOrSlow() {
+      if (pulseCharge >= 0.5) {
+        pulseCharge -= 0.5;
+        const maxR = Math.min(w, h) * 0.42;
+        waves.push({ x: px, y: py, r: 6, maxR, a: 1 });
+        let cleared = 0;
+        particles = particles.filter(pt => {
+          if (!pt.gold && Math.hypot(pt.x - px, pt.y - py) < maxR * 0.72) {
+            cleared++;
+            return false;
+          }
+          return true;
+        });
+        if (cleared > 0) bonusScore += cleared * 15;
+        playGameTone(620, 0.1, 'triangle', 0.06);
+        haptic(12);
+      } else if (slowEnergy > 0.25 && slowActive <= 0) {
+        slowActive = 75;
+        playWheelClick(1.45);
+        haptic(8);
+      }
+    }
     gameInputHandler = (ev, val) => {
       if (over) {
         if (ev === 'center' || ev === 'shake') reset();
@@ -14918,6 +15079,53 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     const Py = h * 0.90;
     const Z0 = 90;
     const ZMAX = 720;
+    let ctx = null, engOsc = null, engGain = null;
+    function proj(lat, z, shift, Hy) {
+      const f = Z0 / (Z0 + z);
+      return {
+        x: w / 2 + shift + lat * (w * 0.34) * f,
+        y: Hy + (Py - Hy) * f,
+        s: f
+      };
+    }
+    let v;
+    function resetViu() {
+      v = {
+        lastT: performance.now(),
+        over: false,
+        curveTimer: 2.2,
+        targetCurve: 0,
+        curve: 0,
+        hillPhase: 0,
+        speed: 225,
+        targetLat: 0,
+        lat: 0,
+        turbo: 0,
+        nitro: 0.65,
+        stage: 1,
+        score: 0,
+        dist: 0,
+        inv: 0,
+        shake: 0,
+        py: 0,
+        vy: 0,
+        spawnT: 0.55,
+        objs: [],
+        sparks: [],
+        lives: 3,
+        pop: null
+      };
+    }
+    resetViu();
+    function activateTurboOrRestart() {
+      if (v.over) { resetViu(); return; }
+      if (v.nitro >= 0.35 && v.turbo <= 0) {
+        v.nitro -= 0.35;
+        v.turbo = 1.8;
+        playGameTone(660, 0.1, 'sawtooth', 0.06);
+        haptic(14);
+      }
+    }
 
     let beta0 = (state.gyroEnabled && gyroTiltState.hasSample) ? gyroScroll.beta : null;
     let gamma0 = 0;
@@ -18590,6 +18798,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     let _rafLast = performance.now(), _rafAcc = 0;
     function tick(now) {
       if (state.view !== 'game' || state.activeGame !== 'cone') return;
+      const theme = THEMES[(level - 1) % THEMES.length];
       const _fdt = Math.min(0.05, Math.max(0, (now - _rafLast) / 1000));
       _rafLast = now;
       _rafAcc += _fdt;
@@ -18599,8 +18808,6 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       if (wonFlash > 0) wonFlash--;
       if (fallFlash > 0) fallFlash--;
       if (hopFlash > 0) hopFlash--;
-
-      const theme = THEMES[(level - 1) % THEMES.length];
 
       if (!over) {
         if (sinking > 0) {
@@ -19983,6 +20190,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     } catch (e) {}
   }, { once: true, capture: true });
   applyTheme();
+  initBatteryMonitor();
   ensureGeo();
   window.addEventListener('resize', () => { if (state.view === 'menu') render(); });
   render();
@@ -20032,6 +20240,8 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       ['ru_vinyl78', 'ru_classical', 'ru_audiobooks'].every(k => IA_AUDIO[k] && IA_AUDIO[k].fallbackQ) &&
       ['nude', 'venus', 'pinup', 'ru_paintings', 'ru_avantgarde', 'ru_ballet', 'ru_history_photo'].every(k => PHOTO_CATS[k] && PHOTO_CATS[k].sources && PHOTO_CATS[k].sources.length >= 3);
     ok('ARCHIVE_ROBOT_MIRRORS', robotMirrorsOk);
+    ok('GAMES_COUNT', Array.isArray(GAMES) && GAMES.length === 20, `count=${GAMES.length}`);
+    ok('BATTERY_ACCESSIBILITY', !!document.getElementById('batteryWrap') && !!document.getElementById('batteryPct') && !!document.getElementById('batteryFill') && 'colorblindMode' in state && 'batteryShowPct' in state);
     const passed = checks.every(c => c.pass);
     return { ok: passed, checks };
   };

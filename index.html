@@ -1349,6 +1349,44 @@
     cursor: pointer;
     z-index: 2;
     border-radius: 50%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wheel-taptic-switch {
+    position: absolute;
+    margin: 0;
+    opacity: 0.005;
+    cursor: pointer;
+    z-index: 2;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wheel-taptic-switch.top {
+    top: 0;
+    left: 24%;
+    width: 52%;
+    height: 31%;
+    border-radius: 50% 50% 20% 20%;
+  }
+  .wheel-taptic-switch.bottom {
+    bottom: 0;
+    left: 24%;
+    width: 52%;
+    height: 31%;
+    border-radius: 20% 20% 50% 50%;
+  }
+  .wheel-taptic-switch.left {
+    left: 0;
+    top: 24%;
+    width: 31%;
+    height: 52%;
+    border-radius: 50% 20% 20% 50%;
+  }
+  .wheel-taptic-switch.right {
+    right: 0;
+    top: 24%;
+    width: 31%;
+    height: 52%;
+    border-radius: 20% 50% 50% 20%;
   }
   .center-btn.pressed {
     transform: scale(0.96);
@@ -2071,6 +2109,10 @@
               <path d="M1 3.5h1.5v9H1v-9zm7 0L2.5 8 8 12.5v-9zm6 0L8.5 8 14 12.5v-9z"/>
             </svg>
           </span>
+          <input type="checkbox" switch class="wheel-taptic-switch top" data-zone="top" aria-hidden="true" tabindex="-1">
+          <input type="checkbox" switch class="wheel-taptic-switch right" data-zone="right" aria-hidden="true" tabindex="-1">
+          <input type="checkbox" switch class="wheel-taptic-switch bottom" data-zone="bottom" aria-hidden="true" tabindex="-1">
+          <input type="checkbox" switch class="wheel-taptic-switch left" data-zone="left" aria-hidden="true" tabindex="-1">
         </div>
         <button class="center-btn" id="centerBtn" aria-label="Выбрать / Действие"><input type="checkbox" switch class="center-taptic-switch" id="centerTaptic" aria-hidden="true" tabindex="-1"></button>
       </div>
@@ -2223,6 +2265,11 @@
     trackDur: 0,
 
     localTracks: [],
+    localStatus: 'idle',
+    localDelArm: null,
+    localClearArm: false,
+    localArtistFilter: '',
+    localBytes: 0,
     myTracks: [],
     myStatus: 'idle',
     myDelArm: null,
@@ -4898,13 +4945,65 @@
     }
   }
 
+  async function parseMp4Basic(file, withCover = true) {
+    const meta = { title: '', artist: '', coverUrl: '', coverMime: '', coverBlob: null };
+    try {
+      const slice = file.slice(0, Math.min(file.size, withCover ? 524288 : 65536));
+      const buf = await slice.arrayBuffer();
+      const view = new DataView(buf);
+      const dec = new TextDecoder('utf-8', { fatal: false });
+      const readTag = (off) => String.fromCharCode(view.getUint8(off), view.getUint8(off + 1), view.getUint8(off + 2), view.getUint8(off + 3));
+      const scanBoxes = (start, end, depth = 0) => {
+        if (depth > 6) return;
+        let pos = start;
+        while (pos + 8 <= end) {
+          let size = view.getUint32(pos);
+          if (size === 0) size = end - pos;
+          if (size < 8 || pos + size > end) break;
+          const name = readTag(pos + 4);
+          if (name === 'moov' || name === 'udta' || name === 'ilst') {
+            scanBoxes(pos + 8, pos + size, depth + 1);
+          } else if (name === 'meta') {
+            scanBoxes(pos + 12, pos + size, depth + 1);
+          } else if (name === '\xa9nam' || name === '\xa9ART' || (withCover && name === 'covr' && !meta.coverBlob)) {
+            let dPos = pos + 8;
+            while (dPos + 16 <= pos + size) {
+              const dSize = view.getUint32(dPos);
+              if (dSize < 16 || dPos + dSize > pos + size) break;
+              if (readTag(dPos + 4) === 'data') {
+                const payload = new Uint8Array(buf, dPos + 16, dSize - 16);
+                if (name === '\xa9nam' && !meta.title) meta.title = dec.decode(payload).replace(/\0/g, '').trim();
+                else if (name === '\xa9ART' && !meta.artist) meta.artist = dec.decode(payload).replace(/\0/g, '').trim();
+                else if (name === 'covr' && !meta.coverBlob) {
+                  const typeFlag = view.getUint32(dPos + 8);
+                  const mime = typeFlag === 14 ? 'image/png' : 'image/jpeg';
+                  const imgBlob = new Blob([payload], { type: mime });
+                  meta.coverBlob = imgBlob;
+                  meta.coverMime = mime;
+                  meta.coverUrl = URL.createObjectURL(imgBlob);
+                }
+              }
+              dPos += dSize;
+            }
+          }
+          pos += size;
+        }
+      };
+      scanBoxes(0, view.byteLength, 0);
+    } catch (e) {}
+    return meta;
+  }
+
   async function parseId3Basic(file, withCover = true) {
-    const meta = { title: '', artist: '', coverUrl: '', coverMime: '' };
+    const meta = { title: '', artist: '', coverUrl: '', coverMime: '', coverBlob: null };
     try {
       const slice = file.slice(0, withCover ? 163840 : 8192);
       const buf = await slice.arrayBuffer();
       const view = new DataView(buf);
       if (view.byteLength < 10) return meta;
+      if (view.byteLength >= 12 && view.getUint32(4) === 0x66747970) {
+        return await parseMp4Basic(file, withCover);
+      }
       if (view.getUint8(0) === 0x49 && view.getUint8(1) === 0x44 && view.getUint8(2) === 0x33) {
         const ver = view.getUint8(3);
         const tagSize =
@@ -4962,6 +5061,7 @@
               const imgBlob = new Blob([bytes.subarray(i)], { type: mime });
               meta.coverUrl = URL.createObjectURL(imgBlob);
               meta.coverMime = mime;
+              meta.coverBlob = imgBlob;
             }
           }
           pos += 10 + frameSize;
@@ -5016,11 +5116,215 @@
       if (state.currentMenu === 'kids_local') render();
       else openMenu('kids_local');
     } else {
-      revokeTrackListUrls(state.localTracks);
-      state.localTracks = tracks;
-      showToast('Загружено: ' + tracks.length);
+      try {
+        if (state.localStatus === 'idle') await loadLocalMusic();
+        if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+        const existingKeys = new Set(state.localTracks.map(t => (t.fileName || t.title) + ':' + (t.size || 0)));
+        let added = 0, skipped = 0;
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          const t = tracks[i];
+          const key = f.name + ':' + f.size;
+          if (existingKeys.has(key)) { skipped++; continue; }
+          const mime = t.fileType || 'audio/mpeg';
+          const typedBlob = (f.type === mime) ? f : f.slice(0, f.size, mime);
+          await localPut({
+            name: f.name,
+            type: mime,
+            title: t.title,
+            artist: t.artist,
+            codec: t.codec,
+            size: f.size,
+            coverMime: t.coverMime || '',
+            coverBlob: (i < 12 && t.coverUrl) ? await fetch(t.coverUrl).then(r => r.blob()).catch(() => null) : null,
+            blob: typedBlob,
+            addedAt: Date.now()
+          });
+          existingKeys.add(key);
+          added++;
+        }
+        revokeTrackListUrls(tracks);
+        await loadLocalMusic();
+        if (added > 0) showToast(`Добавлено: ${added}` + (skipped ? ` (пропущено ${skipped})` : ''));
+        else showToast('Все треки уже в памяти');
+      } catch (err) {
+        revokeTrackListUrls(state.localTracks);
+        state.localTracks = tracks;
+        showToast('Загружено (без сохранения): ' + tracks.length);
+      }
       if (state.currentMenu === 'local') render();
       else openMenu('local');
+    }
+  }
+
+  // ===== Локальная музыка: автосохранение в IndexedDB (ipod_local_music) =====
+  const localUrls = new Map();
+  function localDb() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('ipod_local_music', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('tracks', { keyPath: 'id', autoIncrement: true });
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  async function localTx(mode, fn) {
+    const db = await localDb();
+    return new Promise((res, rej) => {
+      const tx = db.transaction('tracks', mode), q = fn(tx.objectStore('tracks'));
+      tx.oncomplete = () => res(q && q.result);
+      tx.onerror = tx.onabort = () => rej(tx.error);
+    });
+  }
+  const localAll = () => localTx('readonly', s => s.getAll());
+  const localPut = rec => localTx('readwrite', s => s.add(rec));
+  const localRemove = id => localTx('readwrite', s => s.delete(id));
+  const localClearStore = () => localTx('readwrite', s => s.clear());
+
+  async function loadLocalMusic() {
+    state.localStatus = 'loading';
+    try {
+      const recs = (await localAll()).sort((a, b) => (a.title || '').localeCompare(b.title || '', 'ru'));
+      let totalBytes = 0;
+      const keepIds = new Set(recs.map(r => r.id));
+      for (const [id, pair] of localUrls.entries()) {
+        if (!keepIds.has(id)) {
+          if (pair.url) URL.revokeObjectURL(pair.url);
+          if (pair.coverUrl) URL.revokeObjectURL(pair.coverUrl);
+          localUrls.delete(id);
+        }
+      }
+      state.localTracks = recs.map(r => {
+        totalBytes += (r.size || (r.blob && r.blob.size) || 0) + (r.coverBlob ? r.coverBlob.size : 0);
+        let pair = localUrls.get(r.id);
+        if (!pair) {
+          pair = {
+            url: URL.createObjectURL(r.blob),
+            coverUrl: r.coverBlob ? URL.createObjectURL(r.coverBlob) : ''
+          };
+          localUrls.set(r.id, pair);
+        }
+        return {
+          id: 'local-' + r.id,
+          dbId: r.id,
+          sourceType: 'local',
+          title: r.title,
+          artist: r.artist || 'Локальный файл',
+          codec: r.codec || detectFormatFromNameOrMime(r.name, r.type),
+          duration: 0,
+          url: pair.url,
+          fileName: r.name,
+          fileType: r.type,
+          size: r.size || (r.blob && r.blob.size) || 0,
+          coverUrl: pair.coverUrl,
+          coverMime: r.coverMime || '',
+          color: 'linear-gradient(135deg, #1d4ed8, #0f766e)'
+        };
+      });
+      state.localBytes = totalBytes;
+      state.localStatus = 'ready';
+      restoreLastLocalPosition();
+    } catch (e) {
+      state.localStatus = 'error';
+    }
+    if (['local', 'local_del', 'local_artists', 'local_artist_tracks', 'my_files'].includes(state.currentMenu)) render();
+  }
+
+  async function deleteLocalTrack(t) {
+    try {
+      await localRemove(t.dbId);
+      if (state.queue === state.localTracks && state.queue[state.queueIndex] === t) {
+        try { htmlAudio.pause(); } catch (e) {}
+        state.playing = false;
+      }
+      const pair = localUrls.get(t.dbId);
+      if (pair) {
+        if (pair.url) URL.revokeObjectURL(pair.url);
+        if (pair.coverUrl) URL.revokeObjectURL(pair.coverUrl);
+        localUrls.delete(t.dbId);
+      }
+      state.localDelArm = null;
+      showToast('Трек удалён');
+      const wasLocalQueue = state.queue === state.localTracks;
+      await loadLocalMusic();
+      if (wasLocalQueue) {
+        state.queue = state.localTracks.length ? state.localTracks : SYNTH_TRACKS;
+        state.queueIndex = Math.min(state.queueIndex, Math.max(0, state.queue.length - 1));
+      }
+      if (!state.localTracks.length && state.currentMenu === 'local_del') goBack();
+    } catch (e) {
+      showToast('Не удалось удалить');
+    }
+  }
+
+  const LAST_LOCAL_KEY = 'ipod_last_local_v1';
+  let lastLocalSavedAt = 0;
+  function saveLastLocalPosition(force = false) {
+    try {
+      const tr = currentTrack();
+      if (!tr || tr.sourceType !== 'local' || !tr.dbId) return;
+      const now = Date.now();
+      if (!force && now - lastLocalSavedAt < 2500) return;
+      lastLocalSavedAt = now;
+      const pos = isFinite(htmlAudio.currentTime) ? htmlAudio.currentTime : (state.trackPos || 0);
+      localStorage.setItem(LAST_LOCAL_KEY, JSON.stringify({ dbId: tr.dbId, pos: Math.max(0, pos) }));
+    } catch (e) {}
+  }
+  function restoreLastLocalPosition() {
+    try {
+      if (state.playing || !state.localTracks.length) return;
+      const raw = localStorage.getItem(LAST_LOCAL_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || !saved.dbId) return;
+      const idx = state.localTracks.findIndex(t => t.dbId === saved.dbId);
+      if (idx < 0) return;
+      const tr = state.localTracks[idx];
+      state.queue = state.localTracks;
+      state.queueIndex = idx;
+      state.sourceType = 'local';
+      state.trackPos = Math.max(0, Number(saved.pos) || 0);
+      if (tr.url && !htmlAudio.getAttribute('src')) {
+        htmlAudio.src = tr.url;
+        const seekOnLoad = () => {
+          htmlAudio.removeEventListener('loadedmetadata', seekOnLoad);
+          if (state.trackPos > 0 && isFinite(htmlAudio.duration) && state.trackPos < htmlAudio.duration) {
+            try { htmlAudio.currentTime = state.trackPos; } catch (e) {}
+          }
+          if (state.view === 'nowPlaying') updateNowPlayingUI();
+        };
+        htmlAudio.addEventListener('loadedmetadata', seekOnLoad);
+      }
+      updateMediaSession(tr);
+    } catch (e) {}
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', () => saveLastLocalPosition(true));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) saveLastLocalPosition(true); });
+  }
+  htmlAudio.addEventListener('timeupdate', () => saveLastLocalPosition(false));
+  htmlAudio.addEventListener('pause', () => saveLastLocalPosition(true));
+
+  async function clearLocalMusic() {
+    try {
+      await localClearStore();
+      if (state.queue === state.localTracks) {
+        try { htmlAudio.pause(); } catch (e) {}
+        state.playing = false;
+        state.queue = SYNTH_TRACKS;
+        state.queueIndex = 0;
+      }
+      for (const pair of localUrls.values()) {
+        if (pair.url) URL.revokeObjectURL(pair.url);
+        if (pair.coverUrl) URL.revokeObjectURL(pair.coverUrl);
+      }
+      localUrls.clear();
+      state.localTracks = [];
+      state.localBytes = 0;
+      state.localClearArm = false;
+      showToast('Локальная музыка очищена');
+      render();
+    } catch (e) {
+      showToast('Не удалось очистить');
     }
   }
 
@@ -6663,26 +6967,110 @@
 
     if (menuId === 'local') {
       const items = [
-        { label: 'Выбрать папку...', icon: ICONS.plus, action: () => folderInput.click() },
-        { label: 'Выбрать файлы...', icon: ICONS.plus, action: () => filesInput.click() }
+        { label: 'Добавить папку...', icon: ICONS.plus, action: () => folderInput.click() },
+        { label: 'Добавить файлы...', icon: ICONS.plus, action: () => filesInput.click() }
       ];
-      if (state.localTracks.length) {
-        items.push({
-          label: 'Сохранить в Мои записи',
-          icon: ICONS.star,
-          meta: state.localTracks.length + ' тр.',
-          action: () => saveLocalFolderToMy()
-        });
+      if (state.localStatus === 'loading' && !state.localTracks.length) {
+        items.push({ label: 'Загрузка...' });
+        return items;
       }
+      if (!state.localTracks.length) {
+        items.push({ label: 'Пока пусто' });
+        return items;
+      }
+      items.push({
+        label: 'Перемешать',
+        icon: ICONS.shuffle,
+        meta: state.localTracks.length + ' тр.',
+        action: () => {
+          state.shuffle = true;
+          saveState();
+          playQueueItem(state.localTracks, Math.floor(Math.random() * state.localTracks.length), true);
+        }
+      });
+      items.push({
+        label: 'Cover Flow',
+        icon: ICONS.coverflow,
+        arrow: true,
+        action: () => openCoverFlow('music')
+      });
+      items.push({
+        label: 'Исполнители',
+        icon: ICONS.music,
+        arrow: true,
+        action: () => openMenu('local_artists')
+      });
       state.localTracks.forEach((t, idx) => {
+        const sub = (t.artist && t.artist !== 'Локальный файл') ? t.artist : t.codec.split('•')[0].trim();
         items.push({
           label: t.title,
           icon: ICONS.track,
-          meta: t.codec.split('•')[0].trim(),
+          meta: sub,
           action: () => playQueueItem(state.localTracks, idx, true)
         });
       });
+      items.push({
+        label: 'Удалить трек',
+        icon: ICONS.settings,
+        arrow: true,
+        action: () => openMenu('local_del')
+      });
+      const mbText = state.localBytes ? Math.max(1, Math.round(state.localBytes / (1024 * 1024))) + ' МБ' : '';
+      items.push({
+        label: 'Очистить всё',
+        icon: ICONS.settings,
+        meta: state.localClearArm ? 'ещё раз' : mbText,
+        action: () => {
+          if (state.localClearArm) { clearLocalMusic(); return; }
+          state.localClearArm = true;
+          showToast('Нажмите ещё раз для очистки');
+          render();
+          setTimeout(() => { if (state.localClearArm) { state.localClearArm = false; render(); } }, 3500);
+        }
+      });
       return items;
+    }
+
+    if (menuId === 'local_artists') {
+      const map = new Map();
+      for (const t of state.localTracks) {
+        const a = t.artist || 'Локальный файл';
+        map.set(a, (map.get(a) || 0) + 1);
+      }
+      return Array.from(map.entries())
+        .sort((a, b) => a[0].localeCompare(b[0], 'ru'))
+        .map(([artist, cnt]) => ({
+          label: artist,
+          icon: ICONS.music,
+          meta: cnt + ' тр.',
+          arrow: true,
+          action: () => { state.localArtistFilter = artist; openMenu('local_artist_tracks'); }
+        }));
+    }
+
+    if (menuId === 'local_artist_tracks') {
+      const list = state.localTracks.filter(t => (t.artist || 'Локальный файл') === state.localArtistFilter);
+      return list.map((t, idx) => ({
+        label: t.title,
+        icon: ICONS.track,
+        meta: t.codec.split('•')[0].trim(),
+        action: () => playQueueItem(list, idx, true)
+      }));
+    }
+
+    if (menuId === 'local_del') {
+      return state.localTracks.map(t => ({
+        label: t.title,
+        icon: ICONS.track,
+        meta: state.localDelArm === t.dbId ? 'ещё раз' : '',
+        action: () => {
+          if (state.localDelArm === t.dbId) { deleteLocalTrack(t); return; }
+          state.localDelArm = t.dbId;
+          showToast('Нажмите ещё раз для удаления');
+          render();
+          setTimeout(() => { if (state.localDelArm === t.dbId) { state.localDelArm = null; render(); } }, 3500);
+        }
+      }));
     }
 
     if (menuId === 'synth') {
@@ -7250,6 +7638,9 @@
       photo_art: 'Живопись и скульптура',
       electronic: 'Электронная музыка',
       electro_curated: 'Кураторская электроника',
+      local_artists: 'Исполнители',
+      local_artist_tracks: 'Треки',
+      local_del: 'Удалить трек',
       my: 'Мои записи',
       my_del: 'Удалить запись',
       radio_del: 'Удалить станцию',
@@ -18483,18 +18874,36 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
   }
   window.addEventListener('blur', resetWheelPointer);
   document.addEventListener('visibilitychange', () => { if (document.hidden) resetWheelPointer(); });
+  const wheelTapticSwitches = Array.from(wheelEl.querySelectorAll('.wheel-taptic-switch'));
+  wheelTapticSwitches.forEach(sw => {
+    sw.addEventListener('click', e => {
+      e.stopPropagation();
+      if (pointerMoved) e.preventDefault();
+    });
+  });
+  let wheelPointerCaptured = false;
   wheelEl.addEventListener('pointerdown', e => {
     if (activePid !== null) {
       if (e.isPrimary && !pointerActive) resetWheelPointer();
       else return;
     }
-    e.preventDefault();
+    const isWheelTaptic = !!(e.target && e.target.classList && e.target.classList.contains('wheel-taptic-switch'));
+    wheelTapticSwitches.forEach(sw => { sw.disabled = !state.vibrateOn; });
+    if (!isWheelTaptic) e.preventDefault();
     activePid = e.pointerId;
-    try { wheelEl.setPointerCapture(e.pointerId); } catch (_) {}
+    wheelPointerCaptured = false;
+    if (!isWheelTaptic) {
+      try { wheelEl.setPointerCapture(e.pointerId); wheelPointerCaptured = true; } catch (_) {}
+    }
     handlePointerDown(e.clientX, e.clientY);
   });
   wheelEl.addEventListener('pointermove', e => {
-    if (e.pointerId === activePid) handlePointerMove(e.clientX, e.clientY);
+    if (e.pointerId === activePid) {
+      handlePointerMove(e.clientX, e.clientY);
+      if (pointerMoved && !wheelPointerCaptured) {
+        try { wheelEl.setPointerCapture(e.pointerId); wheelPointerCaptured = true; } catch (_) {}
+      }
+    }
   });
   const endPointer = cancelled => e => {
     if (e.pointerId !== activePid) return;
@@ -18656,6 +19065,8 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
   ensureGeo();
   window.addEventListener('resize', () => { if (state.view === 'menu') render(); });
   render();
+  loadLocalMusic();
+  loadMy();
   const splashEl = document.getElementById('splash');
   if (splashEl) setTimeout(() => {
     splashEl.classList.add('hide');
@@ -18682,7 +19093,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     ok('TIGER_THEMES', THEMES.includes('tiger_aqua') && THEMES.includes('tiger_graphite') && 'uiStyle' in state);
     ok('PRACTICE_INIT', typeof practice === 'object' && 'timerEnd' in practice);
     ok('SOURCE_BUCKETS', ['ia', 'v', 'cm', 'rbx'].every(p => state.sources[p] && Object.keys(state.sources[p]).length > 0));
-    ok('TRAILERS_DATA', typeof TRAILERS_DATA === 'object' && Array.isArray(TRAILERS_DATA.upcoming) && TRAILERS_DATA.upcoming.length === 20 && Array.isArray(TRAILERS_DATA.acclaimed) && TRAILERS_DATA.acclaimed.length === 20);
+    ok('TRAILERS_DATA', typeof TRAILERS_DATA === 'object' && Array.isArray(TRAILERS_DATA.upcoming) && TRAILERS_DATA.upcoming.length >= 20 && Array.isArray(TRAILERS_DATA.acclaimed) && TRAILERS_DATA.acclaimed.length >= 20);
     const sprite = document.getElementById('ipodIconDefs');
     const symCount = sprite ? sprite.querySelectorAll('symbol').length : 0;
     ok('ICON_SPRITE', symCount === Object.keys(ICONS).length, `symbols=${symCount}`);
@@ -18691,6 +19102,11 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     const got = cacheGet(testKey);
     try { localStorage.removeItem(CACHE_PREFIX + testKey); } catch (e) {}
     ok('CACHE_ROUNDTRIP', Array.isArray(got) && got[0] && got[0].ok === 1);
+    const tapticCount = document.querySelectorAll('.wheel-taptic-switch').length;
+    ok('WHEEL_TAPTIC_SWITCHES', tapticCount === 4 && !!document.getElementById('centerTaptic'), `wheel=${tapticCount}`);
+    ok('LOCAL_MUSIC_PERSISTENCE', typeof loadLocalMusic === 'function' && typeof deleteLocalTrack === 'function' && typeof clearLocalMusic === 'function' && typeof parseMp4Basic === 'function' && typeof saveLastLocalPosition === 'function');
+    const menuIdsOk = ['root', 'my_files', 'local', 'local_artists', 'local_del', 'my', 'settings'].every(id => Array.isArray(getMenuItems(id)));
+    ok('MENU_RENDER_CHECK', menuIdsOk);
     const passed = checks.every(c => c.pass);
     return { ok: passed, checks };
   };

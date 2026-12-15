@@ -1602,6 +1602,86 @@
   }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1.6s; }
+  /* Quick Dock (Tiger OS 2026 / удержание MENU) */
+  .quick-dock {
+    position: absolute;
+    inset: 21px 0 0 0;
+    z-index: 25;
+    background: rgba(15, 23, 42, 0.88);
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 10px;
+    gap: 5px;
+    animation: qdFade 0.16s ease-out;
+  }
+  body.os-tiger-aqua .quick-dock,
+  body.os-tiger-graphite .quick-dock {
+    background: linear-gradient(180deg, rgba(242, 247, 255, 0.96) 0%, rgba(224, 234, 248, 0.96) 100%);
+    color: #0f172a;
+    border-top: 1px solid rgba(255, 255, 255, 0.9);
+  }
+  body.os-tiger-aqua.screen-night .quick-dock,
+  body.os-tiger-graphite.screen-night .quick-dock,
+  body.os-tiger-aqua.screen-evening .quick-dock,
+  body.os-tiger-graphite.screen-evening .quick-dock {
+    background: linear-gradient(180deg, rgba(24, 31, 44, 0.96) 0%, rgba(14, 18, 27, 0.97) 100%);
+    color: #f1f5f9;
+    border-top-color: rgba(255, 255, 255, 0.12);
+  }
+  @keyframes qdFade {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .qd-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    opacity: 0.72;
+    padding: 0 4px 3px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+  }
+  .qd-list {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .qd-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .qd-item.active {
+    background: var(--sel-bg);
+    color: #ffffff;
+    box-shadow: 0 1px 4px rgba(37, 99, 235, 0.28);
+  }
+  .qd-meta {
+    font-size: 10px;
+    font-weight: 500;
+    opacity: 0.8;
+  }
+  body.os-tiger-aqua .menu-list::-webkit-scrollbar,
+  body.os-tiger-graphite .menu-list::-webkit-scrollbar {
+    width: 5px;
+  }
+  body.os-tiger-aqua .menu-list::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #60a5fa, #2563eb);
+    border-radius: 99px;
+  }
+  body.os-tiger-graphite .menu-list::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #94a3b8, #475569);
+    border-radius: 99px;
+  }
 </style>
 </head>
 <body class="theme-classic">
@@ -4409,6 +4489,8 @@
         codec: detectFormatFromNameOrMime(f.name, mime),
         duration: 0,
         url: URL.createObjectURL(typedBlob),
+        fileName: f.name,
+        fileType: mime,
         coverUrl: parsed.coverUrl,
         coverMime: parsed.coverMime || '',
         color: target === 'kids'
@@ -4479,6 +4561,40 @@
       state.myStatus = 'ready';
     } catch (e) { state.myStatus = 'error'; }
     if (state.currentMenu === 'my' || state.currentMenu === 'my_del') render();
+  }
+  let savingFolder = false;
+  async function saveLocalFolderToMy() {
+    if (savingFolder) return;
+    if (!state.localTracks.length) { showToast('Сначала выберите папку'); return; }
+    savingFolder = true;
+    try {
+      if (state.myStatus === 'idle') await loadMy();
+      const existing = new Set(state.myTracks.map(t => t.title));
+      let saved = 0, skipped = 0;
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      showToast('Сохранение в Мои записи...');
+      for (let i = 0; i < state.localTracks.length; i++) {
+        const t = state.localTracks[i];
+        if (existing.has(t.title)) { skipped++; continue; }
+        const res = await fetch(t.url);
+        const blob = await res.blob();
+        await myPut({
+          name: t.fileName || (t.title + '.mp3'),
+          type: t.fileType || blob.type || 'audio/mpeg',
+          title: t.title,
+          blob
+        });
+        existing.add(t.title);
+        saved++;
+      }
+      await loadMy();
+      showToast(saved ? `Сохранено: ${saved}` + (skipped ? ` (пропущено ${skipped})` : '') : 'Все треки уже в Моих записях');
+      if (state.currentMenu === 'local') render();
+    } catch (e) {
+      showToast('Не удалось сохранить папку');
+    } finally {
+      savingFolder = false;
+    }
   }
   async function deleteMy(t) {
     try {
@@ -5841,6 +5957,14 @@
         { label: 'Выбрать папку...', icon: ICONS.plus, action: () => folderInput.click() },
         { label: 'Выбрать файлы...', icon: ICONS.plus, action: () => filesInput.click() }
       ];
+      if (state.localTracks.length) {
+        items.push({
+          label: 'Сохранить в Мои записи',
+          icon: ICONS.star,
+          meta: state.localTracks.length + ' тр.',
+          action: () => saveLocalFolderToMy()
+        });
+      }
       state.localTracks.forEach((t, idx) => {
         items.push({
           label: t.title,
@@ -16689,8 +16813,141 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     }
   }
 
+  const quickDock = { open: false, idx: 0 };
+  function getQuickDockItems() {
+    const styleLabels = { auto: 'Авто', classic: 'Классика', tiger_aqua: 'Tiger Aqua', tiger_graphite: 'Tiger Graphite' };
+    const scrLabels = { auto: 'Авто', day: 'День', evening: 'Вечер', night: 'Ночь' };
+    const themeLabels = {
+      auto: 'Авто', silver: 'Классик', black: 'Чёрный', u2: 'U2',
+      tiger_aqua: 'Tiger Aqua', tiger_graphite: 'Tiger Graphite'
+    };
+    const sleepLeft = state.sleepMinutes > 0 && state.sleepEndsAt > Date.now()
+      ? Math.max(1, Math.ceil((state.sleepEndsAt - Date.now()) / 60000)) + ' м'
+      : 'Выкл';
+    return [
+      {
+        label: 'Стиль ОС',
+        meta: styleLabels[state.uiStyle] || 'Авто',
+        action: () => {
+          const order = ['auto', 'classic', 'tiger_aqua', 'tiger_graphite'];
+          state.uiStyle = order[(order.indexOf(state.uiStyle) + 1) % order.length];
+          applyTheme(true); saveState();
+        }
+      },
+      {
+        label: 'Корпус',
+        meta: themeLabels[state.theme] || state.theme,
+        action: () => {
+          const order = ['auto', 'silver', 'black', 'u2', 'tiger_aqua', 'tiger_graphite'];
+          const cur = order.includes(state.theme) ? order.indexOf(state.theme) : 0;
+          state.theme = order[(cur + 1) % order.length];
+          applyTheme(true); saveState();
+        }
+      },
+      {
+        label: 'Подсветка',
+        meta: state.backlight ? 'Вкл' : 'Выкл',
+        action: () => {
+          state.backlight = !state.backlight;
+          saveState(); updateStatusBar();
+        }
+      },
+      {
+        label: 'Экран',
+        meta: scrLabels[state.screenMode] || 'Авто',
+        action: () => {
+          const order = ['auto', 'day', 'evening', 'night'];
+          state.screenMode = order[(order.indexOf(state.screenMode) + 1) % order.length];
+          applyTheme(true); saveState();
+        }
+      },
+      {
+        label: 'Таймер сна',
+        meta: sleepLeft,
+        action: () => {
+          const opts = [0, 15, 30, 60];
+          const cur = opts.indexOf(state.sleepMinutes);
+          const next = opts[(cur + 1) % opts.length];
+          state.sleepMinutes = next;
+          state.sleepEndsAt = next ? Date.now() + next * 60000 : 0;
+          saveState();
+          showToast(next ? `Сон: ${next} мин` : 'Таймер сна выкл');
+        }
+      },
+      {
+        label: 'Винил',
+        meta: state.vinylCrackle ? 'Вкл' : 'Выкл',
+        action: () => {
+          state.vinylCrackle = !state.vinylCrackle;
+          syncVinylCrackle(); saveState(); updateStatusBar();
+        }
+      },
+      {
+        label: 'На главный экран',
+        meta: '⌂',
+        action: () => {
+          closeQuickDock();
+          if (state.view === 'game') stopGame();
+          if (state.view === 'visualizer') stopVisualizer();
+          if (state.view === 'videoPlayer') stopVideoPlayer();
+          while (state.menuStack.length) state.menuStack.pop();
+          openMenu('root');
+        }
+      }
+    ];
+  }
+  function renderQuickDock() {
+    let el = document.getElementById('quickDockOverlay');
+    if (!quickDock.open) {
+      if (el) el.remove();
+      return;
+    }
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'quickDockOverlay';
+      el.className = 'quick-dock';
+      screenEl.appendChild(el);
+    }
+    const items = getQuickDockItems();
+    quickDock.idx = Math.max(0, Math.min(items.length - 1, quickDock.idx));
+    el.innerHTML = `
+      <div class="qd-head"><span>QUICK DOCK</span><span>MENU — закрыть</span></div>
+      <div class="qd-list">
+        ${items.map((it, i) => `
+          <div class="qd-item${i === quickDock.idx ? ' active' : ''}">
+            <span>${T(it.label)}</span>
+            <span class="qd-meta">${T(it.meta)}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+  function openQuickDock() {
+    quickDock.open = true;
+    quickDock.idx = 0;
+    renderQuickDock();
+  }
+  function closeQuickDock() {
+    if (!quickDock.open) return;
+    quickDock.open = false;
+    renderQuickDock();
+  }
+
   function onWheelStep(dir) {
     if (checkHoldGuard()) return;
+    if (quickDock.open) {
+      const len = getQuickDockItems().length;
+      const next = Math.max(0, Math.min(len - 1, quickDock.idx + dir));
+      if (next !== quickDock.idx) {
+        quickDock.idx = next;
+        playWheelClick();
+        haptic(7);
+        renderQuickDock();
+      } else {
+        uiSound('bump');
+      }
+      return;
+    }
     playWheelClick(dir > 0 ? 1.05 : 0.95);
     haptic(8);
 
@@ -16743,6 +17000,15 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
   function onSelectCenter() {
     if (checkHoldGuard()) return;
     if (tryGyroResume()) return;
+    if (quickDock.open) {
+      uiSound('select');
+      haptic(16);
+      const items = getQuickDockItems();
+      const it = items[quickDock.idx];
+      if (it && it.action) it.action();
+      if (quickDock.open) renderQuickDock();
+      return;
+    }
     if (state.view !== 'nowPlaying') uiSound('select');
     haptic(16);
     if (state.view === 'menu') {
@@ -16770,6 +17036,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     if (checkHoldGuard()) return;
     uiSound('back');
     haptic(14);
+    if (quickDock.open) { closeQuickDock(); return; }
     goBack();
   }
 
@@ -16782,6 +17049,11 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
   let lastAngle = 0;
   let accumAngle = 0;
   let downZone = null;
+  let menuHoldTimer = null;
+  let menuHoldFired = false;
+  function clearMenuHold() {
+    if (menuHoldTimer) { clearTimeout(menuHoldTimer); menuHoldTimer = null; }
+  }
   const STEP_RAD = (18 * Math.PI) / 180;
 
   function getWheelMetrics(clientX, clientY) {
@@ -16812,6 +17084,19 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     lastAngle = m.angle;
     accumAngle = 0;
     downZone = detectZone(m.dx, m.dy);
+    menuHoldFired = false;
+    clearMenuHold();
+    if (downZone === 'top' && !isInputView()) {
+      menuHoldTimer = setTimeout(() => {
+        menuHoldTimer = null;
+        if (pointerMoved || checkHoldGuard()) return;
+        menuHoldFired = true;
+        haptic([12, 18, 12]);
+        uiSound('select');
+        if (quickDock.open) closeQuickDock();
+        else openQuickDock();
+      }, 520);
+    }
     if (downZone && state.wheelHold && downZone in state.wheelHold) state.wheelHold[downZone] = true;
     wheelEl.classList.add('dragging', 'press-' + downZone);
     wheelGlow.style.transform = 'translate(' + (clientX - m.rect.left) + 'px,' + (clientY - m.rect.top) + 'px) translate(-50%, -50%)';
@@ -16832,6 +17117,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
     const isNesHold = state.view === 'game' && state.activeGame === 'tanks';
     if (isNesHold ? Math.abs(accumAngle) > 0.12 : Math.abs(delta) > 0.015) {
       pointerMoved = true;
+      clearMenuHold();
       clearZonePress();
     }
     while (accumAngle >= STEP_RAD) {
@@ -16845,7 +17131,16 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
   }
 
   function handlePointerUp() {
+    clearMenuHold();
     if (!pointerActive) return;
+    if (menuHoldFired) {
+      menuHoldFired = false;
+      pointerActive = false;
+      downZone = null;
+      wheelEl.classList.remove('dragging');
+      clearZonePress();
+      return;
+    }
     if (tryGyroResume()) {
       pointerActive = false; downZone = null;
       wheelEl.classList.remove('dragging'); clearZonePress();
@@ -16886,6 +17181,8 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
   wheelEl.style.touchAction = 'none';
   let activePid = null;
   function resetWheelPointer() {
+    clearMenuHold();
+    menuHoldFired = false;
     if (activePid !== null || pointerActive) {
       activePid = null;
       pointerActive = false;

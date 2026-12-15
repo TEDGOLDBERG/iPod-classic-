@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="iPod">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b0d12">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAFTklEQVR42u3d3WocZRjA8dklV+CRikraxiQQoRZTpHjghdiKHvqB3kJvQfHjUNF6IR6UUCK0ORBqaNNcgbcQTzplEnc3s5uZ2Xmf5/cHodBk7cz8+vSdfXc3k9ff2jqrpCBNnQIBLQEtAS0BLaAloCWgJaCldm1MJhNnQSa0BLQEtAS0gJbKbyPTwf76+x9pL/Rn9z5JcZyTN95+9wxiuIEuEPKd2zfTIj44PEoBOyToJubMiNvgjoZ68uY722FA//LbA5BXhP35p3dDHNMU5rw1z1Pz/AE90oukfOcrBOh6usB8NdQRpvQUZkVCbadQoSr6WY6203nz2g1X+mWnL54v/P36mY9Sn/UIP6FhznU+pi4e1JYcBSw3Zl20f56dpEW8s3W99fKj5GVHmvcUZsZcH/8s1AunXYE2pjDnQh09T9sJaAloCWgJaAEtxSjFu74/vv+vK21CSwVOaJ8+qnnZKZSAloCWgBbQEtAS0FIHpdgp/PP+a670y3YexD4+E1qxJrSdQs3LTqEEtAS0BLSAloCWgJaAloBW4OwUam52CiWgJaAloAW0BLQEtAS0BLQCZ6dQc7NTKAEtAS3lBb3sz7h2HoB2MR3/KAr72XanL55Xm9duQL3g/JjQLprzArSL53xYcriIWg20nULNy06hBLQEtAS0gJaAloCWgJaAVuDsFPbQX4//bv21+7f2RnscJdrYwG84vG2/f8zIgU6IeHtrs/VjHT87Xfj4cAM9KORl8LbF30Re/z/BBnrUkNsgBxvoXiH3ifiy6V3jBntxnrZrgXl7a3NwzLNwN/8MV70ZBTox5jEFtSVHCMjz1tiWICZ00ZhN60smtJ3CMjE3/7zNG8YuJ7X3FMJsUgMNM9RAwww10JchcDxAFz2do178+rgyTukpzBXUQJe/bnbcQFtnOk6gLTUsPYbMTqHmZqfQdDal1z2hzaH+enp8Mvf3drf9vBegC7jDX4R43tcNibvrFzABHfiO/yLmjz58f+7XPnz05Nz39Y26+ao8E1qtIS9CPA/7w0dPXj2GpYibwrXeDK6CeRHutksWN4cJQY9xMq8btQmtpTCO4XGA1srTuWuE9eOZ0iuCnkwmVYn/RcQ8NtQlugg7obPvDma9MbTkENDWzv3fwFlLAy0BLaAloCWgJaCVGrSdwuWqX97ZfD1zH9WPv86Xk9oplCw5+ql+m1GGd2ksU30+or4Ny4Qe4bJjDMsNoKGGGegYdYW67xtNoNVqSneBsfn9pjPQa7sx7AL1UJij3xBWlY8x6BT10+OTczjbfi6HqQz0StOp73ev7G5fP/f65bYTewjMWZ6+DP/po/u39gZ9u1ET5xg/226Z5UaJNiw5BsItN4VF3RyOfbkV/WYwFWiZ0Ka06Qx0aRfZcQIdYkpnK9NxT7Ne3OjTK9tSI/WSIzrqrJjTgo68zsz+hoa0P6ewuYM4xLb40Ji7mM5+TmHBN0ulT7auMVtyDNw3X31RVVVVHRwepUfdJeb6fNbnF2iT2mQGGmqYu2mys/fBWckH8P2PP1dVVVV3bt/s7DGbLzcd481iX5BLX26Y0AVOa1M5+ITua0pfnNTrntYX/2J1jTnCdA4Duk/Us2APhXvWvw59TOUomKsq4DtWDg6POkddI2rCrrH1AXsoyE3MYZYcu+/tn0U5mO9++OnVr/uY1Ism9qrT+7I1ep/r5Cbmb7/+EujssNvgvupNKchA/w/1ULhXQT7UMxWzlhbRMIcGvQh29iJCTgMa7viI04JW/OwUCmgJaAloabnSvqdQJrQEtAS0BLQEtICWgJaAloBW6v4DLO4+52eoSSEAAAAASUVORK5CYII=">
 <title>iPod Click Wheel</title>
@@ -1388,6 +1388,10 @@
     height: 52%;
     border-radius: 20% 50% 50% 20%;
   }
+  body:not(.ios-taptic) .wheel-taptic-switch,
+  body:not(.ios-taptic) .center-taptic-switch {
+    display: none;
+  }
   .center-btn.pressed {
     transform: scale(0.96);
     box-shadow:
@@ -2181,6 +2185,7 @@
     book: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2.5h5a1.5 1.5 0 0 1 1 .4 1.5 1.5 0 0 1 1-.4h5v10.2H9.3a1 1 0 0 0-.8.4h-1a1 1 0 0 0-.8-.4H2V2.5z"/></svg>',
     music: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M13 2v8.2a2.3 2.3 0 1 1-1.5-2.15V4.8L6 6v5.2A2.3 2.3 0 1 1 4.5 9.05V3.8L13 2z"/></svg>',
     kids: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5l1.9 4.1 4.5.6-3.2 3.1.8 4.5L8 11.6l-4 2.2.8-4.5L1.6 6.2l4.5-.6L8 1.5z"/></svg>',
+    star: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5l1.9 4.1 4.5.6-3.2 3.1.8 4.5L8 11.6l-4 2.2.8-4.5L1.6 6.2l4.5-.6L8 1.5z"/></svg>',
     vinyl: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zm0 2a4.5 4.5 0 0 1 4.5 4.5h-1.2A3.3 3.3 0 0 0 8 4.7V3.5zm0 3.2a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z"/></svg>',
     radio: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm-3.2-1.7l1 1a3 3 0 0 0 0 4.4l-1 1a4.5 4.5 0 0 1 0-6.4zm6.4 0a4.5 4.5 0 0 1 0 6.4l-1-1a3 3 0 0 0 0-4.4l1-1zM2.6 2.6l1 1a6.2 6.2 0 0 0 0 8.8l-1 1a7.6 7.6 0 0 1 0-10.8zm10.8 0a7.6 7.6 0 0 1 0 10.8l-1-1a6.2 6.2 0 0 0 0-8.8l1-1z"/></svg>',
     archive: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 3h12v2.5H2V3zm1 3.5h10V13H3V6.5zm3 2v1.5h4V8.5H6z"/></svg>',
@@ -2937,7 +2942,7 @@
     cabaret: { menu: 'Кабаре и водевиль', loading: 'Загрузка...', q: 'mediatype:movies AND (cabaret OR vaudeville OR "music hall") AND (licenseurl:*publicdomain* OR collection:prelinger OR collection:silent_films)', sort: true },
     cartoons: { menu: 'Ретро-мультфильмы', loading: 'Загрузка мультфильмов...', q: 'mediatype:movies AND collection:classic_cartoons' },
     silent: { menu: 'Немое кино', loading: 'Загрузка немого кино...', q: 'mediatype:movies AND collection:silent_films' },
-    noir: { menu: 'Кино-нуар', loading: 'Загрузка нуара...', q: 'mediatype:movies AND collection:film_noir', sort: true },
+    noir: { menu: 'Кино-нуар', loading: 'Загрузка нуара...', q: 'mediatype:movies AND collection:film_noir', fallbackQ: 'mediatype:movies AND ("film noir" OR detective OR mystery) AND format:"MPEG4"', sort: true },
     auteur: {
       menu: 'Авторское и классика', loading: 'Загрузка классики...',
       q: 'mediatype:movies AND (lumiere OR melies OR eisenstein OR vertov OR "fritz lang" OR hitchcock OR nosferatu OR caligari OR "arrival of a train") AND format:"MPEG4"',
@@ -2967,7 +2972,10 @@
     nasa: { menu: 'NASA: космос', loading: 'Загрузка архива NASA...', q: 'mediatype:movies AND collection:nasa', sort: true },
     folkstreams: { menu: 'Фолк-документалки', loading: 'Загрузка Folkstreams...', q: 'mediatype:movies AND collection:folkstreams', sort: true },
     scifi: { menu: 'Фантастика и ужасы', loading: 'Загрузка фантастики...', q: 'mediatype:movies AND collection:SciFi_Horror', sort: true },
-    fashion: { menu: 'Мода и 18+ ретро', loading: 'Ищу показы и ретро 18+...', q: 'mediatype:movies AND ("fashion show" OR lingerie OR swimsuit OR burlesque OR "pin-up" OR striptease OR glamour OR "exploitation") AND format:"MPEG4"', sort: true, rows: 28, metas: 24 },
+    fashion: { menu: 'Мода и 18+ ретро', loading: 'Ищу показы и ретро 18+...', q: 'mediatype:movies AND ("fashion show" OR lingerie OR swimsuit OR burlesque OR "pin-up" OR striptease OR glamour OR "exploitation") AND format:"MPEG4"', fallbackQ: 'mediatype:movies AND (fashion OR glamour OR runway OR swimsuit) AND format:"MPEG4"', sort: true, rows: 28, metas: 24 },
+    burlesque: { menu: 'Бурлеск и пин-ап 18+', loading: 'Ищу бурлеск и пин-ап...', q: 'mediatype:movies AND (burlesque OR "pin-up" OR "pin up" OR showgirl OR glamour OR striptease) AND format:"MPEG4"', fallbackQ: 'mediatype:movies AND (cabaret OR vaudeville OR showgirl OR "pin-up") AND format:"MPEG4"', sort: true, rows: 28, metas: 24 },
+    midnight: { menu: 'Полуночное кино (18+)', loading: 'Ищу полуночное кино...', q: 'mediatype:movies AND (exploitation OR grindhouse OR "b-movie" OR giallo OR cult OR "drive-in") AND format:"MPEG4"', fallbackQ: 'mediatype:movies AND (collection:SciFi_Horror OR thriller OR horror) AND format:"MPEG4"', sort: true, rows: 28, metas: 24 },
+    arthouse18: { menu: 'Артхаус и авангард 18+', loading: 'Ищу артхаус 18+...', q: 'mediatype:movies AND (avant-garde OR surrealist OR erotica OR "french cinema" OR "experimental film") AND format:"MPEG4"', fallbackQ: 'mediatype:movies AND (experimental OR surreal OR "avant garde") AND format:"MPEG4"', sort: true, rows: 28, metas: 24 },
     cats: { menu: 'Котики', loading: 'Ищу видео с котиками...', q: 'mediatype:movies AND ("felix the cat" OR "krazy kat" OR kitten OR kittens OR "cat video") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:classic_cartoons)', sort: true },
     memes: { menu: 'Мемы и ретро-приколы', loading: 'Ищу приколы и рекламу...', q: 'mediatype:movies AND (funny OR parody OR blooper OR comedy) AND (collection:classic_tv_commercials OR collection:prelinger OR licenseurl:*creativecommons*)', sort: true },
     motivation: { menu: 'Мотивация и преодоление', loading: 'Ищу вдохновляющие видео...', q: 'mediatype:movies AND (motivation OR inspirational OR astronaut OR olympic OR everest OR "space walk") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:nasa OR collection:prelinger)', sort: true }
@@ -2989,6 +2997,24 @@
       q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (format:("Comic Book ZIP" OR "Comic Book RAR") OR collection:webcomicuniverse) AND (science OR space OR "weird fantasy" OR "weird science" OR planet OR rocket OR cosmic OR "strange worlds" OR "unexplored worlds" OR atomic OR mars)',
       fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND collection:comics AND ("planet comics" OR "space adventures" OR "weird fantasy" OR "weird science" OR "strange worlds" OR "space detective" OR rocket OR planet)',
       minPages: 6, requireComicFile: true
+    },
+    pulp_mag: {
+      menu: 'Палп-журналы 1920–50-х', loading: 'Ищу палп-журналы...',
+      q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND collection:pulpmagazinearchive',
+      fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("weird tales" OR "black mask" OR "detective story" OR "pulp magazine")',
+      minPages: 6, requireComicFile: false
+    },
+    vintage_mag: {
+      menu: 'Винтажные журналы XX века', loading: 'Ищу винтажные журналы...',
+      q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND collection:magazine_rack',
+      fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (magazine OR "photoplay" OR "vanity fair" OR "illustrated")',
+      minPages: 6, requireComicFile: false
+    },
+    pinup_art: {
+      menu: 'Арт-журналы и пин-ап 18+', loading: 'Ищу арт-журналы и пин-ап...',
+      q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("pin-up" OR glamour OR burlesque OR "art magazine" OR vogue) AND (magazine OR illustrated OR art)',
+      fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND collection:magazine_rack AND (fashion OR art OR photography OR glamour)',
+      minPages: 6, requireComicFile: false
     }
   };
   const RB_TAGS = {
@@ -3569,18 +3595,58 @@
     osc.stop(now + dur + 0.01);
   }
 
+  const IS_IOS = typeof navigator !== 'undefined' && (
+    /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+  if (IS_IOS && typeof document !== 'undefined' && document.body) {
+    document.body.classList.add('ios-taptic');
+  }
+
+  let lastHapticTickAt = 0;
   let lastTapticAt = 0;
-  function haptic(pattern) {
-    if (!state.vibrateOn) return;
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      try { navigator.vibrate(pattern); } catch (e) {}
+  let hapticBlockedWarned = false;
+  function normalizeAndroidVibration(pattern) {
+    if (Array.isArray(pattern)) {
+      return pattern.map((v, i) => (i % 2 === 0 ? Math.max(5, Math.min(45, Math.round(v))) : Math.max(12, Math.round(v))));
     }
+    const ms = Number(pattern) || 11;
+    return Math.max(5, Math.min(35, Math.round(ms)));
+  }
+  function haptic(pattern, force = false) {
+    if (!state.vibrateOn) return false;
     const now = performance.now();
-    if (now - lastTapticAt < 32) return;
-    lastTapticAt = now;
-    const trg = document.getElementById('tapticInput') || document.getElementById('tapticTrigger');
-    if (trg) {
-      try { trg.click(); } catch (e) {}
+    if (IS_IOS) {
+      if (!force && now - lastTapticAt < 32) return false;
+      lastTapticAt = now;
+      const trg = document.getElementById('tapticInput') || document.getElementById('tapticTrigger');
+      if (trg) {
+        try { trg.click(); return true; } catch (e) {}
+      }
+      return false;
+    }
+    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') {
+      if (force && !hapticBlockedWarned) {
+        hapticBlockedWarned = true;
+        showToast('Нет Vibration API (откройте в Chrome по HTTPS)');
+      }
+      return false;
+    }
+    const isTick = !force && typeof pattern === 'number' && pattern <= 9;
+    if (isTick && now - lastHapticTickAt < 26) return false;
+    if (isTick) lastHapticTickAt = now;
+    try {
+      const ok = navigator.vibrate(normalizeAndroidVibration(pattern));
+      if (!ok && force && !hapticBlockedWarned) {
+        hapticBlockedWarned = true;
+        const proto = (typeof location !== 'undefined' && location.protocol) || '';
+        showToast(proto === 'content:' || proto === 'file:'
+          ? 'Вибрация: откройте по HTTPS (не из файла)'
+          : 'Вибрация отключена в системе или Chrome');
+      }
+      return !!ok;
+    } catch (e) {
+      return false;
     }
   }
 
@@ -4678,7 +4744,7 @@
       if (wasPlaying) htmlAudio.play().catch(() => {});
     }
   }
-  const IS_IOS = typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  // IS_IOS hoisted above haptic()
   function ensureGain(forFade = false) {
     if (IS_IOS) return false;
     if (!forFade && state.eqPreset === 'off') return false;
@@ -5672,26 +5738,36 @@
     let fromCache = false;
 
     try {
-      const sRes = await fetch(iaSearchUrl(def.q, def.sort, def.rows || 20, page), { signal: makeTimeoutSignal(10000) });
-      if (!sRes.ok) throw new Error('Video search error');
-      const sJson = await sRes.json();
-      const docs = (sJson.response && sJson.response.docs) || [];
-      const metas = await iaFetchMetas(docs, def.metas || 16);
+      const collectDocs = async (qStr, pgNum) => {
+        const res = await fetch(iaSearchUrl(qStr, def.sort, def.rows || 20, pgNum), { signal: makeTimeoutSignal(10000) });
+        if (!res.ok) return [];
+        const js = await res.json();
+        return (js.response && js.response.docs) || [];
+      };
+      const appendMetas = (metas) => {
+        for (const { doc, files } of metas) {
+          const mp4s = files.filter(f => /\.mp4$/i.test(f.name));
+          const vidFile = mp4s.find(f => !/_512kb/i.test(f.name)) || mp4s[0];
+          if (!vidFile) continue;
+          const vidId = `vid-${mode}-${doc.identifier}`;
+          if (seenIds.has(vidId)) continue;
+          seenIds.add(vidId);
+          videos.push({
+            id: vidId,
+            title: doc.title || doc.identifier,
+            creator: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || 'Internet Archive'),
+            url: 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + String(vidFile.name || '').split('/').map(encodeURIComponent).join('/'),
+            fromCache: false
+          });
+        }
+      };
 
-      for (const { doc, files } of metas) {
-        const mp4s = files.filter(f => /\.mp4$/i.test(f.name));
-        const vidFile = mp4s.find(f => !/_512kb/i.test(f.name)) || mp4s[0];
-        if (!vidFile) continue;
-        const vidId = `vid-${mode}-${doc.identifier}`;
-        if (seenIds.has(vidId)) continue;
-        seenIds.add(vidId);
-        videos.push({
-          id: vidId,
-          title: doc.title || doc.identifier,
-          creator: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || 'Internet Archive'),
-          url: 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + String(vidFile.name || '').split('/').map(encodeURIComponent).join('/'),
-          fromCache: false
-        });
+      let docs = await collectDocs(def.q, page);
+      if (!docs.length && page > 1) docs = await collectDocs(def.q, 1);
+      if (docs.length) appendMetas(await iaFetchMetas(docs, def.metas || 16));
+      if (videos.length < 4 && def.fallbackQ) {
+        const fbDocs = await collectDocs(def.fallbackQ, 1);
+        if (fbDocs.length) appendMetas(await iaFetchMetas(fbDocs, def.metas || 16));
       }
       state[pgKey] = page;
       if (videos.length) cacheSet(cacheKey, videos.slice(0, 40));
@@ -6095,13 +6171,15 @@
     stationModal.classList.add('hidden');
   }
 
-  stationCancelBtn.addEventListener('click', closeCustomStationModal);
+  stationCancelBtn.addEventListener('click', () => { haptic(14, true); closeCustomStationModal(); });
   stationSaveBtn.addEventListener('click', () => {
     const raw = (stationUrlInput.value || '').trim();
     if (!/^https?:\/\//i.test(raw)) {
+      haptic([10, 20, 10], true);
       showToast('Нужна ссылка http:// или https://');
       return;
     }
+    haptic(16, true);
     if (location.protocol === 'https:' && /^http:\/\//i.test(raw)) {
       showToast('На HTTPS сайте http:// поток может не играть');
     }
@@ -6162,7 +6240,15 @@
     oldphoto: { menu: 'Старая фотография', src: 'cle', q: 'photograph', type: 'Photograph' },
     nude: {
       menu: 'Ню в искусстве', lock: 'photo_nude',
-      sources: [{ src: 'aic', q: 'nude' }, { src: 'met', q: 'nude', dep: 11 }, { src: 'cle', q: 'nude' }]
+      sources: [{ src: 'aic', q: 'nude' }, { src: 'met', q: 'nude', dep: 11 }, { src: 'cle', q: 'nude' }, { src: 'wiki', q: 'Classical nude painting Louvre' }]
+    },
+    venus: {
+      menu: 'Венера и мифология (Ню)', lock: 'photo_nude',
+      sources: [{ src: 'aic', q: 'venus' }, { src: 'met', q: 'aphrodite', dep: 13 }, { src: 'cle', q: 'bath' }, { src: 'wiki', q: 'Birth of Venus painting' }]
+    },
+    pinup: {
+      menu: 'Винтажный гламур и будуар', lock: 'fashion',
+      sources: [{ src: 'met', q: 'corset', dep: 8 }, { src: 'aic', q: 'boudoir' }, { src: 'cle', q: 'reclining' }, { src: 'wiki', q: 'Vintage pin-up fashion illustration' }]
     },
     vs: {
       menu: "Victoria's Secret: показы", lock: 'fashion',
@@ -6425,10 +6511,14 @@
 
     if (menuId === 'comics') {
       return [
-        ...['classics', 'crime', 'scifi'].map(id => ({
+        ...['classics', 'crime', 'scifi', 'pulp_mag', 'vintage_mag'].map(id => ({
           label: IA_COMICS[id].menu, icon: ICONS.book, arrow: true,
           action: () => { openMenu('cm_' + id); if (state['cm_' + id + 'Status'] === 'idle') loadComics(id); }
         })),
+        {
+          label: IA_COMICS.pinup_art.menu, icon: ICONS.lock, arrow: true,
+          action: gated('fashion', () => { openMenu('cm_pinup_art'); if (state.cm_pinup_artStatus === 'idle') loadComics('pinup_art'); })
+        },
         { label: 'Избранное ★', icon: ICONS.star, arrow: true, meta: state.favs.comics.length ? String(state.favs.comics.length) : '', action: () => openMenu('fav_comics') }
       ];
     }
@@ -6459,6 +6549,7 @@
         { label: 'Мемы', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_memes') },
         { label: 'Мотивация', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_mot') },
         { label: 'Мода и стиль', icon: ICONS.lock, arrow: true, action: gated('fashion', () => openMenu('photo_fashion')) },
+        { label: 'Ню в искусстве (18+)', icon: ICONS.lock, arrow: true, action: gated('photo_nude', () => openMenu('photo_nude')) },
         { label: 'Космос', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_space') },
         { label: 'Архитектура и дизайн', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_arch') },
         { label: 'Живопись и скульптура', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_art') }
@@ -6492,6 +6583,7 @@
     if (menuId === 'photo_space') return phItems(['hubble', 'planets', 'earth', 'astro']);
     if (menuId === 'photo_arch') return phItems(['arch', 'poster', 'objects']);
     if (menuId === 'photo_art') return phItems(['impress', 'ukiyo', 'sculpt', 'oldphoto', 'nude']);
+    if (menuId === 'photo_nude') return phItems(['nude', 'venus', 'pinup']);
     if (menuId === 'lock') {
       return [
         { label: 'Замок', icon: ICONS.lock, meta: state.lockOn ? 'вкл' : 'выкл', action: () => { state.lockOn = !state.lockOn; saveState(); render(); } },
@@ -6593,15 +6685,15 @@
           if (state['v_' + id + 'Status'] === 'idle') loadArchiveVideo(id);
         }
       }));
-      items.splice(3, 0, {
-        label: IA_VIDEO.fashion.menu,
+      items.splice(3, 0, ...['fashion', 'burlesque', 'midnight', 'arthouse18'].map(vid => ({
+        label: IA_VIDEO[vid].menu,
         icon: ICONS.lock,
         arrow: true,
         action: gated('fashion', () => {
-          openMenu('v_fashion');
-          if (state.v_fashionStatus === 'idle') loadArchiveVideo('fashion');
+          openMenu('v_' + vid);
+          if (state['v_' + vid + 'Status'] === 'idle') loadArchiveVideo(vid);
         })
-      });
+      })));
       items.unshift({
         label: 'Трейлеры', icon: ICONS.video, arrow: true, meta: 'HD',
         action: () => {
@@ -7556,7 +7648,7 @@
         {
           label: 'Вибрация',
           meta: state.vibrateOn ? 'Вкл' : 'Выкл',
-          action: () => { state.vibrateOn = !state.vibrateOn; if (state.vibrateOn) haptic(20); saveState(); render(); }
+          action: () => { state.vibrateOn = !state.vibrateOn; hapticBlockedWarned = false; if (state.vibrateOn) haptic(15, true); saveState(); render(); }
         },
         {
           label: 'Подсветка экрана',
@@ -7636,6 +7728,7 @@
       photo_space: 'Космос',
       photo_arch: 'Архитектура и дизайн',
       photo_art: 'Живопись и скульптура',
+      photo_nude: 'Ню в искусстве (18+)',
       electronic: 'Электронная музыка',
       electro_curated: 'Кураторская электроника',
       local_artists: 'Исполнители',
@@ -9218,7 +9311,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
           if (checkHoldGuard()) return;
           getAudioCtx();
           playButtonClick();
-          haptic(14);
+          haptic(11, true);
           state.selectedIndex = realIdx;
           if (item.action) item.action();
         });
@@ -9395,6 +9488,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
   }
 
   function toggleContainerFullscreen(el, btn, videoEl = null, onResize = null) {
+    haptic(14, true);
     const isExpanded = el.classList.contains('fs-expanded') || document.fullscreenElement === el;
     if (isExpanded) {
       exitFullscreenIfAny();
@@ -9655,7 +9749,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
         fsBtn.addEventListener('click', () => toggleContainerFullscreen(wrapEl, fsBtn));
       }
       const playBtn = document.getElementById('trPlayBtn');
-      if (playBtn) playBtn.addEventListener('click', launchCurrent);
+      if (playBtn) playBtn.addEventListener('click', () => { haptic(16, true); launchCurrent(); });
 
       if (autoResolvePoster && !item.poster && !item._posterChecked) {
         item._posterChecked = true;
@@ -13790,30 +13884,41 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
 
     gameInputHandler = (ev, val) => {
       if (s.over) {
-        if (ev === 'center' || ev === 'play') resetSnake();
-        return;
+        if (ev === 'center' || ev === 'play') { resetSnake(); return true; }
+        return false;
       }
-      if (ev === 'play' || ev === 'center') {
+      if (ev === 'center') {
         s.paused = !s.paused;
         s.lastStep = performance.now();
         beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
         playWheelClick(s.paused ? 0.85 : 1.2);
         haptic(8);
-        return;
+        return true;
       }
       if (ev === 'shake') {
         state.snakeGyro = !state.snakeGyro;
         saveState();
         playWheelClick(state.snakeGyro ? 1.25 : 0.85);
         haptic(8);
-        return;
+        return true;
       }
-      if (s.paused) return;
-      if (ev === 'wheel') queueRelative(val > 0 ? 1 : -1);
-      else if (ev === 'next') queueCardinal(0);
-      else if (ev === 'down') queueCardinal(1);
-      else if (ev === 'prev') queueCardinal(2);
-      else if (ev === 'up') queueCardinal(3);
+      if (s.paused) {
+        if (ev === 'play') {
+          s.paused = false;
+          s.lastStep = performance.now();
+          beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
+          playWheelClick(1.2);
+          haptic(8);
+          return true;
+        }
+        return false;
+      }
+      if (ev === 'wheel') { queueRelative(val > 0 ? 1 : -1); return true; }
+      else if (ev === 'next') { queueCardinal(0); return true; }
+      else if (ev === 'down' || ev === 'play') { queueCardinal(1); return true; }
+      else if (ev === 'prev') { queueCardinal(2); return true; }
+      else if (ev === 'up') { queueCardinal(3); return true; }
+      return false;
     };
 
     function tick(now) {
@@ -14000,7 +14105,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
         gctx.fillText('ПАУЗА', w / 2, h / 2 - 4);
         gctx.font = '10px sans-serif';
         gctx.fillStyle = '#93c5fd';
-        gctx.fillText('Центр / ⏯ — продолжить', w / 2, h / 2 + 13);
+        gctx.fillText('Центр — игра • МЕНЮ — выход', w / 2, h / 2 + 13);
         gctx.textAlign = 'start';
       }
 
@@ -18620,7 +18725,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       if (next !== quickDock.idx) {
         quickDock.idx = next;
         playWheelClick();
-        haptic(7);
+        haptic(6);
         renderQuickDock();
       } else {
         uiSound('bump');
@@ -18628,7 +18733,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       return;
     }
     playWheelClick(dir > 0 ? 1.05 : 0.95);
-    haptic(8);
+    haptic(7);
 
     if (state.view === 'menu') {
       const items = getMenuItems(state.currentMenu);
@@ -18638,7 +18743,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
         state.selectedIndex = next;
         render();
       } else {
-        haptic([6, 18, 6]);
+        haptic([6, 22, 6], true);
         uiSound('bump');
       }
     } else if (state.view === 'coverflow') {
@@ -18681,7 +18786,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     if (tryGyroResume()) return;
     if (quickDock.open) {
       uiSound('select');
-      haptic(16);
+      haptic(15, true);
       const items = getQuickDockItems();
       const it = items[quickDock.idx];
       if (it && it.action) it.action();
@@ -18689,7 +18794,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       return;
     }
     if (state.view !== 'nowPlaying') uiSound('select');
-    haptic(16);
+    haptic(15, true);
     if (state.view === 'menu') {
       const items = getMenuItems(state.currentMenu);
       const item = items[state.selectedIndex];
@@ -18714,7 +18819,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
   function onMenuButton() {
     if (checkHoldGuard()) return;
     uiSound('back');
-    haptic(14);
+    haptic(11, true);
     if (quickDock.open) { closeQuickDock(); return; }
     goBack();
   }
@@ -18765,7 +18870,15 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     downZone = detectZone(m.dx, m.dy);
     menuHoldFired = false;
     clearMenuHold();
-    if (downZone === 'top' && state.view !== 'game' && state.view !== 'pin') {
+    if (downZone === 'top' && state.view === 'game' && state.activeGame === 'snake') {
+      menuHoldTimer = setTimeout(() => {
+        menuHoldTimer = null;
+        if (pointerMoved || checkHoldGuard()) return;
+        menuHoldFired = true;
+        haptic([12, 18, 12], true);
+        onMenuButton();
+      }, 520);
+    } else if (downZone === 'top' && state.view !== 'game' && state.view !== 'pin') {
       menuHoldTimer = setTimeout(() => {
         menuHoldTimer = null;
         if (pointerMoved || checkHoldGuard()) return;
@@ -18826,11 +18939,17 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       return;
     }
     if (!pointerMoved && downZone) {
-      if (downZone === 'top') onMenuButton();
+      if (downZone === 'top') {
+        if (state.view === 'game' && state.activeGame === 'snake' && gameInputHandler && gameInputHandler('up', 1)) {
+          if (!checkHoldGuard()) { playButtonClick(); haptic(11, true); }
+        } else {
+          onMenuButton();
+        }
+      }
       else if (downZone === 'bottom') {
         if (!checkHoldGuard()) {
           if ((isInputView() && gameInputHandler) || (state.view === 'videoPlayer' && activeVideoEl)) playButtonClick();
-          haptic(15);
+          haptic(12, true);
           if (isInputView() && gameInputHandler) gameInputHandler('play', 1);
           else if (state.view === 'videoPlayer' && activeVideoEl) {
             if (activeVideoEl.paused) activeVideoEl.play();
@@ -18840,14 +18959,14 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       } else if (downZone === 'right') {
         if (!checkHoldGuard()) {
           playButtonClick();
-          haptic(14);
+          haptic(11, true);
           if (isInputView() && gameInputHandler) gameInputHandler('next', 1);
           else nextTrack(true);
         }
       } else if (downZone === 'left') {
         if (!checkHoldGuard()) {
           playButtonClick();
-          haptic(14);
+          haptic(11, true);
           if (isInputView() && gameInputHandler) gameInputHandler('prev', -1);
           else prevTrack();
         }
@@ -18887,8 +19006,8 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       if (e.isPrimary && !pointerActive) resetWheelPointer();
       else return;
     }
-    const isWheelTaptic = !!(e.target && e.target.classList && e.target.classList.contains('wheel-taptic-switch'));
-    wheelTapticSwitches.forEach(sw => { sw.disabled = !state.vibrateOn; });
+    const isWheelTaptic = IS_IOS && !!(e.target && e.target.classList && e.target.classList.contains('wheel-taptic-switch'));
+    if (IS_IOS) wheelTapticSwitches.forEach(sw => { sw.disabled = !state.vibrateOn; });
     if (!isWheelTaptic) e.preventDefault();
     activePid = e.pointerId;
     wheelPointerCaptured = false;
@@ -18924,8 +19043,8 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     centerTaptic.addEventListener('click', e => { e.stopPropagation(); });
   }
   centerBtn.addEventListener('pointerdown', e => {
-    if (centerTaptic) centerTaptic.disabled = !state.vibrateOn;
-    if (!e.target || e.target.id !== 'centerTaptic') e.preventDefault();
+    if (centerTaptic) centerTaptic.disabled = !(IS_IOS && state.vibrateOn);
+    if (!IS_IOS || !e.target || e.target.id !== 'centerTaptic') e.preventDefault();
     e.stopPropagation();
     getAudioCtx();
     centerBtn.classList.add('pressed');
@@ -19102,11 +19221,14 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     const got = cacheGet(testKey);
     try { localStorage.removeItem(CACHE_PREFIX + testKey); } catch (e) {}
     ok('CACHE_ROUNDTRIP', Array.isArray(got) && got[0] && got[0].ok === 1);
-    const tapticCount = document.querySelectorAll('.wheel-taptic-switch').length;
-    ok('WHEEL_TAPTIC_SWITCHES', tapticCount === 4 && !!document.getElementById('centerTaptic'), `wheel=${tapticCount}`);
+    ok('HAPTIC_PLATFORM_API', typeof haptic === 'function' && typeof normalizeAndroidVibration === 'function' && document.querySelectorAll('.wheel-taptic-switch').length === 4 && !!document.getElementById('centerTaptic'));
     ok('LOCAL_MUSIC_PERSISTENCE', typeof loadLocalMusic === 'function' && typeof deleteLocalTrack === 'function' && typeof clearLocalMusic === 'function' && typeof parseMp4Basic === 'function' && typeof saveLastLocalPosition === 'function');
     const menuIdsOk = ['root', 'my_files', 'local', 'local_artists', 'local_del', 'my', 'settings'].every(id => Array.isArray(getMenuItems(id)));
     ok('MENU_RENDER_CHECK', menuIdsOk);
+    const robotMirrorsOk = ['fashion', 'burlesque', 'midnight', 'arthouse18', 'noir'].every(k => IA_VIDEO[k] && IA_VIDEO[k].fallbackQ) &&
+      ['pulp_mag', 'vintage_mag', 'pinup_art'].every(k => IA_COMICS[k] && IA_COMICS[k].fallbackQ) &&
+      ['nude', 'venus', 'pinup'].every(k => PHOTO_CATS[k] && PHOTO_CATS[k].sources && PHOTO_CATS[k].sources.length >= 4);
+    ok('ARCHIVE_ROBOT_MIRRORS', robotMirrorsOk);
     const passed = checks.every(c => c.pass);
     return { ok: passed, checks };
   };

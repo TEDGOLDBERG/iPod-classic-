@@ -3276,6 +3276,24 @@
       q: 'mediatype:movies AND year:[1990 TO 2009] AND (burlesque OR cabaret OR nightlife OR club OR dance OR showgirl) AND format:"MPEG4"',
       fallbackQ: 'mediatype:movies AND (burlesque OR cabaret OR nightlife OR showgirl) AND format:"MPEG4"',
       sort: true, rows: 28, metas: 24
+    },
+    adult10s_cinema: {
+      menu: 'Кино 18+ (2010-е)', loading: 'Ищу кино 18+ 2010-х...',
+      q: 'mediatype:movies AND year:[2010 TO 2019] AND (erotica OR sensual OR "art house" OR "independent film" OR thriller OR romance) AND format:"MPEG4" AND NOT (spam OR test OR sample)',
+      fallbackQ: 'mediatype:movies AND year:[2010 TO 2019] AND (cinema OR indie OR drama OR night) AND format:"MPEG4"',
+      sort: true, rows: 28, metas: 24
+    },
+    adult10s_runway: {
+      menu: 'Подиум и бельё 2010-х (18+)', loading: 'Ищу подиум 2010-х...',
+      q: 'mediatype:movies AND year:[2010 TO 2019] AND ("fashion show" OR lingerie OR swimwear OR runway OR supermodel OR glamour) AND format:"MPEG4"',
+      fallbackQ: 'mediatype:movies AND year:[2010 TO 2019] AND (runway OR fashion OR glamour OR swimwear) AND format:"MPEG4"',
+      sort: true, rows: 28, metas: 24
+    },
+    adult10s_club: {
+      menu: 'Ночная сцена 2010-х (18+)', loading: 'Ищу ночную сцену 2010-х...',
+      q: 'mediatype:movies AND year:[2010 TO 2019] AND (burlesque OR cabaret OR nightlife OR club OR dance OR showgirl) AND format:"MPEG4"',
+      fallbackQ: 'mediatype:movies AND year:[2010 TO 2019] AND (burlesque OR cabaret OR nightlife OR showgirl) AND format:"MPEG4"',
+      sort: true, rows: 28, metas: 24
     }
   };
   const IA_COMICS = {
@@ -3318,6 +3336,12 @@
       menu: 'Журналы и арт 90–2000-х (18+)', loading: 'Ищу журналы 90–2000-х...',
       q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND year:[1990 TO 2009] AND (fashion OR glamour OR photography OR "art magazine" OR vogue OR style) AND (magazine OR illustrated OR art)',
       fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND year:[1990 TO 2009] AND collection:magazine_rack',
+      minPages: 6, requireComicFile: false
+    },
+    mag10s_18: {
+      menu: 'Журналы и арт 2010-х (18+)', loading: 'Ищу журналы 2010-х...',
+      q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND year:[2010 TO 2019] AND (fashion OR glamour OR photography OR "art magazine" OR vogue OR style) AND (magazine OR illustrated OR art)',
+      fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND year:[2010 TO 2019] AND collection:magazine_rack',
       minPages: 6, requireComicFile: false
     },
     ru_books: {
@@ -6699,6 +6723,23 @@
         { src: 'met', q: 'figure study' }
       ]
     },
+    glamour10s: {
+      menu: 'Гламур и подиум 2010-х', lock: 'fashion',
+      sources: [
+        { src: 'wiki', q: "Victoria's Secret Fashion Show 2012 2014 2018" },
+        { src: 'wiki', q: 'Paris Fashion Week runway 2015 2018' },
+        { src: 'wiki', q: 'Milan Fashion Week haute couture 2010s' }
+      ]
+    },
+    artnude10s: {
+      menu: 'Арт-ню 2010-х (18+)', lock: 'photo_nude',
+      sources: [
+        { src: 'wiki', q: 'contemporary fine art nude photography' },
+        { src: 'wiki', q: 'modern figure study photography exhibition' },
+        { src: 'aic', q: 'nude contemporary photograph' },
+        { src: 'met', q: 'nude photography' }
+      ]
+    },
     cats_live: {
       menu: 'Случайные котики',
       sources: [{ src: 'catapi' }, { src: 'cataas' }, { src: 'wiki', q: 'domestic cat portrait' }]
@@ -6928,6 +6969,7 @@
         { label: 'Видео', icon: ICONS.video, arrow: true, action: gated('video', () => openMenu('video')) },
         { label: 'Фото', icon: ICONS.photo, arrow: true, action: gated('photo', () => openMenu('photo')) },
         { label: 'Комиксы', icon: ICONS.book, arrow: true, action: gated('comics', () => openMenu('comics')) },
+        { label: 'Взрослое (18+)', icon: ICONS.lock, arrow: true, action: gated('fashion', () => openMenu('adult_hub')) },
         { label: 'Игры', icon: ICONS.game, arrow: true, action: () => openMenu('games') },
         { label: 'Утилиты', icon: ICONS.settings, arrow: true, action: () => openMenu('utilities') },
         { label: 'Настройки', icon: ICONS.settings, arrow: true, action: () => openMenu('settings') },
@@ -6936,6 +6978,36 @@
       ];
       if (state.queue.length) items.unshift({ label: 'Сейчас играет', icon: ICONS.play, arrow: true, action: () => openView('nowPlaying') });
       return items;
+    }
+
+    if (menuId === 'adult_hub') {
+      return [
+        { label: 'Кино и видео (18+)', icon: ICONS.video, arrow: true, action: () => openMenu('adult_video') },
+        { label: 'Фото и мода (18+)', icon: ICONS.photo, arrow: true, action: gated('photo_nude', () => openMenu('adult_photo')) },
+        { label: 'Журналы и арт (18+)', icon: ICONS.book, arrow: true, action: () => openMenu('adult_mags') }
+      ];
+    }
+    if (menuId === 'adult_video') {
+      return ['adult90s_cinema', 'adult10s_cinema', 'adult90s_runway', 'adult10s_runway', 'adult90s_club', 'adult10s_club', 'fashion', 'burlesque', 'midnight', 'arthouse18'].map(vid => ({
+        label: IA_VIDEO[vid].menu,
+        icon: ICONS.video,
+        arrow: true,
+        action: () => {
+          openMenu('v_' + vid);
+          if (state['v_' + vid + 'Status'] === 'idle') loadArchiveVideo(vid);
+        }
+      }));
+    }
+    if (menuId === 'adult_photo') {
+      return phItems(['glamour90s', 'glamour10s', 'vs', 'runway', 'couture', 'artnude90s', 'artnude10s', 'nude', 'venus', 'pinup']);
+    }
+    if (menuId === 'adult_mags') {
+      return ['pinup_art', 'mag90s_18', 'mag10s_18'].map(id => ({
+        label: IA_COMICS[id].menu,
+        icon: ICONS.book,
+        arrow: true,
+        action: () => { openMenu('cm_' + id); if (state['cm_' + id + 'Status'] === 'idle') loadComics(id); }
+      }));
     }
 
     if (menuId === 'russian_art') {
@@ -6963,14 +7035,6 @@
           label: IA_COMICS[id].menu, icon: ICONS.book, arrow: true,
           action: () => { openMenu('cm_' + id); if (state['cm_' + id + 'Status'] === 'idle') loadComics(id); }
         })),
-        {
-          label: IA_COMICS.pinup_art.menu, icon: ICONS.lock, arrow: true,
-          action: gated('fashion', () => { openMenu('cm_pinup_art'); if (state.cm_pinup_artStatus === 'idle') loadComics('pinup_art'); })
-        },
-        {
-          label: IA_COMICS.mag90s_18.menu, icon: ICONS.lock, arrow: true,
-          action: gated('fashion', () => { openMenu('cm_mag90s_18'); if (state.cm_mag90s_18Status === 'idle') loadComics('mag90s_18'); })
-        },
         { label: 'Избранное ★', icon: ICONS.star, arrow: true, meta: state.favs.comics.length ? String(state.favs.comics.length) : '', action: () => openMenu('fav_comics') }
       ];
     }
@@ -7000,8 +7064,6 @@
         { label: 'Котики', icon: ICONS.kids, arrow: true, action: () => openMenu('photo_cats') },
         { label: 'Мемы', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_memes') },
         { label: 'Мотивация', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_mot') },
-        { label: 'Мода и стиль', icon: ICONS.lock, arrow: true, action: gated('fashion', () => openMenu('photo_fashion')) },
-        { label: 'Ню в искусстве (18+)', icon: ICONS.lock, arrow: true, action: gated('photo_nude', () => openMenu('photo_nude')) },
         { label: 'Космос', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_space') },
         { label: 'Архитектура и дизайн', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_arch') },
         { label: 'Русское искусство', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_russian') },
@@ -7032,12 +7094,12 @@
     if (menuId === 'photo_cats') return phItems(['cats_live', 'cats_breeds', 'cats_art', 'cats_ukiyo']);
     if (menuId === 'photo_memes') return phItems(['memes_fresh', 'memes_classic']);
     if (menuId === 'photo_mot') return phItems(['mot_nature', 'mot_space']);
-    if (menuId === 'photo_fashion') return phItems(['vs', 'runway', 'couture', 'glamour90s']);
+    if (menuId === 'photo_fashion') return phItems(['vs', 'runway', 'couture', 'glamour90s', 'glamour10s']);
     if (menuId === 'photo_space') return phItems(['hubble', 'planets', 'earth', 'astro']);
     if (menuId === 'photo_arch') return phItems(['arch', 'poster', 'objects']);
-    if (menuId === 'photo_art') return phItems(['impress', 'ukiyo', 'sculpt', 'oldphoto', 'nude']);
+    if (menuId === 'photo_art') return phItems(['impress', 'ukiyo', 'sculpt', 'oldphoto']);
     if (menuId === 'photo_russian') return phItems(['ru_paintings', 'ru_avantgarde', 'ru_ballet', 'ru_history_photo']);
-    if (menuId === 'photo_nude') return phItems(['nude', 'venus', 'pinup', 'artnude90s']);
+    if (menuId === 'photo_nude') return phItems(['nude', 'venus', 'pinup', 'artnude90s', 'artnude10s']);
     if (menuId === 'lock') {
       return [
         { label: 'Замок', icon: ICONS.lock, meta: state.lockOn ? 'вкл' : 'выкл', action: () => { state.lockOn = !state.lockOn; saveState(); render(); } },
@@ -7140,15 +7202,6 @@
           if (state['v_' + id + 'Status'] === 'idle') loadArchiveVideo(id);
         }
       }));
-      items.splice(8, 0, ...['adult90s_cinema', 'adult90s_runway', 'adult90s_club', 'fashion', 'burlesque', 'midnight', 'arthouse18'].map(vid => ({
-        label: IA_VIDEO[vid].menu,
-        icon: ICONS.lock,
-        arrow: true,
-        action: gated('fashion', () => {
-          openMenu('v_' + vid);
-          if (state['v_' + vid + 'Status'] === 'idle') loadArchiveVideo(vid);
-        })
-      })));
       items.unshift({
         label: 'Трейлеры', icon: ICONS.video, arrow: true, meta: 'HD',
         action: () => {
@@ -8220,6 +8273,13 @@
       photo_space: 'Космос',
       photo_arch: 'Архитектура и дизайн',
       photo_art: 'Живопись и скульптура',
+      photo_russian: 'Русское искусство',
+      russian_art: 'Русское искусство',
+      dictionaries: 'Словари',
+      adult_hub: 'Взрослое (18+)',
+      adult_video: 'Кино и видео (18+)',
+      adult_photo: 'Фото и мода (18+)',
+      adult_mags: 'Журналы и арт (18+)',
       photo_nude: 'Ню в искусстве (18+)',
       electronic: 'Электронная музыка',
       electro_curated: 'Кураторская электроника',
@@ -8781,7 +8841,7 @@
 'Классика и опера':'Clásica y ópera','Джаз без суеты':'Jazz sin prisas','Мир, культура, эксперимент':'Mundo, cultura, experimento','Встроенный синтез':'Síntesis integrada','Колыбельные и классика':'Nanas y clásica','Детская классика':'Clásica infantil','Виниловые станции':'Emisoras de vinilo','Винил Станции':'Emisoras de vinilo','Визуализаторы':'Visualizadores','Выбрать файлы...':'Elegir archivos...','Выбрать папку...':'Elegir carpeta...','Локальный файл':'Archivo local','Локальная папка':'Carpeta local','Музыка мира':'Música del mundo','Мягкая классика':'Clásica suave','Барокко и клавир':'Barroco y clave','Опера в эфире':'Ópera en directo','Джаз':'Jazz','Ранний джаз':'Jazz temprano','Соул и фанк':'Soul y funk',
 'Полнометражное кино':'Largometrajes','Немое кино':'Cine mudo','Классическое ТВ':'TV clásica','NASA: космос':'NASA: espacio','Ретро-мультфильмы':'Dibujos animados retro','Фантастика и ужасы':'Ciencia ficción y terror','Мрачные документалки':'Documentales sombríos','Видео недоступно':'Vídeo no disponible','Загрузка фильмов...':'Cargando películas...','Загрузка немого кино...':'Cargando cine mudo...','Загрузка ТВ-архива...':'Cargando archivo de TV...','Загрузка архива NASA...':'Cargando archivo de la NASA...','Загрузка мультфильмов...':'Cargando dibujos animados...','Загрузка нуара...':'Cargando cine negro...','Загрузка фантастики...':'Cargando ciencia ficción...','Загрузка хроники...':'Cargando noticiarios...','Загрузка Folkstreams...':'Cargando Folkstreams...','Загрузка HTTPS станций...':'Cargando emisoras HTTPS...','Загрузка виниловых станций...':'Cargando emisoras de vinilo...',
 'Нет трека':'Sin pista','Пауза':'Pausa','Играет':'Reproduciendo','В эфире':'En directo','Буфер...':'Búfer...','Буферизация...':'Almacenando en búfer...','Из кэша':'Desde la caché','Станции из кэша':'Emisoras de la caché','Не нашлось. Повторить':'No se encontró. Reintentar','Повторить загрузку':'Reintentar carga','Повторить запрос':'Reintentar solicitud','Повторить поиск':'Repetir búsqueda','Ошибка кодека или сети':'Error de códec o de red','Поток заблокирован или недоступен':'Emisora bloqueada o no disponible','Страница недоступна':'Página no disponible','Не удалось возобновить поток':'No se pudo reanudar la emisora','Аудиофайлы не найдены':'No se encontraron archivos de audio','Чтение тегов...':'Leyendo etiquetas...','Нажмите ▶ / Центр':'Pulsa ▶ / Centro','Центр — выбрать':'Centro: elegir','Продолжить':'Continuar','Куда?':'¿Adónde?','ДАЛЕЕ':'SIGUIENTE','Код доступа':'Código de acceso','Введите код':'Introduce el código','Неверный код':'Código incorrecto','Новый код':'Nuevo código','Код сохранён':'Código guardado','Сменить код':'Cambiar código','Заблокировать':'Bloquear','HOLD: заблокировано':'HOLD: bloqueado','HOLD: разблокировано':'HOLD: desbloqueado','Включена блокировка HOLD (H)':'Bloqueo HOLD activado (H)','Гироскоп включён':'Giroscopio activado','Гироскоп выключен':'Giroscopio desactivado','Гироскоп недоступен':'Giroscopio no disponible','Нет доступа к гироскопу':'Sin acceso al giroscopio','Гироскоп: коснитесь колеса':'Giroscopio: toca la rueda',
-'Змейка':'Serpiente','Тетрис':'Tetris','Сапёр':'Buscaminas','Шахматы':'Ajedrez','Косынка':'Solitario','Мемори':'Memoria','Мемори (кошки)':'Memoria (gatos)','Захватчики':'Invasores','Пары':'Parejas','Кирпичики':'Ladrillos','Лабиринт':'Laberinto','Прыжок вверх':'Salto al cielo','Волшебный экран':'Pizarra mágica','Золотой баланс':'Equilibrio áureo','Орбита':'Órbita','Гиро-синт':'Giro-Sinte','Студия':'Estudio','Звук диска HDD':'Sonido disco HDD','Резервная копия':'Copia de seguridad','Экран':'Pantalla','Стиль экрана':'Estilo de pantalla','Классика iPod':'iPod clásico','Не удалось загрузить фото':'No se pudo cargar la foto','Колесо / свайп — следующее':'Rueda / desliza: siguiente','Светлый':'Claro','Тёмный':'Oscuro','Экспорт настроек (.json)':'Exportar ajustes (.json)','Импорт из файла...':'Importar archivo...','Копия сохранена':'Copia guardada','Настройки восстановлены':'Ajustes restaurados','Аналог':'Análogo','Хрусталь':'Cristal','Бас':'Bajo','Пэд':'Pad','Пентатоника':'Pentatónica','Космос':'Espacio','Минор':'Menor','Дорийский':'Dórico','Гиро + колесо':'Giro + rueda','Гиро + тряска':'Giro + agitar','Ур. ':'Nv. ','Тряска — стереть':'Agita para borrar','Перо: вкл':'Lápiz: sí','Перо: выкл':'Lápiz: no','Мины':'Minas','Мины: ':'Minas: ','Очки: ':'Puntos: ','Очки ':'Puntos ','ОЧКИ':'PUNTOS','Жизни: ':'Vidas: ','ИГРА ОКОНЧЕНА':'FIN DEL JUEGO','ЗМЕЙКА ВРЕЗАЛАСЬ':'LA SERPIENTE CHOCÓ','РЕКОРД':'RÉCORD','Новый рекорд: ':'Nuevo récord: ','ПОБЕДА':'VICTORIA','ПОБЕДА! ':'¡VICTORIA! ','ТЫ ПОБЕДИЛ!':'¡HAS GANADO!','ПОБЕДИЛ КОМПЬЮТЕР':'GANÓ EL ORDENADOR','Ваш ход':'Tu turno','Ход белых':'Mueven blancas','Ход чёрных':'Mueven negras','Шах! ':'¡Jaque! ','Мат. Белые победили':'Jaque mate. Ganan las blancas','Мат. Чёрные победили':'Jaque mate. Ganan las negras','Мат. Вы победили':'Jaque mate. Has ganado','Мат. Вы проиграли':'Jaque mate. Has perdido','Пат. Ничья':'Tablas por ahogado','ХОДОВ НЕТ':'SIN MOVIMIENTOS','Ходов: ':'Movimientos: ','Ходы: ':'Jugadas: ','Думаю…':'Pensando…','Против ИИ':'Contra la IA','Вдвоём':'Dos jugadores','Легко':'Fácil','Средне':'Medio','Сложно':'Difícil','Молодец! 🐱':'¡Bien hecho! 🐱','Крути колесо для поворота':'Gira la rueda para rotar','Свайп':'Desliza','Тап':'Toca','ВЗРЫВ!':'¡BOOM!','ВТОРЖЕНИЕ!':'¡INVASIÓN!','СТОЛКНОВЕНИЕ':'COLISIÓN','Время: ':'Tiempo: ','Перевес: ':'Ventaja: ','Центр — заново':'Centro: reiniciar','Центр — меню':'Centro: menú','Центр — ход':'Centro: mover','• Центр — ещё раз':'• Centro: otra vez','• Центр — заново':'• Centro: de nuevo','• Центр — снова':'• Centro: de nuevo','· Центр — новая раздача':'· Centro: nueva mano','▼ — меню':'▼: menú','▼ — назад':'▼: atrás','▼ — отмена хода':'▼: deshacer','▶ Играет сейчас':'▶ Reproduciendo ahora','Мои записи':'Mis grabaciones','Добавить файлы...':'Añadir archivos...','Удалить запись':'Eliminar grabación','Пока пусто':'Todavía vacío','Загрузка...':'Cargando...','ещё раз':'otra vez','Нажмите ещё раз для удаления':'Pulsa otra vez para eliminar','Запись удалена':'Grabación eliminada','Добавлено: ':'Añadido: ','Не удалось сохранить':'No se pudo guardar','Посвящается Итану Гольдбергу':'Dedicado a Ethan Goldberg','Громкость: кнопками телефона':'Volumen: con los botones del teléfono','Артисты':'Artistas','Элитный звук (FLAC / Hi-Fi)':'Sonido de élite (FLAC / Hi-Fi)','YouTube (4K / Шоу)':'YouTube (4K / Shows)','Шедевры мирового кино':'Obras maestras del cine','Высокая мода и артхаус':'Alta costura y cine de autor','Добавить YouTube URL...':'Añadir URL de YouTube...','Очистить мои YouTube':'Borrar mis YouTube','Мои YouTube видео':'Mis vídeos de YouTube','Котики 4K':'Gatos 4K','Мотивация (Steve Jobs)':'Motivación (Steve Jobs)','Джаз и винил (4K)':'Jazz y vinilo (4K)','Cover Flow (Винил)':'Cover Flow (Vinilo)','О исполнителе':'Sobre el artista','Лучшие песни':'Mejores canciones','Альбомы':'Álbumes','Клипы':'Videoclips','YouTube: клипы':'YouTube: videoclips','Загрузка…':'Cargando…','Нет связи. Повторить':'Sin conexión. Reintentar','Ничего не найдено':'No se encontró nada','Нет доступных превью':'No hay avances disponibles','Пластинки 78 RPM':'Discos 78 RPM','Ранний джаз и блюз':'Jazz temprano y blues','Соул, фанк и лаунж':'Soul, funk y lounge','Детская папка':'Carpeta infantil','Сказки и аудиокниги':'Cuentos y audiolibros','Выбрать детскую папку...':'Elegir carpeta infantil...','Выбрать детские файлы...':'Elegir archivos infantiles...','Включить всё':'Reproducir todo','Осциллограф':'Osciloscopio','Спектр':'Espectro','Виниловая пластинка':'Disco de vinilo','Эфир: классика (поиск)':'Radio: clásica (búsqueda)','Эфир: опера (поиск)':'Radio: ópera (búsqueda)','Поиск пластинок 78 RPM...':'Buscando discos 78 RPM...','Поиск джаза и блюза...':'Buscando jazz y blues...','Поиск соула и фанка...':'Buscando soul y funk...','Поиск сказок и книг...':'Buscando cuentos y libros...','Франческа':'Francesca','Удалить станцию':'Eliminar emisora','Удалить видео':'Eliminar vídeo','Станция удалена':'Emisora eliminada','Видео удалено':'Vídeo eliminado','Видео добавлено':'Vídeo añadido','Неверная ссылка YouTube':'Enlace de YouTube no válido','Список очищен':'Lista borrada','Добавить поток':'Añadir emisora','Название станции':'Nombre de la emisora','Название видео':'Título del vídeo','На HTTPS сайте http:// поток может не играть':'En HTTPS, un flujo http:// puede no reproducirse','Центр: открыть на YouTube':'Centro: abrir en YouTube','Автор запретил встраивание':'El autor desactivó la inserción','Видео удалено или закрыто':'Vídeo eliminado o privado','Не удалось воспроизвести видео':'No se pudo reproducir el vídeo','Танчики':'Battle City','Денди • ♪':'NES • ♪','БАЗА РАЗРУШЕНА':'BASE DESTRUIDA','Враги: ':'Enemigos: ','ПОБЕДА!':'¡VICTORIA!','Конус φ':'Cono φ','Колесо + Гиро':'Rueda + Giro','Крути колесо • Центр — тормоз':'Gira la rueda • Centro: freno','Колесо/свайп — ход • Центр — огонь':'Rueda/desliza: mover • Centro: fuego','ШАРИК В ЦЕНТРЕ!':'¡BOLA EN EL CENTRO!','СЛЕТАЕТ!':'¡FUERA DEL BORDE!','Моно-дека':'Mono Deck','Патефон / DJ':'Gramófono / DJ','Загрузить трек':'Cargar pista','Дека • Колесо':'Plato • Rueda','Колесо — скретч • Центр — пуск':'Rueda: scratch • Centro: play','Мокрый дрифт':'Drift mojado','Руль + Нитро':'Volante + Nitro','Колесо — руль • Центр — нитро':'Rueda: volante • Centro: nitro','ДРИФТ!':'¡DRIFT!','НИТРО':'NITRO','Сейф':'Caja fuerte','Медвежатник':'A oído • Rueda','Крути тихо • Центр — открыть':'Gira suave • Centro: abrir','ОТКРЫТО!':'¡ABIERTO!','ЩЕЛЧОК!':'¡CLIC!','Гончарный круг':'Torno alfarero','Лепка • Колесо':'Arcilla • Rueda','Колесо — высота • ◄► — лепить':'Rueda: altura • ◄►: moldear','ГОТОВО!':'¡LISTO!','Размер':'Tamaño','Полный экран':'Pantalla completa','Оригинал':'Original','Голливуд: Золотой век':'Hollywood: Edad de Oro','Голливуд: нуар и вестерны':'Hollywood: cine negro y western','Голливуд: фантастика и культ':'Hollywood: ciencia ficción y culto','Голливуд: хроника и интервью':'Hollywood: crónica y entrevistas','Голливуд: классика':'Hollywood: clásicos','Голливуд: классика (Топ-12)':'Hollywood: clásicos (Top-12)','Кино 18+ (1990–2000-е)':'Cine 18+ (1990–2000s)','Подиум и бельё 90–2000-х (18+)':'Pasarela y lencería 90–2000s (18+)','Ночная сцена 90–2000-х (18+)':'Escena nocturna 90–2000s (18+)','Гламур и подиум 90–2000-х':'Glamour y pasarela 90–2000s','Арт-ню 90–2000-х (18+)':'Desnudo artístico 90–2000s (18+)','Журналы и арт 90–2000-х (18+)':'Revistas y arte 90–2000s (18+)','Ищу золотой век Голливуда...':'Buscando la Edad de Oro de Hollywood...','Ищу нуар и вестерны...':'Buscando cine negro y western...','Ищу культовую фантастику...':'Buscando ciencia ficción de culto...','Ищу хронику Голливуда...':'Buscando crónica de Hollywood...','Ищу кино 18+ 90–2000-х...':'Buscando cine 18+ de los 90–2000s...','Ищу подиум 90–2000-х...':'Buscando pasarela de los 90–2000s...','Ищу ночную сцену 90–2000-х...':'Buscando escena nocturna de los 90–2000s...','Ищу журналы 90–2000-х...':'Buscando revistas de los 90–2000s...'
+'Змейка':'Serpiente','Тетрис':'Tetris','Сапёр':'Buscaminas','Шахматы':'Ajedrez','Косынка':'Solitario','Мемори':'Memoria','Мемори (кошки)':'Memoria (gatos)','Захватчики':'Invasores','Пары':'Parejas','Кирпичики':'Ladrillos','Лабиринт':'Laberinto','Прыжок вверх':'Salto al cielo','Волшебный экран':'Pizarra mágica','Золотой баланс':'Equilibrio áureo','Орбита':'Órbita','Гиро-синт':'Giro-Sinte','Студия':'Estudio','Звук диска HDD':'Sonido disco HDD','Резервная копия':'Copia de seguridad','Экран':'Pantalla','Стиль экрана':'Estilo de pantalla','Классика iPod':'iPod clásico','Не удалось загрузить фото':'No se pudo cargar la foto','Колесо / свайп — следующее':'Rueda / desliza: siguiente','Светлый':'Claro','Тёмный':'Oscuro','Экспорт настроек (.json)':'Exportar ajustes (.json)','Импорт из файла...':'Importar archivo...','Копия сохранена':'Copia guardada','Настройки восстановлены':'Ajustes restaurados','Аналог':'Análogo','Хрусталь':'Cristal','Бас':'Bajo','Пэд':'Pad','Пентатоника':'Pentatónica','Космос':'Espacio','Минор':'Menor','Дорийский':'Dórico','Гиро + колесо':'Giro + rueda','Гиро + тряска':'Giro + agitar','Ур. ':'Nv. ','Тряска — стереть':'Agita para borrar','Перо: вкл':'Lápiz: sí','Перо: выкл':'Lápiz: no','Мины':'Minas','Мины: ':'Minas: ','Очки: ':'Puntos: ','Очки ':'Puntos ','ОЧКИ':'PUNTOS','Жизни: ':'Vidas: ','ИГРА ОКОНЧЕНА':'FIN DEL JUEGO','ЗМЕЙКА ВРЕЗАЛАСЬ':'LA SERPIENTE CHOCÓ','РЕКОРД':'RÉCORD','Новый рекорд: ':'Nuevo récord: ','ПОБЕДА':'VICTORIA','ПОБЕДА! ':'¡VICTORIA! ','ТЫ ПОБЕДИЛ!':'¡HAS GANADO!','ПОБЕДИЛ КОМПЬЮТЕР':'GANÓ EL ORDENADOR','Ваш ход':'Tu turno','Ход белых':'Mueven blancas','Ход чёрных':'Mueven negras','Шах! ':'¡Jaque! ','Мат. Белые победили':'Jaque mate. Ganan las blancas','Мат. Чёрные победили':'Jaque mate. Ganan las negras','Мат. Вы победили':'Jaque mate. Has ganado','Мат. Вы проиграли':'Jaque mate. Has perdido','Пат. Ничья':'Tablas por ahogado','ХОДОВ НЕТ':'SIN MOVIMIENTOS','Ходов: ':'Movimientos: ','Ходы: ':'Jugadas: ','Думаю…':'Pensando…','Против ИИ':'Contra la IA','Вдвоём':'Dos jugadores','Легко':'Fácil','Средне':'Medio','Сложно':'Difícil','Молодец! 🐱':'¡Bien hecho! 🐱','Крути колесо для поворота':'Gira la rueda para rotar','Свайп':'Desliza','Тап':'Toca','ВЗРЫВ!':'¡BOOM!','ВТОРЖЕНИЕ!':'¡INVASIÓN!','СТОЛКНОВЕНИЕ':'COLISIÓN','Время: ':'Tiempo: ','Перевес: ':'Ventaja: ','Центр — заново':'Centro: reiniciar','Центр — меню':'Centro: menú','Центр — ход':'Centro: mover','• Центр — ещё раз':'• Centro: otra vez','• Центр — заново':'• Centro: de nuevo','• Центр — снова':'• Centro: de nuevo','· Центр — новая раздача':'· Centro: nueva mano','▼ — меню':'▼: menú','▼ — назад':'▼: atrás','▼ — отмена хода':'▼: deshacer','▶ Играет сейчас':'▶ Reproduciendo ahora','Мои записи':'Mis grabaciones','Добавить файлы...':'Añadir archivos...','Удалить запись':'Eliminar grabación','Пока пусто':'Todavía vacío','Загрузка...':'Cargando...','ещё раз':'otra vez','Нажмите ещё раз для удаления':'Pulsa otra vez para eliminar','Запись удалена':'Grabación eliminada','Добавлено: ':'Añadido: ','Не удалось сохранить':'No se pudo guardar','Посвящается Итану Гольдбергу':'Dedicado a Ethan Goldberg','Громкость: кнопками телефона':'Volumen: con los botones del teléfono','Артисты':'Artistas','Элитный звук (FLAC / Hi-Fi)':'Sonido de élite (FLAC / Hi-Fi)','YouTube (4K / Шоу)':'YouTube (4K / Shows)','Шедевры мирового кино':'Obras maestras del cine','Высокая мода и артхаус':'Alta costura y cine de autor','Добавить YouTube URL...':'Añadir URL de YouTube...','Очистить мои YouTube':'Borrar mis YouTube','Мои YouTube видео':'Mis vídeos de YouTube','Котики 4K':'Gatos 4K','Мотивация (Steve Jobs)':'Motivación (Steve Jobs)','Джаз и винил (4K)':'Jazz y vinilo (4K)','Cover Flow (Винил)':'Cover Flow (Vinilo)','О исполнителе':'Sobre el artista','Лучшие песни':'Mejores canciones','Альбомы':'Álbumes','Клипы':'Videoclips','YouTube: клипы':'YouTube: videoclips','Загрузка…':'Cargando…','Нет связи. Повторить':'Sin conexión. Reintentar','Ничего не найдено':'No se encontró nada','Нет доступных превью':'No hay avances disponibles','Пластинки 78 RPM':'Discos 78 RPM','Ранний джаз и блюз':'Jazz temprano y blues','Соул, фанк и лаунж':'Soul, funk y lounge','Детская папка':'Carpeta infantil','Сказки и аудиокниги':'Cuentos y audiolibros','Выбрать детскую папку...':'Elegir carpeta infantil...','Выбрать детские файлы...':'Elegir archivos infantiles...','Включить всё':'Reproducir todo','Осциллограф':'Osciloscopio','Спектр':'Espectro','Виниловая пластинка':'Disco de vinilo','Эфир: классика (поиск)':'Radio: clásica (búsqueda)','Эфир: опера (поиск)':'Radio: ópera (búsqueda)','Поиск пластинок 78 RPM...':'Buscando discos 78 RPM...','Поиск джаза и блюза...':'Buscando jazz y blues...','Поиск соула и фанка...':'Buscando soul y funk...','Поиск сказок и книг...':'Buscando cuentos y libros...','Франческа':'Francesca','Удалить станцию':'Eliminar emisora','Удалить видео':'Eliminar vídeo','Станция удалена':'Emisora eliminada','Видео удалено':'Vídeo eliminado','Видео добавлено':'Vídeo añadido','Неверная ссылка YouTube':'Enlace de YouTube no válido','Список очищен':'Lista borrada','Добавить поток':'Añadir emisora','Название станции':'Nombre de la emisora','Название видео':'Título del vídeo','На HTTPS сайте http:// поток может не играть':'En HTTPS, un flujo http:// puede no reproducirse','Центр: открыть на YouTube':'Centro: abrir en YouTube','Автор запретил встраивание':'El autor desactivó la inserción','Видео удалено или закрыто':'Vídeo eliminado o privado','Не удалось воспроизвести видео':'No se pudo reproducir el vídeo','Танчики':'Battle City','Денди • ♪':'NES • ♪','БАЗА РАЗРУШЕНА':'BASE DESTRUIDA','Враги: ':'Enemigos: ','ПОБЕДА!':'¡VICTORIA!','Конус φ':'Cono φ','Колесо + Гиро':'Rueda + Giro','Крути колесо • Центр — тормоз':'Gira la rueda • Centro: freno','Колесо/свайп — ход • Центр — огонь':'Rueda/desliza: mover • Centro: fuego','ШАРИК В ЦЕНТРЕ!':'¡BOLA EN EL CENTRO!','СЛЕТАЕТ!':'¡FUERA DEL BORDE!','Моно-дека':'Mono Deck','Патефон / DJ':'Gramófono / DJ','Загрузить трек':'Cargar pista','Дека • Колесо':'Plato • Rueda','Колесо — скретч • Центр — пуск':'Rueda: scratch • Centro: play','Мокрый дрифт':'Drift mojado','Руль + Нитро':'Volante + Nitro','Колесо — руль • Центр — нитро':'Rueda: volante • Centro: nitro','ДРИФТ!':'¡DRIFT!','НИТРО':'NITRO','Сейф':'Caja fuerte','Медвежатник':'A oído • Rueda','Крути тихо • Центр — открыть':'Gira suave • Centro: abrir','ОТКРЫТО!':'¡ABIERTO!','ЩЕЛЧОК!':'¡CLIC!','Гончарный круг':'Torno alfarero','Лепка • Колесо':'Arcilla • Rueda','Колесо — высота • ◄► — лепить':'Rueda: altura • ◄►: moldear','ГОТОВО!':'¡LISTO!','Размер':'Tamaño','Полный экран':'Pantalla completa','Оригинал':'Original','Голливуд: Золотой век':'Hollywood: Edad de Oro','Голливуд: нуар и вестерны':'Hollywood: cine negro y western','Голливуд: фантастика и культ':'Hollywood: ciencia ficción y culto','Голливуд: хроника и интервью':'Hollywood: crónica y entrevistas','Голливуд: классика':'Hollywood: clásicos','Голливуд: классика (Топ-12)':'Hollywood: clásicos (Top-12)','Кино 18+ (1990–2000-е)':'Cine 18+ (1990–2000s)','Подиум и бельё 90–2000-х (18+)':'Pasarela y lencería 90–2000s (18+)','Ночная сцена 90–2000-х (18+)':'Escena nocturna 90–2000s (18+)','Гламур и подиум 90–2000-х':'Glamour y pasarela 90–2000s','Арт-ню 90–2000-х (18+)':'Desnudo artístico 90–2000s (18+)','Журналы и арт 90–2000-х (18+)':'Revistas y arte 90–2000s (18+)','Ищу золотой век Голливуда...':'Buscando la Edad de Oro de Hollywood...','Ищу нуар и вестерны...':'Buscando cine negro y western...','Ищу культовую фантастику...':'Buscando ciencia ficción de culto...','Ищу хронику Голливуда...':'Buscando crónica de Hollywood...','Ищу кино 18+ 90–2000-х...':'Buscando cine 18+ de los 90–2000s...','Ищу подиум 90–2000-х...':'Buscando pasarela de los 90–2000s...','Ищу ночную сцену 90–2000-х...':'Buscando escena nocturna de los 90–2000s...','Ищу журналы 90–2000-х...':'Buscando revistas de los 90–2000s...','Взрослое (18+)':'Adultos (18+)','Кино и видео (18+)':'Cine y vídeo (18+)','Фото и мода (18+)':'Fotos y moda (18+)','Журналы и арт (18+)':'Revistas y arte (18+)','Кино 18+ (2010-е)':'Cine 18+ (2010s)','Подиум и бельё 2010-х (18+)':'Pasarela y lencería 2010s (18+)','Ночная сцена 2010-х (18+)':'Escena nocturna 2010s (18+)','Гламур и подиум 2010-х':'Glamour y pasarela 2010s','Арт-ню 2010-х (18+)':'Desnudo artístico 2010s (18+)','Журналы и арт 2010-х (18+)':'Revistas y arte 2010s (18+)','Ищу кино 18+ 2010-х...':'Buscando cine 18+ de los 2010s...','Ищу подиум 2010-х...':'Buscando pasarela de los 2010s...','Ищу ночную сцену 2010-х...':'Buscando escena nocturna de los 2010s...','Ищу журналы 2010-х...':'Buscando revistas de los 2010s...'
   };
   const TRI = `Трейлеры|Trailers|Trailers|Tráileres
 Танчики|Battle City|Battle City
@@ -9377,7 +9437,21 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
 Ищу кино 18+ 90–2000-х...|Searching 1990s–2000s 18+ Cinema...|Suche 90er–2000er 18+ Kino...|Buscando cine 18+ de los 90–2000s...
 Ищу подиум 90–2000-х...|Searching 90s–2000s Runway...|Suche 90er–2000er Laufsteg...|Buscando pasarela de los 90–2000s...
 Ищу ночную сцену 90–2000-х...|Searching 90s–2000s Nightlife...|Suche 90er–2000er Nachtleben...|Buscando escena nocturna de los 90–2000s...
-Ищу журналы 90–2000-х...|Searching 90s–2000s Magazines...|Suche 90er–2000er Magazine...|Buscando revistas de los 90–2000s...`;
+Ищу журналы 90–2000-х...|Searching 90s–2000s Magazines...|Suche 90er–2000er Magazine...|Buscando revistas de los 90–2000s...
+Взрослое (18+)|Adults (18+)|Erwachsene (18+)|Adultos (18+)
+Кино и видео (18+)|Cinema & Video (18+)|Kino & Video (18+)|Cine y vídeo (18+)
+Фото и мода (18+)|Photos & Fashion (18+)|Fotos & Mode (18+)|Fotos y moda (18+)
+Журналы и арт (18+)|Magazines & Art (18+)|Magazine & Kunst (18+)|Revistas y arte (18+)
+Кино 18+ (2010-е)|18+ Cinema (2010s)|18+ Kino (2010er)|Cine 18+ (2010s)
+Подиум и бельё 2010-х (18+)|2010s Runway & Lingerie (18+)|2010er Laufsteg & Dessous (18+)|Pasarela y lencería 2010s (18+)
+Ночная сцена 2010-х (18+)|2010s Nightlife & Cabaret (18+)|2010er Nachtleben & Kabarett (18+)|Escena nocturna 2010s (18+)
+Гламур и подиум 2010-х|2010s Glamour & Runway|2010er Glamour & Laufsteg|Glamour y pasarela 2010s
+Арт-ню 2010-х (18+)|2010s Fine Art Nude (18+)|2010er Aktkunst (18+)|Desnudo artístico 2010s (18+)
+Журналы и арт 2010-х (18+)|2010s Magazines & Art (18+)|2010er Magazine & Kunst (18+)|Revistas y arte 2010s (18+)
+Ищу кино 18+ 2010-х...|Searching 2010s 18+ Cinema...|Suche 2010er 18+ Kino...|Buscando cine 18+ de los 2010s...
+Ищу подиум 2010-х...|Searching 2010s Runway...|Suche 2010er Laufsteg...|Buscando pasarela de los 2010s...
+Ищу ночную сцену 2010-х...|Searching 2010s Nightlife...|Suche 2010er Nachtleben...|Buscando escena nocturna de los 2010s...
+Ищу журналы 2010-х...|Searching 2010s Magazines...|Suche 2010er Magazine...|Buscando revistas de los 2010s...`;
   const HE = {
     'Сейчас играет': 'מתנגן כעת',
     'Музыка': 'מוזיקה',
@@ -9574,7 +9648,21 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     'Ищу кино 18+ 90–2000-х...': 'מחפש קולנוע 18+ משנות ה-90–2000...',
     'Ищу подиум 90–2000-х...': 'מחפש תצוגות מסלול משנות ה-90–2000...',
     'Ищу ночную сцену 90–2000-х...': 'מחפש סצנת לילה משנות ה-90–2000...',
-    'Ищу журналы 90–2000-х...': 'מחפש מגזינים משנות ה-90–2000...'
+    'Ищу журналы 90–2000-х...': 'מחפש מגזינים משנות ה-90–2000...',
+    'Взрослое (18+)': 'מבוגרים (18+)',
+    'Кино и видео (18+)': 'קולנוע ווידאו (18+)',
+    'Фото и мода (18+)': 'תמונות ואופנה (18+)',
+    'Журналы и арт (18+)': 'מגזינים ואמנות (18+)',
+    'Кино 18+ (2010-е)': 'קולנוע 18+ (שנות ה-2010)',
+    'Подиум и бельё 2010-х (18+)': 'מסלול והלבשה תחתונה 2010 (18+)',
+    'Ночная сцена 2010-х (18+)': 'חיי לילה וקברט 2010 (18+)',
+    'Гламур и подиум 2010-х': 'גלאמור ומסלול 2010',
+    'Арт-ню 2010-х (18+)': 'אמנות עירום 2010 (18+)',
+    'Журналы и арт 2010-х (18+)': 'מגזינים ואמנות 2010 (18+)',
+    'Ищу кино 18+ 2010-х...': 'מחפש קולנוע 18+ משנות ה-2010...',
+    'Ищу подиум 2010-х...': 'מחפש תצוגות מסלול משנות ה-2010...',
+    'Ищу ночную сцену 2010-х...': 'מחפש סצנת לילה משנות ה-2010...',
+    'Ищу журналы 2010-х...': 'מחפש מגזינים משנות ה-2010...'
   };
   const AR = {
     'Сейчас играет': 'يعمل الآن',
@@ -9772,7 +9860,21 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     'Ищу кино 18+ 90–2000-х...': 'جارٍ البحث في سينما 18+ للتسعينيات–الألفينات...',
     'Ищу подиум 90–2000-х...': 'جارٍ البحث في عروض 90–2000...',
     'Ищу ночную сцену 90–2000-х...': 'جارٍ البحث في سهرات 90–2000...',
-    'Ищу журналы 90–2000-х...': 'جارٍ البحث في مجلات 90–2000...'
+    'Ищу журналы 90–2000-х...': 'جارٍ البحث في مجلات 90–2000...',
+    'Взрослое (18+)': 'للكبار (18+)',
+    'Кино и видео (18+)': 'سينما وفيديو (18+)',
+    'Фото и мода (18+)': 'صور وأزياء (18+)',
+    'Журналы и арт (18+)': 'مجلات وفنون (18+)',
+    'Кино 18+ (2010-е)': 'سينما 18+ (العقد 2010)',
+    'Подиум и бельё 2010-х (18+)': 'عروض أزياء ولانجري 2010 (18+)',
+    'Ночная сцена 2010-х (18+)': 'سهرات وكباريه 2010 (18+)',
+    'Гламур и подиум 2010-х': 'غلامور ومنصة العرض 2010',
+    'Арт-ню 2010-х (18+)': 'فن تشكيلي 2010 (18+)',
+    'Журналы и арт 2010-х (18+)': 'مجلات وفنون 2010 (18+)',
+    'Ищу кино 18+ 2010-х...': 'جارٍ البحث في سينما 18+ للعقد 2010...',
+    'Ищу подиум 2010-х...': 'جارٍ البحث في عروض 2010...',
+    'Ищу ночную сцену 2010-х...': 'جارٍ البحث في سهرات 2010...',
+    'Ищу журналы 2010-х...': 'جارٍ البحث في مجلات 2010...'
   };
   const DICT = { es: ES, en: {}, de: {}, he: HE, ar: AR };
   TRI.split('\n').forEach(line => {
@@ -20510,12 +20612,12 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     ok('CACHE_ROUNDTRIP', Array.isArray(got) && got[0] && got[0].ok === 1);
     ok('HAPTIC_PLATFORM_API', typeof haptic === 'function' && typeof normalizeAndroidVibration === 'function' && document.querySelectorAll('.wheel-taptic-switch').length === 4 && !!document.getElementById('centerTaptic'));
     ok('LOCAL_MUSIC_PERSISTENCE', typeof loadLocalMusic === 'function' && typeof deleteLocalTrack === 'function' && typeof clearLocalMusic === 'function' && typeof parseMp4Basic === 'function' && typeof saveLastLocalPosition === 'function');
-    const menuIdsOk = ['root', 'my_files', 'local', 'local_artists', 'local_del', 'my', 'settings'].every(id => Array.isArray(getMenuItems(id)));
+    const menuIdsOk = ['root', 'adult_hub', 'adult_video', 'adult_photo', 'adult_mags', 'my_files', 'local', 'local_artists', 'local_del', 'my', 'settings'].every(id => Array.isArray(getMenuItems(id)));
     ok('MENU_RENDER_CHECK', menuIdsOk);
-    const robotMirrorsOk = ['fashion', 'burlesque', 'midnight', 'arthouse18', 'noir', 'ru_cinema', 'ru_ballet_video', 'ru_anim', 'ru_chronicle', 'hw_golden', 'hw_noir_western', 'hw_scifi_cult', 'hw_bts', 'adult90s_cinema', 'adult90s_runway', 'adult90s_club'].every(k => IA_VIDEO[k] && IA_VIDEO[k].fallbackQ) &&
-      ['pulp_mag', 'vintage_mag', 'pinup_art', 'mag90s_18', 'ru_books', 'ru_art_books', 'ru_history_docs', 'dict_ru', 'dict_en', 'dict_he', 'dict_ar', 'dict_es', 'dict_de'].every(k => IA_COMICS[k] && IA_COMICS[k].fallbackQ) &&
+    const robotMirrorsOk = ['fashion', 'burlesque', 'midnight', 'arthouse18', 'noir', 'ru_cinema', 'ru_ballet_video', 'ru_anim', 'ru_chronicle', 'hw_golden', 'hw_noir_western', 'hw_scifi_cult', 'hw_bts', 'adult90s_cinema', 'adult90s_runway', 'adult90s_club', 'adult10s_cinema', 'adult10s_runway', 'adult10s_club'].every(k => IA_VIDEO[k] && IA_VIDEO[k].fallbackQ) &&
+      ['pulp_mag', 'vintage_mag', 'pinup_art', 'mag90s_18', 'mag10s_18', 'ru_books', 'ru_art_books', 'ru_history_docs', 'dict_ru', 'dict_en', 'dict_he', 'dict_ar', 'dict_es', 'dict_de'].every(k => IA_COMICS[k] && IA_COMICS[k].fallbackQ) &&
       ['ru_vinyl78', 'ru_classical', 'ru_audiobooks'].every(k => IA_AUDIO[k] && IA_AUDIO[k].fallbackQ) &&
-      ['nude', 'venus', 'pinup', 'glamour90s', 'artnude90s', 'ru_paintings', 'ru_avantgarde', 'ru_ballet', 'ru_history_photo'].every(k => PHOTO_CATS[k] && PHOTO_CATS[k].sources && PHOTO_CATS[k].sources.length >= 3);
+      ['nude', 'venus', 'pinup', 'glamour90s', 'artnude90s', 'glamour10s', 'artnude10s', 'ru_paintings', 'ru_avantgarde', 'ru_ballet', 'ru_history_photo'].every(k => PHOTO_CATS[k] && PHOTO_CATS[k].sources && PHOTO_CATS[k].sources.length >= 3);
     ok('ARCHIVE_ROBOT_MIRRORS', robotMirrorsOk);
     ok('GAMES_COUNT', Array.isArray(GAMES) && GAMES.length === 20, `count=${GAMES.length}`);
     ok('BATTERY_ACCESSIBILITY', !!document.getElementById('batteryWrap') && !!document.getElementById('batteryPct') && !!document.getElementById('batteryFill') && 'colorblindMode' in state && 'batteryShowPct' in state);

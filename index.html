@@ -506,7 +506,7 @@
   }
 
   .menu-scrollbar {
-    width: 6px;
+    width: 5px;
     flex-shrink: 0;
     padding: 4px 1px;
     background: #eef1f5;
@@ -534,7 +534,7 @@
 
   .menu-list {
     list-style: none;
-    padding: 2px 0;
+    padding: 5px 0;
     height: 100%;
     flex: 1;
     min-width: 0;
@@ -934,7 +934,7 @@
 
   .menu-item {
     height: 26px;
-    padding: 0 9px;
+    padding: 0 9px 0 6px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -957,7 +957,7 @@
   .menu-left {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     min-width: 0;
     flex: 1;
   }
@@ -1336,7 +1336,19 @@
       inset 0 2px 3px rgba(255, 255, 255, 0.65);
     cursor: pointer;
     z-index: 3;
+    overflow: hidden;
     transition: transform 0.07s ease, box-shadow 0.07s ease;
+  }
+  .center-taptic-switch {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0.005;
+    cursor: pointer;
+    z-index: 2;
+    border-radius: 50%;
   }
   .center-btn.pressed {
     transform: scale(0.96);
@@ -1985,8 +1997,8 @@
     }
     .menu-item {
       height: 32px;
-      padding: 0 11px;
-      gap: 9px;
+      padding: 0 9px 0 6px;
+      gap: 7px;
       font-size: 15px;
     }
     .menu-ico {
@@ -2060,7 +2072,7 @@
             </svg>
           </span>
         </div>
-        <button class="center-btn" id="centerBtn" aria-label="Выбрать / Действие"></button>
+        <button class="center-btn" id="centerBtn" aria-label="Выбрать / Действие"><input type="checkbox" switch class="center-taptic-switch" id="centerTaptic" aria-hidden="true" tabindex="-1"></button>
       </div>
     </div>
   </main>
@@ -2157,7 +2169,7 @@
       const attrs = m[1].trim();
       const inner = m[2];
       defs += `<symbol id="ipod-ico-${k}" ${attrs}>${inner}</symbol>`;
-      ICONS[k] = `<svg ${attrs} aria-hidden="true"><use href="#ipod-ico-${k}"/></svg>`;
+      ICONS[k] = `<svg ${attrs} aria-hidden="true">${inner}</svg>`;
     }
     if (defs) {
       const wrap = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -8762,7 +8774,9 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     if (state.view === 'menu') {
       const items = getMenuItems(state.currentMenu);
       const itemH = window.matchMedia('(max-width: 520px)').matches ? 32 : 26;
-      const visibleCount = Math.max(5, Math.floor(((screenBody.clientHeight || 160) - 4) / itemH));
+      const availMenuH = Math.max(156, (screenBody.clientHeight || 160) - 10);
+      const visibleCount = Math.max(5, Math.floor(availMenuH / itemH));
+      const fillRowH = items.length >= visibleCount ? (availMenuH / visibleCount).toFixed(2) + 'px' : '';
       if (state.selectedIndex >= items.length) state.selectedIndex = Math.max(0, items.length - 1);
       if (state.selectedIndex < state.scrollOffset) state.scrollOffset = state.selectedIndex;
       else if (state.selectedIndex >= state.scrollOffset + visibleCount) {
@@ -8778,6 +8792,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
         const realIdx = state.scrollOffset + i;
         const li = document.createElement('li');
         li.className = 'menu-item' + (realIdx === state.selectedIndex ? ' active' : '');
+        if (fillRowH) li.style.height = fillRowH;
         li.setAttribute('role', 'menuitem');
         li.setAttribute('tabindex', realIdx === state.selectedIndex ? '0' : '-1');
         if (realIdx === state.selectedIndex) li.setAttribute('aria-current', 'true');
@@ -10158,7 +10173,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
         const fit = Math.min((vw - padX) / 360, (vh - padY) / 582);
         ipodScale = Math.max(0.5, Math.min(1, fit));
       } else {
-        const baseFullH = 612; // 582 + 30px (screen bezel 213px -> 243px = 318 * (1 - φ⁻³))
+        const baseFullH = 669; // 582 + 87px (screen bezel 213px -> 300px = 318 * (1 - φ⁻⁶))
         const scaleW = Math.max(0.5, (vw - padX) / 360);
         const availH = (vh - padY) / scaleW;
         if (availH > baseFullH && vw < 600) {
@@ -10166,18 +10181,18 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
           ipodScale = scaleW;
           const extra = ipodH - baseFullH;
           const innerH = ipodH - 42;
-          const screenH = 243 + extra * 0.382;
+          const screenH = 300 + extra * 0.382;
           const wheelH = 308 + extra * 0.618;
           screenPct = +((screenH / innerH) * 100).toFixed(2);
           wheelPct = +((wheelH / innerH) * 100).toFixed(2);
           const wheelSize = 318 * 0.764;
           const slack = Math.max(0, wheelH - wheelSize);
-          const t = Math.min(1, extra / 128);
+          const t = Math.min(1, extra / 71);
           wheelShift = Math.round(slack * 0.236 * t);
         } else {
           ipodH = baseFullH;
-          screenPct = 42.63;
-          wheelPct = 54.04;
+          screenPct = 47.85;
+          wheelPct = 49.12;
           const fit = Math.min((vw - padX) / 360, (vh - padY) / ipodH);
           ipodScale = Math.max(0.5, fit);
         }
@@ -18495,8 +18510,13 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
   function clearCenterHold() {
     if (centerHoldTimer) { clearTimeout(centerHoldTimer); centerHoldTimer = null; }
   }
+  const centerTaptic = document.getElementById('centerTaptic');
+  if (centerTaptic) {
+    centerTaptic.addEventListener('click', e => { e.stopPropagation(); });
+  }
   centerBtn.addEventListener('pointerdown', e => {
-    e.preventDefault();
+    if (centerTaptic) centerTaptic.disabled = !state.vibrateOn;
+    if (!e.target || e.target.id !== 'centerTaptic') e.preventDefault();
     e.stopPropagation();
     getAudioCtx();
     centerBtn.classList.add('pressed');

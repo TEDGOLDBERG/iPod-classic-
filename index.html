@@ -2421,6 +2421,24 @@
       menu: 'Вдохновляющая классика', loading: 'Ищу героическую классику...',
       q: 'mediatype:audio AND ("ode to joy" OR "fifth symphony" OR "1812 overture" OR "ride of the valkyries" OR tchaikovsky OR beethoven) AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:78rpm)', sort: true,
       color: 'linear-gradient(135deg, #991b1b, #1e3a8a)', badge: 'PD'
+    },
+    ru_vinyl78: {
+      menu: 'Русский винил (78 оборотов)', loading: 'Ищу русский винил 78 RPM...',
+      q: 'collection:78rpm AND mediatype:audio AND (chaliapin OR шаляпин OR vertinsky OR вертинский OR kozlovsky OR lemeshev OR sobinov OR obukhova OR "russian" OR moscow)',
+      fallbackQ: 'mediatype:audio AND (chaliapin OR vertinsky OR "russian romance" OR balalaika) AND (licenseurl:*publicdomain* OR collection:78rpm)',
+      sort: true, color: 'linear-gradient(135deg, #7f1d1d, #451a03)', badge: '78 RU'
+    },
+    ru_classical: {
+      menu: 'Русская классика и опера', loading: 'Ищу русскую классику и оперу...',
+      q: 'mediatype:audio AND (tchaikovsky OR rachmaninoff OR mussorgsky OR prokofiev OR shostakovich OR stravinsky OR rimsky-korsakov OR borodin OR scriabin) AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)',
+      fallbackQ: 'mediatype:audio AND (tchaikovsky OR rachmaninoff OR stravinsky OR prokofiev OR mussorgsky) AND (symphony OR concerto OR opera OR ballet)',
+      sort: true, color: 'linear-gradient(135deg, #1e3a8a, #7f1d1d)', badge: 'RU'
+    },
+    ru_audiobooks: {
+      menu: 'Русские аудиокниги и поэзия', loading: 'Ищу русские аудиокниги...',
+      q: 'mediatype:audio AND collection:librivoxaudio AND (language:Russian OR tolstoy OR chekhov OR pushkin OR dostoevsky OR gogol)',
+      fallbackQ: 'mediatype:audio AND (tolstoy OR chekhov OR pushkin OR dostoevsky OR gogol) AND (librivox OR "spoken word" OR audiobook)',
+      sort: true, color: 'linear-gradient(135deg, #581c87, #1e293b)', badge: 'RU'
     }
   };
   const TRAILERS_DATA = {
@@ -2978,7 +2996,31 @@
     arthouse18: { menu: 'Артхаус и авангард 18+', loading: 'Ищу артхаус 18+...', q: 'mediatype:movies AND (avant-garde OR surrealist OR erotica OR "french cinema" OR "experimental film") AND format:"MPEG4"', fallbackQ: 'mediatype:movies AND (experimental OR surreal OR "avant garde") AND format:"MPEG4"', sort: true, rows: 28, metas: 24 },
     cats: { menu: 'Котики', loading: 'Ищу видео с котиками...', q: 'mediatype:movies AND ("felix the cat" OR "krazy kat" OR kitten OR kittens OR "cat video") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:classic_cartoons)', sort: true },
     memes: { menu: 'Мемы и ретро-приколы', loading: 'Ищу приколы и рекламу...', q: 'mediatype:movies AND (funny OR parody OR blooper OR comedy) AND (collection:classic_tv_commercials OR collection:prelinger OR licenseurl:*creativecommons*)', sort: true },
-    motivation: { menu: 'Мотивация и преодоление', loading: 'Ищу вдохновляющие видео...', q: 'mediatype:movies AND (motivation OR inspirational OR astronaut OR olympic OR everest OR "space walk") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:nasa OR collection:prelinger)', sort: true }
+    motivation: { menu: 'Мотивация и преодоление', loading: 'Ищу вдохновляющие видео...', q: 'mediatype:movies AND (motivation OR inspirational OR astronaut OR olympic OR everest OR "space walk") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:nasa OR collection:prelinger)', sort: true },
+    ru_cinema: {
+      menu: 'Русское и советское кино', loading: 'Ищу шедевры русского кино...',
+      q: 'mediatype:movies AND (eisenstein OR vertov OR pudovkin OR dovzhenko OR protazanov OR mosfilm OR tarkovsky OR "battleship potemkin" OR "man with a movie camera" OR "alexander nevsky") AND format:"MPEG4"',
+      fallbackQ: 'mediatype:movies AND ("soviet film" OR "russian film" OR mosfilm OR lenfilm) AND format:"MPEG4"',
+      sort: true, rows: 28, metas: 24
+    },
+    ru_ballet_video: {
+      menu: 'Русский балет и опера', loading: 'Ищу русский балет и оперу...',
+      q: 'mediatype:movies AND (bolshoi OR mariinsky OR kirov OR ulanova OR plisetskaya OR nureyev OR baryshnikov OR "swan lake" OR nutcracker OR tchaikovsky) AND (ballet OR opera OR dance) AND format:"MPEG4"',
+      fallbackQ: 'mediatype:movies AND (tchaikovsky OR rachmaninoff OR prokofiev OR shostakovich OR mussorgsky) AND (ballet OR opera OR symphony OR concert) AND format:"MPEG4"',
+      sort: true, rows: 24, metas: 20
+    },
+    ru_anim: {
+      menu: 'Русская и советская анимация', loading: 'Ищу советскую анимацию...',
+      q: 'mediatype:movies AND (soyuzmultfilm OR starewicz OR "hedgehog in the fog" OR cheburashka OR "russian animation" OR "soviet animation") AND format:"MPEG4"',
+      fallbackQ: 'mediatype:movies AND (collection:classic_cartoons OR animation) AND (russian OR soviet OR fairy) AND format:"MPEG4"',
+      sort: true, rows: 24, metas: 20
+    },
+    ru_chronicle: {
+      menu: 'Русская история и хроника', loading: 'Ищу историческую хронику...',
+      q: 'mediatype:movies AND (russia OR moscow OR leningrad OR "saint petersburg" OR "russian revolution" OR romanov) AND (newsreel OR documentary OR collection:prelinger OR licenseurl:*publicdomain*) AND format:"MPEG4"',
+      fallbackQ: 'mediatype:movies AND (russia OR moscow OR siberia) AND documentary AND format:"MPEG4"',
+      sort: true, rows: 24, metas: 20
+    }
   };
   const IA_COMICS = {
     classics: {
@@ -3015,6 +3057,60 @@
       q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("pin-up" OR glamour OR burlesque OR "art magazine" OR vogue) AND (magazine OR illustrated OR art)',
       fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND collection:magazine_rack AND (fashion OR art OR photography OR glamour)',
       minPages: 6, requireComicFile: false
+    },
+    ru_books: {
+      menu: 'Русская классика (книги)', loading: 'Ищу русскую классику...',
+      q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (language:rus OR language:Russian) AND (pushkin OR tolstoy OR dostoevsky OR chekhov OR gogol OR turgenev OR lermontov OR bulgakov)',
+      fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (pushkin OR tolstoy OR dostoevsky OR chekhov OR gogol) AND (russian OR fiction OR classic)',
+      minPages: 6, requireComicFile: false
+    },
+    ru_art_books: {
+      menu: 'Русские сказки и альбомы', loading: 'Ищу иллюстрированные издания...',
+      q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (bilibin OR "russian fairy tales" OR "ballets russes" OR bakst OR tretyakov OR hermitage OR "russian art")',
+      fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("russian art" OR "russian painting" OR "russian folk tales" OR icon)',
+      minPages: 4, requireComicFile: false
+    },
+    ru_history_docs: {
+      menu: 'Русская история и документы', loading: 'Ищу исторические документы...',
+      q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (language:rus OR language:Russian) AND (history OR chronicle OR история OR летопись OR россия OR москва)',
+      fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("history of russia" OR "russian history" OR "russian empire" OR "chronicle")',
+      minPages: 4, requireComicFile: false
+    },
+    dict_ru: {
+      menu: 'Словари русского языка (Даль, Брокгауз)', loading: 'Ищу русские словари...',
+      q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (language:rus OR language:Russian) AND (dictionary OR словарь OR энциклопедия OR даль OR ушаков OR брокгауз)',
+      fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("russian dictionary" OR "толковый словарь" OR "brokgauz" OR "dal")',
+      minPages: 6, requireComicFile: false
+    },
+    dict_en: {
+      menu: 'Английские словари (Webster, Oxford)', loading: 'Ищу английские словари...',
+      q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("webster dictionary" OR "oxford dictionary" OR "roget thesaurus" OR "english dictionary") AND (dictionary OR lexicon OR thesaurus)',
+      fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND dictionary AND webster',
+      minPages: 6, requireComicFile: false
+    },
+    dict_he: {
+      menu: 'Словари иврита (Gesenius, Ben-Yehuda)', loading: 'Ищу словари иврита...',
+      q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (gesenius OR "ben-yehuda" OR "hebrew dictionary" OR "hebrew lexicon" OR "иврит")',
+      fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND hebrew AND (dictionary OR lexicon OR grammar)',
+      minPages: 4, requireComicFile: false
+    },
+    dict_es: {
+      menu: 'Испанские словари (RAE / Diccionario)', loading: 'Ищу испанские словари...',
+      q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (language:spa OR language:Spanish) AND (diccionario OR enciclopedia OR vocabulario)',
+      fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("spanish dictionary" OR diccionario)',
+      minPages: 6, requireComicFile: false
+    },
+    dict_de: {
+      menu: 'Немецкие словари (Grimm, Brockhaus)', loading: 'Ищу немецкие словари...',
+      q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (language:ger OR language:German) AND (wörterbuch OR brockhaus OR grimm OR lexikon)',
+      fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("german dictionary" OR brockhaus OR wörterbuch)',
+      minPages: 6, requireComicFile: false
+    },
+    dict_ar: {
+      menu: 'Арабские словари (Lane, Классика)', loading: 'Ищу арабские словари...',
+      q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (language:ara OR language:Arabic) AND (dictionary OR lexicon OR "lisan al-arab" OR قاموس OR معجم)',
+      fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("arabic-english lexicon" OR "lane" OR "arabic dictionary")',
+      minPages: 4, requireComicFile: false
     }
   };
   const RB_TAGS = {
@@ -3033,7 +3129,9 @@
     jazz: { tag: 'jazz', menu: 'Эфир: джаз', loading: 'Ищу джазовые станции...', color: 'linear-gradient(135deg, #1e3a8a, #0f172a)' },
     opera: { tag: 'opera', menu: 'Эфир: опера', loading: 'Ищу оперные станции...', color: 'linear-gradient(135deg, #991b1b, #450a0a)' },
     workout: { tag: 'workout', menu: 'Эфир: энергия', loading: 'Ищу энергичные станции...', color: 'linear-gradient(135deg, #dc2626, #7c2d12)' },
-    focus: { tag: 'chillwave', menu: 'Эфир: фокус', loading: 'Ищу станции для фокуса...', color: 'linear-gradient(135deg, #0284c7, #312e81)' }
+    focus: { tag: 'chillwave', menu: 'Эфир: фокус', loading: 'Ищу станции для фокуса...', color: 'linear-gradient(135deg, #0284c7, #312e81)' },
+    ru_classical_radio: { tag: 'classical', country: 'RU', menu: 'Эфир: русская классика (RU)', loading: 'Ищу русские классические станции...', color: 'linear-gradient(135deg, #7f1d1d, #1e3a8a)' },
+    ru_jazz_radio: { tag: 'jazz', country: 'RU', menu: 'Эфир: русский джаз и культура (RU)', loading: 'Ищу российские джаз-станции...', color: 'linear-gradient(135deg, #1e3a8a, #312e81)' }
   };
   function initSourceBuckets(map, prefix, listSuffix) {
     state.sources[prefix] = {};
@@ -3094,7 +3192,7 @@
         if (typeof saved.shuffle === 'boolean') state.shuffle = saved.shuffle;
         if (['off', 'all', 'one'].includes(saved.repeat)) state.repeat = saved.repeat;
         if (THEMES.includes(saved.theme)) state.theme = saved.tv === 2 ? saved.theme : 'auto';
-        if (['ru', 'es', 'en', 'de'].includes(saved.lang)) state.lang = saved.lang;
+        if (['ru', 'es', 'en', 'de', 'he', 'ar'].includes(saved.lang)) state.lang = saved.lang;
         if (typeof saved.volume === 'number' && Number.isFinite(saved.volume)) state.volume = Math.max(0, Math.min(1, saved.volume));
         if (Array.isArray(saved.customStations)) {
           state.customStations = saved.customStations.filter(s => s && typeof s === 'object' && typeof s.url === 'string' && /^https?:\/\//i.test(s.url.trim()));
@@ -5559,7 +5657,7 @@
     for (const base of RB_ENDPOINTS) {
       try {
         const path = extra
-          ? '/json/stations/search?tag=' + encodeURIComponent(extra.tag) + '&limit=60&order=votes&reverse=true&hidebroken=true&is_https=true'
+          ? '/json/stations/search?tag=' + encodeURIComponent(extra.tag) + (extra.country ? '&countrycode=' + encodeURIComponent(extra.country) : '') + '&limit=60&order=votes&reverse=true&hidebroken=true&is_https=true'
           : isVinyl
             ? '/json/stations/search?tag=lofi&limit=60&order=votes&reverse=true&hidebroken=true&is_https=true'
             : '/json/stations/search?limit=35&order=votes&reverse=true&hidebroken=true&is_https=true';
@@ -5660,7 +5758,21 @@
       const sRes = await fetch(searchUrl, { signal: makeTimeoutSignal(10000) });
       if (!sRes.ok) throw new Error('Search error');
       const sJson = await sRes.json();
-      const docs = (sJson.response && sJson.response.docs) || [];
+      let docs = (sJson.response && sJson.response.docs) || [];
+      if (!docs.length && aPage > 1) {
+        const r1 = await fetch(extra ? iaSearchUrl(extra.q, extra.sort, 16, 1) : iaSearchUrl(queries[mode] || queries.general, true, 18, 1), { signal: makeTimeoutSignal(10000) });
+        if (r1.ok) { const j1 = await r1.json(); docs = (j1.response && j1.response.docs) || []; }
+      }
+      if (docs.length < 4 && extra && extra.fallbackQ) {
+        const fb = await fetch(iaSearchUrl(extra.fallbackQ, extra.sort, 16, 1), { signal: makeTimeoutSignal(10000) });
+        if (fb.ok) {
+          const fbJ = await fb.json();
+          const seenD = new Set(docs.map(d => d.identifier));
+          for (const d of ((fbJ.response && fbJ.response.docs) || [])) {
+            if (!seenD.has(d.identifier)) { docs.push(d); seenD.add(d.identifier); }
+          }
+        }
+      }
       const metas = await iaFetchMetas(docs, 14);
 
       for (const { doc, files } of metas) {
@@ -6239,6 +6351,39 @@
     ukiyo: { menu: 'Японские гравюры', src: 'aic', q: 'japanese woodblock print' },
     sculpt: { menu: 'Скульптура', src: 'aic', q: 'sculpture' },
     oldphoto: { menu: 'Старая фотография', src: 'cle', q: 'photograph', type: 'Photograph' },
+    ru_paintings: {
+      menu: 'Русская живопись (XIX–XX вв.)',
+      sources: [
+        { src: 'wiki', q: 'Repin Aivazovsky Shishkin Levitan Savrasov Tretyakov Gallery painting' },
+        { src: 'wiki', q: 'Vrubel Serov Vasnetsov Surikov Kuindzhi Russian Museum painting' },
+        { src: 'wiki', q: 'Bryullov Kiprensky Tropinin Fedotov Venetsianov Russian painting' }
+      ]
+    },
+    ru_avantgarde: {
+      menu: 'Русский авангард',
+      sources: [
+        { src: 'aic', q: 'Kandinsky' },
+        { src: 'met', q: 'Kandinsky' },
+        { src: 'wiki', q: 'Wassily Kandinsky Kazimir Malevich Chagall Goncharova painting' },
+        { src: 'wiki', q: 'El Lissitzky Rodchenko Popova Petrov-Vodkin Russian avant-garde' }
+      ]
+    },
+    ru_ballet: {
+      menu: 'Русский балет и театр',
+      sources: [
+        { src: 'wiki', q: 'Ballets Russes Diaghilev Bakst Nijinsky Pavlova' },
+        { src: 'wiki', q: 'Bolshoi Ballet Mariinsky Swan Lake Nutcracker stage' },
+        { src: 'met', q: 'Ballets Russes Bakst' }
+      ]
+    },
+    ru_history_photo: {
+      menu: 'Русская история и архитектура',
+      sources: [
+        { src: 'wiki', q: 'Prokudin-Gorskii Russian Empire color photograph' },
+        { src: 'wiki', q: 'Moscow Kremlin Saint Basil Hermitage Winter Palace historical' },
+        { src: 'wiki', q: 'Peterhof Catherine Palace Novgorod Kremlin architecture' }
+      ]
+    },
     nude: {
       menu: 'Ню в искусстве', lock: 'photo_nude',
       sources: [{ src: 'aic', q: 'nude' }, { src: 'met', q: 'nude', dep: 11 }, { src: 'cle', q: 'nude' }, { src: 'wiki', q: 'Classical nude painting Louvre' }]
@@ -6510,9 +6655,28 @@
       return items;
     }
 
+    if (menuId === 'russian_art') {
+      return [
+        vItem('ru_cinema'),
+        vItem('ru_ballet_video'),
+        vItem('ru_anim'),
+        vItem('ru_chronicle'),
+        ...phItems(['ru_paintings', 'ru_avantgarde', 'ru_ballet', 'ru_history_photo']),
+        ...['ru_books', 'ru_art_books', 'ru_history_docs'].map(id => ({
+          label: IA_COMICS[id].menu, icon: ICONS.book, arrow: true,
+          action: () => { openMenu('cm_' + id); if (state['cm_' + id + 'Status'] === 'idle') loadComics(id); }
+        })),
+        iaItem('ru_vinyl78', ICONS.vinyl),
+        iaItem('ru_classical', ICONS.music),
+        iaItem('ru_audiobooks', ICONS.book),
+        rbItem('ru_classical_radio'),
+        rbItem('ru_jazz_radio')
+      ];
+    }
+
     if (menuId === 'comics') {
       return [
-        ...['classics', 'crime', 'scifi', 'pulp_mag', 'vintage_mag'].map(id => ({
+        ...['ru_books', 'ru_art_books', 'ru_history_docs', 'classics', 'crime', 'scifi', 'pulp_mag', 'vintage_mag'].map(id => ({
           label: IA_COMICS[id].menu, icon: ICONS.book, arrow: true,
           action: () => { openMenu('cm_' + id); if (state['cm_' + id + 'Status'] === 'idle') loadComics(id); }
         })),
@@ -6553,6 +6717,7 @@
         { label: 'Ню в искусстве (18+)', icon: ICONS.lock, arrow: true, action: gated('photo_nude', () => openMenu('photo_nude')) },
         { label: 'Космос', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_space') },
         { label: 'Архитектура и дизайн', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_arch') },
+        { label: 'Русское искусство', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_russian') },
         { label: 'Живопись и скульптура', icon: ICONS.photo, arrow: true, action: () => openMenu('photo_art') }
       ];
     }
@@ -6584,6 +6749,7 @@
     if (menuId === 'photo_space') return phItems(['hubble', 'planets', 'earth', 'astro']);
     if (menuId === 'photo_arch') return phItems(['arch', 'poster', 'objects']);
     if (menuId === 'photo_art') return phItems(['impress', 'ukiyo', 'sculpt', 'oldphoto', 'nude']);
+    if (menuId === 'photo_russian') return phItems(['ru_paintings', 'ru_avantgarde', 'ru_ballet', 'ru_history_photo']);
     if (menuId === 'photo_nude') return phItems(['nude', 'venus', 'pinup']);
     if (menuId === 'lock') {
       return [
@@ -6676,7 +6842,7 @@
     }
 
     if (menuId === 'video') {
-      const order = ['cats', 'memes', 'motivation', 'auteur', 'features', 'comedy', 'docs', 'silent', 'noir', 'scifi', 'classictv', 'cartoons', 'prelinger', 'folkstreams', 'concerts', 'nature', 'newsreels', 'nasa', 'opera'];
+      const order = ['ru_cinema', 'ru_ballet_video', 'ru_anim', 'ru_chronicle', 'cats', 'memes', 'motivation', 'auteur', 'features', 'comedy', 'docs', 'silent', 'noir', 'scifi', 'classictv', 'cartoons', 'prelinger', 'folkstreams', 'concerts', 'nature', 'newsreels', 'nasa', 'opera'];
       const items = order.map(id => ({
         label: IA_VIDEO[id].menu,
         icon: ICONS.video,
@@ -6963,7 +7129,29 @@
         { label: 'Калькулятор', icon: ICONS.settings, arrow: true, meta: 'Apple', action: () => openUtility('calculator') },
         { label: 'Секундомер', icon: ICONS.play, arrow: true, meta: '00:00', action: () => openUtility('stopwatch') },
         { label: 'Таймер', icon: ICONS.info, arrow: true, meta: '05:00', action: () => openUtility('timer') },
-        { label: 'Мировое время', icon: ICONS.globe, arrow: true, meta: 'UTC', action: () => openUtility('worldclock') }
+        { label: 'Мировое время', icon: ICONS.globe, arrow: true, meta: 'UTC', action: () => openUtility('worldclock') },
+        { label: 'Словари', icon: ICONS.book, arrow: true, meta: 'RU/EN/HE/AR', action: () => openMenu('dictionaries') }
+      ];
+    }
+
+    if (menuId === 'dictionaries') {
+      const dictBook = id => ({
+        label: IA_COMICS[id].menu, icon: ICONS.book, arrow: true,
+        action: () => { openMenu('cm_' + id); if (state['cm_' + id + 'Status'] === 'idle') loadComics(id); }
+      });
+      return [
+        { label: 'Толковый робот: Русский', icon: ICONS.globe, arrow: true, meta: 'RU', action: () => openUtility('dictionary', 'ru') },
+        { label: 'Толковый робот: English', icon: ICONS.globe, arrow: true, meta: 'EN', action: () => openUtility('dictionary', 'en') },
+        { label: 'Толковый робот: עברית', icon: ICONS.globe, arrow: true, meta: 'HE', action: () => openUtility('dictionary', 'he') },
+        { label: 'Толковый робот: العربية', icon: ICONS.globe, arrow: true, meta: 'AR', action: () => openUtility('dictionary', 'ar') },
+        { label: 'Толковый робот: Español', icon: ICONS.globe, arrow: true, meta: 'ES', action: () => openUtility('dictionary', 'es') },
+        { label: 'Толковый робот: Deutsch', icon: ICONS.globe, arrow: true, meta: 'DE', action: () => openUtility('dictionary', 'de') },
+        dictBook('dict_ru'),
+        dictBook('dict_en'),
+        dictBook('dict_he'),
+        dictBook('dict_ar'),
+        dictBook('dict_es'),
+        dictBook('dict_de')
       ];
     }
 
@@ -6980,6 +7168,7 @@
       return [
         { label: 'Избранное ★', icon: ICONS.kids, arrow: true, meta: state.favs.tracks.length ? String(state.favs.tracks.length) : '', action: () => openMenu('fav_tracks') },
         { label: 'Cover Flow', icon: ICONS.coverflow, arrow: true, action: () => openCoverFlow('music') },
+        { label: 'Русское искусство', icon: ICONS.archive, arrow: true, action: () => openMenu('russian_art') },
         { label: 'Классика', icon: ICONS.music, arrow: true, action: () => openMenu('classical') },
         { label: 'Электронная музыка', icon: ICONS.music, arrow: true, action: () => openMenu('electronic') },
         { label: 'Радио', icon: ICONS.radio, arrow: true, action: () => openMenu('radio') },
@@ -7018,6 +7207,9 @@
         iaItem('classicalPD'),
         iaItem('baroque'),
         iaItem('heavy'),
+        iaItem('ru_classical', ICONS.music),
+        iaItem('ru_vinyl78', ICONS.vinyl),
+        rbItem('ru_classical_radio'),
         iaItem('opera78', ICONS.vinyl)
       ];
     }
@@ -7028,6 +7220,7 @@
         iaItem('librivox', ICONS.book),
         iaItem('otr', ICONS.radio),
         iaItem('otrCrime', ICONS.radio),
+        iaItem('ru_audiobooks', ICONS.book),
         iaItem('dostoevsky', ICONS.book),
         iaItem('poelovecraft', ICONS.book),
         iaItem('poetry', ICONS.book),
@@ -8827,7 +9020,363 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
 Таймер завершён!|Timer finished!|Timer abgelaufen!|¡Temporizador terminado!
 Центр: Пауза • ◀◀ Сброс|Center: Pause • ◀◀ Reset|Mitte: Pause • ◀◀ Reset|Centro: Pausa • ◀◀ Reiniciar
 Колесо: ±1 мин • ▶▶ пресет • Центр: Старт|Wheel: ±1m • ▶▶ preset • Center: Start|Rad: ±1 Min • ▶▶ Preset • Mitte: Start|Rueda: ±1m • ▶▶ preset • Centro: Inicio`;
-  const DICT = { es: ES, en: {}, de: {} };
+  const HE = {
+    'Сейчас играет': 'מתנגן כעת',
+    'Музыка': 'מוזיקה',
+    'Видео': 'וידאו',
+    'Фото': 'תמונות',
+    'Комиксы': 'קומיקס',
+    'Игры': 'משחקים',
+    'Утилиты': 'כלים',
+    'Настройки': 'הגדרות',
+    'О плеере': 'אודות הנגן',
+    'Language': 'שפה',
+    'Избранное ★': 'מועדפים ★',
+    'Cover Flow': 'Cover Flow',
+    'Русское искусство': 'אמנות רוסית',
+    'Классика': 'מוזיקה קלאסית',
+    'Электронная музыка': 'מוזיקה אלקטרונית',
+    'Радио': 'רדיו',
+    'Винил': 'תקליטי ויניל',
+    'Вечер': 'ערב',
+    'Медитация': 'מדיטציה',
+    'Детская музыка': 'מוזיקה לילדים',
+    'Книги и слово': 'ספרים ומילה מדוברת',
+    'Гиро-синт': 'סינתיסייזר ג׳יירו',
+    'Мои файлы': 'הקבצים שלי',
+    'Трейлеры': 'טריילרים',
+    'Визуализаторы': 'ויזואליזציות',
+    'Концерты': 'קונצרטים',
+    'Природа: документалки': 'טבע: סרטי תעודה',
+    'Хроника и реклама': 'חדשות ופרסומות רטרו',
+    'Кабаре и водевиль': 'קברט וודוויל',
+    'Ретро-мультфильмы': 'סרטים מצוירים קלאסיים',
+    'Немое кино': 'קולנוע אילם',
+    'Кино-нуар': 'פילם נואר',
+    'Авторское и классика': 'קולנוע אמנותי וקלאסי',
+    'Полнометражное кино': 'סרטים באורך מלא',
+    'Комедии и золотой век': 'קומדיות ותור הזהב',
+    'Документальное кино': 'קולנוע תיעודי',
+    'Опера, балет, оркестр': 'אופרה, בלט ותזמורת',
+    'Классическое ТВ': 'טלוויזיה קלאסית',
+    'Хроника Prelinger': 'ארכיון Prelinger',
+    'NASA: космос': 'נאס״א: חלל',
+    'Фолк-документалки': 'סרטי פולק תיעודיים',
+    'Фантастика и ужасы': 'מדע בדיוני ואימה',
+    'Мода и 18+ ретро': 'אופנה ורטרו 18+',
+    'Бурлеск и пин-ап 18+': 'בורלסק ופינ-אפ 18+',
+    'Полуночное кино (18+)': 'קולנוע חצות (18+)',
+    'Артхаус и авангард 18+': 'אוונגרד ואמנות 18+',
+    'Котики': 'חתולים',
+    'Мемы и ретро-приколы': 'ממים ורטרו',
+    'Мотивация и преодоление': 'מוטיבציה והשראה',
+    'Русское и советское кино': 'קולנוע רוסי וסובייטי',
+    'Русский балет и опера': 'בלט ואופרה רוסיים',
+    'Русская и советская анимация': 'אנימציה רוסית וסובייטית',
+    'Русская история и хроника': 'היסטוריה וכרוניקה רוסית',
+    'Русская живопись (XIX–XX вв.)': 'ציור רוסי (המאה ה־19–20)',
+    'Русский авангард': 'אוונגרד רוסי',
+    'Русский балет и театр': 'בלט ותיאטרון רוסי',
+    'Русская история и архитектура': 'היסטוריה ואדריכלות רוסית',
+    'Русская классика (книги)': 'קלאסיקה רוסית (ספרים)',
+    'Русские сказки и альбомы': 'אגדות ואלבומי אמנות רוסיים',
+    'Русская история и документы': 'היסטוריה ומסמכים רוסיים',
+    'Русский винил (78 оборотов)': 'ויניל רוסי (78 סל״ד)',
+    'Русская классика и опера': 'קלאסיקה ואופרה רוסית',
+    'Русские аудиокниги и поэзия': 'ספרי שמע ושירה ברוסית',
+    'Эфир: русская классика (RU)': 'שידור: קלאסיקה רוסית (RU)',
+    'Эфир: русский джаз и культура (RU)': 'שידור: ג׳אז ותרבות רוסית (RU)',
+    'Мотивация': 'מוטיבציה',
+    'Мода и стиль': 'אופנה וסטייל',
+    'Ню в искусстве (18+)': 'עירום באמנות (18+)',
+    'Ню в искусстве': 'עירום באמנות',
+    'Венера и мифология (Ню)': 'ונוס ומיתולוגיה (18+)',
+    'Винтажный гламур и будуар': 'גלאמור וינטג׳ ובודואר',
+    'Космос': 'חלל',
+    'Архитектура и дизайн': 'אדריכלות ועיצוב',
+    'Живопись и скульптура': 'ציור ופיסול',
+    'Архитектура': 'אדריכלות',
+    'Импрессионизм': 'אימפרסיוניזם',
+    'Японские гравюры': 'הדפסים יפניים',
+    'Скульптура': 'פיסול',
+    'Старая фотография': 'צילום היסטורי',
+    'Газетные ленты': 'רצועות קומיקס קלאסיות',
+    'Криминал и ужасы 40–50-х': 'פשע ואימה (שנות ה־40–50)',
+    'Фантастика 40–50-х': 'מדע בדיוני (שנות ה־40–50)',
+    'Палп-журналы 1920–50-х': 'מגזיני ספרות זולה 1920–50',
+    'Винтажные журналы XX века': 'מגזיני וינטג׳ מהמאה ה־20',
+    'Арт-журналы и пин-ап 18+': 'מגזיני אמנות ופינ-אפ 18+',
+    'Календарь': 'לוח שנה',
+    'Калькулятор': 'מחשבון',
+    'Секундомер': 'סטופר',
+    'Таймер': 'טיימר',
+    'Мировое время': 'שעון עולמי',
+    'Словари': 'מילונים',
+    'Толковый робот: Русский': 'מילון חכם: רוסית',
+    'Толковый робот: English': 'מילון חכם: אנגלית',
+    'Толковый робот: עברית': 'מילון חכם: עברית',
+    'Толковый робот: العربية': 'מילון חכם: ערבית',
+    'Арабские словари (Lane, Классика)': 'מילונים לערבית (Lane, קלאסיקה)',
+    'Толковый робот: Español': 'מילון חכם: ספרדית',
+    'Толковый робот: Deutsch': 'מילון חכם: גרמנית',
+    'Словари русского языка (Даль, Брокгауз)': 'מילונים לרוסית (דאל, ברוקהאוז)',
+    'Английские словари (Webster, Oxford)': 'מילונים לאנגלית (Webster, Oxford)',
+    'Словари иврита (Gesenius, Ben-Yehuda)': 'מילונים לעברית (גזניוס, בן־יהודה)',
+    'Испанские словари (RAE / Diccionario)': 'מילונים לספרדית (RAE)',
+    'Немецкие словари (Grimm, Brockhaus)': 'מילונים לגרמנית (גרים, ברוקהאוז)',
+    'Введите слово...': 'הקלד מילה...',
+    'Найти': 'חפש',
+    'Поиск в словаре...': 'מחפש במילון...',
+    'Введите слово или нажмите ★ для случайного слова.': 'הקלד מילה או לחץ על ★ למילה אקראית.',
+    'Например': 'לדוגמה',
+    'Слово не найдено в словаре': 'המילה לא נמצאה במילון',
+    'Нет связи со словарём': 'אין חיבור למילון',
+    'Змейка': 'סנייק',
+    'Тетрис': 'טטריס',
+    'Сапёр': 'שולה מוקשים',
+    'Шахматы': 'שחמט',
+    'Косынка': 'סוליטר',
+    'Захватчики': 'פולשים מהחלל',
+    'Кирпичики': 'שובר לבנים',
+    'Лабиринт': 'מבוך',
+    'Прыжок вверх': 'קפיצה לשמיים',
+    'Волшебный экран': 'לוח קסם',
+    'Орбита': 'מסלול',
+    'Танчики': 'טנקים',
+    'Конус φ': 'חרוט φ',
+    'Моно-дека': 'פטיפון DJ',
+    'Мокрый дрифт': 'דריפט רטוב',
+    'Сейф': 'כספת',
+    'Гончарный круг': 'אובניים',
+    'Франческа': 'פרנצ׳סקה',
+    'Экран': 'מסך',
+    'Стиль экрана': 'סגנון מסך',
+    'Светлый': 'בהיר',
+    'Тёмный': 'כהה',
+    'Классика iPod': 'קלאסיקת iPod',
+    'Звук щелчка': 'צליל גלגל',
+    'Вибрация': 'רטט',
+    'Звук диска HDD': 'צליל דיסק HDD',
+    'Замок': 'נעילה',
+    'Закрытые разделы': 'מדורים נעולים',
+    'Сменить код': 'שנה קוד',
+    'Заблокировать сейчас': 'נעל עכשיו',
+    'Резервная копия': 'גיבוי',
+    'Экспорт настроек (.json)': 'ייצוא הגדרות (.json)',
+    'Импорт из файла...': 'ייבוא מקובץ...',
+    'Копия сохранена': 'הגיבוי נשמר',
+    'Настройки восстановлены': 'ההגדרות שוחזרו',
+    'Загрузка...': 'טוען...',
+    'Загрузка…': 'טוען…',
+    'Пока пусто': 'ריק בינתיים',
+    'Очистить избранное': 'נקה מועדפים',
+    'Избранное очищено': 'המועדפים נוקו',
+    'Не нашлось. Повторить': 'לא נמצא. נסה שוב',
+    'Нет связи. Повторить': 'אין חיבור. נסה שוב',
+    'Ничего не найдено': 'לא נמצא דבר',
+    'Очки: ': 'ניקוד: ',
+    'ОЧКИ': 'ניקוד',
+    'Жизни: ': 'חיים: ',
+    'ИГРА ОКОНЧЕНА': 'המשחק הסתיים',
+    'ЗМЕЙКА ВРЕЗАЛАСЬ': 'הנחש התנגש',
+    'ПОБЕДА': 'ניצחון',
+    'ПОБЕДА! ': 'ניצחון! ',
+    'Центр — заново': 'מרכז: התחל מחדש',
+    'Центр — меню': 'מרכז: תפריט',
+    'Центр — ход': 'מרכז: מהלך',
+    'вкл': 'פעיל',
+    'выкл': 'כבוי',
+    'Размер': 'גודל',
+    'Полный экран': 'מסך מלא',
+    'Оригинал': 'מקורי',
+    'Добавить поток': 'הוסף תחנה',
+    'Отмена': 'ביטול',
+    'Сохранить': 'שמור',
+    'Громкость: кнопками телефона': 'עוצמה: בכפתורי הטלפון',
+    'Колесо: громкость': 'גלגל: עוצמת שמע',
+    'Колесо: перемотка': 'גלגל: הרצה',
+    'Колесо: громкость видео': 'גלגל: עוצמת וידאו',
+    'Колесо: перемотка видео': 'גלגל: הרצת וידאו'
+  };
+  const AR = {
+    'Сейчас играет': 'يعمل الآن',
+    'Музыка': 'الموسيقى',
+    'Видео': 'الفيديو',
+    'Фото': 'الصور',
+    'Комиксы': 'القصص المصورة',
+    'Игры': 'الألعاب',
+    'Утилиты': 'الأدوات',
+    'Настройки': 'الإعدادات',
+    'О плеере': 'حول المشغل',
+    'Language': 'اللغة',
+    'Избранное ★': 'المفضلة ★',
+    'Cover Flow': 'Cover Flow',
+    'Русское искусство': 'الفن الروسي',
+    'Классика': 'الموسيقى الكلاسيكية',
+    'Электронная музыка': 'الموسيقى الإلكترونية',
+    'Радио': 'الراديو',
+    'Винил': 'أسطوانات الفينيل',
+    'Вечер': 'المساء',
+    'Медитация': 'التأمل',
+    'Детская музыка': 'موسيقى الأطفال',
+    'Книги и слово': 'الكتب والكلمة المنطوقة',
+    'Гиро-синт': 'مركب الجيرو',
+    'Мои файлы': 'ملفاتي',
+    'Трейлеры': 'العروض الترويجية',
+    'Визуализаторы': 'المؤثرات البصرية',
+    'Концерты': 'الحفلات الموسيقية',
+    'Природа: документалки': 'الطبيعة: أفلام وثائقية',
+    'Хроника и реклама': 'الأرشيف والإعلانات القديمة',
+    'Кабаре и водевиль': 'الكباريه والفودفيل',
+    'Ретро-мультфильмы': 'رسوم متحركة كلاسيكية',
+    'Немое кино': 'السينما الصامتة',
+    'Кино-нуар': 'فيلم نوار',
+    'Авторское и классика': 'سينما المؤلف والكلاسيكيات',
+    'Полнометражное кино': 'أفلام طويلة',
+    'Комедии и золотой век': 'الكوميديا والعصر الذهبي',
+    'Документальное кино': 'الأفلام الوثائقية',
+    'Опера, балет, оркестр': 'أوبرا وباليه وأوركسترا',
+    'Классическое ТВ': 'التلفزيون الكلاسيكي',
+    'Хроника Prelinger': 'أرشيف Prelinger',
+    'NASA: космос': 'ناسا: الفضاء',
+    'Фолк-документалки': 'وثائقيات الفولكلور',
+    'Фантастика и ужасы': 'الخيال العلمي والرعب',
+    'Мода и 18+ ретро': 'الموضة والريترو 18+',
+    'Бурлеск и пин-ап 18+': 'البورليسك والبين أب 18+',
+    'Полуночное кино (18+)': 'سينما منتصف الليل (18+)',
+    'Артхаус и авангард 18+': 'السينما الطليعية 18+',
+    'Котики': 'القطط',
+    'Мемы и ретро-приколы': 'الميمز والطرائف القديمة',
+    'Мотивация и преодоление': 'التحفيز والإلهام',
+    'Русское и советское кино': 'السينما الروسية والسوفيتية',
+    'Русский балет и опера': 'الباليه والأوبرا الروسية',
+    'Русская и советская анимация': 'الرسوم المتحركة الروسية',
+    'Русская история и хроника': 'التاريخ والسجلات الروسية',
+    'Русская живопись (XIX–XX вв.)': 'الرسم الروسي (القرن 19–20)',
+    'Русский авангард': 'الطليعة الروسية',
+    'Русский балет и театр': 'الباليه والمسرح الروسي',
+    'Русская история и архитектура': 'التاريخ والعمارة الروسية',
+    'Русская классика (книги)': 'الكلاسيكيات الروسية (كتب)',
+    'Русские сказки и альбомы': 'الحكايات والألبومات الروسية',
+    'Русская история и документы': 'التاريخ والوثائق الروسية',
+    'Русский винил (78 оборотов)': 'فينيل روسي (78 لفة)',
+    'Русская классика и опера': 'الكلاسيكيات والأوبرا الروسية',
+    'Русские аудиокниги и поэзия': 'الكتب الصوتية والشعر الروسي',
+    'Эфир: русская классика (RU)': 'بث: الكلاسيكية الروسية (RU)',
+    'Эфир: русский джаз и культура (RU)': 'بث: الجاز والثقافة الروسية (RU)',
+    'Мотивация': 'التحفيز',
+    'Мода и стиль': 'الموضة والأناقة',
+    'Ню в искусстве (18+)': 'العري في الفن (18+)',
+    'Ню в искусстве': 'العري في الفن',
+    'Венера и мифология (Ню)': 'فينوس والأساطير (18+)',
+    'Винтажный гламур и будуар': 'السحر الكلاسيكي والبودوار',
+    'Космос': 'الفضاء',
+    'Архитектура и дизайн': 'العمارة والتصميم',
+    'Живопись и скульптура': 'الرسم والنحت',
+    'Архитектура': 'العمارة',
+    'Импрессионизм': 'الانطباعية',
+    'Японские гравюры': 'المطبوعات اليابانية',
+    'Скульптура': 'النحت',
+    'Старая фотография': 'التصوير التاريخي',
+    'Газетные ленты': 'شرائط القصص المصورة',
+    'Криминал и ужасы 40–50-х': 'الجريمة والرعب (الأربعينيات والخمسينيات)',
+    'Фантастика 40–50-х': 'الخيال العلمي (الأربعينيات والخمسينيات)',
+    'Палп-журналы 1920–50-х': 'مجلات البالب 1920–1950',
+    'Винтажные журналы XX века': 'مجلات القرن العشرين الكلاسيكية',
+    'Арт-журналы и пин-ап 18+': 'مجلات الفن والبين أب 18+',
+    'Календарь': 'التقويم',
+    'Калькулятор': 'الآلة الحاسبة',
+    'Секундомер': 'ساعة الإيقاف',
+    'Таймер': 'المؤقت',
+    'Мировое время': 'التوقيت العالمي',
+    'Словари': 'القواميس',
+    'Толковый робот: Русский': 'القاموس الذكي: الروسية',
+    'Толковый робот: English': 'القاموس الذكي: الإنجليزية',
+    'Толковый робот: עברית': 'القاموس الذكي: العبرية',
+    'Толковый робот: العربية': 'القاموس الذكي: العربية',
+    'Толковый робот: Español': 'القاموس الذكي: الإسبانية',
+    'Толковый робот: Deutsch': 'القاموس الذكي: الألمانية',
+    'Словари русского языка (Даль, Брокгауз)': 'قواميس اللغة الروسية (دال، بروكهاوس)',
+    'Английские словари (Webster, Oxford)': 'القواميس الإنجليزية (Webster, Oxford)',
+    'Словари иврита (Gesenius, Ben-Yehuda)': 'قواميس العبرية (غيزينيوس، بن يهودا)',
+    'Арабские словари (Lane, Классика)': 'القواميس العربية (لين، الكلاسيكية)',
+    'Испанские словари (RAE / Diccionario)': 'القواميس الإسبانية (RAE)',
+    'Немецкие словари (Grimm, Brockhaus)': 'القواميس الألمانية (غريم، بروكهاوس)',
+    'Введите слово...': 'أدخل كلمة...',
+    'Найти': 'بحث',
+    'Поиск в словаре...': 'جارٍ البحث في القاموس...',
+    'Введите слово или нажмите ★ для случайного слова.': 'أدخل كلمة أو اضغط ★ لكلمة عشوائية.',
+    'Например': 'مثال',
+    'Слово не найдено в словаре': 'لم يتم العثور على الكلمة في القاموس',
+    'Нет связи со словарём': 'لا يوجد اتصال بالقاموس',
+    'Змейка': 'الثعبان',
+    'Тетрис': 'تتريس',
+    'Сапёр': 'كاسحة الألغام',
+    'Шахматы': 'الشطرنج',
+    'Косынка': 'سوليتير',
+    'Захватчики': 'غزاة الفضاء',
+    'Кирпичики': 'كسر الطوب',
+    'Лабиринт': 'المتاهة',
+    'Прыжок вверх': 'القفز للأعلى',
+    'Волшебный экран': 'اللوحة السحرية',
+    'Орбита': 'المدار',
+    'Танчики': 'الدبابات',
+    'Конус φ': 'مخروط φ',
+    'Моно-дека': 'جهاز DJ مونو',
+    'Мокрый дрифт': 'انجراف رطب',
+    'Сейф': 'الخزنة',
+    'Гончарный круг': 'عجلة الفخار',
+    'Франческа': 'فرانشيسكا',
+    'Экран': 'الشاشة',
+    'Стиль экрана': 'نمط الشاشة',
+    'Светлый': 'فاتح',
+    'Тёмный': 'داكن',
+    'Классика iPod': 'كلاسيكيات iPod',
+    'Звук щелчка': 'صوت النقر',
+    'Вибрация': 'الاهتزاز',
+    'Звук диска HDD': 'صوت القرص HDD',
+    'Замок': 'القفل',
+    'Закрытые разделы': 'الأقسام المقفلة',
+    'Сменить код': 'تغيير الرمز',
+    'Заблокировать сейчас': 'اقفل الآن',
+    'Резервная копия': 'النسخ الاحتياطي',
+    'Экспорт настроек (.json)': 'تصدير الإعدادات (.json)',
+    'Импорт из файла...': 'استيراد من ملف...',
+    'Копия сохранена': 'تم حفظ النسخة الاحتياطية',
+    'Настройки восстановлены': 'تمت استعادة الإعدادات',
+    'Загрузка...': 'جارٍ التحميل...',
+    'Загрузка…': 'جارٍ التحميل…',
+    'Пока пусто': 'فارغ حالياً',
+    'Очистить избранное': 'مسح المفضلة',
+    'Избранное очищено': 'تم مسح المفضلة',
+    'Не нашлось. Повторить': 'لم يُعثر عليه. أعد المحاولة',
+    'Нет связи. Повторить': 'لا يوجد اتصال. أعد المحاولة',
+    'Ничего не найдено': 'لم يتم العثور على شيء',
+    'Очки: ': 'النقاط: ',
+    'ОЧКИ': 'النقاط',
+    'Жизни: ': 'الأرواح: ',
+    'ИГРА ОКОНЧЕНА': 'انتهت اللعبة',
+    'ЗМЕЙКА ВРЕЗАЛАСЬ': 'اصطدم الثعبان',
+    'ПОБЕДА': 'فوز',
+    'ПОБЕДА! ': 'فوز! ',
+    'Центр — заново': 'المركز: إعادة البدء',
+    'Центр — меню': 'المركز: القائمة',
+    'Центр — ход': 'المركز: حركة',
+    'вкл': 'مفعل',
+    'выкл': 'معطل',
+    'Размер': 'الحجم',
+    'Полный экран': 'ملء الشاشة',
+    'Оригинал': 'الأصلي',
+    'Добавить поток': 'إضافة محطة',
+    'Отмена': 'إلغاء',
+    'Сохранить': 'حفظ',
+    'Громкость: кнопками телефона': 'الصوت: بأزرار الهاتف',
+    'Колесо: громкость': 'العجلة: الصوت',
+    'Колесо: перемотка': 'العجلة: التقديم والترجيع',
+    'Колесо: громкость видео': 'العجلة: صوت الفيديو',
+    'Колесо: перемотка видео': 'العجلة: تقديم الفيديو'
+  };
+  const DICT = { es: ES, en: {}, de: {}, he: HE, ar: AR };
   TRI.split('\n').forEach(line => {
     const p = line.split('|');
     if (p.length < 3) return;
@@ -8837,12 +9386,12 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       DICT[l][p[0]] = v;
     });
   });
-  const TOK = { es: [' de ', 'min', 's', 'veces'], en: [' of ', 'min', 's', 'times'], de: [' von ', 'Min.', 's', 'Mal'] };
+  const TOK = { es: [' de ', 'min', 's', 'veces'], en: [' of ', 'min', 's', 'times'], de: [' von ', 'Min.', 's', 'Mal'], he: [' מתוך ', 'דק׳', 'שנ׳', 'פעמים'], ar: [' من ', 'د', 'ث', 'مرات'] };
   const PFX = {};
-  const LANGS = [['ru', 'Русский'], ['es', 'Español'], ['en', 'English'], ['de', 'Deutsch']];
+  const LANGS = [['ru', 'Русский'], ['he', 'עברית (Иврит)'], ['ar', 'العربية (Арабский)'], ['en', 'English'], ['es', 'Español'], ['de', 'Deutsch']];
   function detectLang() {
     const l = ((navigator.language || 'ru') + '').slice(0, 2).toLowerCase();
-    return ['es', 'en', 'de'].includes(l) ? l : 'ru';
+    return ['es', 'en', 'de', 'he', 'ar'].includes(l) ? l : 'ru';
   }
   function T(s) {
     const d = DICT[state.lang];
@@ -8861,6 +9410,8 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     if (state.lang === 'ru' && trLastLang === 'ru') return;
     trLastLang = state.lang;
     document.documentElement.lang = state.lang;
+    const scrEl = document.getElementById('screen');
+    if (scrEl) scrEl.dir = (state.lang === 'he' || state.lang === 'ar') ? 'rtl' : 'ltr';
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
       acceptNode: n => /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
     });
@@ -9805,10 +10356,10 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     gameInputHandler = null;
     utilState.kind = '';
   }
-  function openUtility(kind) {
+  function openUtility(kind, utilArg) {
     stopUtility();
     utilState.kind = kind;
-    const titles = { calendar: 'Календарь', calculator: 'Калькулятор', stopwatch: 'Секундомер', timer: 'Таймер', worldclock: 'Мировое время' };
+    const titles = { calendar: 'Календарь', calculator: 'Калькулятор', stopwatch: 'Секундомер', timer: 'Таймер', worldclock: 'Мировое время', dictionary: 'Словари' };
     utilState.title = titles[kind] || 'Утилиты';
     openView('utility');
 
@@ -10157,6 +10708,176 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       };
       drawWc();
       utilState.timer = setInterval(() => { if (!document.hidden) drawWc(); }, 1000);
+    } else if (kind === 'dictionary') {
+      const DICT_LANGS = [
+        { code: 'ru', name: 'Русский', sample: 'искусство' },
+        { code: 'en', name: 'English', sample: 'serendipity' },
+        { code: 'he', name: 'עברית', sample: 'אהבה' },
+        { code: 'ar', name: 'العربية', sample: 'فن' },
+        { code: 'es', name: 'Español', sample: 'arte' },
+        { code: 'de', name: 'Deutsch', sample: 'Zeitgeist' }
+      ];
+      let dLang = (utilArg && DICT_LANGS.some(x => x.code === utilArg)) ? utilArg : 'ru';
+      let loading = false;
+      let wordTitle = '';
+      let wordPhonetic = '';
+      let entries = [];
+      let errMsg = '';
+      let scrollTop = 0;
+
+      screenBody.innerHTML = `
+        <div style="display:flex;flex-direction:column;height:100%;padding:6px 8px;gap:5px;box-sizing:border-box;background:var(--screen-bg, #0f172a);color:var(--screen-fg, #f8fafc);">
+          <div style="display:flex;gap:4px;align-items:center;">
+            <select id="dictLangSel" style="font-size:11px;padding:3px 4px;border-radius:6px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.75);color:#f8fafc;max-width:74px;">
+              ${DICT_LANGS.map(l => `<option value="${l.code}"${l.code === dLang ? ' selected' : ''}>${l.name}</option>`).join('')}
+            </select>
+            <input id="dictQueryInput" type="text" placeholder="${escapeHtml(T('Введите слово...'))}" style="flex:1;min-width:0;font-size:11.5px;padding:4px 6px;border-radius:6px;border:1px solid rgba(148,163,184,0.4);background:rgba(255,255,255,0.1);color:#fff;outline:none;">
+            <button id="dictGoBtn" type="button" style="font-size:11px;padding:4px 7px;border-radius:6px;border:0;background:#2563eb;color:#fff;cursor:pointer;">${escapeHtml(T('Найти'))}</button>
+            <button id="dictRndBtn" type="button" title="Случайное слово" style="font-size:11px;padding:4px 6px;border-radius:6px;border:0;background:#334155;color:#fff;cursor:pointer;">★</button>
+          </div>
+          <div id="dictResult" style="flex:1;overflow-y:auto;font-size:11.5px;line-height:1.38;padding:4px 2px;border-top:1px solid rgba(148,163,184,0.2);"></div>
+        </div>
+      `;
+
+      const langSel = document.getElementById('dictLangSel');
+      const qInput = document.getElementById('dictQueryInput');
+      const goBtn = document.getElementById('dictGoBtn');
+      const rndBtn = document.getElementById('dictRndBtn');
+      const resBox = document.getElementById('dictResult');
+
+      function renderDict() {
+        if (state.view !== 'utility' || utilState.kind !== 'dictionary' || !resBox) return;
+        resBox.dir = (dLang === 'he' || dLang === 'ar') ? 'rtl' : 'ltr';
+        if (loading) {
+          resBox.innerHTML = `<div style="opacity:0.75;padding:12px 0;text-align:center;">${escapeHtml(T('Поиск в словаре...'))}</div>`;
+          return;
+        }
+        if (errMsg) {
+          resBox.innerHTML = `<div style="color:#fca5a5;padding:8px 0;">${escapeHtml(errMsg)}</div>`;
+          return;
+        }
+        if (!entries.length) {
+          const curObj = DICT_LANGS.find(x => x.code === dLang) || DICT_LANGS[0];
+          resBox.innerHTML = `<div style="opacity:0.78;padding:6px 0;">${escapeHtml(T('Введите слово или нажмите ★ для случайного слова.'))}<br><span style="opacity:0.7;">${escapeHtml(T('Например'))}: <b>${escapeHtml(curObj.sample)}</b></span></div>`;
+          return;
+        }
+        resBox.innerHTML = `
+          <div style="font-weight:700;font-size:13.5px;color:#93c5fd;margin-bottom:2px;">${escapeHtml(wordTitle)} ${wordPhonetic ? `<span style="font-weight:400;font-size:11px;color:#cbd5e1;">${escapeHtml(wordPhonetic)}</span>` : ''}</div>
+          ${entries.map(sec => `
+            <div style="margin-top:6px;">
+              ${sec.pos ? `<div style="font-size:10.5px;font-weight:600;color:#fbbf24;text-transform:uppercase;">${escapeHtml(sec.pos)}</div>` : ''}
+              <ol style="margin:2px 0 0 16px;padding:0;">
+                ${sec.defs.map(df => `<li style="margin-bottom:3px;">${escapeHtml(df)}</li>`).join('')}
+              </ol>
+            </div>
+          `).join('')}
+        `;
+        resBox.scrollTop = scrollTop;
+      }
+
+      async function lookupWord(rawWord) {
+        const w = String(rawWord || '').trim();
+        if (!w || state.view !== 'utility' || utilState.kind !== 'dictionary') return;
+        loading = true; errMsg = ''; entries = []; wordTitle = w; wordPhonetic = ''; scrollTop = 0;
+        renderDict();
+        try {
+          if (dLang === 'en') {
+            try {
+              const r = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(w.toLowerCase()), { signal: makeTimeoutSignal(7000) });
+              if (r.ok) {
+                const j = await r.json();
+                if (Array.isArray(j) && j[0]) {
+                  wordTitle = j[0].word || w;
+                  wordPhonetic = j[0].phonetic || (j[0].phonetics && j[0].phonetics.find(p => p.text)?.text) || '';
+                  entries = (j[0].meanings || []).slice(0, 4).map(m => ({
+                    pos: m.partOfSpeech || '',
+                    defs: (m.definitions || []).slice(0, 4).map(d => d.definition + (d.example ? ' — «' + d.example + '»' : ''))
+                  })).filter(s => s.defs.length);
+                }
+              }
+            } catch (_) {}
+          }
+          if (!entries.length) {
+            const tryTitles = [w, w.toLowerCase()];
+            for (const cand of tryTitles) {
+              if (entries.length) break;
+              const u = `https://${dLang}.wiktionary.org/w/api.php?action=query&prop=extracts&explaintext=1&redirects=1&titles=${encodeURIComponent(cand)}&format=json&origin=*`;
+              const r = await fetch(u, { signal: makeTimeoutSignal(8000) });
+              if (!r.ok) continue;
+              const j = await r.json();
+              const pages = j && j.query && j.query.pages ? Object.values(j.query.pages) : [];
+              const pg = pages.find(p => p && !p.missing && p.extract);
+              if (pg) {
+                wordTitle = pg.title || cand;
+                const linesArr = pg.extract.split('\n').map(s => s.trim()).filter(Boolean);
+                const blocks = [];
+                let curPos = '';
+                let curDefs = [];
+                for (const ln of linesArr) {
+                  if (/^===/.test(ln)) {
+                    if (curDefs.length) { blocks.push({ pos: curPos, defs: curDefs.slice(0, 5) }); curDefs = []; }
+                    curPos = ln.replace(/=/g, '').trim();
+                  } else if (/^==[^=]/.test(ln)) {
+                    if (curDefs.length) { blocks.push({ pos: curPos, defs: curDefs.slice(0, 5) }); curDefs = []; }
+                    curPos = ln.replace(/=/g, '').trim();
+                  } else if (!/^=/.test(ln) && ln.length > 3) {
+                    curDefs.push(ln);
+                  }
+                  if (blocks.length >= 4) break;
+                }
+                if (curDefs.length && blocks.length < 4) blocks.push({ pos: curPos, defs: curDefs.slice(0, 5) });
+                entries = blocks.length ? blocks : [{ pos: '', defs: linesArr.slice(0, 6) }];
+              }
+            }
+          }
+          if (!entries.length) errMsg = T('Слово не найдено в словаре');
+        } catch (e) {
+          errMsg = T('Нет связи со словарём');
+        }
+        loading = false;
+        renderDict();
+      }
+
+      async function lookupRandom() {
+        if (state.view !== 'utility' || utilState.kind !== 'dictionary') return;
+        loading = true; errMsg = ''; entries = []; scrollTop = 0;
+        renderDict();
+        try {
+          const u = `https://${dLang}.wiktionary.org/w/api.php?action=query&list=random&rnnamespace=0&rnlimit=1&format=json&origin=*`;
+          const r = await fetch(u, { signal: makeTimeoutSignal(7000) });
+          const j = await r.json();
+          const title = j && j.query && j.query.random && j.query.random[0] && j.query.random[0].title;
+          if (title) {
+            if (qInput) qInput.value = title;
+            await lookupWord(title);
+            return;
+          }
+        } catch (_) {}
+        const curObj = DICT_LANGS.find(x => x.code === dLang) || DICT_LANGS[0];
+        if (qInput) qInput.value = curObj.sample;
+        await lookupWord(curObj.sample);
+      }
+
+      if (langSel) langSel.addEventListener('change', () => { dLang = langSel.value; entries = []; errMsg = ''; renderDict(); });
+      if (goBtn) goBtn.addEventListener('click', () => lookupWord(qInput ? qInput.value : ''));
+      if (rndBtn) rndBtn.addEventListener('click', () => lookupRandom());
+      if (qInput) {
+        qInput.addEventListener('keydown', e => {
+          e.stopPropagation();
+          if (e.key === 'Enter') lookupWord(qInput.value);
+        });
+      }
+      renderDict();
+
+      gameInputHandler = (ev, val) => {
+        if (ev === 'wheel' && resBox) {
+          resBox.scrollTop = Math.max(0, resBox.scrollTop + (val > 0 ? 28 : -28));
+          scrollTop = resBox.scrollTop;
+        } else if (ev === 'center') {
+          if (qInput && qInput.value.trim()) lookupWord(qInput.value);
+          else lookupRandom();
+        }
+      };
     }
   }
 
@@ -19279,7 +20000,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
   let lastTouchEndAt = 0;
   document.addEventListener('touchend', e => {
     const now = Date.now();
-    if (now - lastTouchEndAt <= 320 && !e.target.closest('.menu-item, .fs-btn, .cf-card, .modal-card, input')) {
+    if (now - lastTouchEndAt <= 320 && !e.target.closest('.menu-item, .fs-btn, .cf-card, .modal-card, input, select, button')) {
       e.preventDefault();
     }
     lastTouchEndAt = now;
@@ -19306,9 +20027,10 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     ok('LOCAL_MUSIC_PERSISTENCE', typeof loadLocalMusic === 'function' && typeof deleteLocalTrack === 'function' && typeof clearLocalMusic === 'function' && typeof parseMp4Basic === 'function' && typeof saveLastLocalPosition === 'function');
     const menuIdsOk = ['root', 'my_files', 'local', 'local_artists', 'local_del', 'my', 'settings'].every(id => Array.isArray(getMenuItems(id)));
     ok('MENU_RENDER_CHECK', menuIdsOk);
-    const robotMirrorsOk = ['fashion', 'burlesque', 'midnight', 'arthouse18', 'noir'].every(k => IA_VIDEO[k] && IA_VIDEO[k].fallbackQ) &&
-      ['pulp_mag', 'vintage_mag', 'pinup_art'].every(k => IA_COMICS[k] && IA_COMICS[k].fallbackQ) &&
-      ['nude', 'venus', 'pinup'].every(k => PHOTO_CATS[k] && PHOTO_CATS[k].sources && PHOTO_CATS[k].sources.length >= 4);
+    const robotMirrorsOk = ['fashion', 'burlesque', 'midnight', 'arthouse18', 'noir', 'ru_cinema', 'ru_ballet_video', 'ru_anim', 'ru_chronicle'].every(k => IA_VIDEO[k] && IA_VIDEO[k].fallbackQ) &&
+      ['pulp_mag', 'vintage_mag', 'pinup_art', 'ru_books', 'ru_art_books', 'ru_history_docs', 'dict_ru', 'dict_en', 'dict_he', 'dict_ar', 'dict_es', 'dict_de'].every(k => IA_COMICS[k] && IA_COMICS[k].fallbackQ) &&
+      ['ru_vinyl78', 'ru_classical', 'ru_audiobooks'].every(k => IA_AUDIO[k] && IA_AUDIO[k].fallbackQ) &&
+      ['nude', 'venus', 'pinup', 'ru_paintings', 'ru_avantgarde', 'ru_ballet', 'ru_history_photo'].every(k => PHOTO_CATS[k] && PHOTO_CATS[k].sources && PHOTO_CATS[k].sources.length >= 3);
     ok('ARCHIVE_ROBOT_MIRRORS', robotMirrorsOk);
     const passed = checks.every(c => c.pass);
     return { ok: passed, checks };

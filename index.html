@@ -18243,7 +18243,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       if (!f.started) gyroCal.recalibrate();
       f.started = true;
       wheelOverrideUntil = now + 700;
-      if (dir > 0) {
+      if (dir < 0) {
         f.y = Math.max(f.r + 2, f.y - 5);
         f.vy = Math.max(-2.6, Math.min(-0.9, f.vy - 1.05));
         if (now - lastWheelSound > 220) {

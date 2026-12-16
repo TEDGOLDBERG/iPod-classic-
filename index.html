@@ -4729,7 +4729,9 @@
     mkSt('jz-fipjazz', 'FIP Jazz', 'Джаз, блюз, соул', RF('fipjazz'), 'MP3 • 128 kbps', G('#1d4ed8', '#0f172a'), rfUrls('fipjazz')),
     mkSt('jz-wbgo', 'WBGO 88.3', 'Ньюарк • джаз и блюз', 'https://ais-sa8.cdnstream1.com/3629_128.mp3', 'MP3 • 128 kbps', G('#7c2d12', '#1c1917')),
     mkSt('jz-j24', 'Jazz24', 'Сиэтл • KNKX', 'https://knkx-live-a.edge.audiocdn.com/6285_256k', 'MP3 • 256 kbps', G('#78350f', '#292524')),
-    mkSt('jz-cz', 'Concertzender Jazz', 'Некоммерческое • Нидерланды', 'https://streams.greenhost.nl:8006/jazz', 'MP3', G('#4d7c0f', '#1a2e05'))
+    mkSt('jz-cz', 'Concertzender Jazz', 'Некоммерческое • Нидерланды', 'https://streams.greenhost.nl:8006/jazz', 'MP3', G('#4d7c0f', '#1a2e05')),
+    mkSt('jz-wwoz', 'WWOZ 90.7 FM', 'Новый Орлеан • джаз, фанк, блюз', 'https://wwoz-sc.streamguys1.com/wwoz-hi.mp3', 'MP3 • HQ', G('#b45309', '#451a03')),
+    mkSt('jz-tsf', 'TSF Jazz', 'Париж • отборный джаз 24/7', 'https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3', 'MP3 • 128 kbps', G('#1e293b', '#0f172a'), ['https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3', 'https://tsfjazz.ice.infomaniak.ch/tsfjazz-high'])
   ];
 
   const WORLD_STATIONS = [
@@ -4740,8 +4742,28 @@
     mkSt('wd-fculture', 'France Culture', 'Радио-слово, лекции, радиодрама', RF('franceculture'), 'MP3 • 128 kbps', G('#334155', '#0f172a'), rfUrls('franceculture')),
     mkSt('wd-nts1', 'NTS Radio 1', 'Лондон • эмбиент, соул, редкие сеты', 'https://stream-relay-geo.ntslive.net/stream', 'MP3 • 128 kbps', G('#18181b', '#3f3f46')),
     mkSt('wd-nts2', 'NTS Radio 2', 'Лондон • электроника, эксперимент', 'https://stream-relay-geo.ntslive.net/stream2', 'MP3 • 128 kbps', G('#27272a', '#1e1b4b')),
-    mkSt('wd-kexp', 'KEXP 90.3 FM', 'Сиэтл • инди, рок, живые сессии', 'https://kexp.streamguys1.com/kexp160.aac', 'AAC • 160 kbps', G('#b45309', '#1f2937'), ['https://kexp.streamguys1.com/kexp160.aac', 'https://kexp.streamguys1.com/kexp64.aac']),
+    mkSt('wd-kexp', 'KEXP 90.3 FM', 'Сиэтл • инди, рок, живые сессии', 'https://kexp.streamguys1.com/kexp160.aac', 'AAC • 160 kbps', G('#b45309', '#1f2937'), ['https://kexp.streamguys1.com/kexp160.aac', 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3', 'https://kexp.streamguys1.com/kexp64.aac']),
     mkSt('wd-rsp', 'Radio Swiss Pop', 'Без рекламы • Швейцария', 'https://stream.srg-ssr.ch/srgssr/rsp/mp3/128', 'MP3 • 128 kbps', G('#0f766e', '#1e3a8a'), ['https://stream.srg-ssr.ch/srgssr/rsp/mp3/128', 'https://stream.srg-ssr.ch/m/rsp/mp3_128'])
+  ];
+
+  const CURATED_KEXP_STATIONS = [
+    mkSt('ck-kexp', 'KEXP 90.3 FM', 'Сиэтл • инди, рок, живые сессии', 'https://kexp.streamguys1.com/kexp160.aac', 'AAC • 160 kbps', G('#b45309', '#1f2937'), ['https://kexp.streamguys1.com/kexp160.aac', 'https://kexp-mp3-128.streamguys1.com/kexp128.mp3', 'https://kexp.streamguys1.com/kexp64.aac']),
+    mkSt('ck-e24', 'KCRW Eclectic24', 'Лос-Анджелес • инди, соул, электроника', 'https://kcrw.streamguys1.com/kcrw_192k_mp3_e24_internet_radio', 'MP3 • 192 kbps', G('#dc2626', '#1e1b4b'), ['https://kcrw.streamguys1.com/kcrw_192k_mp3_e24_internet_radio', 'https://streams.kcrw.com/e24_mp3']),
+    mkSt('ck-kcrw', 'KCRW 89.9 Live', 'Лос-Анджелес • авторские сеты и культура', 'https://streams.kcrw.com/kcrw_mp3', 'MP3 • 128 kbps', G('#991b1b', '#0f172a')),
+    mkSt('ck-kutx', 'KUTX 98.9 FM', 'Остин • инди, блюз, психоделика, хип-хоп', 'https://streams.kut.org/4428_192.mp3', 'MP3 • 192 kbps', G('#ea580c', '#1c1917'), ['https://streams.kut.org/4428_192.mp3', 'https://streams.kut.org/4428_56']),
+    mkSt('ck-amx', 'KUTX AMX (Austin Music)', 'Остин • живая сцена и корни', 'https://streams.kut.org/4429_192.mp3', 'MP3 • 192 kbps', G('#c2410c', '#292524')),
+    mkSt('ck-kcmp', 'The Current 89.3 FM', 'Миннеаполис • альтернатива, инди, хип-хоп', 'https://current.stream.publicradio.org/current.aac', 'AAC • HQ', G('#0284c7', '#1e293b')),
+    mkSt('ck-wfuv', 'WFUV 90.7 FM', 'Нью-Йорк • рок, американа, соул', 'https://wfuv-onair.streamguys.org/onair-hi', 'MP3 • HQ', G('#1d4ed8', '#0f172a'), ['https://wfuv-onair.streamguys.org/onair-hi', 'https://wfuv-music.streamguys.org/music-hi']),
+    mkSt('ck-wfuv24', 'WFUV 24/7 Music', 'Нью-Йорк • нон-стоп музыка без пауз', 'https://wfuv-music.streamguys.org/music-hi', 'MP3 • HQ', G('#1e40af', '#1e1b4b')),
+    mkSt('ck-wfmu', 'WFMU 91.1 FM', 'Джерси-Сити • культовый фриформ, все жанры', 'https://stream0.wfmu.org/freeform-high.aac', 'AAC • HQ', G('#4f46e5', '#09090b'), ['https://stream0.wfmu.org/freeform-high.aac', 'https://stream0.wfmu.org/freeform-128k.mp3']),
+    mkSt('ck-wxpn', 'WXPN 88.5 FM', 'Филадельфия • World Cafe, фолк, рок, соул', 'https://wxpnhi.streamguys.com/xpnhi', 'MP3 • HQ', G('#0f766e', '#134e4a')),
+    mkSt('ck-wwoz', 'WWOZ 90.7 FM', 'Новый Орлеан • джаз, фанк, блюз, брасс', 'https://wwoz-sc.streamguys1.com/wwoz-hi.mp3', 'MP3 • HQ', G('#b45309', '#451a03')),
+    mkSt('ck-nova', 'Radio Nova', 'Париж • грув, фанк, хип-хоп, этно, электро', 'https://radionova.ice.infomaniak.ch/radionova-256.aac', 'AAC • 256 kbps', G('#db2777', '#1e1b4b'), ['https://radionova.ice.infomaniak.ch/radionova-256.aac', 'https://radionova.ice.infomaniak.ch/radionova-high.mp3']),
+    mkSt('ck-tsf', 'TSF Jazz', 'Париж • отборный джаз 24/7', 'https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3', 'MP3 • 128 kbps', G('#1e293b', '#0f172a'), ['https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3', 'https://tsfjazz.ice.infomaniak.ch/tsfjazz-high']),
+    mkSt('ck-nts1', 'NTS Radio 1', 'Лондон • эмбиент, соул, редкие сеты', 'https://stream-relay-geo.ntslive.net/stream', 'MP3 • 128 kbps', G('#18181b', '#3f3f46')),
+    mkSt('ck-nts2', 'NTS Radio 2', 'Лондон • электроника, эксперимент', 'https://stream-relay-geo.ntslive.net/stream2', 'MP3 • 128 kbps', G('#27272a', '#1e1b4b')),
+    mkSt('ck-fip', 'Radio France: FIP', 'Париж • легендарная эклектика без рекламы', RF('fip'), 'MP3 • 128 kbps', G('#be185d', '#312e81'), rfUrls('fip')),
+    mkSt('ck-rp', 'Radio Paradise: Main', 'Калифорния • рок, фолк, электроника', 'https://stream.radioparadise.com/aac-320', 'AAC • 320 kbps', G('#0369a1', '#0f172a'), ['https://stream.radioparadise.com/aac-320', 'https://stream.radioparadise.com/mp3-192'])
   ];
 
   const ELECTRO_CURATED_STATIONS = [
@@ -8073,6 +8095,7 @@
     if (menuId === 'radio') {
       const items = [
         { label: 'Элитный звук (FLAC / Hi-Fi)', icon: ICONS.radio, arrow: true, action: () => openMenu('radio_hifi') },
+        { label: 'Кураторский отбор (KEXP / Мир)', icon: ICONS.star, arrow: true, meta: CURATED_KEXP_STATIONS.length + ' ст.', action: () => openMenu('radio_curated') },
         { label: 'Классика и опера', icon: ICONS.radio, arrow: true, action: () => openMenu('radio_classical') },
         { label: 'Джаз без суеты', icon: ICONS.radio, arrow: true, action: () => openMenu('radio_jazz') },
         { label: 'Мир, культура, эксперимент', icon: ICONS.radio, arrow: true, action: () => openMenu('radio_world') },
@@ -8150,8 +8173,8 @@
       }));
     }
 
-    if (menuId === 'radio_classical' || menuId === 'radio_jazz' || menuId === 'radio_world') {
-      const list = menuId === 'radio_classical' ? CLASSICAL_STATIONS : menuId === 'radio_jazz' ? JAZZ_STATIONS : WORLD_STATIONS;
+    if (menuId === 'radio_curated' || menuId === 'radio_classical' || menuId === 'radio_jazz' || menuId === 'radio_world') {
+      const list = menuId === 'radio_curated' ? CURATED_KEXP_STATIONS : menuId === 'radio_classical' ? CLASSICAL_STATIONS : menuId === 'radio_jazz' ? JAZZ_STATIONS : WORLD_STATIONS;
       return list.map((st, idx) => ({
         label: st.title,
         icon: ICONS.radio,
@@ -8644,6 +8667,7 @@
       photo_russian: 'Русское искусство',
       russian_art: 'Русское искусство',
       dictionaries: 'Словари',
+      radio_curated: 'Выбор уровня KEXP',
       adult_hub: 'Взрослое (18+)',
       adult_video: 'Кино и видео (18+)',
       adult_photo: 'Фото и мода (18+)',
@@ -10204,7 +10228,25 @@ ORF • Вена|ORF • Vienna|ORF • Wien|ORF • Viena
 MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
 Сон: |Sleep: |Schlaf: |Reposo: 
 Сброс горизонта|Reset horizon|Horizont zurücksetzen|Restablecer horizonte
-Ничего не играет|Nothing playing|Nichts wird abgespielt|Nada reproduciéndose`;
+Ничего не играет|Nothing playing|Nichts wird abgespielt|Nada reproduciéndose
+Кураторский отбор (KEXP / Мир)|Curated Selection (KEXP / World)|Kuratierte Auswahl (KEXP / Welt)|Selección curada (KEXP / Mundo)
+Выбор уровня KEXP|KEXP-Tier Selection|Auswahl auf KEXP-Niveau|Selección nivel KEXP
+ст.|st.|Snd.|em.
+Лос-Анджелес • инди, соул, электроника|Los Angeles • indie, soul, electronic|Los Angeles • Indie, Soul, Elektronik|Los Ángeles • indie, soul, electrónica
+Лос-Анджелес • авторские сеты и культура|Los Angeles • curated sets & culture|Los Angeles • kuratierte Sets & Kultur|Los Ángeles • sesiones de autor y cultura
+Остин • инди, блюз, психоделика, хип-хоп|Austin • indie, blues, psych, hip-hop|Austin • Indie, Blues, Psych, Hip-Hop|Austin • indie, blues, psicodelia, hip-hop
+Остин • живая сцена и корни|Austin • live scene & roots|Austin • Live-Szene & Roots|Austin • escena en vivo y raíces
+Миннеаполис • альтернатива, инди, хип-хоп|Minneapolis • alt, indie, hip-hop|Minneapolis • Alt, Indie, Hip-Hop|Minneapolis • alternativo, indie, hip-hop
+Нью-Йорк • рок, американа, соул|New York • rock, americana, soul|New York • Rock, Americana, Soul|Nueva York • rock, americana, soul
+Нью-Йорк • нон-стоп музыка без пауз|New York • 24/7 non-stop music|New York • 24/7 Musik nonstop|Nueva York • música 24/7 sin pausas
+Джерси-Сити • культовый фриформ, все жанры|Jersey City • iconic freeform, all genres|Jersey City • Kult-Freeform, alle Genres|Jersey City • freeform mítico, todos los géneros
+Филадельфия • World Cafe, фолк, рок, соул|Philadelphia • World Cafe, folk, rock, soul|Philadelphia • World Cafe, Folk, Rock, Soul|Filadelfia • World Cafe, folk, rock, soul
+Новый Орлеан • джаз, фанк, блюз, брасс|New Orleans • jazz, funk, blues, brass|New Orleans • Jazz, Funk, Blues, Brass|Nueva Orleans • jazz, funk, blues, brass
+Новый Орлеан • джаз, фанк, блюз|New Orleans • jazz, funk, blues|New Orleans • Jazz, Funk, Blues|Nueva Orleans • jazz, funk, blues
+Париж • грув, фанк, хип-хоп, этно, электро|Paris • groove, funk, hip-hop, world, electro|Paris • Groove, Funk, Hip-Hop, World, Electro|París • groove, funk, hip-hop, world, electro
+Париж • отборный джаз 24/7|Paris • curated jazz 24/7|Paris • kuratierter Jazz 24/7|París • jazz seleccionado 24/7
+Париж • легендарная эклектика без рекламы|Paris • iconic ad-free eclecticism|Paris • legendäre werbefreie Vielfalt|París • eclecticismo mítico sin anuncios
+Калифорния • рок, фолк, электроника|California • rock, folk, electronic|Kalifornien • Rock, Folk, Elektronik|California • rock, folk, electrónica`;
   const HE = {
     'Сейчас играет': 'מתנגן כעת',
     'Музыка': 'מוזיקה',
@@ -10478,6 +10520,8 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     'Удалить трек': 'מחק רצועה',
     'Трек удалён': 'הרצועה נמחקה',
     'Очистить всё': 'נקה הכל',
+    'Кураторский отбор (KEXP / Мир)': 'בחירה אוצרותית (KEXP / עולם)',
+    'Выбор уровня KEXP': 'תחנות ברמת KEXP',
     'Сброс горизонта': 'איפוס אופק',
     'Эквалайзер': 'אקולייזר',
     'Ничего не играет': 'שום דבר לא מתנגן',
@@ -10764,6 +10808,8 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     'Удалить трек': 'حذف المقطع',
     'Трек удалён': 'تم حذف المقطع',
     'Очистить всё': 'مسح الكل',
+    'Кураторский отбор (KEXP / Мир)': 'اختيارات منسقة (KEXP / العالم)',
+    'Выбор уровня KEXP': 'مختارات بمستوى KEXP',
     'Сброс горизонта': 'إعادة ضبط الأفق',
     'Эквалайзер': 'معادل الصوت',
     'Ничего не играет': 'لا يوجد تشغيل حالي',

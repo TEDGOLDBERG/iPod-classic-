@@ -470,8 +470,12 @@
   .status-right {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 3px;
     flex-shrink: 0;
+  }
+  [dir="rtl"] .menu-arrow {
+    display: inline-block;
+    transform: scaleX(-1);
   }
 
   .vinyl-badge {
@@ -1788,7 +1792,7 @@
   body.os-tiger-aqua.screen-night .menu-item:nth-child(even):not(.active),
   body.os-tiger-graphite.screen-evening .menu-item:nth-child(even):not(.active),
   body.os-tiger-graphite.screen-night .menu-item:nth-child(even):not(.active) {
-    background: rgba(255, 255, 255, 0.04);
+    background: rgba(255, 255, 255, 0.065);
   }
   body.os-tiger-aqua .screen,
   body.os-tiger-graphite .screen {
@@ -1828,6 +1832,11 @@
     position: relative;
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, 0.38);
+  }
+  body.os-tiger-aqua .menu-item.active > *,
+  body.os-tiger-graphite .menu-item.active > * {
+    position: relative;
+    z-index: 1;
   }
   body.os-tiger-aqua .menu-item.active::before,
   body.os-tiger-graphite .menu-item.active::before {
@@ -4586,10 +4595,10 @@
   let hapticBlockedWarned = false;
   function normalizeAndroidVibration(pattern) {
     if (Array.isArray(pattern)) {
-      return pattern.map((v, i) => (i % 2 === 0 ? Math.max(5, Math.min(45, Math.round(v))) : Math.max(12, Math.round(v))));
+      return pattern.map((v, i) => (i % 2 === 0 ? Math.max(10, Math.min(45, Math.round(v))) : Math.max(14, Math.round(v))));
     }
-    const ms = Number(pattern) || 11;
-    return Math.max(5, Math.min(35, Math.round(ms)));
+    const ms = Number(pattern) || 12;
+    return Math.max(10, Math.min(35, Math.round(ms)));
   }
   function haptic(pattern, force = false) {
     if (!state.vibrateOn) return false;
@@ -6506,6 +6515,13 @@
     state.myStatus = 'loading';
     try {
       const recs = (await myAll()).sort((a, b) => a.id - b.id);
+      const keepIds = new Set(recs.map(r => r.id));
+      for (const [id, u] of myUrls.entries()) {
+        if (!keepIds.has(id)) {
+          try { URL.revokeObjectURL(u); } catch (_) {}
+          myUrls.delete(id);
+        }
+      }
       state.myTracks = recs.map(r => {
         let u = myUrls.get(r.id);
         if (!u) { u = URL.createObjectURL(r.blob); myUrls.set(r.id, u); }
@@ -10388,6 +10404,46 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
 Толковый робот: Русский|Dictionary Bot: Russian|Wörterbuch-Bot: Russisch|Diccionario Bot: Ruso
 Толковый робот: English|Dictionary Bot: English|Wörterbuch-Bot: Englisch|Diccionario Bot: Inglés
 Толковый робот: עברית|Dictionary Bot: Hebrew|Wörterbuch-Bot: Hebräisch|Diccionario Bot: Hebreo
+Глиссада|Glideslope|Gleitpfad|Senda de planeo
+Колесо • Посадка|Wheel • Landing|Rad • Landung|Rueda • Aterrizaje
+Закат|Sunset|Sonnenuntergang|Atardecer
+Ночь|Night|Nacht|Noche
+РЕЙС|FLIGHT|FLUG|VUELO
+рейс|flight|Flug|vuelo
+ВЗЛЁТ|TAKEOFF|START|DESPEGUE
+ЭШЕЛОН|CRUISE|REISEFLUG|CRUCERO
+ГЛИССАДА|GLIDESLOPE|GLEITPFAD|SENDA
+ПРОБЕГ|ROLLOUT|AUSROLLEN|FRENADO
+ФИНИШ|LANDED|GELANDET|EN TIERRA
+уз|kt|kt|kt
+м/с|m/s|m/s|m/s
+ШАССИ|GEAR|FAHRWERK|TREN
+ТЯГА|THR|SCHUB|EMP
+СВАЛИВАНИЕ!|STALL!|STRÖMUNGSABRISS!|¡PÉRDIDA!
+Center: убрать шасси|Center: gear up|Mitte: Fahrwerk ein|Centro: subir tren
+Center: выпустить шасси|Center: gear down|Mitte: Fahrwerk aus|Centro: bajar tren
+Center: тормоз|Center: brake|Mitte: Bremse|Centro: freno
+ТОРМОЖЕНИЕ!|BRAKING!|BREMSEN!|¡FRENANDO!
+Колесо: тангаж • Center: шасси|Wheel: pitch • Center: gear|Rad: Neigung • Mitte: Fahrwerk|Rueda: cabeceo • Centro: tren
+УХОД НА 2-Й КРУГ!|GO-AROUND!|DURCHSTARTEN!|¡MOTOR Y AL AIRE!
+ПАУЗА|PAUSED|PAUSE|PAUSA
+Center или ▶⏸ — продолжить|Center or ▶⏸ — resume|Mitte oder ▶⏸ — weiter|Centro o ▶⏸ — seguir
+МЯГКАЯ ПОСАДКА!|SMOOTH LANDING!|SANFTE LANDUNG!|¡ATERRIZAJE SUAVE!
+ИДЕАЛЬНО!|GREASER!|PERFEKT!|¡PERFECTO!
+Касание|Touchdown|Aufsetzen|Contacto
+очк.|pts|Pkt.|pts
+Итого|Total|Gesamt|Total
+Рекорд|Best|Rekord|Récord
+КРУШЕНИЕ|CRASH|ABSTURZ|ACCIDENTE
+Счёт|Score|Punkte|Puntos
+Center — новый вылет|Center — fly again|Mitte — neuer Flug|Centro — volar otra vez
+Удар хвостом о полосу при взлёте|Tailstrike on takeoff|Heckaufsetzer beim Start|Golpe de cola al despegar
+Выкат за взлётную полосу|Runway overrun on takeoff|Startbahn überrollt|Salida de pista al despegar
+Недолёт до посадочной полосы|Landed short of runway|Zu kurz vor der Landebahn|Aterrizaje corto antes de pista
+Перелёт посадочной полосы|Overshot the runway|Landebahn überflogen|Pista sobrepasada
+Посадка с убранными шасси|Gear-up belly landing|Bauchlandung ohne Fahrwerk|Aterrizaje sin tren
+Жёсткая посадка|Hard landing|Harte Landung|Aterrizaje duro
+Выкат за пределы полосы|Runway overrun on rollout|Landebahn überrollt|Salida de pista al frenar
 Толковый робот: العربية|Dictionary Bot: Arabic|Wörterbuch-Bot: Arabisch|Diccionario Bot: Árabe
 Толковый робот: Español|Dictionary Bot: Spanish|Wörterbuch-Bot: Spanisch|Diccionario Bot: Español
 Толковый робот: Deutsch|Dictionary Bot: German|Wörterbuch-Bot: Deutsch|Diccionario Bot: Alemán
@@ -10977,7 +11033,47 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     'Обновить витрину': 'רענן תצוגה',
     'На главный экран': 'למסך הבית',
     'MENU — выход': 'MENU — יציאה',
-    'Мастера Magnum и репортажа': 'אמני Magnum וצילום תיעודי'
+    'Мастера Magnum и репортажа': 'אמני Magnum וצילום תיעודי',
+    'Глиссада': 'נתיב גלישה',
+    'Колесо • Посадка': 'גלגל • נחיתה',
+    'Закат': 'שקיעה',
+    'Ночь': 'לילה',
+    'РЕЙС': 'טיסה',
+    'рейс': 'טיסה',
+    'ВЗЛЁТ': 'המראה',
+    'ЭШЕЛОН': 'שיוט',
+    'ГЛИССАДА': 'גלישה',
+    'ПРОБЕГ': 'בלימה',
+    'ФИНИШ': 'נחת',
+    'уз': 'קשר',
+    'м/с': 'מ/ש',
+    'ШАССИ': 'גלגלים',
+    'ТЯГА': 'דחף',
+    'СВАЛИВАНИЕ!': 'הזדקרות!',
+    'Center: убрать шасси': 'מרכז: קפל גלגלים',
+    'Center: выпустить шасси': 'מרכז: הורד גלגלים',
+    'Center: тормоз': 'מרכז: בלם',
+    'ТОРМОЖЕНИЕ!': 'בולם!',
+    'Колесо: тангаж • Center: шасси': 'גלגל: עלרוד • מרכז: גלגלים',
+    'УХОД НА 2-Й КРУГ!': 'הליכה סביב!',
+    'ПАУЗА': 'השעיה',
+    'Center или ▶⏸ — продолжить': 'מרכז או ▶⏸ — המשך',
+    'МЯГКАЯ ПОСАДКА!': 'נחיתה רכה!',
+    'ИДЕАЛЬНО!': 'מושלם!',
+    'Касание': 'נגיעה',
+    'очк.': 'נק׳',
+    'Итого': 'סה״כ',
+    'Рекорд': 'שיא',
+    'КРУШЕНИЕ': 'התרסקות',
+    'Счёт': 'ניקוד',
+    'Center — новый вылет': 'מרכז — טיסה חדשה',
+    'Удар хвостом о полосу при взлёте': 'פגיעת זנב בהמראה',
+    'Выкат за взлётную полосу': 'חריגה ממסלול ההמראה',
+    'Недолёт до посадочной полосы': 'נחיתה קצרה לפני המסלול',
+    'Перелёт посадочной полосы': 'מעבר מעבר למסלול',
+    'Посадка с убранными шасси': 'נחיתה עם גלגלים מקופלים',
+    'Жёсткая посадка': 'נחיתה קשה',
+    'Выкат за пределы полосы': 'חריגה מקצה המסלול'
   };
   const AR = {
     'Сейчас играет': 'يعمل الآن',
@@ -11277,7 +11373,47 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     'Обновить витрину': 'تحديث الواجهة',
     'На главный экран': 'الشاشة الرئيسية',
     'MENU — выход': 'MENU — خروج',
-    'Мастера Magnum и репортажа': 'رواد وكالة Magnum والتصوير الوثائقي'
+    'Мастера Magnum и репортажа': 'رواد وكالة Magnum والتصوير الوثائقي',
+    'Глиссада': 'مسار الهبوط',
+    'Колесо • Посадка': 'عجلة • هبوط',
+    'Закат': 'غروب',
+    'Ночь': 'ليل',
+    'РЕЙС': 'رحلة',
+    'рейс': 'رحلة',
+    'ВЗЛЁТ': 'إقلاع',
+    'ЭШЕЛОН': 'تحليق',
+    'ГЛИССАДА': 'الهبوط',
+    'ПРОБЕГ': 'تباطؤ',
+    'ФИНИШ': 'تم الهبوط',
+    'уз': 'عقدة',
+    'м/с': 'م/ث',
+    'ШАССИ': 'العجلات',
+    'ТЯГА': 'دفع',
+    'СВАЛИВАНИЕ!': 'انهيار!',
+    'Center: убрать шасси': 'المركز: رفع العجلات',
+    'Center: выпустить шасси': 'المركز: إنزال العجلات',
+    'Center: тормоз': 'المركز: فرامل',
+    'ТОРМОЖЕНИЕ!': 'فرملة!',
+    'Колесо: тангаж • Center: шасси': 'العجلة: الميل • المركز: العجلات',
+    'УХОД НА 2-Й КРУГ!': 'إعادة المحاولة!',
+    'ПАУЗА': 'إيقاف مؤقت',
+    'Center или ▶⏸ — продолжить': 'المركز أو ▶⏸ — استئناف',
+    'МЯГКАЯ ПОСАДКА!': 'هبوط سلس!',
+    'ИДЕАЛЬНО!': 'مثالي!',
+    'Касание': 'ملامسة',
+    'очк.': 'نقطة',
+    'Итого': 'المجموع',
+    'Рекорд': 'الأفضل',
+    'КРУШЕНИЕ': 'تحطم',
+    'Счёт': 'النتيجة',
+    'Center — новый вылет': 'المركز — طيران جديد',
+    'Удар хвостом о полосу при взлёте': 'احتكاك الذيل عند الإقلاع',
+    'Выкат за взлётную полосу': 'تجاوز مدرج الإقلاع',
+    'Недолёт до посадочной полосы': 'هبوط قبل بداية المدرج',
+    'Перелёт посадочной полосы': 'تجاوز المدرج',
+    'Посадка с убранными шасси': 'هبوط بدون عجلات',
+    'Жёсткая посадка': 'هبوط عنيف',
+    'Выкат за пределы полосы': 'تجاوز نهاية المدرج'
   };
 
   const ZH = {
@@ -11560,7 +11696,47 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     'Арт-ню: живопись и скульптура': '人体艺术：绘画与雕塑',
     'Арт-ню и гламур в кино': '人体艺术与魅力电影',
     'Глянец, мода и журналы': '时尚与杂志',
-    'Загрузка...': '加载中...'
+    'Загрузка...': '加载中...',
+    'Глиссада': '下滑道',
+    'Колесо • Посадка': '转盘 • 着陆',
+    'Закат': '日落',
+    'Ночь': '夜晚',
+    'РЕЙС': '航班',
+    'рейс': '航班',
+    'ВЗЛЁТ': '起飞',
+    'ЭШЕЛОН': '巡航',
+    'ГЛИССАДА': '下滑道',
+    'ПРОБЕГ': '滑跑',
+    'ФИНИШ': '已着陆',
+    'уз': '节',
+    'м/с': '米/秒',
+    'ШАССИ': '起落架',
+    'ТЯГА': '推力',
+    'СВАЛИВАНИЕ!': '失速!',
+    'Center: убрать шасси': '中心键: 收起起落架',
+    'Center: выпустить шасси': '中心键: 放下起落架',
+    'Center: тормоз': '中心键: 刹车',
+    'ТОРМОЖЕНИЕ!': '刹车中!',
+    'Колесо: тангаж • Center: шасси': '转盘: 俯仰 • 中心键: 起落架',
+    'УХОД НА 2-Й КРУГ!': '复飞!',
+    'ПАУЗА': '暂停',
+    'Center или ▶⏸ — продолжить': '中心键或 ▶⏸ — 继续',
+    'МЯГКАЯ ПОСАДКА!': '平稳着陆!',
+    'ИДЕАЛЬНО!': '完美接地!',
+    'Касание': '接地',
+    'очк.': '分',
+    'Итого': '总分',
+    'Рекорд': '最高分',
+    'КРУШЕНИЕ': '坠毁',
+    'Счёт': '得分',
+    'Center — новый вылет': '中心键 — 重新起飞',
+    'Удар хвостом о полосу при взлёте': '起飞擦尾',
+    'Выкат за взлётную полосу': '起飞冲出跑道',
+    'Недолёт до посадочной полосы': '未达跑道接地',
+    'Перелёт посадочной полосы': '冲过着陆跑道',
+    'Посадка с убранными шасси': '未放起落架接地',
+    'Жёсткая посадка': '重着陆',
+    'Выкат за пределы полосы': '滑跑冲出跑道'
   };
 
   const PD = {
@@ -12803,7 +12979,18 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         if (onResize) setTimeout(onResize, 40);
       });
     } else if (videoEl && videoEl.webkitEnterFullscreen) {
-      try { videoEl.webkitEnterFullscreen(); } catch (e) { fsFallback(); }
+      const onWebkitEnd = () => {
+        if (fsBtnEl === btn) btn.innerHTML = ICONS.fsExpand;
+        if (fsTargetEl === el) {
+          el.classList.remove('fs-expanded');
+          document.body.classList.remove('fs-open');
+          fsTargetEl = null;
+          fsBtnEl = null;
+          enforcePortraitLock();
+        }
+      };
+      videoEl.addEventListener('webkitendfullscreen', onWebkitEnd, { once: true });
+      try { videoEl.webkitEnterFullscreen(); } catch (e) { videoEl.removeEventListener('webkitendfullscreen', onWebkitEnd); fsFallback(); }
     } else {
       fsFallback();
       if (onResize) setTimeout(onResize, 40);
@@ -14230,9 +14417,9 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       vctx.fillStyle = 'rgba(255,255,255,0.72)';
       vctx.font = '10px -apple-system, sans-serif';
       vctx.textAlign = 'left';
-      vctx.fillText((tr.title || 'Нет трека').slice(0, 28), 8, 14);
+      vctx.fillText((tr.title || T('Нет трека')).slice(0, 28), 8, 14);
       vctx.textAlign = 'right';
-      vctx.fillText('Центр: режим', w - 8, 14);
+      vctx.fillText(T('Центр: режим'), w - 8, 14);
       vizRaf = requestAnimationFrame(draw);
     }
     vizRaf = requestAnimationFrame(draw);
@@ -14365,7 +14552,9 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     return [Math.atan2(sy, az) / d, Math.atan2(-sx, az) / d];
   }
   let gyroSnap = false;
-  function resetGyroSmoothing() { gyroSnap = true; gyroTiltState.hasSample = false; }
+  let portraitLockTransform = '';
+  let gyroSpikeStreak = 0;
+  function resetGyroSmoothing() { gyroSnap = true; gyroTiltState.hasSample = false; gyroSpikeStreak = 0; }
   function enforcePortraitLock() {
     try {
       if (!fsTargetEl && screen.orientation && typeof screen.orientation.lock === 'function') {
@@ -14374,15 +14563,19 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     } catch (_) {}
     const ipodEl = document.querySelector('.ipod');
     if (!ipodEl) return;
-    if (fsTargetEl) { ipodEl.style.transform = ''; return; }
+    if (fsTargetEl) { portraitLockTransform = ''; ipodEl.style.transform = ''; return; }
     const ang = screenAngle();
     const isLand = window.innerWidth > window.innerHeight && (ang === 90 || ang === 270);
     if (isLand && !state.allowLandscape) {
       const deg = ang === 90 ? -90 : 90;
       const scale = Math.min(1, (window.innerHeight - 16) / Math.max(1, ipodEl.offsetWidth || 320));
-      ipodEl.style.transform = `rotate(${deg}deg) scale(${scale.toFixed(3)})`;
-    } else if (ipodEl.style.transform && ipodEl.style.transform.includes('rotate(')) {
-      ipodEl.style.transform = '';
+      portraitLockTransform = `rotate(${deg}deg) scale(${scale.toFixed(3)})`;
+      ipodEl.style.transform = portraitLockTransform;
+    } else {
+      portraitLockTransform = '';
+      if (ipodEl.style.transform && ipodEl.style.transform.includes('rotate(')) {
+        ipodEl.style.transform = '';
+      }
     }
   }
   window.addEventListener('resize', enforcePortraitLock);
@@ -14401,10 +14594,15 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
 
     // Reject iOS ±90° gimbal flip spikes before updating shared sensor state
     const first = !gyroTiltState.hasSample;
-    const spike = !first && Math.abs(rawGamma - gyroTiltState.lastGamma) > 50;
+    const nearGimbal = Math.abs(Math.abs(rawBeta) - 90) < 10;
+    const spike = !first && (nearGimbal || Math.abs(rawGamma - gyroTiltState.lastGamma) > 50);
+    if (spike && gyroSpikeStreak < 4) {
+      gyroSpikeStreak++;
+      return;
+    }
+    gyroSpikeStreak = 0;
     gyroTiltState.lastGamma = rawGamma;
     gyroTiltState.hasSample = true;
-    if (spike) return;
 
     // Light EMA smoothing eliminates micro-jitter across all games and Cover Flow
     gyroScroll.rawGamma = rawGamma;
@@ -14429,7 +14627,9 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     const body = document.querySelector('.ipod');
     if (body && !fsTargetEl) {
       if (state.view === 'coverflow' || state.view === 'photo' || state.view === 'game') {
-        if (body.style.transform) body.style.transform = '';
+        if (body.style.transform !== portraitLockTransform) body.style.transform = portraitLockTransform;
+      } else if (portraitLockTransform) {
+        if (body.style.transform !== portraitLockTransform) body.style.transform = portraitLockTransform;
       } else {
         const targetRx = Math.max(-4, Math.min(4, (beta - 35) * 0.08));
         const targetRy = Math.max(-4, Math.min(4, gamma * 0.1));
@@ -14439,7 +14639,8 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       }
     }
     if (!state.hold && (state.view === 'coverflow' || state.view === 'photo')) {
-      if (!gyroScroll.raf && (Math.abs(gamma) > 12 || Math.abs(gyroScroll.vel) > 0.25)) {
+      const relG = gyroScroll.baseGamma === null ? 0 : (gamma - gyroScroll.baseGamma);
+      if (!gyroScroll.raf && (Math.abs(relG) > 12 || Math.abs(gyroScroll.vel) > 0.25)) {
         gyroScroll.lastT = performance.now();
         gyroScroll.raf = requestAnimationFrame(gyroTiltLoop);
       }
@@ -14573,12 +14774,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     let lx = 0, ly = 0;
     const SAMPLES = 5;
     function recalibrate() {
-      b0 = null; g0 = null; sumB = 0; sumG = 0; count = 0;
-      if (state.gyroEnabled && gyroTiltState.hasSample) {
-        b0 = gyroScroll.rawBeta;
-        g0 = gyroScroll.rawGamma;
-        count = SAMPLES;
-      }
+      b0 = null; g0 = null; sumB = 0; sumG = 0; count = 0; lx = 0; ly = 0;
     }
     function read() {
       if (!state.gyroEnabled || !gyroTiltState.hasSample) { lx = 0; ly = 0; return { x: 0, y: 0 }; }
@@ -15357,9 +15553,9 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       fillRoundRect(gctx, w - 84, h - 15, 76, 12, 3);
       gctx.fillStyle = 'rgba(255,255,255,0.78)';
       gctx.font = 'bold 8.5px sans-serif';
-      gctx.fillText('Поле: ' + sf.name, 12, h - 6);
+      gctx.fillText(T('Поле: ') + T(sf.name), 12, h - 6);
       gctx.textAlign = 'right';
-      gctx.fillText('Шар: ' + bm.name, w - 12, h - 6);
+      gctx.fillText(T('Шар: ') + T(bm.name), w - 12, h - 6);
       gctx.textAlign = 'left';
 
       if (over) {
@@ -16071,7 +16267,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.fillStyle = 'rgba(255,255,255,0.75)';
         gctx.font = 'bold 7.5px sans-serif';
         gctx.textAlign = 'center';
-        gctx.fillText(boss.name || 'БОСС', w / 2, 14);
+        gctx.fillText(T(boss.name || 'БОСС'), w / 2, 14);
         gctx.textAlign = 'left';
         gctx.fillStyle = 'rgba(255,255,255,0.2)';
         gctx.fillRect(w * 0.25, 16, w * 0.5, 3);
@@ -16163,7 +16359,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
 
       gctx.fillStyle = 'rgba(255,255,255,0.55)';
       gctx.font = '8px sans-serif';
-      gctx.fillText(WEAPONS[weaponIdx].name + ' • Центр:EMP • ◀▶:рывок', 8, h - 5);
+      gctx.fillText(T(WEAPONS[weaponIdx].name) + ' • ' + T('Центр:EMP • ◀▶:рывок'), 8, h - 5);
 
       if (bannerTimer > 0 && !over) {
         gctx.fillStyle = 'rgba(255,255,255,0.9)';
@@ -16479,7 +16675,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       gctx.fillText((penDown ? '✎' : '○') + ' ♪ ' + (synthOn ? 'ВКЛ' : 'ВЫКЛ'), w - 8, 12);
       gctx.fillStyle = 'rgba(255,255,255,0.42)';
       gctx.font = '8.5px sans-serif';
-      gctx.fillText('Колесо: тембр • ◀▶: гамма • Тряска: стереть', w - 8, h - 4);
+      gctx.fillText(T('Колесо: тембр • ◀▶: гамма • Тряска: стереть'), w - 8, h - 4);
       gctx.textAlign = 'left';
 
       gameRaf = frame60(tick);
@@ -16489,7 +16685,6 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
   }
 
   function initGlideslope(w, h, gctx, canvas) {
-    // Sky themes cycling by leg: 0 = Day, 1 = Sunset, 2 = Night
     const THEMES = [
       {
         name: 'День',
@@ -16498,9 +16693,9 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         ground: '#1e3a2f',
         groundTop: '#2d5a43',
         hill: 'rgba(15, 45, 38, 0.35)',
-        cloud: 'rgba(255, 255, 255, 0.72)',
+        cloud: 'rgba(255, 255, 255, 0.74)',
         hudText: '#0f172a',
-        hudMuted: 'rgba(15, 23, 42, 0.58)',
+        hudMuted: 'rgba(15, 23, 42, 0.6)',
         stars: false,
         lights: false
       },
@@ -16513,7 +16708,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         hill: 'rgba(28, 12, 34, 0.48)',
         cloud: 'rgba(254, 215, 170, 0.45)',
         hudText: '#f8fafc',
-        hudMuted: 'rgba(248, 250, 252, 0.65)',
+        hudMuted: 'rgba(248, 250, 252, 0.68)',
         stars: false,
         lights: true
       },
@@ -16526,24 +16721,30 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         hill: 'rgba(15, 23, 42, 0.65)',
         cloud: 'rgba(148, 163, 184, 0.16)',
         hudText: '#e2e8f0',
-        hudMuted: 'rgba(226, 232, 240, 0.55)',
+        hudMuted: 'rgba(226, 232, 240, 0.58)',
         stars: true,
         lights: true
       }
     ];
 
     const groundY = h - 34;
-    const stars = Array.from({ length: 28 }, (_, i) => ({
+    const stars = Array.from({ length: 30 }, (_, i) => ({
       x: ((i * 73 + 19) % 100) / 100 * w,
       y: ((i * 41 + 7) % 100) / 100 * (groundY - 40),
       r: (i % 3 === 0) ? 1.3 : 0.8,
       tw: i * 0.7
     }));
-    const clouds = Array.from({ length: 7 }, (_, i) => ({
-      x: i * 180 + 40,
-      y: 34 + (i % 4) * 28,
+    const clouds = Array.from({ length: 8 }, (_, i) => ({
+      x: i * 175 + 30,
+      y: 30 + (i % 4) * 26,
       w: 44 + (i % 3) * 18,
-      s: 0.4 + (i % 3) * 0.25
+      s: 0.38 + (i % 3) * 0.24
+    }));
+    const windStreaks = Array.from({ length: 10 }, (_, i) => ({
+      x: (i * 47) % w,
+      y: 36 + ((i * 29) % (groundY - 60)),
+      len: 12 + (i % 3) * 8,
+      sp: 1.5 + (i % 4) * 0.6
     }));
 
     let leg = 1;
@@ -16551,28 +16752,28 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     let paused = false;
     let phase = 'takeoff'; // takeoff | climb | approach | rollout | landed | gameover
     let failReason = '';
+    let failDetail = '';
     let legSummary = null;
 
-    // World coordinates: x in meters, alt in meters
-    let wx = 40;
+    let wx = 35;
     let alt = 0;
-    let vx = 18;      // horizontal speed (m/s, 1 m/s ~ 1.94 kt)
-    let vy = 0;       // vertical speed (m/s)
-    let pitch = 0;    // actual pitch degrees (-18 .. +22)
+    let vx = 18;
+    let vy = 0;
+    let pitch = 0;
     let targetPitch = 0;
-    let throttle = 0.90;
+    let throttle = 0.92;
     let gearDown = true;
-    let gearAnim = 1; // 1 = down, 0 = up
+    let gearAnim = 1;
     let braking = false;
     let stallWarnTimer = 0;
     let gearWarnTimer = 0;
+    let goAroundBanner = 0;
     let flareAwarded = false;
     let gustVy = 0;
     let gustTimer = 0;
 
-    // Leg geometry (meters)
-    let depLen = 460;
-    let arrStart = 2100;
+    let depLen = 450;
+    let arrStart = 2000;
     let arrLen = 520;
     let particles = [];
 
@@ -16580,6 +16781,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       leg = n;
       phase = 'takeoff';
       failReason = '';
+      failDetail = '';
       legSummary = null;
       wx = 35;
       alt = 0;
@@ -16593,15 +16795,15 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       braking = false;
       stallWarnTimer = 0;
       gearWarnTimer = 0;
+      goAroundBanner = 0;
       flareAwarded = false;
       gustVy = 0;
       gustTimer = 0;
       particles = [];
 
       depLen = 450;
-      // Progressive leg length & shorter destination runway on later legs
       arrStart = 1950 + Math.min((n - 1) * 220, 900);
-      arrLen = Math.max(350, 520 - (n - 1) * 28);
+      arrLen = Math.max(340, 520 - (n - 1) * 28);
     }
 
     setupLeg(1);
@@ -16614,15 +16816,16 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
           vx: -1.2 - Math.random() * 1.4,
           vy: -0.4 - Math.random() * 0.9,
           life: 1,
-          r: 2 + Math.random() * 2.5,
+          r: 2 + Math.random() * 2.4,
           col
         });
       }
     }
 
-    function triggerCrash(reason) {
+    function triggerCrash(reason, detail = '') {
       phase = 'gameover';
       failReason = reason;
+      failDetail = detail;
       playGameTone(110, 0.28, 'sawtooth', 0.08);
       haptic([40, 30, 60], true);
       submitScore('glideslope', totalScore);
@@ -16630,15 +16833,19 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
 
     function completeLanding() {
       phase = 'landed';
-      const tdPos = wx - arrStart; // meters from threshold
+      const tdPos = legSummary.tdPos;
       const idealZone = arrLen * 0.22;
       const distErr = Math.abs(tdPos - idealZone);
       const zoneScore = Math.max(0, Math.round(140 - distErr * 0.45));
-      const softScore = Math.max(40, Math.round(220 - Math.abs(legSummary.tdVy) * 45));
+      const sinkAbs = Math.abs(legSummary.tdVy);
+      const isGreaser = sinkAbs < 1.8;
+      const softScore = Math.max(40, Math.round(220 - sinkAbs * 45));
       const legMult = 1 + (leg - 1) * 0.25;
-      const earned = Math.round((zoneScore + softScore + (flareAwarded ? 50 : 0)) * legMult);
+      const greaserBonus = isGreaser ? 100 : 0;
+      const earned = Math.round((zoneScore + softScore + (flareAwarded ? 50 : 0) + greaserBonus) * legMult);
       totalScore += earned;
       legSummary.earned = earned;
+      legSummary.greaser = isGreaser;
       submitScore('glideslope', totalScore);
       playGameTone(523.25, 0.1, 'triangle', 0.06);
       setTimeout(() => playGameTone(659.25, 0.12, 'triangle', 0.06), 90);
@@ -16702,7 +16909,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         throttle = Math.min(1.0, throttle + 0.06);
         playGameTone(480, 0.04, 'sine', 0.03);
       } else if (ev === 'prev') {
-        throttle = Math.max(0.62, throttle - 0.06);
+        throttle = Math.max(0.60, throttle - 0.06);
         playGameTone(340, 0.04, 'sine', 0.03);
       }
     };
@@ -16716,18 +16923,16 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
 
     function updatePhysics() {
       tickCount++;
-      // Animate gear smoothly
+      if (goAroundBanner > 0) goAroundBanner--;
+
       const gearTarget = gearDown ? 1 : 0;
       gearAnim += (gearTarget - gearAnim) * 0.14;
-
-      // Smooth pitch response (aerodynamic inertia)
       pitch += (targetPitch - pitch) * 0.12;
 
-      // Turbulence / wind gusts in flight
       if (alt > 12 && phase !== 'rollout') {
         gustTimer += dt;
         const themeIdx = (leg - 1) % THEMES.length;
-        const turbAmp = 0.6 + Math.min(leg * 0.35, 2.2) + (themeIdx === 2 ? 0.5 : 0);
+        const turbAmp = 0.55 + Math.min(leg * 0.32, 2.1) + (themeIdx === 2 ? 0.45 : 0);
         gustVy = Math.sin(gustTimer * 1.35) * turbAmp * 0.65 + Math.cos(gustTimer * 2.9) * turbAmp * 0.35;
       } else {
         gustVy *= 0.85;
@@ -16738,7 +16943,6 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       const stallPitch = 14.5;
 
       if (phase === 'takeoff') {
-        // Accelerate along departure runway
         const accel = throttle * 11.5 - 1.2;
         vx = Math.min(68, vx + accel * dt);
         alt = 0;
@@ -16749,7 +16953,6 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
           return;
         }
 
-        // Lift-off when speed >= 42 m/s and nose pitched up
         if (vx >= 42 && pitch > 2.5) {
           phase = 'climb';
           vy = Math.sin(pitchRad) * vx * 0.45 + 2.2;
@@ -16762,20 +16965,17 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         }
         wx += vx * dt;
       } else if (phase === 'climb' || phase === 'approach') {
-        // Check transition to final approach
         const distToThreshold = arrStart - wx;
         if (phase === 'climb' && distToThreshold <= 1050) {
           phase = 'approach';
           playGameTone(587.33, 0.08, 'sine', 0.04);
         }
 
-        // Aerodynamic speed & lift
-        const thrust = throttle * 10.2;
+        const thrust = throttle * 10.4;
         const baseDrag = 4.2 + (vx * vx) * 0.0011 + dragGear * vx * 0.25;
         const gravityComp = Math.sin(pitchRad) * 9.2;
         vx = Math.max(24, Math.min(78, vx + (thrust - baseDrag - gravityComp) * dt));
 
-        // Stall check: too high pitch or too slow
         const isStalling = (pitch > stallPitch && vx < 41) || vx < 28;
         if (isStalling) {
           stallWarnTimer++;
@@ -16793,8 +16993,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         wx += vx * dt;
         alt += vy * dt;
 
-        // Gear warning on final approach when low
-        if (phase === 'approach' && alt < 36 && !gearDown) {
+        if (phase === 'approach' && alt < 38 && !gearDown) {
           gearWarnTimer++;
           if (gearWarnTimer % 26 === 1) {
             playGameTone(680, 0.06, 'square', 0.045);
@@ -16803,12 +17002,10 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
           gearWarnTimer = 0;
         }
 
-        // Flare bonus detection just before touchdown
-        if (phase === 'approach' && alt < 10 && pitch > 2.2 && vy > -3.2) {
+        if (phase === 'approach' && alt < 10 && pitch > 2.0 && vy > -3.2) {
           flareAwarded = true;
         }
 
-        // Ground contact check
         if (alt <= 0) {
           alt = 0;
           if (wx < arrStart - 12) {
@@ -16825,10 +17022,9 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
           }
           const maxSink = Math.max(4.4, 5.8 - leg * 0.2);
           if (vy < -maxSink) {
-            triggerCrash('Жёсткая посадка (' + Math.abs(vy).toFixed(1) + ' м/с)');
+            triggerCrash('Жёсткая посадка', ` (${Math.abs(vy).toFixed(1)} ${T('м/с')})`);
             return;
           }
-          // Successful touchdown -> rollout
           phase = 'rollout';
           legSummary = {
             tdVy: vy,
@@ -16842,10 +17038,16 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
           haptic(20, true);
         }
 
-        // Overshot destination airport in the air
-        if (wx > arrStart + arrLen + 140) {
-          triggerCrash('Уход мимо аэродрома');
-          return;
+        // Go-Around if flying high past the arrival runway!
+        if (wx > arrStart + arrLen + 110 && alt > 4) {
+          wx = arrStart - 1150;
+          alt = Math.max(alt, 88);
+          vx = Math.max(vx, 48);
+          vy = 0;
+          flareAwarded = false;
+          goAroundBanner = 110;
+          playGameTone(523.25, 0.09, 'triangle', 0.05);
+          haptic(15);
         }
       } else if (phase === 'rollout') {
         const brakeDecel = braking ? 24 : 11;
@@ -16865,7 +17067,6 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         }
       }
 
-      // Update particles
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx;
@@ -16880,7 +17081,18 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       gctx.translate(px, py);
       gctx.rotate(-angDeg * Math.PI / 180);
 
-      // Landing gear struts & wheels
+      // Engine thrust plume
+      if (phase !== 'landed' && phase !== 'gameover' && throttle > 0.65) {
+        const flameLen = 4 + (throttle - 0.6) * 22 + (tickCount % 3);
+        gctx.fillStyle = thm.lights ? 'rgba(56, 189, 248, 0.42)' : 'rgba(255, 255, 255, 0.35)';
+        gctx.beginPath();
+        gctx.moveTo(-4, 4.2);
+        gctx.lineTo(-4 - flameLen, 3.8);
+        gctx.lineTo(-4, 5.4);
+        gctx.closePath();
+        gctx.fill();
+      }
+
       if (gearAnim > 0.08) {
         const gDrop = 6.5 * gearAnim;
         gctx.strokeStyle = '#94a3b8';
@@ -16899,7 +17111,6 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.fill();
       }
 
-      // Fuselage
       gctx.fillStyle = '#f8fafc';
       gctx.beginPath();
       gctx.moveTo(-16, -2);
@@ -16910,11 +17121,9 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       gctx.closePath();
       gctx.fill();
 
-      // Accent stripe
       gctx.fillStyle = '#0284c7';
       gctx.fillRect(-13, 0.2, 24, 1.4);
 
-      // Tailfin
       gctx.fillStyle = '#0369a1';
       gctx.beginPath();
       gctx.moveTo(-15, -1.5);
@@ -16924,7 +17133,6 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       gctx.closePath();
       gctx.fill();
 
-      // Cockpit window
       gctx.fillStyle = '#38bdf8';
       gctx.beginPath();
       gctx.moveTo(11, -2.5);
@@ -16934,7 +17142,6 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       gctx.closePath();
       gctx.fill();
 
-      // Wing & engine pod
       gctx.fillStyle = '#cbd5e1';
       gctx.beginPath();
       gctx.moveTo(-3, 1.5);
@@ -16944,7 +17151,6 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       gctx.closePath();
       gctx.fill();
 
-      // Night/sunset nav strobe & landing light
       if (thm.lights) {
         if (gearDown && alt < 65) {
           gctx.fillStyle = 'rgba(254, 249, 195, 0.16)';
@@ -16967,24 +17173,35 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     }
 
     function drawRunway(rx, rLenPx, thm, isArrival) {
-      if (rx + rLenPx < -20 || rx > w + 20) return;
+      if (rx + rLenPx < -70 || rx > w + 20) return;
 
-      // Asphalt strip
+      // Approach Lighting System (ALS "rabbit lights") before arrival threshold
+      if (isArrival && thm.lights) {
+        const rabbitIdx = Math.floor(tickCount / 5) % 6;
+        for (let i = 0; i < 6; i++) {
+          const lx = rx - 10 - i * 10;
+          const isRabbit = (5 - i) === rabbitIdx;
+          gctx.fillStyle = isRabbit ? '#f8fafc' : 'rgba(253, 224, 71, 0.38)';
+          gctx.beginPath();
+          gctx.arc(lx, groundY - 2, isRabbit ? 2.0 : 1.1, 0, Math.PI * 2);
+          gctx.fill();
+        }
+      }
+
+      if (rx + rLenPx < -20) return;
+
       gctx.fillStyle = '#334155';
       gctx.fillRect(rx, groundY - 2, rLenPx, 6);
 
-      // Threshold markings
       gctx.fillStyle = '#f8fafc';
       gctx.fillRect(rx + 2, groundY - 1.5, 5, 3);
       gctx.fillRect(rx + rLenPx - 7, groundY - 1.5, 5, 3);
 
-      // Centerline dashes
       gctx.fillStyle = 'rgba(248, 250, 252, 0.65)';
       for (let dx = 14; dx < rLenPx - 14; dx += 14) {
         gctx.fillRect(rx + dx, groundY - 0.5, 7, 1.4);
       }
 
-      // Edge lights for sunset/night
       if (thm.lights) {
         for (let lx = 4; lx < rLenPx; lx += 22) {
           gctx.fillStyle = (lx < 10) ? '#22c55e' : (lx > rLenPx - 14 ? '#ef4444' : '#fde047');
@@ -16994,15 +17211,12 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         }
       }
 
-      // 4 PAPI lights at arrival threshold
       if (isArrival) {
         const papiX = rx + 26;
         const papiY = groundY - 6;
-        // Ideal glideslope: ~3.2 deg -> altIdeal = dist * 0.085
         const distFromTd = (arrStart + 65) - wx;
         const idealAlt = Math.max(0, distFromTd * 0.082);
         const err = alt - idealAlt;
-        // Number of white lights (0..4): high -> more white, low -> more red
         let whiteCount = 2;
         if (err > 14) whiteCount = 4;
         else if (err > 4.5) whiteCount = 3;
@@ -17029,14 +17243,12 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
 
       const thm = THEMES[(leg - 1) % THEMES.length];
 
-      // Sky gradient
       const skyGrad = gctx.createLinearGradient(0, 0, 0, groundY);
       skyGrad.addColorStop(0, thm.skyTop);
       skyGrad.addColorStop(1, thm.skyBot);
       gctx.fillStyle = skyGrad;
       gctx.fillRect(0, 0, w, groundY);
 
-      // Stars at night
       if (thm.stars) {
         for (const st of stars) {
           const a = 0.45 + 0.45 * Math.sin(tickCount * 0.05 + st.tw);
@@ -17047,13 +17259,26 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         }
       }
 
-      // Camera mapping: plane stays around x = 68px, ground scrolls down when climbing
       const planeScreenX = 68;
       const pxPerMeterX = 0.55;
       const pxPerMeterY = 1.15;
       const camAltOffset = Math.max(0, alt * pxPerMeterY - (groundY - 72));
       const worldGroundY = groundY + camAltOffset;
       const planeScreenY = Math.max(36, worldGroundY - alt * pxPerMeterY - 9.5);
+
+      // Subtle wind streaks in flight
+      if (alt > 10 && !paused) {
+        gctx.strokeStyle = thm.lights ? 'rgba(148, 163, 184, 0.16)' : 'rgba(255, 255, 255, 0.24)';
+        gctx.lineWidth = 1;
+        for (const ws of windStreaks) {
+          const sx = ((ws.x - wx * ws.sp * 0.7) % w + w) % w;
+          const sy = ws.y;
+          gctx.beginPath();
+          gctx.moveTo(sx, sy);
+          gctx.lineTo(sx - ws.len, sy + gustVy * 1.4);
+          gctx.stroke();
+        }
+      }
 
       // Parallax clouds
       gctx.fillStyle = thm.cloud;
@@ -17066,7 +17291,6 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         }
       }
 
-      // Distant hills
       if (worldGroundY < h + 20) {
         gctx.fillStyle = thm.hill;
         gctx.beginPath();
@@ -17080,7 +17304,6 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.fill();
       }
 
-      // Ground
       if (worldGroundY < h) {
         gctx.fillStyle = thm.ground;
         gctx.fillRect(0, worldGroundY, w, h - worldGroundY);
@@ -17088,7 +17311,6 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.fillRect(0, worldGroundY, w, 3);
       }
 
-      // Departure & Arrival Runways
       const depScreenX = planeScreenX + (0 - wx) * pxPerMeterX;
       const arrScreenX = planeScreenX + (arrStart - wx) * pxPerMeterX;
 
@@ -17100,7 +17322,6 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.restore();
       }
 
-      // Glideslope dashed corridor on approach
       if (phase === 'approach' || (phase === 'climb' && arrStart - wx < 1300)) {
         const tdWorldX = arrStart + 65;
         const tdScreenX = planeScreenX + (tdWorldX - wx) * pxPerMeterX;
@@ -17118,7 +17339,6 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.lineTo(tdScreenX, tdScreenY);
         gctx.stroke();
 
-        // Upper & lower corridor bounds
         gctx.strokeStyle = 'rgba(56, 189, 248, 0.2)';
         gctx.beginPath();
         gctx.moveTo(topScreenX, topScreenY - 14);
@@ -17129,7 +17349,6 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.restore();
       }
 
-      // Particles
       for (const p of particles) {
         gctx.globalAlpha = Math.max(0, p.life);
         gctx.fillStyle = p.col;
@@ -17139,56 +17358,77 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       }
       gctx.globalAlpha = 1;
 
-      // Plane
       drawPlane(planeScreenX, planeScreenY, pitch, thm);
 
-      // HUD Top-Left: Leg, Phase, Score
+      // HUD Top-Left
       gctx.fillStyle = thm.hudText;
       gctx.font = 'bold 10px sans-serif';
       const phaseLabel = phase === 'takeoff' ? 'ВЗЛЁТ' : phase === 'climb' ? 'ЭШЕЛОН' : phase === 'approach' ? 'ГЛИССАДА' : phase === 'rollout' ? 'ПРОБЕГ' : 'ФИНИШ';
-      gctx.fillText(`РЕЙС ${leg} • ${phaseLabel}`, 8, 13);
+      gctx.fillText(`${T('РЕЙС')} ${leg} • ${T(phaseLabel)}`, 8, 13);
       gctx.fillStyle = thm.hudMuted;
       gctx.font = '9px sans-serif';
-      gctx.fillText(`Очки: ${totalScore}`, 8, 24);
+      gctx.fillText(`${T('Очки: ')}${totalScore}  ${T('ТЯГА')} ${Math.round(throttle * 100)}%`, 8, 24);
 
-      // HUD Top-Right: Speed, Alt, VSpeed, Gear
+      // HUD Top-Right
       gctx.textAlign = 'right';
       const kt = Math.round(vx * 1.94);
       gctx.fillStyle = thm.hudText;
       gctx.font = 'bold 9.5px sans-serif';
-      gctx.fillText(`${kt} уз  ${Math.round(alt)} м`, w - 8, 13);
+      gctx.fillText(`${kt} ${T('уз')}  ${Math.round(alt)} ${T('м')}`, w - 8, 13);
 
-      const gearDanger = phase === 'approach' && alt < 36 && !gearDown && (Math.floor(tickCount / 10) % 2 === 0);
+      const gearDanger = phase === 'approach' && alt < 38 && !gearDown && (Math.floor(tickCount / 10) % 2 === 0);
       gctx.fillStyle = gearDanger ? '#ef4444' : (gearDown ? '#22c55e' : thm.hudMuted);
       gctx.font = 'bold 9px sans-serif';
-      const vsStr = `${vy >= 0 ? '+' : ''}${vy.toFixed(1)} м/с`;
-      gctx.fillText(`${vsStr} • ШАССИ ${gearDown ? '▼' : '▲'}`, w - 8, 24);
+      const vsStr = `${vy >= 0 ? '+' : ''}${vy.toFixed(1)} ${T('м/с')}`;
+      gctx.fillText(`${vsStr} • ${T('ШАССИ')} ${gearDown ? '▼' : '▲'}`, w - 8, 24);
       gctx.textAlign = 'left';
 
-      // Stall / Brake / Gear alerts
+      // Alerts / Hints
       if (stallWarnTimer > 0) {
         gctx.fillStyle = 'rgba(239, 68, 68, 0.9)';
-        fillRoundRect(gctx, w / 2 - 42, 28, 84, 14, 4);
+        fillRoundRect(gctx, w / 2 - 46, 28, 92, 14, 4);
         gctx.fillStyle = '#fff';
         gctx.font = 'bold 9px sans-serif';
         gctx.textAlign = 'center';
-        gctx.fillText('СВАЛИВАНИЕ!', w / 2, 38);
+        gctx.fillText(T('СВАЛИВАНИЕ!'), w / 2, 38);
         gctx.textAlign = 'left';
-      } else if (phase === 'climb' && alt > 28 && gearDown && wx < arrStart - 1100) {
-        gctx.fillStyle = 'rgba(245, 158, 11, 0.85)';
+      } else if (goAroundBanner > 0) {
+        gctx.fillStyle = 'rgba(245, 158, 11, 0.9)';
+        fillRoundRect(gctx, w / 2 - 58, 28, 116, 14, 4);
+        gctx.fillStyle = '#0f172a';
+        gctx.font = 'bold 9px sans-serif';
+        gctx.textAlign = 'center';
+        gctx.fillText(T('УХОД НА 2-Й КРУГ!'), w / 2, 38);
+        gctx.textAlign = 'left';
+      } else if (gearDanger) {
+        gctx.fillStyle = 'rgba(239, 68, 68, 0.9)';
+        fillRoundRect(gctx, w / 2 - 62, 28, 124, 14, 4);
+        gctx.fillStyle = '#fff';
         gctx.font = 'bold 8.5px sans-serif';
         gctx.textAlign = 'center';
-        gctx.fillText('Center: убрать шасси', w / 2, 34);
+        gctx.fillText(T('Center: выпустить шасси'), w / 2, 38);
+        gctx.textAlign = 'left';
+      } else if (phase === 'climb' && alt > 28 && gearDown && wx < arrStart - 1100) {
+        gctx.fillStyle = 'rgba(245, 158, 11, 0.88)';
+        gctx.font = 'bold 8.5px sans-serif';
+        gctx.textAlign = 'center';
+        gctx.fillText(T('Center: убрать шасси'), w / 2, 35);
         gctx.textAlign = 'left';
       } else if (phase === 'rollout') {
         gctx.fillStyle = braking ? '#ef4444' : '#f8fafc';
         gctx.font = 'bold 9px sans-serif';
         gctx.textAlign = 'center';
-        gctx.fillText(braking ? 'ТОРМОЖЕНИЕ!' : 'Center: тормоз', w / 2, 34);
+        gctx.fillText(T(braking ? 'ТОРМОЖЕНИЕ!' : 'Center: тормоз'), w / 2, 35);
+        gctx.textAlign = 'left';
+      } else if (leg === 1 && phase === 'takeoff' && wx < 230) {
+        gctx.fillStyle = thm.hudMuted;
+        gctx.font = '8.5px sans-serif';
+        gctx.textAlign = 'center';
+        gctx.fillText(T('Колесо: тангаж • Center: шасси'), w / 2, 36);
         gctx.textAlign = 'left';
       }
 
-      // Pitch trim indicator on left edge
+      // Left edge: Pitch trim indicator
       const barX = 6, barY = 44, barH = 68;
       gctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
       fillRoundRect(gctx, barX, barY, 4, barH, 2);
@@ -17201,6 +17441,27 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       gctx.beginPath();
       gctx.arc(barX + 2, knobY, 3, 0, Math.PI * 2);
       gctx.fill();
+
+      // Right edge: ILS Glideslope deviation bug during approach
+      if (phase === 'approach') {
+        const gsX = w - 10, gsY = 44, gsH = 68;
+        gctx.fillStyle = 'rgba(15, 23, 42, 0.4)';
+        fillRoundRect(gctx, gsX, gsY, 4, gsH, 2);
+        gctx.fillStyle = 'rgba(255,255,255,0.5)';
+        gctx.fillRect(gsX - 2, gsY + gsH / 2, 8, 1);
+        const distFromTd = (arrStart + 65) - wx;
+        const idealAlt = Math.max(0, distFromTd * 0.082);
+        const errNorm = Math.max(-1, Math.min(1, (alt - idealAlt) / 28));
+        const bugY = gsY + gsH / 2 - errNorm * (gsH / 2 - 4);
+        gctx.fillStyle = Math.abs(errNorm) < 0.25 ? '#4ade80' : '#fbbf24';
+        gctx.beginPath();
+        gctx.moveTo(gsX + 2, bugY - 3.5);
+        gctx.lineTo(gsX + 5.5, bugY);
+        gctx.lineTo(gsX + 2, bugY + 3.5);
+        gctx.lineTo(gsX - 1.5, bugY);
+        gctx.closePath();
+        gctx.fill();
+      }
 
       // Bottom route progress bar
       const prog = Math.max(0, Math.min(1, wx / (arrStart + arrLen * 0.5)));
@@ -17215,35 +17476,34 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       gctx.arc(10 + (w - 20) * prog, h - 6.5, 2.6, 0, Math.PI * 2);
       gctx.fill();
 
-      // Overlays: Paused / Landed / Gameover
       if (paused) {
         gctx.fillStyle = 'rgba(2, 6, 23, 0.62)';
         gctx.fillRect(0, 0, w, h);
         gctx.fillStyle = '#f8fafc';
         gctx.font = 'bold 14px sans-serif';
         gctx.textAlign = 'center';
-        gctx.fillText('ПАУЗА', w / 2, h / 2 - 4);
+        gctx.fillText(T('ПАУЗА'), w / 2, h / 2 - 4);
         gctx.font = '10px sans-serif';
         gctx.fillStyle = '#cbd5e1';
-        gctx.fillText('Center или ▶⏸ — продолжить', w / 2, h / 2 + 14);
+        gctx.fillText(T('Center или ▶⏸ — продолжить'), w / 2, h / 2 + 14);
         gctx.textAlign = 'left';
       } else if (phase === 'landed' && legSummary) {
-        gctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
-        fillRoundRect(gctx, 22, 34, w - 44, h - 68, 8);
+        gctx.fillStyle = 'rgba(2, 6, 23, 0.74)';
+        fillRoundRect(gctx, 20, 34, w - 40, h - 68, 8);
         gctx.textAlign = 'center';
-        gctx.fillStyle = '#4ade80';
+        gctx.fillStyle = legSummary.greaser ? '#fbbf24' : '#4ade80';
         gctx.font = 'bold 13px sans-serif';
-        gctx.fillText('МЯГКАЯ ПОСАДКА!', w / 2, 56);
+        gctx.fillText(T(legSummary.greaser ? 'ИДЕАЛЬНО!' : 'МЯГКАЯ ПОСАДКА!'), w / 2, 56);
         gctx.fillStyle = '#e2e8f0';
         gctx.font = '10px sans-serif';
-        gctx.fillText(`Касание: ${Math.abs(legSummary.tdVy).toFixed(1)} м/с • +${legSummary.earned} очк.`, w / 2, 76);
+        gctx.fillText(`${T('Касание')}: ${Math.abs(legSummary.tdVy).toFixed(1)} ${T('м/с')} • +${legSummary.earned} ${T('очк.')}`, w / 2, 76);
         gctx.fillStyle = '#fbbf24';
         gctx.font = 'bold 10.5px sans-serif';
-        gctx.fillText(`Итого: ${totalScore} (Рекорд: ${Math.max(totalScore, state.scores.glideslope || 0)})`, w / 2, 95);
+        gctx.fillText(`${T('Итого')}: ${totalScore} (${T('Рекорд')}: ${Math.max(totalScore, state.scores.glideslope || 0)})`, w / 2, 95);
         gctx.fillStyle = '#94a3b8';
         gctx.font = '9.5px sans-serif';
         const nextTheme = THEMES[leg % THEMES.length].name;
-        gctx.fillText(`Center: рейс ${leg + 1} (${nextTheme})`, w / 2, h - 46);
+        gctx.fillText(`Center: ${T('рейс')} ${leg + 1} (${T(nextTheme)})`, w / 2, h - 46);
         gctx.textAlign = 'left';
       } else if (phase === 'gameover') {
         gctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
@@ -17251,16 +17511,16 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.textAlign = 'center';
         gctx.fillStyle = '#f87171';
         gctx.font = 'bold 13px sans-serif';
-        gctx.fillText('КРУШЕНИЕ', w / 2, 56);
+        gctx.fillText(T('КРУШЕНИЕ'), w / 2, 56);
         gctx.fillStyle = '#f1f5f9';
         gctx.font = '9.5px sans-serif';
-        gctx.fillText(failReason, w / 2, 75);
+        gctx.fillText(T(failReason) + failDetail, w / 2, 75);
         gctx.fillStyle = '#fbbf24';
         gctx.font = 'bold 10.5px sans-serif';
-        gctx.fillText(`Счёт: ${totalScore} • Рекорд: ${Math.max(totalScore, state.scores.glideslope || 0)}`, w / 2, 95);
+        gctx.fillText(`${T('Счёт')}: ${totalScore} • ${T('Рекорд')}: ${Math.max(totalScore, state.scores.glideslope || 0)}`, w / 2, 95);
         gctx.fillStyle = '#94a3b8';
         gctx.font = '9.5px sans-serif';
-        gctx.fillText('Center — новый вылет', w / 2, h - 46);
+        gctx.fillText(T('Center — новый вылет'), w / 2, h - 46);
         gctx.textAlign = 'left';
       }
 
@@ -17520,7 +17780,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       gctx.font = '9px sans-serif';
       gctx.fillText('LPF ' + Math.round(cutoff) + ' Hz', 8, h - 4);
       gctx.textAlign = 'right';
-      gctx.fillText('Колесо: гамма • ◀▶: тембр', w - 8, h - 4);
+      gctx.fillText(T('Колесо: гамма • ◀▶: тембр'), w - 8, h - 4);
       gctx.textAlign = 'left';
 
       gameRaf = frame60(tick);
@@ -17618,6 +17878,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     resetBall(1);
 
     let gyroPvx = 0;
+    let gamma0 = (state.gyroEnabled && gyroTiltState.hasSample) ? gyroScroll.gamma : null;
 
     gameInputHandler = (ev, val) => {
       if (ev === 'wheel' && !g.over) {
@@ -17653,8 +17914,9 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         }
         if (g.fireTimer > 0) g.fireTimer--;
 
-        if (state.gyroEnabled) {
-          const gamma = gyroScroll.gamma;
+        if (state.gyroEnabled && gyroTiltState.hasSample) {
+          if (gamma0 === null) gamma0 = gyroScroll.gamma;
+          const gamma = wrapGyro180(gyroScroll.gamma - gamma0);
           const absG = Math.abs(gamma);
           let targetVx = 0;
           if (absG > 3.5) {
@@ -18180,7 +18442,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       const tetBest = Math.max(t.score, state.scores.tetris || 0);
       gctx.fillStyle = '#94a3b8';
       gctx.font = 'bold 8.5px sans-serif';
-      gctx.fillText('ОЧКИ', infoX, oy + 11);
+      gctx.fillText(T('ОЧКИ'), infoX, oy + 11);
       gctx.fillStyle = '#ffffff';
       gctx.font = 'bold 11.5px sans-serif';
       gctx.fillText(String(t.score), infoX, oy + 23);
@@ -18190,7 +18452,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
 
       gctx.fillStyle = '#94a3b8';
       gctx.font = 'bold 9px sans-serif';
-      gctx.fillText('ДАЛЕЕ', infoX, oy + 48);
+      gctx.fillText(T('ДАЛЕЕ'), infoX, oy + 48);
       if (t.next) {
         gctx.fillStyle = t.next.c;
         for (let r = 0; r < t.next.m.length; r++) {
@@ -18207,13 +18469,13 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         fillRoundRect(gctx, infoX - 2, oy + 96, 52, 16, 4);
         gctx.fillStyle = state.tetrisGyro ? '#34d399' : '#94a3b8';
         gctx.font = 'bold 8.5px sans-serif';
-        gctx.fillText(state.tetrisGyro ? 'GYRO ВКЛ' : 'GYRO ВЫКЛ', infoX + 2, oy + 107);
+        gctx.fillText(T(state.tetrisGyro ? 'GYRO ВКЛ' : 'GYRO ВЫКЛ'), infoX + 2, oy + 107);
       }
 
       gctx.fillStyle = '#64748b';
       gctx.font = '8.5px sans-serif';
-      gctx.fillText('Центр: пов.', infoX, oy + boardH - 14);
-      gctx.fillText('⏯: сброс', infoX, oy + boardH - 3);
+      gctx.fillText(T('Центр: пов.'), infoX, oy + boardH - 14);
+      gctx.fillText(T('⏯: сброс'), infoX, oy + boardH - 3);
 
       if (t.over) {
         gctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
@@ -18221,10 +18483,10 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.fillStyle = '#ffffff';
         gctx.textAlign = 'center';
         gctx.font = 'bold 14px sans-serif';
-        gctx.fillText('ИГРА ОКОНЧЕНА', w / 2, h / 2 - 8);
+        gctx.fillText(T('ИГРА ОКОНЧЕНА'), w / 2, h / 2 - 8);
         gctx.font = '11px sans-serif';
         gctx.fillStyle = '#93c5fd';
-        gctx.fillText('Очки: ' + t.score + ' • Центр — заново', w / 2, h / 2 + 12);
+        gctx.fillText(T('Очки: ') + t.score + ' • ' + T('Центр — заново'), w / 2, h / 2 + 12);
         gctx.textAlign = 'start';
       }
 
@@ -18249,6 +18511,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     ];
 
     let beta0 = (state.gyroEnabled && gyroTiltState.hasSample) ? gyroScroll.beta : 35;
+    let gamma0 = (state.gyroEnabled && gyroTiltState.hasSample) ? gyroScroll.gamma : 0;
 
     const s = {
       body: [
@@ -18392,6 +18655,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         s.paused = !s.paused;
         s.lastStep = performance.now();
         beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
+        gamma0 = state.gyroEnabled ? gyroScroll.gamma : 0;
         playWheelClick(s.paused ? 0.85 : 1.2);
         haptic(8);
         return true;
@@ -18408,6 +18672,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
           s.paused = false;
           s.lastStep = performance.now();
           beta0 = state.gyroEnabled ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
+          gamma0 = state.gyroEnabled ? gyroScroll.gamma : 0;
           playWheelClick(1.2);
           haptic(8);
           return true;
@@ -18426,7 +18691,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       if (state.view !== 'game' || state.activeGame !== 'snake') return;
 
       if (!s.over && !s.paused && state.gyroEnabled && state.snakeGyro) {
-        const gx = gyroScroll.gamma;
+        const gx = wrapGyro180(gyroScroll.gamma - gamma0);
         const gy = gyroScroll.beta - beta0;
         if (Math.abs(gx) > 11 || Math.abs(gy) > 11) {
           if (Math.abs(gx) > Math.abs(gy)) queueCardinal(gx > 0 ? 0 : 2);
@@ -18530,7 +18795,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         fillRoundRect(gctx, w - 58, 3, 52, 13, 4);
         gctx.fillStyle = state.snakeGyro ? '#34d399' : '#94a3b8';
         gctx.font = 'bold 8px sans-serif';
-        gctx.fillText(state.snakeGyro ? 'GYRO ВКЛ' : 'GYRO ВЫКЛ', w - 54, 12);
+        gctx.fillText(T(state.snakeGyro ? 'GYRO ВКЛ' : 'GYRO ВЫКЛ'), w - 54, 12);
       }
 
       // Glowing apple
@@ -18620,10 +18885,10 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.fillStyle = '#ffffff';
         gctx.textAlign = 'center';
         gctx.font = 'bold 14px sans-serif';
-        gctx.fillText('ПАУЗА', w / 2, h / 2 - 4);
+        gctx.fillText(T('ПАУЗА'), w / 2, h / 2 - 4);
         gctx.font = '10px sans-serif';
         gctx.fillStyle = '#93c5fd';
-        gctx.fillText('Центр — игра • МЕНЮ — выход', w / 2, h / 2 + 13);
+        gctx.fillText(T('Центр — игра • МЕНЮ — выход'), w / 2, h / 2 + 13);
         gctx.textAlign = 'start';
       }
 
@@ -18633,12 +18898,12 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.fillStyle = '#ffffff';
         gctx.textAlign = 'center';
         gctx.font = 'bold 14px sans-serif';
-        gctx.fillText('ЗМЕЙКА ВРЕЗАЛАСЬ', w / 2, h / 2 - 12);
+        gctx.fillText(T('ЗМЕЙКА ВРЕЗАЛАСЬ'), w / 2, h / 2 - 12);
         gctx.font = '11px sans-serif';
         gctx.fillStyle = '#93c5fd';
         gctx.fillText(T('Очки: ') + s.score + '  ★' + Math.max(s.score, state.scores.snake || 0), w / 2, h / 2 + 6);
         gctx.font = '9.5px sans-serif';
-        gctx.fillText('Центр — заново', w / 2, h / 2 + 22);
+        gctx.fillText(T('Центр — заново'), w / 2, h / 2 + 22);
         gctx.textAlign = 'start';
       }
 
@@ -19020,12 +19285,12 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.fillStyle = '#ffffff';
         gctx.textAlign = 'center';
         gctx.font = 'bold 14px sans-serif';
-        gctx.fillText('СТОЛКНОВЕНИЕ', w / 2, h / 2 - 12);
+        gctx.fillText(T('СТОЛКНОВЕНИЕ'), w / 2, h / 2 - 12);
         gctx.font = '11px sans-serif';
         gctx.fillStyle = '#93c5fd';
         gctx.fillText(T('Очки: ') + v.score + '  ★' + Math.max(v.score, state.scores.viuviu || 0), w / 2, h / 2 + 6);
         gctx.font = '9.5px sans-serif';
-        gctx.fillText('Центр — заново', w / 2, h / 2 + 22);
+        gctx.fillText(T('Центр — заново'), w / 2, h / 2 + 22);
         gctx.textAlign = 'start';
       }
 
@@ -19370,7 +19635,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       const best = Math.max(f.score, (state.scores && state.scores.francesca) || 0);
       gctx.fillStyle = '#f8fafc';
       gctx.font = 'bold 10px sans-serif';
-      gctx.fillText('Очки: ' + f.score, 7, 13);
+      gctx.fillText(T('Очки: ') + f.score, 7, 13);
       gctx.fillStyle = '#fbbf24';
       gctx.font = '9px sans-serif';
       gctx.fillText('★ ' + best, 7, 24);
@@ -19385,7 +19650,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
         gctx.font = '10px sans-serif';
         gctx.textAlign = 'center';
-        gctx.fillText('Колесо или наклон — полёт', w / 2, playH - 8);
+        gctx.fillText(T('Колесо или наклон — полёт'), w / 2, playH - 8);
         gctx.textAlign = 'start';
       }
 
@@ -19398,10 +19663,10 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.fillText('BOOM!', w / 2, h / 2 - 12);
         gctx.font = '11px sans-serif';
         gctx.fillStyle = '#e2e8f0';
-        gctx.fillText('Очки: ' + f.score + '  •  ★ ' + best, w / 2, h / 2 + 6);
+        gctx.fillText(T('Очки: ') + f.score + '  •  ★ ' + best, w / 2, h / 2 + 6);
         gctx.fillStyle = '#94a3b8';
         gctx.font = '10px sans-serif';
-        gctx.fillText('Центр — снова', w / 2, h / 2 + 22);
+        gctx.fillText(T('Центр — снова'), w / 2, h / 2 + 22);
         gctx.textAlign = 'start';
       }
 
@@ -19862,7 +20127,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       gctx.textBaseline = 'top';
       gctx.fillStyle = 'rgba(247,242,230,0.55)';
       gctx.font = '600 7px Georgia, serif';
-      gctx.fillText('ОЧКИ', colX(2) + 3, topY + 4);
+      gctx.fillText(T('ОЧКИ'), colX(2) + 3, topY + 4);
       gctx.fillStyle = C.ivory;
       gctx.font = '700 13px Georgia, serif';
       gctx.fillText(String(S.score), colX(2) + 3, topY + 13);
@@ -19895,10 +20160,10 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.textAlign = 'center';
         gctx.textBaseline = 'alphabetic';
         gctx.font = '700 17px Georgia, serif';
-        gctx.fillText('ПОБЕДА', w / 2, h / 2 - 5);
+        gctx.fillText(T('ПОБЕДА'), w / 2, h / 2 - 5);
         gctx.font = '10px Georgia, serif';
         gctx.fillStyle = C.ivory;
-        gctx.fillText('Очки ' + (S.score + 200) + ' · Центр — новая раздача', w / 2, h / 2 + 15);
+        gctx.fillText(T('Очки ') + (S.score + 200) + ' · ' + T('Центр — новая раздача'), w / 2, h / 2 + 15);
       }
       gameRaf = frame60(tick);
     }
@@ -20166,7 +20431,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       const hint = mode === 'over' ? ['Центр — меню'] : mode === 'dest' ? ['Колесо — клетка', 'Центр — ход', '▼ — назад'] : mode === 'pick' ? ['Колесо — фигура', 'Центр — выбрать', hist.length ? '▼ — отмена хода' : '▼ — меню'] : [];
       hint.forEach((t, i) => gctx.fillText(t, px, oy + cell * 8 - 8 - (hint.length - 1 - i) * 13 - 21));
       gctx.fillStyle = mat > 0 ? '#1f5fd6' : '#5b6678'; gctx.font = '600 10px -apple-system, Helvetica, sans-serif';
-      gctx.fillText('Перевес: ' + (mat > 0 ? '+' : '') + mat, px, oy + cell * 8 - 3);
+      gctx.fillText(T('Перевес: ') + (mat > 0 ? '+' : '') + mat, px, oy + cell * 8 - 3);
     }
 
     const H = (ev, val) => {
@@ -21301,7 +21566,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       gctx.fillRect(0, 17, w, 1);
       gctx.fillStyle = vintageMode ? '#fbbf24' : '#38bdf8';
       gctx.font = 'bold 9px sans-serif';
-      gctx.fillText(vintageMode ? 'ПАТЕФОН' : 'DJ DECK', 6, 12);
+      gctx.fillText(T(vintageMode ? 'ПАТЕФОН' : 'DJ DECK'), 6, 12);
 
       gctx.fillStyle = '#cbd5e1';
       gctx.font = '8.5px sans-serif';
@@ -21421,32 +21686,37 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       return;
     }
     playWheelClick(dir > 0 ? 1.05 : 0.95);
-    haptic(7);
 
     if (state.view === 'menu') {
       const items = getMenuItems(state.currentMenu);
       if (items.length === 0) return;
       const next = state.selectedIndex + dir;
       if (next >= 0 && next < items.length) {
+        haptic(10);
         state.selectedIndex = next;
         render();
       } else {
-        haptic([6, 22, 6], true);
+        haptic([10, 24, 10], true);
         uiSound('bump');
       }
+      return;
     } else if (state.view === 'coverflow') {
       const len = (state.cfList || []).length;
       if (len > 0) {
         const next = state.cfIndex + dir;
         if (next >= 0 && next < len) {
+          haptic(10);
           state.cfIndex = next;
           state.cfFlipped = false;
           render();
         } else {
-          haptic([6, 18, 6]);
+          haptic([10, 20, 10], true);
         }
       }
-    } else if (state.view === 'nowPlaying' || state.view === 'visualizer') {
+      return;
+    }
+    haptic(10);
+    if (state.view === 'nowPlaying' || state.view === 'visualizer') {
       if (CAN_WHEEL_VOLUME && wheelControlMode === 'volume') {
         wheelVolume(dir);
       } else if (!seekWheel(dir)) {
@@ -21477,7 +21747,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
 
   function onSelectCenter() {
     if (checkHoldGuard()) return;
-    if (tryGyroResume()) return;
+    tryGyroResume();
     if (quickDock.open) {
       uiSound('select');
       haptic(15, true);
@@ -21637,15 +21907,12 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       clearZonePress();
       return;
     }
-    if (tryGyroResume()) {
-      pointerActive = false; downZone = null;
-      wheelEl.classList.remove('dragging'); clearZonePress();
-      return;
-    }
+    tryGyroResume();
+    const usedNativeSwitch = IS_IOS && downZone && !pointerMoved && state.vibrateOn;
     if (!pointerMoved && downZone) {
       if (downZone === 'top') {
         if (state.view === 'game' && state.activeGame === 'snake' && gameInputHandler && gameInputHandler('up', 1)) {
-          if (!checkHoldGuard()) { playButtonClick(); haptic(11, true); }
+          if (!checkHoldGuard()) { playButtonClick(); if (!usedNativeSwitch) haptic(11, true); }
         } else {
           onMenuButton();
         }
@@ -21653,7 +21920,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       else if (downZone === 'bottom') {
         if (!checkHoldGuard()) {
           if ((isInputView() && gameInputHandler) || (state.view === 'videoPlayer' && activeVideoEl)) playButtonClick();
-          haptic(12, true);
+          if (!usedNativeSwitch) haptic(12, true);
           if (isInputView() && gameInputHandler) gameInputHandler('play', 1);
           else if (state.view === 'videoPlayer' && activeVideoEl) {
             if (activeVideoEl.paused) activeVideoEl.play();
@@ -21663,14 +21930,14 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       } else if (downZone === 'right') {
         if (!checkHoldGuard()) {
           playButtonClick();
-          haptic(11, true);
+          if (!usedNativeSwitch) haptic(11, true);
           if (isInputView() && gameInputHandler) gameInputHandler('next', 1);
           else nextTrack(true);
         }
       } else if (downZone === 'left') {
         if (!checkHoldGuard()) {
           playButtonClick();
-          haptic(11, true);
+          if (!usedNativeSwitch) haptic(11, true);
           if (isInputView() && gameInputHandler) gameInputHandler('prev', -1);
           else prevTrack();
         }

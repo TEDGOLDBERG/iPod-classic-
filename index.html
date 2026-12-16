@@ -2356,6 +2356,143 @@
 
   }
 
+
+  /* ===== 06. Case Engravings (Штрихи на корпусе) ===== */
+  .ipod {
+    --engrave-ink: rgba(24, 28, 36, 0.44);
+    --engrave-sub: rgba(24, 28, 36, 0.34);
+    --engrave-glow: rgba(255, 255, 255, 0.38);
+  }
+  body.theme-graphite .ipod,
+  body.theme-tiger_graphite .ipod,
+  body.theme-u2 .ipod,
+  body.theme-nothing .ipod,
+  body.theme-cyberdino .ipod,
+  body.theme-walkman .ipod,
+  body.theme-noir .ipod,
+  body.theme-stocks .ipod,
+  body.theme-cars .ipod {
+    --engrave-ink: rgba(238, 242, 248, 0.44);
+    --engrave-sub: rgba(238, 242, 248, 0.32);
+    --engrave-glow: rgba(0, 0, 0, 0.45);
+  }
+  body.theme-voyager .ipod {
+    --engrave-ink: rgba(45, 30, 8, 0.48);
+    --engrave-sub: rgba(45, 30, 8, 0.36);
+    --engrave-glow: rgba(255, 238, 185, 0.35);
+  }
+  body.fs-open .ipod-engrave {
+    display: none;
+  }
+  .wheel-zone > .wheel-wrap {
+    z-index: 2;
+  }
+  .ipod-engrave {
+    position: absolute;
+    inset: 0 -13px;
+    z-index: 1;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .engrave-slot {
+    position: absolute;
+    width: 56px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    color: var(--engrave-ink);
+    opacity: 0;
+    filter: drop-shadow(0 0.6px 0 var(--engrave-glow));
+    will-change: opacity, transform;
+  }
+  .engrave-slot.zone-top-left     { top: 4px; left: 2px; }
+  .engrave-slot.zone-top-right    { top: 4px; right: 2px; }
+  .engrave-slot.zone-mid-left     { top: 47%; left: -4px; transform: translateY(-50%); width: 42px; }
+  .engrave-slot.zone-mid-right    { top: 47%; right: -4px; transform: translateY(-50%); width: 42px; }
+  .engrave-slot.zone-bottom-left  { bottom: 4px; left: 2px; }
+  .engrave-slot.zone-bottom-right { bottom: 4px; right: 2px; }
+
+  .engrave-slot svg {
+    width: 48px;
+    height: 48px;
+    overflow: visible;
+  }
+  .engrave-slot.zone-mid-left svg,
+  .engrave-slot.zone-mid-right svg {
+    width: 36px;
+    height: 36px;
+  }
+  .engrave-slot svg path,
+  .engrave-slot svg rect,
+  .engrave-slot svg circle,
+  .engrave-slot svg ellipse,
+  .engrave-slot svg line,
+  .engrave-slot svg polyline,
+  .engrave-slot svg polygon {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.08;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .engrave-slot svg .guide {
+    stroke-width: 0.62;
+    opacity: 0.42;
+  }
+  .engrave-caption {
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    font-size: 7px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--engrave-sub);
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+  }
+  .engrave-slot.is-active {
+    animation: engraveSlotLifecycle 5.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .engrave-slot.zone-mid-left.is-active,
+  .engrave-slot.zone-mid-right.is-active {
+    animation: engraveMidLifecycle 5.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .engrave-slot.is-active .engrave-caption {
+    animation: engraveCaptionLifecycle 5.4s ease-in-out forwards;
+  }
+  .engrave-slot.is-active svg .draw-stroke {
+    animation: engraveDrawStroke 2.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  @keyframes engraveDrawStroke {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes engraveSlotLifecycle {
+    0%   { opacity: 0; transform: translateY(2px) scale(0.975); }
+    10%  { opacity: 1; transform: translateY(0) scale(1); }
+    42%  { opacity: 1; transform: translateY(0) scale(1); }
+    64%  { opacity: 0.78; transform: translateY(0) scale(1.015); }
+    82%  { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-1px) scale(0.985); }
+  }
+  @keyframes engraveMidLifecycle {
+    0%   { opacity: 0; transform: translateY(calc(-50% + 2px)) scale(0.975); }
+    10%  { opacity: 1; transform: translateY(-50%) scale(1); }
+    42%  { opacity: 1; transform: translateY(-50%) scale(1); }
+    64%  { opacity: 0.78; transform: translateY(-50%) scale(1.015); }
+    82%  { opacity: 1; transform: translateY(-50%) scale(1); }
+    100% { opacity: 0; transform: translateY(calc(-50% - 1px)) scale(0.985); }
+  }
+  @keyframes engraveCaptionLifecycle {
+    0%, 28% { opacity: 0; transform: translateY(2px); }
+    44%, 80% { opacity: 1; transform: translateY(0); }
+    100% { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .engrave-slot.is-active svg .draw-stroke {
+      animation: none !important;
+      stroke-dashoffset: 0 !important;
+    }
+  }
 </style>
 </head>
 <body class="theme-classic">
@@ -2402,6 +2539,7 @@
     </div>
 
     <div class="wheel-zone">
+      <div class="ipod-engrave" id="ipodEngrave" aria-hidden="true"></div>
       <div class="wheel-wrap">
         <div class="wheel" id="wheel" role="group" aria-label="Колесо управления. Крутите для навигации, нажимайте зоны для действий">
           <div class="wheel-glow" id="wheelGlow" aria-hidden="true"></div>
@@ -2560,6 +2698,7 @@
     batteryShowPct: true,
     uiStyle: 'auto',
     gyroEnabled: false,
+    caseEngravings: true,
     wheelHold: { left: false, right: false, bottom: false, top: false, center: false },
     vizMode: 0,
     eqPreset: 'off',
@@ -3751,6 +3890,7 @@
         if (typeof saved.backlight === 'boolean') state.backlight = saved.backlight;
         if (typeof saved.vinylCrackle === 'boolean') state.vinylCrackle = saved.vinylCrackle;
         if (typeof saved.hddSound === 'boolean') state.hddSound = saved.hddSound;
+        if (typeof saved.caseEngravings === 'boolean') state.caseEngravings = saved.caseEngravings;
         if (typeof saved.tetrisGyro === 'boolean') state.tetrisGyro = saved.tetrisGyro;
         if (typeof saved.snakeGyro === 'boolean') state.snakeGyro = saved.snakeGyro;
         if (saved.screenMode === 'auto' || saved.screenMode === 'light' || saved.screenMode === 'dark') state.screenMode = saved.screenMode;
@@ -3919,6 +4059,7 @@
         backlight: state.backlight,
         vinylCrackle: state.vinylCrackle,
         hddSound: state.hddSound,
+        caseEngravings: state.caseEngravings,
         tetrisGyro: state.tetrisGyro,
         snakeGyro: state.snakeGyro,
         screenMode: state.screenMode,
@@ -4216,7 +4357,7 @@
     if (!ctx || !ctx.createMediaElementSource) return false;
     if (ctx.state === 'suspended') {
       ctx.resume().then(() => {
-        if (!mediaEqMap.has(el) && ctx.state === 'running') connectMediaToEq(el, url, options);
+        if (el.isConnected !== false && !mediaEqMap.has(el) && ctx.state === 'running') connectMediaToEq(el, url, options);
       }).catch(() => {});
       if (IS_IOS) return false;
     }
@@ -5535,7 +5676,7 @@
 
     streamAttempt = 0;
     streamStatusNote = '';
-    if (!isFailover && !document.hidden) playHddSpinUp();
+    if (!isFailover && !document.hidden) { playHddSpinUp(); if (typeof triggerCaseEngraving === 'function') triggerCaseEngraving('track'); }
     if (tr.sourceType === 'synth' && !synthWav) {
       state.playing = true;
       getAudioCtx();
@@ -5698,24 +5839,6 @@
     if (practice.baseVol != null) { state.volume = practice.baseVol; practice.baseVol = null; }
     try { htmlAudio.volume = state.volume; } catch (e) {}
     if (practice.gain) practice.gain.gain.value = 1;
-  }
-  function detachAudioFromWebAudio() {
-    if (!practice.tainted) return;
-    const src = htmlAudio.getAttribute('src') || '';
-    const pos = isFinite(htmlAudio.currentTime) ? htmlAudio.currentTime : 0;
-    const wasPlaying = state.playing && !htmlAudio.paused;
-    try { htmlAudio.pause(); } catch (e) {}
-    freshAudio();
-    if (src) {
-      htmlAudio.src = src;
-      const restorePos = () => {
-        if (htmlAudio.getAttribute('src') === src && pos > 0 && isFinite(htmlAudio.duration) && pos < htmlAudio.duration) {
-          try { htmlAudio.currentTime = pos; } catch (e) {}
-        }
-      };
-      htmlAudio.addEventListener('loadedmetadata', restorePos, { once: true });
-      if (wasPlaying) htmlAudio.play().catch(() => {});
-    }
   }
   // IS_IOS hoisted above haptic()
   function ensureGain(forFade = false) {
@@ -6403,40 +6526,6 @@
       state.myStatus = 'ready';
     } catch (e) { state.myStatus = 'error'; }
     if (state.currentMenu === 'my' || state.currentMenu === 'my_del') render();
-  }
-  let savingFolder = false;
-  async function saveLocalFolderToMy() {
-    if (savingFolder) return;
-    if (!state.localTracks.length) { showToast('Сначала выберите папку'); return; }
-    savingFolder = true;
-    try {
-      if (state.myStatus === 'idle') await loadMy();
-      const existing = new Set(state.myTracks.map(t => t.title));
-      let saved = 0, skipped = 0;
-      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-      showToast('Сохранение в Мои записи...');
-      for (let i = 0; i < state.localTracks.length; i++) {
-        const t = state.localTracks[i];
-        if (existing.has(t.title)) { skipped++; continue; }
-        const res = await fetch(t.url);
-        const blob = await res.blob();
-        await myPut({
-          name: t.fileName || (t.title + '.mp3'),
-          type: t.fileType || blob.type || 'audio/mpeg',
-          title: t.title,
-          blob
-        });
-        existing.add(t.title);
-        saved++;
-      }
-      await loadMy();
-      showToast(saved ? `Сохранено: ${saved}` + (skipped ? ` (пропущено ${skipped})` : '') : 'Все треки уже в Моих записях');
-      if (state.currentMenu === 'local') render();
-    } catch (e) {
-      showToast('Не удалось сохранить папку');
-    } finally {
-      savingFolder = false;
-    }
   }
   async function deleteMy(t) {
     try {
@@ -7812,12 +7901,10 @@
     if (menuId === 'photo_cats') return phItems(['cats_live', 'cats_breeds', 'cats_art', 'cats_ukiyo']);
     if (menuId === 'photo_memes') return phItems(['memes_fresh', 'memes_classic']);
     if (menuId === 'photo_mot') return phItems(['mot_nature', 'mot_space']);
-    if (menuId === 'photo_fashion') return phItems(['vs', 'runway', 'couture', 'glamour90s', 'glamour10s']);
     if (menuId === 'photo_space') return phItems(['hubble', 'planets', 'earth', 'astro']);
     if (menuId === 'photo_arch') return phItems(['arch', 'poster', 'objects']);
     if (menuId === 'photo_art') return phItems(['impress', 'ukiyo', 'sculpt', 'oldphoto']);
     if (menuId === 'photo_russian') return phItems(['ru_paintings', 'ru_avantgarde', 'ru_ballet', 'ru_history_photo']);
-    if (menuId === 'photo_nude') return phItems(['nude', 'venus', 'pinup', 'artnude90s', 'artnude10s']);
     if (menuId === 'lock') {
       return [
         { label: 'Замок', icon: ICONS.lock, meta: state.lockOn ? 'вкл' : 'выкл', action: () => { state.lockOn = !state.lockOn; saveState(); render(); } },
@@ -8761,37 +8848,6 @@
       ];
     }
 
-    if (menuId === 'catalogs') {
-      return [
-        {
-          label: 'Internet Archive',
-          icon: ICONS.archive,
-          arrow: true,
-          action: () => {
-            openMenu('archive');
-            if (state.archiveStatus === 'idle') loadArchiveAudio('general');
-          }
-        },
-        ...['classicalPD', 'baroque', 'opera78', 'librivox', 'otr', 'cylinders', 'otrCrime', 'dostoevsky', 'poelovecraft'].map(id => ({
-          label: IA_AUDIO[id].menu,
-          icon: id === 'opera78' || id === 'cylinders' ? ICONS.vinyl : ICONS.archive,
-          arrow: true,
-          action: () => {
-            openMenu('ia_' + id);
-            if (state['ia_' + id + 'Status'] === 'idle') loadArchiveAudio(id);
-          }
-        })),
-        {
-          label: 'Пластинки 78 RPM',
-          icon: ICONS.vinyl,
-          arrow: true,
-          action: () => {
-            openMenu('vinyl_78');
-            if (state.vinyl78Status === 'idle') loadArchiveAudio('vinyl78');
-          }
-        }
-      ];
-    }
 
     if (menuId.startsWith('ia_') && IA_AUDIO[menuId.slice(3)]) {
       const id = menuId.slice(3);
@@ -8864,6 +8920,18 @@
             syncVinylCrackle();
             saveState();
             updateStatusBar();
+            render();
+          }
+        },
+        {
+          label: 'Штрихи корпуса',
+          icon: ICONS.star,
+          meta: state.caseEngravings ? 'Вкл' : 'Выкл',
+          action: () => {
+            state.caseEngravings = !state.caseEngravings;
+            saveState();
+            if (typeof syncCaseEngravings === 'function') syncCaseEngravings(true);
+            showToast(T('Штрихи корпуса') + ': ' + T(state.caseEngravings ? 'Вкл' : 'Выкл'));
             render();
           }
         },
@@ -8998,7 +9066,6 @@
       photo_cats: 'Котики',
       photo_memes: 'Мемы',
       photo_mot: 'Мотивация',
-      photo_fashion: 'Мода и стиль',
       photo_space: 'Космос',
       photo_arch: 'Архитектура и дизайн',
       photo_art: 'Живопись и скульптура',
@@ -9012,7 +9079,6 @@
       adult_photo: 'Фото и мода (18+)',
       adult_paint_nude: 'Живопись и скульптура (18+)',
       adult_mags: 'Журналы и арт (18+)',
-      photo_nude: 'Ню в искусстве (18+)',
       electronic: 'Электронная музыка',
       electro_curated: 'Кураторская электроника',
       local_artists: 'Исполнители',
@@ -9056,7 +9122,6 @@
       fip: 'Radio France FIP',
       radioparadise: 'Radio Paradise',
       rb_catalog: 'Radio Browser',
-      catalogs: 'Открытые каталоги',
       archive: 'Internet Archive',
       games: 'Игры',
       backup: 'Резервная копия',
@@ -9084,6 +9149,13 @@
   }
 
   function openView(viewName) {
+    if (state.view !== viewName) {
+      if (state.view === 'game') stopGame();
+      if (state.view === 'utility') stopUtility();
+      if (state.view === 'visualizer') stopVisualizer();
+      if (state.view === 'videoPlayer') stopVideoPlayer();
+      if (state.view === 'pin' || state.view === 'comic' || state.view === 'trailer') gameInputHandler = null;
+    }
     if (viewName === 'photo' || viewName === 'coverflow') {
       gyroScroll.baseGamma = null;
       gyroScroll.baseBeta = null;
@@ -9505,6 +9577,10 @@
     const rot = (rand(7) % 24) - 12;
     const root = document.body.style;
     root.setProperty('--body-bg', `linear-gradient(${155 + rot}deg, ${pick.bg[0]} 0%, ${pick.bg[1]} 100%)`);
+    const isDarkSurprise = pick.kind === 'cinema' || pick.kind === 'stocks' || pick.kind === 'cars';
+    root.setProperty('--engrave-ink', isDarkSurprise ? 'rgba(238, 242, 248, 0.44)' : 'rgba(24, 28, 36, 0.44)');
+    root.setProperty('--engrave-sub', isDarkSurprise ? 'rgba(238, 242, 248, 0.32)' : 'rgba(24, 28, 36, 0.34)');
+    root.setProperty('--engrave-glow', isDarkSurprise ? 'rgba(0, 0, 0, 0.45)' : 'rgba(255, 255, 255, 0.38)');
     root.setProperty('--body-border', pick.border);
     root.setProperty('--wheel-bg', `radial-gradient(circle at 38% 32%, ${pick.wheel[0]} 0%, ${pick.wheel[1]} 100%)`);
     root.setProperty('--wheel-border', pick.border);
@@ -9608,7 +9684,7 @@
     const name = state.theme === 'auto' ? autoThemeName() : state.theme;
     const apply = () => {
       document.body.classList.remove(...THEMES.filter(t => t !== 'auto').map(t => 'theme-' + t));
-      ['--body-bg', '--body-border', '--wheel-bg', '--wheel-border', '--wheel-text', '--center-bg', '--center-border'].forEach(p => {
+      ['--body-bg', '--body-border', '--wheel-bg', '--wheel-border', '--wheel-text', '--center-bg', '--center-border', '--engrave-ink', '--engrave-sub', '--engrave-glow'].forEach(p => {
         document.body.style.removeProperty(p);
       });
       document.body.classList.add('theme-' + name);
@@ -9623,6 +9699,7 @@
         }
       }
       document.documentElement.style.background = '#0b0d12';
+      if (animate && typeof triggerCaseEngraving === 'function') triggerCaseEngraving('theme');
       const metaTc = document.querySelector('meta[name="theme-color"]');
       if (metaTc) metaTc.setAttribute('content', '#0b0d12');
     };
@@ -9662,7 +9739,7 @@
 'Гироскоп: нет данных':'Giroscopio: sin datos',
 'Музыка':'Música','Радио':'Radio','Винил':'Vinilo','Детская музыка':'Música infantil','Медитация':'Meditación','Сейчас играет':'Reproduciendo','Видео':'Vídeo','Комиксы':'Cómics','Открытые каталоги':'Catálogos abiertos','Игры':'Juegos','Взрослое':'Adultos','Настройки':'Ajustes','О плеере':'Acerca del reproductor',
 'Практика':'Práctica','Практика: повтор, таймер':'Práctica: repetición y temporizador','Практика окончена':'Práctica terminada','Повтор':'Repetir','Таймер':'Temporizador','Таймер ':'Temporizador ','Таймер выключен':'Temporizador apagado','Колокольчик':'Campana','Затухание':'Desvanecimiento','Сегодня / всего кругов':'Hoy / total de vueltas','Сбросить счёт':'Reiniciar contador','Счёт сброшен':'Contador reiniciado','начало и конец':'inicio y final','только конец':'solo al final',
-'Корпус':'Carcasa','Белый':'Blanco','Графит':'Grafito','U2 Черн/Красн':'U2 Negro/Rojo','Динозавр':'Dinosaurio','Прозрачный':'Transparente','Кибер-дино':'Ciber-dino','Вояджер':'Voyager','Кассета 90-х':'Casete 90s','Кино-нуар':'Cine negro','Сюрприз дня':'Sorpresa del día','Динозаврики':'Dinosaurios','Поп-арт':'Pop Art','Классика арт':'Arte clásico','Модерн арт':'Arte moderno','Биржа и деньги':'Bolsa y dinero','Спорткар':'Coche deportivo','Ретро-реклама':'Publicidad retro','Авто':'Auto','Авто: ':'Auto: ','Язык':'Idioma','Выкл':'Apagado','Вкл':'Activado','вкл':'activado','выкл':'apagado','Все':'Todos','Один':'Uno','Перемешать':'Aleatorio','Перемешать все':'Mezclar todo','Подсветка экрана':'Retroiluminación','Вибрация':'Vibración','Щелчки колеса':'Clics de la rueda','Треск винила':'Crujido de vinilo','Треск пластинки':'Crujido de disco','Таймер сна':'Temporizador de sueño','Таймер сна: пауза':'Temporizador de sueño: pausa','Колесо':'Rueda','Гироскоп':'Giroscopio','Поддержка':'Soporte','Аудит кодеков':'Auditoría de códecs','Кодеки':'Códecs','Эквалайзер':'Ecualizador','Моя станция':'Mi emisora','Свой поток':'Emisora propia','Добавить URL потока':'Añadir URL de emisora','Станция добавлена':'Emisora añadida','Нужна ссылка http:// или https://':'Se necesita un enlace http:// o https://',
+'Корпус':'Carcasa','Белый':'Blanco','Графит':'Grafito','U2 Черн/Красн':'U2 Negro/Rojo','Динозавр':'Dinosaurio','Прозрачный':'Transparente','Кибер-дино':'Ciber-dino','Вояджер':'Voyager','Кассета 90-х':'Casete 90s','Кино-нуар':'Cine negro','Сюрприз дня':'Sorpresa del día','Динозаврики':'Dinosaurios','Поп-арт':'Pop Art','Классика арт':'Arte clásico','Модерн арт':'Arte moderno','Биржа и деньги':'Bolsa y dinero','Спорткар':'Coche deportivo','Ретро-реклама':'Publicidad retro','Авто':'Auto','Авто: ':'Auto: ','Язык':'Idioma','Выкл':'Apagado','Вкл':'Activado','вкл':'activado','выкл':'apagado','Все':'Todos','Один':'Uno','Перемешать':'Aleatorio','Перемешать все':'Mezclar todo','Подсветка экрана':'Retroiluminación','Вибрация':'Vibración','Щелчки колеса':'Clics de la rueda','Треск винила':'Crujido de vinilo','Штрихи корпуса':'Trazos en carcasa','Треск пластинки':'Crujido de disco','Таймер сна':'Temporizador de sueño','Таймер сна: пауза':'Temporizador de sueño: pausa','Колесо':'Rueda','Гироскоп':'Giroscopio','Поддержка':'Soporte','Аудит кодеков':'Auditoría de códecs','Кодеки':'Códecs','Эквалайзер':'Ecualizador','Моя станция':'Mi emisora','Свой поток':'Emisora propia','Добавить URL потока':'Añadir URL de emisora','Станция добавлена':'Emisora añadida','Нужна ссылка http:// или https://':'Se necesita un enlace http:// o https://',
 'Тибетские мантры':'Mantras tibetanos','Ваджрасатва (100 слогов)':'Vajrasattva (100 sílabas)','Мантры: весь архив':'Mantras: todo el archivo','Киртан и санскрит':'Kirtan y sánscrito','Музыка для медитации':'Música para meditar','Эфир: мантры':'Radio: mantras','Эфир: медитация':'Radio: meditación','Эфир: джаз':'Radio: jazz','Эфир: классика':'Radio: clásica','Эфир: опера':'Radio: ópera',
 'Ищу тибетские мантры...':'Buscando mantras tibetanos...','Ищу мантру Ваджрасатвы...':'Buscando el mantra de Vajrasattva...','Ищу мантры по всему архиву...':'Buscando mantras en todo el archivo...','Ищу киртан и санскритские распевы...':'Buscando kirtan y cantos sánscritos...','Ищу музыку для медитации...':'Buscando música para meditar...','Ищу станции для медитации...':'Buscando emisoras de meditación...','Ищу станции с мантрами...':'Buscando emisoras de mantras...','Ищу джазовые станции...':'Buscando emisoras de jazz...','Ищу классические станции...':'Buscando emisoras de clásica...','Ищу оперные станции...':'Buscando emisoras de ópera...','Поиск в архиве...':'Buscando en el archivo...',
 'Классика и опера':'Clásica y ópera','Джаз без суеты':'Jazz sin prisas','Мир, культура, эксперимент':'Mundo, cultura, experimento','Встроенный синтез':'Síntesis integrada','Колыбельные и классика':'Nanas y clásica','Детская классика':'Clásica infantil','Виниловые станции':'Emisoras de vinilo','Винил Станции':'Emisoras de vinilo','Визуализаторы':'Visualizadores','Выбрать файлы...':'Elegir archivos...','Выбрать папку...':'Elegir carpeta...','Локальный файл':'Archivo local','Локальная папка':'Carpeta local','Музыка мира':'Música del mundo','Мягкая классика':'Clásica suave','Барокко и клавир':'Barroco y clave','Опера в эфире':'Ópera en directo','Джаз':'Jazz','Ранний джаз':'Jazz temprano','Соул и фанк':'Soul y funk',
@@ -12240,6 +12317,16 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         action: () => {
           state.vinylCrackle = !state.vinylCrackle;
           syncVinylCrackle(); saveState(); updateStatusBar();
+        }
+      },
+      {
+        label: 'Штрихи корпуса',
+        meta: state.caseEngravings ? 'Вкл' : 'Выкл',
+        action: () => {
+          state.caseEngravings = !state.caseEngravings;
+          saveState();
+          if (typeof syncCaseEngravings === 'function') syncCaseEngravings(true);
+          if (quickDock.open) renderQuickDock();
         }
       },
       {
@@ -19357,171 +19444,6 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     S = start(); showMenu();
   }
 
-  // 8-BIT NES CHIPTUNE ENGINE + ДЕНДИ-ИГРЫ (Марио, Пак-мен, Танчики)
-  function createNesAudio() {
-    let noiseBuf = null;
-    let songTimer = null;
-    let songStep = 0;
-    let nextNoteTime = 0;
-    let activeSong = null;
-    let musicMuted = !!state.nesMuted;
-
-    function ensureNoise(ctx) {
-      if (noiseBuf && noiseBuf.sampleRate === ctx.sampleRate) return noiseBuf;
-      const len = Math.floor(ctx.sampleRate * 0.45);
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const d = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-      noiseBuf = buf;
-      return buf;
-    }
-
-    function dest(ctx) {
-      return getEqInput(ctx) || ctx.destination;
-    }
-
-    function toneAt(freq, when, dur, type = 'square', vol = 0.06, slideTo = 0) {
-      const ctx = getAudioCtx();
-      if (!ctx || state.volume <= 0.01 || !freq || freq <= 0) return;
-      const t = Math.max(ctx.currentTime, when);
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, t);
-      if (slideTo > 0) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
-      const v = Math.max(0.0005, vol * state.volume);
-      g.gain.setValueAtTime(0.0005, t);
-      g.gain.linearRampToValueAtTime(v, t + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
-      osc.connect(g);
-      g.connect(dest(ctx));
-      osc.onended = () => { try { osc.disconnect(); g.disconnect(); } catch (_) {} };
-      osc.start(t);
-      osc.stop(t + dur + 0.015);
-    }
-
-    function noiseAt(when, dur, cutoff = 1800, hp = false, vol = 0.05) {
-      const ctx = getAudioCtx();
-      if (!ctx || state.volume <= 0.01) return;
-      const t = Math.max(ctx.currentTime, when);
-      const src = ctx.createBufferSource();
-      src.buffer = ensureNoise(ctx);
-      const flt = ctx.createBiquadFilter();
-      flt.type = hp ? 'highpass' : 'lowpass';
-      flt.frequency.setValueAtTime(cutoff, t);
-      const g = ctx.createGain();
-      const v = Math.max(0.0005, vol * state.volume);
-      g.gain.setValueAtTime(v, t);
-      g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
-      src.connect(flt);
-      flt.connect(g);
-      g.connect(dest(ctx));
-      src.onended = () => { try { src.disconnect(); flt.disconnect(); g.disconnect(); } catch (_) {} };
-      src.start(t);
-      src.stop(t + dur + 0.015);
-    }
-
-    function sfx(name) {
-      const ctx = getAudioCtx();
-      if (!ctx || state.volume <= 0.01) return;
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-      const t = ctx.currentTime;
-      if (name === 'jump') {
-        toneAt(220, t, 0.14, 'square', 0.055, 620);
-      } else if (name === 'jumpBig') {
-        toneAt(165, t, 0.16, 'square', 0.06, 480);
-      } else if (name === 'coin') {
-        toneAt(987.77, t, 0.065, 'square', 0.06);
-        toneAt(1318.51, t + 0.065, 0.22, 'square', 0.06);
-      } else if (name === 'bump') {
-        toneAt(150, t, 0.07, 'triangle', 0.09, 75);
-      } else if (name === 'brick') {
-        noiseAt(t, 0.11, 1400, false, 0.08);
-        toneAt(240, t, 0.08, 'square', 0.04, 90);
-      } else if (name === 'stomp') {
-        toneAt(340, t, 0.08, 'square', 0.06, 120);
-      } else if (name === 'powerup') {
-        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.51];
-        notes.forEach((f, i) => toneAt(f, t + i * 0.055, 0.06, 'square', 0.055));
-      } else if (name === 'fire') {
-        toneAt(780, t, 0.08, 'square', 0.045, 220);
-      } else if (name === 'die') {
-        const notes = [493.88, 523.25, 493.88, 440, 392, 329.63, 261.63];
-        notes.forEach((f, i) => toneAt(f, t + i * 0.09, 0.1, 'square', 0.06));
-      } else if (name === 'flag') {
-        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
-        notes.forEach((f, i) => toneAt(f, t + i * 0.09, i === 5 ? 0.35 : 0.085, 'square', 0.065));
-      } else if (name === 'waka1') {
-        toneAt(260, t, 0.065, 'triangle', 0.07, 520);
-      } else if (name === 'waka2') {
-        toneAt(520, t, 0.065, 'triangle', 0.07, 260);
-      } else if (name === 'eatghost') {
-        toneAt(360, t, 0.18, 'square', 0.065, 1280);
-      } else if (name === 'powerpellet') {
-        toneAt(220, t, 0.12, 'sawtooth', 0.045, 440);
-      } else if (name === 'shoot') {
-        noiseAt(t, 0.07, 2200, true, 0.055);
-        toneAt(420, t, 0.07, 'square', 0.04, 150);
-      } else if (name === 'ricochet') {
-        toneAt(1100, t, 0.05, 'square', 0.045, 1650);
-      } else if (name === 'boom') {
-        noiseAt(t, 0.24, 900, false, 0.11);
-        toneAt(140, t, 0.22, 'triangle', 0.09, 45);
-      } else if (name === 'tanksStart') {
-        const notes = [392, 392, 392, 523.25, 440, 392, 523.25];
-        notes.forEach((f, i) => toneAt(f, t + i * 0.11, 0.1, 'square', 0.055));
-      }
-    }
-
-    function stopMusic() {
-      if (songTimer) { clearInterval(songTimer); songTimer = null; }
-      activeSong = null;
-    }
-
-    function startMusic(song) {
-      stopMusic();
-      if (!song || musicMuted) { activeSong = song || null; return; }
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      activeSong = song;
-      songStep = 0;
-      nextNoteTime = ctx.currentTime + 0.04;
-      const stepSec = 60 / song.bpm / 2; // 8th notes
-
-      songTimer = setInterval(() => {
-        if (musicMuted || !activeSong) return;
-        const c = getAudioCtx();
-        if (!c || c.state === 'suspended') return;
-        while (nextNoteTime < c.currentTime + 0.14) {
-          const i = songStep % song.len;
-          const m = song.mel[i];
-          const h = song.har ? song.har[i] : 0;
-          const b = song.bas ? song.bas[i] : 0;
-          const d = song.drm ? song.drm[i] : 0;
-          if (m > 0) toneAt(m, nextNoteTime, stepSec * 0.84, 'square', 0.038);
-          if (h > 0) toneAt(h, nextNoteTime, stepSec * 0.82, 'square', 0.022);
-          if (b > 0) toneAt(b, nextNoteTime, stepSec * 0.9, 'triangle', 0.065);
-          if (d === 1) noiseAt(nextNoteTime, 0.04, 3400, true, 0.024);
-          else if (d === 2) noiseAt(nextNoteTime, 0.075, 1600, false, 0.04);
-          nextNoteTime += stepSec;
-          songStep++;
-        }
-      }, 35);
-    }
-
-    function setMuted(m) {
-      musicMuted = !!m;
-      state.nesMuted = musicMuted;
-      if (musicMuted) {
-        if (songTimer) { clearInterval(songTimer); songTimer = null; }
-      } else if (activeSong) {
-        startMusic(activeSong);
-      }
-      return musicMuted;
-    }
-
-    return { sfx, startMusic, stopMusic, setMuted, isMuted: () => musicMuted };
-  }
 
   function initDrift(w, h, gctx, canvas) {
     const FIXED_DT = 1 / 120;
@@ -21221,6 +21143,308 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
   }, { passive: false });
   document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 
+
+  // ===== 08. Case Engravings Engine (Штрихи на корпусе iPod) =====
+  const CASE_ENGRAVE_ZONES = [
+    'zone-top-left',
+    'zone-top-right',
+    'zone-bottom-left',
+    'zone-bottom-right',
+    'zone-mid-left',
+    'zone-mid-right'
+  ];
+
+  const CASE_SKETCHES = {
+    ipod: {
+      caption: 'PAT. D478,925',
+      svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect class="draw-stroke" x="18" y="8" width="28" height="48" rx="5"/>
+        <rect class="draw-stroke" x="22" y="13" width="20" height="15" rx="2"/>
+        <circle class="draw-stroke" cx="32" cy="41" r="9.5"/>
+        <circle class="draw-stroke" cx="32" cy="41" r="3.4"/>
+        <line class="guide" x1="18" y1="30" x2="46" y2="30"/>
+      </svg>`
+    },
+    clickwheel: {
+      caption: 'CLICK φ',
+      svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="draw-stroke" cx="32" cy="32" r="20"/>
+        <circle class="draw-stroke" cx="32" cy="32" r="7"/>
+        <line class="guide" x1="32" y1="8" x2="32" y2="56"/>
+        <line class="guide" x1="8" y1="32" x2="56" y2="32"/>
+        <path class="draw-stroke" d="M29 17h6M29 47h6M16 30l-3 2 3 2M48 30l3 2-3 2"/>
+      </svg>`
+    },
+    mac128: {
+      caption: '1984',
+      svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect class="draw-stroke" x="16" y="10" width="32" height="42" rx="4"/>
+        <rect class="draw-stroke" x="21" y="15" width="22" height="16" rx="2"/>
+        <line class="draw-stroke" x1="21" y1="39" x2="36" y2="39"/>
+        <rect class="draw-stroke" x="20" y="45" width="24" height="5" rx="1"/>
+        <path class="guide" d="M24 21l4 4M30 19l-2 6"/>
+      </svg>`
+    },
+    imacG4: {
+      caption: '2002',
+      svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <path class="draw-stroke" d="M18 52c0-7.7 6.3-14 14-14s14 6.3 14 14H18z"/>
+        <path class="draw-stroke" d="M32 38c0-8 5-13 9-18"/>
+        <rect class="draw-stroke" x="22" y="10" width="26" height="18" rx="2" transform="rotate(-8 35 19)"/>
+        <line class="guide" x1="14" y1="52" x2="50" y2="52"/>
+      </svg>`
+    },
+    nextcube: {
+      caption: '1988',
+      svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <polygon class="draw-stroke" points="32,10 50,20 50,42 32,52 14,42 14,20"/>
+        <polyline class="draw-stroke" points="14,20 32,30 50,20"/>
+        <line class="draw-stroke" x1="32" y1="30" x2="32" y2="52"/>
+        <line class="guide" x1="20" y1="29" x2="26" y2="32"/>
+      </svg>`
+    },
+    newton: {
+      caption: '1993',
+      svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect class="draw-stroke" x="15" y="10" width="26" height="44" rx="4"/>
+        <rect class="draw-stroke" x="19" y="15" width="18" height="27" rx="1.5"/>
+        <circle class="draw-stroke" cx="28" cy="48" r="2.2"/>
+        <path class="draw-stroke" d="M47 14l4 2-9 24-3 2 1-4z"/>
+        <path class="guide" d="M22 25c3-3 6 2 11-2"/>
+      </svg>`
+    },
+    earbuds: {
+      caption: '3.5 MM',
+      svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="draw-stroke" cx="21" cy="20" r="6"/>
+        <path class="draw-stroke" d="M21 26v13c0 7 5 11 11 11"/>
+        <circle class="draw-stroke" cx="43" cy="22" r="6"/>
+        <path class="draw-stroke" d="M43 28v11c0 7-5 11-11 11v6"/>
+        <line class="guide" x1="30" y1="56" x2="34" y2="56"/>
+      </svg>`
+    },
+    glasses: {
+      caption: 'THINK',
+      svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="draw-stroke" cx="21" cy="33" r="8.5"/>
+        <circle class="draw-stroke" cx="43" cy="33" r="8.5"/>
+        <path class="draw-stroke" d="M29.5 32.5c1.5-1.5 3.5-1.5 5 0"/>
+        <path class="draw-stroke" d="M12.5 31l-4-6M51.5 31l4-6"/>
+        <line class="guide" x1="17" y1="29" x2="22" y2="27"/>
+      </svg>`
+    },
+    calligraphy: {
+      caption: 'REED PEN',
+      svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <path class="draw-stroke" d="M46 12L24 38l-4 12 12-4 22-26z"/>
+        <line class="draw-stroke" x1="20" y1="50" x2="29" y2="41"/>
+        <path class="guide" d="M12 52c6 0 10-2 16-2s10 2 18 2"/>
+      </svg>`
+    },
+    garage: {
+      caption: '1976',
+      svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <polyline class="draw-stroke" points="10,28 32,13 54,28"/>
+        <rect class="draw-stroke" x="15" y="28" width="34" height="22"/>
+        <rect class="draw-stroke" x="22" y="34" width="20" height="16"/>
+        <line class="guide" x1="22" y1="39" x2="42" y2="39"/>
+        <line class="guide" x1="22" y1="44" x2="42" y2="44"/>
+      </svg>`
+    },
+    applePhi: {
+      caption: 'φ = 1.618',
+      svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <path class="draw-stroke" d="M32 22c-6-3-14 2-14 11 0 10 6 18 11 18 2 0 3-1 3-1s1 1 3 1c5 0 11-8 11-18 0-9-8-14-14-11z"/>
+        <path class="draw-stroke" d="M32 19c1-4 4-7 7-8"/>
+        <circle class="guide" cx="32" cy="36" r="10"/>
+        <path class="guide" d="M32 26a10 10 0 0 1 10 10 6 6 0 0 1-6 6 4 4 0 0 1-4-4"/>
+      </svg>`
+    },
+    cassette: {
+      caption: '90 MIN',
+      svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect class="draw-stroke" x="10" y="18" width="44" height="28" rx="3.5"/>
+        <rect class="draw-stroke" x="18" y="25" width="28" height="10" rx="2"/>
+        <circle class="draw-stroke" cx="23" cy="30" r="3"/>
+        <circle class="draw-stroke" cx="41" cy="30" r="3"/>
+        <path class="draw-stroke" d="M18 46l3-6h22l3 6"/>
+        <line class="guide" x1="27" y1="30" x2="37" y2="30"/>
+      </svg>`
+    },
+    vinyl: {
+      caption: '33⅓ RPM',
+      svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="draw-stroke" cx="29" cy="34" r="18"/>
+        <circle class="draw-stroke" cx="29" cy="34" r="5"/>
+        <circle class="guide" cx="29" cy="34" r="12"/>
+        <path class="draw-stroke" d="M51 14v20l-7 7"/>
+        <circle class="draw-stroke" cx="51" cy="14" r="2.5"/>
+      </svg>`
+    },
+    notes: {
+      caption: '1000 SONGS',
+      svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <path class="draw-stroke" d="M24 44V18l22-5v26"/>
+        <ellipse class="draw-stroke" cx="20" cy="45" rx="5" ry="3.6" transform="rotate(-18 20 45)"/>
+        <ellipse class="draw-stroke" cx="42" cy="40" rx="5" ry="3.6" transform="rotate(-18 42 40)"/>
+        <line class="guide" x1="12" y1="26" x2="52" y2="26"/>
+        <line class="guide" x1="12" y1="33" x2="52" y2="33"/>
+      </svg>`
+    },
+    lotus: {
+      caption: 'OM • φ',
+      svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <path class="draw-stroke" d="M32 14c5 7 6 16 0 26-6-10-5-19 0-26z"/>
+        <path class="draw-stroke" d="M32 40c-9-3-16-11-16-20 8 2 13 8 16 20z"/>
+        <path class="draw-stroke" d="M32 40c9-3 16-11 16-20-8 2-13 8-16 20z"/>
+        <path class="draw-stroke" d="M15 44c5 4 11 5 17 5s12-1 17-5"/>
+        <line class="guide" x1="18" y1="53" x2="46" y2="53"/>
+      </svg>`
+    },
+    dino: {
+      caption: 'RAWWR',
+      svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <path class="draw-stroke" d="M30 14h16v11h-8v4h6v3h-9v10h4v9h-5v-7h-5v7h-5v-10l-9-5v-6l5 3h4V22z"/>
+        <circle class="draw-stroke" cx="35" cy="18" r="1.3"/>
+        <line class="guide" x1="14" y1="53" x2="50" y2="53"/>
+      </svg>`
+    },
+    voyager: {
+      caption: '1977 • AU',
+      svg: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle class="draw-stroke" cx="32" cy="32" r="17"/>
+        <circle class="draw-stroke" cx="32" cy="32" r="5"/>
+        <line class="guide" x1="12" y1="32" x2="52" y2="32"/>
+        <line class="guide" x1="32" y1="12" x2="32" y2="52"/>
+        <path class="draw-stroke" d="M19 19l8 8M45 19l-8 8M19 45l8-8M45 45l-8-8"/>
+      </svg>`
+    }
+  };
+
+  let lastEngraveKey = '';
+  let lastEngraveZone = '';
+  let engraveAmbientTimer = null;
+
+  function pickEngraveSketch(reason) {
+    const activeTheme = state.theme === 'auto' ? autoThemeName() : state.theme;
+    let pool = [];
+
+    if (activeTheme === 'dino' || activeTheme === 'cyberdino') {
+      pool.push('dino', 'dino', 'applePhi', 'clickwheel');
+    } else if (activeTheme === 'voyager') {
+      pool.push('voyager', 'voyager', 'applePhi', 'nextcube');
+    } else if (activeTheme === 'walkman') {
+      pool.push('cassette', 'cassette', 'earbuds', 'notes');
+    } else if (activeTheme === 'classic' || activeTheme === 'tiger_aqua' || activeTheme === 'powermac_g5' || activeTheme === 'powermac_g4') {
+      pool.push('ipod', 'clickwheel', 'mac128', 'imacG4', 'applePhi');
+    }
+
+    if (state.vinylCrackle || state.currentMenu === 'vinyl' || state.currentMenu === 'vinyl_stations') {
+      pool.push('vinyl', 'vinyl', 'earbuds', 'notes');
+    }
+    if (state.currentMenu === 'meditation' || state.currentMenu === 'practice' || practice.timerEnd > 0) {
+      pool.push('lotus', 'lotus', 'calligraphy', 'applePhi');
+    }
+    if (reason === 'track' || state.playing) {
+      pool.push('notes', 'earbuds', 'ipod', 'vinyl', 'cassette');
+    }
+
+    const allKeys = Object.keys(CASE_SKETCHES);
+    if (pool.length === 0) {
+      pool = allKeys;
+    } else {
+      pool = pool.concat(['ipod', 'mac128', 'imacG4', 'nextcube', 'newton', 'glasses', 'calligraphy', 'garage', 'applePhi', 'clickwheel']);
+    }
+
+    const filtered = pool.filter(k => k !== lastEngraveKey);
+    const pickFrom = filtered.length ? filtered : allKeys;
+    const key = pickFrom[Math.floor(Math.random() * pickFrom.length)];
+    lastEngraveKey = key;
+    return key;
+  }
+
+  function clearCaseEngravings() {
+    const host = document.getElementById('ipodEngrave');
+    if (host) host.innerHTML = '';
+  }
+
+  function spawnCaseEngraving(sketchKey, zoneClass) {
+    const host = document.getElementById('ipodEngrave');
+    const spec = CASE_SKETCHES[sketchKey];
+    if (!host || !spec) return;
+
+    const existing = host.querySelector('.' + zoneClass);
+    if (existing) existing.remove();
+
+    const activeSlots = host.querySelectorAll('.engrave-slot');
+    if (activeSlots.length >= 2) {
+      activeSlots[0].remove();
+    }
+
+    const slot = document.createElement('div');
+    slot.className = 'engrave-slot ' + zoneClass;
+    slot.innerHTML = spec.svg + '<div class="engrave-caption">' + spec.caption + '</div>';
+    host.appendChild(slot);
+
+    const strokes = slot.querySelectorAll('path, rect, circle, ellipse, line, polyline, polygon');
+    strokes.forEach((el, idx) => {
+      let len = 120;
+      try {
+        if (typeof el.getTotalLength === 'function') {
+          len = Math.max(12, Math.ceil(el.getTotalLength()));
+        }
+      } catch (e) {}
+      el.classList.add('draw-stroke');
+      el.style.strokeDasharray = String(len);
+      el.style.strokeDashoffset = String(len);
+      el.style.animationDelay = (idx * 0.14) + 's';
+    });
+
+    void slot.offsetWidth;
+    slot.classList.add('is-active');
+
+    setTimeout(() => {
+      if (slot.parentNode === host) slot.remove();
+    }, 5600);
+  }
+
+  function triggerCaseEngraving(reason) {
+    if (!state.caseEngravings || state.hold || document.hidden) return;
+    if (document.body.classList.contains('fs-open')) return;
+    if (state.view === 'game') return;
+
+    const zones = CASE_ENGRAVE_ZONES.filter(z => z !== lastEngraveZone);
+    const zone = zones[Math.floor(Math.random() * zones.length)] || CASE_ENGRAVE_ZONES[0];
+    lastEngraveZone = zone;
+
+    const key = pickEngraveSketch(reason);
+    spawnCaseEngraving(key, zone);
+  }
+
+  function syncCaseEngravings(immediate) {
+    if (!state.caseEngravings) {
+      clearCaseEngravings();
+      return;
+    }
+    if (immediate) triggerCaseEngraving('toggle');
+  }
+
+  function scheduleAmbientEngraving() {
+    if (engraveAmbientTimer) clearTimeout(engraveAmbientTimer);
+    const delay = 14000 + Math.floor(Math.random() * 9000);
+    engraveAmbientTimer = setTimeout(() => {
+      if (state.caseEngravings && !document.hidden && !state.hold && state.view !== 'game' && !document.body.classList.contains('fs-open')) {
+        triggerCaseEngraving('ambient');
+      }
+      scheduleAmbientEngraving();
+    }, delay);
+  }
+
+  setTimeout(() => {
+    if (state.caseEngravings) triggerCaseEngraving('boot');
+    scheduleAmbientEngraving();
+  }, 1500);
+
   window.__ipodCheck = function () {
     const checks = [];
     const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
@@ -21249,6 +21473,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     ok('ARCHIVE_ROBOT_MIRRORS', robotMirrorsOk);
     ok('GAMES_COUNT', Array.isArray(GAMES) && GAMES.length === 13, `count=${GAMES.length}`);
     ok('BATTERY_ACCESSIBILITY', !!document.getElementById('batteryWrap') && !!document.getElementById('batteryPct') && !!document.getElementById('batteryFill') && 'colorblindMode' in state && 'batteryShowPct' in state);
+    ok('CASE_ENGRAVINGS', !!document.getElementById('ipodEngrave') && 'caseEngravings' in state && Object.keys(CASE_SKETCHES).length >= 16);
     const passed = checks.every(c => c.pass);
     return { ok: passed, checks };
   };

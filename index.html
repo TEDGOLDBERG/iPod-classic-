@@ -17204,7 +17204,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         let gy = t.py;
         while (!collides(t.cur.m, t.px, gy + 1)) gy++;
         if (gy > t.py) {
-          gctx.strokeStyle = 'rgba(148,163,184,0.35)';
+          gctx.strokeStyle = 'rgba(148,163,184,0.17)';
           gctx.lineWidth = 1;
           for (let r = 0; r < t.cur.m.length; r++) {
             for (let c = 0; c < t.cur.m[r].length; c++) {
@@ -18117,6 +18117,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     const playH = h - groundH;
     // Чуть шире проём и мягче для 3.5 лет
     const gap = Math.max(68, playH * 0.50);
+    const gyroCal = createGyroCalibrator(2.2, 18);
 
     const f = {
       x: w * 0.3,
@@ -18150,12 +18151,22 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         f.inv = 0;
         f.pillars = [];
         f.spawnX = w + 30;
+        gyroCal.recalibrate();
         return;
       }
+      if (!f.started) gyroCal.recalibrate();
       f.started = true;
       f.vy = -2.85;   // сильнее прыжок
       playKidsSound('jump');
       haptic(8);
+    }
+
+    function steerDown() {
+      if (f.over) return;
+      if (!f.started) gyroCal.recalibrate();
+      f.started = true;
+      f.vy = Math.min(2.1, Math.max(0.75, f.vy + 0.95));
+      haptic(4);
     }
 
     canvas.addEventListener('pointerdown', () => {
@@ -18163,7 +18174,8 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     });
 
     gameInputHandler = (ev) => {
-      if (ev === 'center' || ev === 'play') flap();
+      if (ev === 'center' || ev === 'play' || ev === 'up' || ev === 'ccw') flap();
+      else if (ev === 'down' || ev === 'cw') steerDown();
     };
 
     function tick(now) {
@@ -18174,8 +18186,14 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       if (!f.over) {
         if (f.inv > 0) f.inv -= dt / 60;
         if (f.started) {
-          // Мягче гравитация и потолок скорости
-          f.vy = Math.min(2.1, f.vy + 0.068 * dt);
+          // Плавное ведение гироскопом при включённом датчике + мягкая гравитация
+          if (state.gyroEnabled && gyroTiltState.hasSample) {
+            const tilt = gyroCal.read();
+            const targetVy = Math.abs(tilt.y) > 0.04 ? tilt.y * 2.2 : 0.25;
+            f.vy += (targetVy - f.vy) * Math.min(1, 0.16 * dt);
+          } else {
+            f.vy = Math.min(2.1, f.vy + 0.068 * dt);
+          }
           f.y += f.vy * dt;
           if (f.y < f.r + 2) { f.y = f.r + 2; f.vy = 0.15; }
           if (f.y > playH - f.r) {
@@ -18239,11 +18257,26 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       if (f.inv <= 0 || Math.floor(now / 90) % 2 === 0) {
         gctx.save();
         gctx.translate(f.x, f.y);
+        gctx.rotate(Math.max(-0.32, Math.min(0.35, f.vy * 0.11)));
+        // Хвостик
+        gctx.strokeStyle = '#78350f';
+        gctx.lineWidth = 2;
+        gctx.beginPath();
+        gctx.moveTo(-8, 1);
+        gctx.quadraticCurveTo(-12, -2 + Math.sin(now / 110) * 2.5, -10, -5);
+        gctx.stroke();
+        // Треугольные ушки + розовые вкладыши
         gctx.fillStyle = '#451a03';
         gctx.beginPath();
-        gctx.moveTo(-6, -3); gctx.lineTo(-8, -10); gctx.lineTo(-1, -6);
-        gctx.moveTo(1, -6); gctx.lineTo(7, -10); gctx.lineTo(7, -3);
+        gctx.moveTo(-6, -3); gctx.lineTo(-8, -11); gctx.lineTo(-1, -6);
+        gctx.moveTo(1, -6); gctx.lineTo(7, -11); gctx.lineTo(7, -3);
         gctx.fill();
+        gctx.fillStyle = '#fda4af';
+        gctx.beginPath();
+        gctx.moveTo(-5.5, -4.5); gctx.lineTo(-7, -9); gctx.lineTo(-2.5, -5.8);
+        gctx.moveTo(2, -5.8); gctx.lineTo(6, -9); gctx.lineTo(6, -4.5);
+        gctx.fill();
+        // Тельце и мордочка
         gctx.fillStyle = '#fef3c7';
         gctx.beginPath();
         gctx.ellipse(0, 0, 9, 7, 0, 0, Math.PI * 2);
@@ -18252,9 +18285,12 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.beginPath();
         gctx.ellipse(2, 1, 4, 3, 0, 0, Math.PI * 2);
         gctx.fill();
+        // Голубые глазки и носик
         gctx.fillStyle = '#38bdf8';
-        gctx.fillRect(1, -2, 2, 2);
-        gctx.fillRect(5, -2, 2, 2);
+        gctx.fillRect(1, -2.5, 2, 2);
+        gctx.fillRect(5, -2.5, 2, 2);
+        gctx.fillStyle = '#1e293b';
+        gctx.fillRect(6, 0, 2, 1.5);
         gctx.restore();
       }
 
@@ -18262,6 +18298,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       gctx.font = 'bold 10px sans-serif';
       gctx.fillText('Очки: ' + f.score, 7, 13);
       gctx.fillText('Жизни: ' + f.lives, w - 54, 13);
+      if (state.gyroEnabled) gyroCal.drawLevel(gctx, w / 2, 10, 4.5);
 
       if (f.over) {
         gctx.fillStyle = 'rgba(7, 19, 38, 0.85)';

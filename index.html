@@ -14517,7 +14517,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     render();
   }
 
-  // ===== 08. Isolated Games Module (13 Hits) =====
+  // ===== 08. Isolated Games Module (14 Hits) =====
   const GAMES = [
     { id: 'spaceimpact', name: 'Space Impact', meta: '90-е • Гиро/Колесо', init: initSpaceImpact },
     { id: 'bricks', name: 'Кирпичики', meta: 'Колесо', init: initBricks },
@@ -14531,7 +14531,8 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     { id: 'francesca', name: 'Франческа', label: 'Франческа', meta: '', init: initFrancesca },
     { id: 'synthstudio', name: 'Гиро-синт', meta: 'Студия', init: initSynthStudio },
     { id: 'djdeck', name: 'Моно-дека', meta: 'Патефон / DJ', init: initDjDeck },
-    { id: 'etch', name: 'Волшебный экран', meta: 'Гиро + тряска', init: initEtch }
+    { id: 'etch', name: 'Волшебный экран', meta: 'Гиро + тряска', init: initEtch },
+    { id: 'glideslope', name: 'Глиссада', meta: 'Колесо • Посадка', init: initGlideslope }
   ];
   let gameRaf = null;
   let gameAcc = 0, gameLast = 0;
@@ -16480,6 +16481,788 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       gctx.font = '8.5px sans-serif';
       gctx.fillText('Колесо: тембр • ◀▶: гамма • Тряска: стереть', w - 8, h - 4);
       gctx.textAlign = 'left';
+
+      gameRaf = frame60(tick);
+    }
+
+    gameRaf = frame60(tick);
+  }
+
+  function initGlideslope(w, h, gctx, canvas) {
+    // Sky themes cycling by leg: 0 = Day, 1 = Sunset, 2 = Night
+    const THEMES = [
+      {
+        name: 'День',
+        skyTop: '#0ea5e9',
+        skyBot: '#bae6fd',
+        ground: '#1e3a2f',
+        groundTop: '#2d5a43',
+        hill: 'rgba(15, 45, 38, 0.35)',
+        cloud: 'rgba(255, 255, 255, 0.72)',
+        hudText: '#0f172a',
+        hudMuted: 'rgba(15, 23, 42, 0.58)',
+        stars: false,
+        lights: false
+      },
+      {
+        name: 'Закат',
+        skyTop: '#3b0764',
+        skyBot: '#fb923c',
+        ground: '#1f1628',
+        groundTop: '#3b243d',
+        hill: 'rgba(28, 12, 34, 0.48)',
+        cloud: 'rgba(254, 215, 170, 0.45)',
+        hudText: '#f8fafc',
+        hudMuted: 'rgba(248, 250, 252, 0.65)',
+        stars: false,
+        lights: true
+      },
+      {
+        name: 'Ночь',
+        skyTop: '#020617',
+        skyBot: '#0f172a',
+        ground: '#050811',
+        groundTop: '#111827',
+        hill: 'rgba(15, 23, 42, 0.65)',
+        cloud: 'rgba(148, 163, 184, 0.16)',
+        hudText: '#e2e8f0',
+        hudMuted: 'rgba(226, 232, 240, 0.55)',
+        stars: true,
+        lights: true
+      }
+    ];
+
+    const groundY = h - 34;
+    const stars = Array.from({ length: 28 }, (_, i) => ({
+      x: ((i * 73 + 19) % 100) / 100 * w,
+      y: ((i * 41 + 7) % 100) / 100 * (groundY - 40),
+      r: (i % 3 === 0) ? 1.3 : 0.8,
+      tw: i * 0.7
+    }));
+    const clouds = Array.from({ length: 7 }, (_, i) => ({
+      x: i * 180 + 40,
+      y: 34 + (i % 4) * 28,
+      w: 44 + (i % 3) * 18,
+      s: 0.4 + (i % 3) * 0.25
+    }));
+
+    let leg = 1;
+    let totalScore = 0;
+    let paused = false;
+    let phase = 'takeoff'; // takeoff | climb | approach | rollout | landed | gameover
+    let failReason = '';
+    let legSummary = null;
+
+    // World coordinates: x in meters, alt in meters
+    let wx = 40;
+    let alt = 0;
+    let vx = 18;      // horizontal speed (m/s, 1 m/s ~ 1.94 kt)
+    let vy = 0;       // vertical speed (m/s)
+    let pitch = 0;    // actual pitch degrees (-18 .. +22)
+    let targetPitch = 0;
+    let throttle = 0.90;
+    let gearDown = true;
+    let gearAnim = 1; // 1 = down, 0 = up
+    let braking = false;
+    let stallWarnTimer = 0;
+    let gearWarnTimer = 0;
+    let flareAwarded = false;
+    let gustVy = 0;
+    let gustTimer = 0;
+
+    // Leg geometry (meters)
+    let depLen = 460;
+    let arrStart = 2100;
+    let arrLen = 520;
+    let particles = [];
+
+    function setupLeg(n) {
+      leg = n;
+      phase = 'takeoff';
+      failReason = '';
+      legSummary = null;
+      wx = 35;
+      alt = 0;
+      vx = 18;
+      vy = 0;
+      pitch = 0;
+      targetPitch = 0;
+      throttle = 0.92;
+      gearDown = true;
+      gearAnim = 1;
+      braking = false;
+      stallWarnTimer = 0;
+      gearWarnTimer = 0;
+      flareAwarded = false;
+      gustVy = 0;
+      gustTimer = 0;
+      particles = [];
+
+      depLen = 450;
+      // Progressive leg length & shorter destination runway on later legs
+      arrStart = 1950 + Math.min((n - 1) * 220, 900);
+      arrLen = Math.max(350, 520 - (n - 1) * 28);
+    }
+
+    setupLeg(1);
+
+    function spawnSmoke(x, y, col, count = 4) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: x + (Math.random() - 0.5) * 6,
+          y: y + (Math.random() - 0.5) * 3,
+          vx: -1.2 - Math.random() * 1.4,
+          vy: -0.4 - Math.random() * 0.9,
+          life: 1,
+          r: 2 + Math.random() * 2.5,
+          col
+        });
+      }
+    }
+
+    function triggerCrash(reason) {
+      phase = 'gameover';
+      failReason = reason;
+      playGameTone(110, 0.28, 'sawtooth', 0.08);
+      haptic([40, 30, 60], true);
+      submitScore('glideslope', totalScore);
+    }
+
+    function completeLanding() {
+      phase = 'landed';
+      const tdPos = wx - arrStart; // meters from threshold
+      const idealZone = arrLen * 0.22;
+      const distErr = Math.abs(tdPos - idealZone);
+      const zoneScore = Math.max(0, Math.round(140 - distErr * 0.45));
+      const softScore = Math.max(40, Math.round(220 - Math.abs(legSummary.tdVy) * 45));
+      const legMult = 1 + (leg - 1) * 0.25;
+      const earned = Math.round((zoneScore + softScore + (flareAwarded ? 50 : 0)) * legMult);
+      totalScore += earned;
+      legSummary.earned = earned;
+      submitScore('glideslope', totalScore);
+      playGameTone(523.25, 0.1, 'triangle', 0.06);
+      setTimeout(() => playGameTone(659.25, 0.12, 'triangle', 0.06), 90);
+      setTimeout(() => playGameTone(783.99, 0.16, 'triangle', 0.06), 180);
+      haptic([18, 25, 28], true);
+    }
+
+    gameInputHandler = (ev, val) => {
+      if (ev === 'play') {
+        if (phase === 'gameover') {
+          totalScore = 0;
+          setupLeg(1);
+          return;
+        }
+        if (phase === 'landed') {
+          setupLeg(leg + 1);
+          return;
+        }
+        paused = !paused;
+        playGameTone(paused ? 320 : 440, 0.06, 'sine', 0.04);
+        return;
+      }
+
+      if (ev === 'center') {
+        if (phase === 'gameover') {
+          totalScore = 0;
+          setupLeg(1);
+          playGameTone(440, 0.07, 'triangle', 0.05);
+          return;
+        }
+        if (phase === 'landed') {
+          setupLeg(leg + 1);
+          playGameTone(520, 0.07, 'triangle', 0.05);
+          return;
+        }
+        if (paused) { paused = false; return; }
+        if (phase === 'rollout') {
+          braking = !braking;
+          playGameTone(braking ? 210 : 300, 0.06, 'square', 0.04);
+          haptic(12);
+        } else if (alt > 4 || phase !== 'takeoff') {
+          gearDown = !gearDown;
+          playGameTone(gearDown ? 260 : 380, 0.08, 'triangle', 0.05);
+          haptic(14);
+        }
+        return;
+      }
+
+      if (paused || phase === 'landed' || phase === 'gameover') return;
+
+      if (ev === 'wheel') {
+        targetPitch = Math.max(-15, Math.min(18, targetPitch + val * 1.4));
+        playWheelClick(1 + targetPitch * 0.014);
+      } else if (ev === 'up') {
+        targetPitch = Math.min(18, targetPitch + 2.2);
+        playWheelClick(1.1);
+      } else if (ev === 'down') {
+        targetPitch = Math.max(-15, targetPitch - 2.2);
+        playWheelClick(0.9);
+      } else if (ev === 'next') {
+        throttle = Math.min(1.0, throttle + 0.06);
+        playGameTone(480, 0.04, 'sine', 0.03);
+      } else if (ev === 'prev') {
+        throttle = Math.max(0.62, throttle - 0.06);
+        playGameTone(340, 0.04, 'sine', 0.03);
+      }
+    };
+
+    onGameCleanup(() => {
+      particles = [];
+    });
+
+    const dt = 1 / 60;
+    let tickCount = 0;
+
+    function updatePhysics() {
+      tickCount++;
+      // Animate gear smoothly
+      const gearTarget = gearDown ? 1 : 0;
+      gearAnim += (gearTarget - gearAnim) * 0.14;
+
+      // Smooth pitch response (aerodynamic inertia)
+      pitch += (targetPitch - pitch) * 0.12;
+
+      // Turbulence / wind gusts in flight
+      if (alt > 12 && phase !== 'rollout') {
+        gustTimer += dt;
+        const themeIdx = (leg - 1) % THEMES.length;
+        const turbAmp = 0.6 + Math.min(leg * 0.35, 2.2) + (themeIdx === 2 ? 0.5 : 0);
+        gustVy = Math.sin(gustTimer * 1.35) * turbAmp * 0.65 + Math.cos(gustTimer * 2.9) * turbAmp * 0.35;
+      } else {
+        gustVy *= 0.85;
+      }
+
+      const pitchRad = pitch * Math.PI / 180;
+      const dragGear = gearDown ? 0.018 : 0.0;
+      const stallPitch = 14.5;
+
+      if (phase === 'takeoff') {
+        // Accelerate along departure runway
+        const accel = throttle * 11.5 - 1.2;
+        vx = Math.min(68, vx + accel * dt);
+        alt = 0;
+        vy = 0;
+
+        if (pitch > 13.5 && vx < 42) {
+          triggerCrash('Удар хвостом о полосу при взлёте');
+          return;
+        }
+
+        // Lift-off when speed >= 42 m/s and nose pitched up
+        if (vx >= 42 && pitch > 2.5) {
+          phase = 'climb';
+          vy = Math.sin(pitchRad) * vx * 0.45 + 2.2;
+          alt = 1.2;
+          playGameTone(440, 0.09, 'triangle', 0.05);
+          haptic(12);
+        } else if (wx > depLen + 15) {
+          triggerCrash('Выкат за взлётную полосу');
+          return;
+        }
+        wx += vx * dt;
+      } else if (phase === 'climb' || phase === 'approach') {
+        // Check transition to final approach
+        const distToThreshold = arrStart - wx;
+        if (phase === 'climb' && distToThreshold <= 1050) {
+          phase = 'approach';
+          playGameTone(587.33, 0.08, 'sine', 0.04);
+        }
+
+        // Aerodynamic speed & lift
+        const thrust = throttle * 10.2;
+        const baseDrag = 4.2 + (vx * vx) * 0.0011 + dragGear * vx * 0.25;
+        const gravityComp = Math.sin(pitchRad) * 9.2;
+        vx = Math.max(24, Math.min(78, vx + (thrust - baseDrag - gravityComp) * dt));
+
+        // Stall check: too high pitch or too slow
+        const isStalling = (pitch > stallPitch && vx < 41) || vx < 28;
+        if (isStalling) {
+          stallWarnTimer++;
+          vy -= 8.5 * dt;
+          if (stallWarnTimer % 22 === 1) {
+            playGameTone(220, 0.07, 'square', 0.05);
+            haptic(10);
+          }
+        } else {
+          stallWarnTimer = 0;
+          const targetVy = Math.sin(pitchRad) * vx * 0.36 + gustVy * 0.55 - (gearDown ? 0.55 : 0);
+          vy += (targetVy - vy) * 0.09;
+        }
+
+        wx += vx * dt;
+        alt += vy * dt;
+
+        // Gear warning on final approach when low
+        if (phase === 'approach' && alt < 36 && !gearDown) {
+          gearWarnTimer++;
+          if (gearWarnTimer % 26 === 1) {
+            playGameTone(680, 0.06, 'square', 0.045);
+          }
+        } else {
+          gearWarnTimer = 0;
+        }
+
+        // Flare bonus detection just before touchdown
+        if (phase === 'approach' && alt < 10 && pitch > 2.2 && vy > -3.2) {
+          flareAwarded = true;
+        }
+
+        // Ground contact check
+        if (alt <= 0) {
+          alt = 0;
+          if (wx < arrStart - 12) {
+            triggerCrash('Недолёт до посадочной полосы');
+            return;
+          }
+          if (wx > arrStart + arrLen) {
+            triggerCrash('Перелёт посадочной полосы');
+            return;
+          }
+          if (!gearDown || gearAnim < 0.75) {
+            triggerCrash('Посадка с убранными шасси');
+            return;
+          }
+          const maxSink = Math.max(4.4, 5.8 - leg * 0.2);
+          if (vy < -maxSink) {
+            triggerCrash('Жёсткая посадка (' + Math.abs(vy).toFixed(1) + ' м/с)');
+            return;
+          }
+          // Successful touchdown -> rollout
+          phase = 'rollout';
+          legSummary = {
+            tdVy: vy,
+            tdPos: wx - arrStart
+          };
+          vy = 0;
+          targetPitch = 0;
+          pitch = Math.max(0, pitch * 0.4);
+          spawnSmoke(68, groundY, 'rgba(226,232,240,0.8)', 7);
+          playGameTone(180, 0.1, 'triangle', 0.06);
+          haptic(20, true);
+        }
+
+        // Overshot destination airport in the air
+        if (wx > arrStart + arrLen + 140) {
+          triggerCrash('Уход мимо аэродрома');
+          return;
+        }
+      } else if (phase === 'rollout') {
+        const brakeDecel = braking ? 24 : 11;
+        vx = Math.max(0, vx - brakeDecel * dt);
+        wx += vx * dt;
+        pitch *= 0.85;
+        if (braking && tickCount % 4 === 0 && vx > 8) {
+          spawnSmoke(68, groundY, 'rgba(203,213,225,0.5)', 2);
+        }
+        if (wx > arrStart + arrLen + 15) {
+          triggerCrash('Выкат за пределы полосы');
+          return;
+        }
+        if (vx <= 0.8) {
+          vx = 0;
+          completeLanding();
+        }
+      }
+
+      // Update particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.035;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+    }
+
+    function drawPlane(px, py, angDeg, thm) {
+      gctx.save();
+      gctx.translate(px, py);
+      gctx.rotate(-angDeg * Math.PI / 180);
+
+      // Landing gear struts & wheels
+      if (gearAnim > 0.08) {
+        const gDrop = 6.5 * gearAnim;
+        gctx.strokeStyle = '#94a3b8';
+        gctx.lineWidth = 1.6;
+        gctx.beginPath();
+        gctx.moveTo(6, 3);
+        gctx.lineTo(7, 3 + gDrop);
+        gctx.moveTo(-5, 3);
+        gctx.lineTo(-5, 3 + gDrop);
+        gctx.stroke();
+
+        gctx.fillStyle = '#0f172a';
+        gctx.beginPath();
+        gctx.arc(7, 3 + gDrop, 2.2, 0, Math.PI * 2);
+        gctx.arc(-5, 3 + gDrop, 2.5, 0, Math.PI * 2);
+        gctx.fill();
+      }
+
+      // Fuselage
+      gctx.fillStyle = '#f8fafc';
+      gctx.beginPath();
+      gctx.moveTo(-16, -2);
+      gctx.lineTo(10, -3.5);
+      gctx.quadraticCurveTo(18, -2, 19, 1);
+      gctx.quadraticCurveTo(17, 4, 10, 4);
+      gctx.lineTo(-15, 2.5);
+      gctx.closePath();
+      gctx.fill();
+
+      // Accent stripe
+      gctx.fillStyle = '#0284c7';
+      gctx.fillRect(-13, 0.2, 24, 1.4);
+
+      // Tailfin
+      gctx.fillStyle = '#0369a1';
+      gctx.beginPath();
+      gctx.moveTo(-15, -1.5);
+      gctx.lineTo(-19, -10.5);
+      gctx.lineTo(-12.5, -10.5);
+      gctx.lineTo(-8.5, -2.5);
+      gctx.closePath();
+      gctx.fill();
+
+      // Cockpit window
+      gctx.fillStyle = '#38bdf8';
+      gctx.beginPath();
+      gctx.moveTo(11, -2.5);
+      gctx.lineTo(15.5, -1.2);
+      gctx.lineTo(15.5, 0.4);
+      gctx.lineTo(11, 0.4);
+      gctx.closePath();
+      gctx.fill();
+
+      // Wing & engine pod
+      gctx.fillStyle = '#cbd5e1';
+      gctx.beginPath();
+      gctx.moveTo(-3, 1.5);
+      gctx.lineTo(5, 1.5);
+      gctx.lineTo(-1, 5.5);
+      gctx.lineTo(-6, 5.5);
+      gctx.closePath();
+      gctx.fill();
+
+      // Night/sunset nav strobe & landing light
+      if (thm.lights) {
+        if (gearDown && alt < 65) {
+          gctx.fillStyle = 'rgba(254, 249, 195, 0.16)';
+          gctx.beginPath();
+          gctx.moveTo(18, 2);
+          gctx.lineTo(82, 16);
+          gctx.lineTo(82, -2);
+          gctx.closePath();
+          gctx.fill();
+        }
+        if (Math.floor(tickCount / 18) % 2 === 0) {
+          gctx.fillStyle = '#ef4444';
+          gctx.beginPath();
+          gctx.arc(-16, -9.5, 1.5, 0, Math.PI * 2);
+          gctx.fill();
+        }
+      }
+
+      gctx.restore();
+    }
+
+    function drawRunway(rx, rLenPx, thm, isArrival) {
+      if (rx + rLenPx < -20 || rx > w + 20) return;
+
+      // Asphalt strip
+      gctx.fillStyle = '#334155';
+      gctx.fillRect(rx, groundY - 2, rLenPx, 6);
+
+      // Threshold markings
+      gctx.fillStyle = '#f8fafc';
+      gctx.fillRect(rx + 2, groundY - 1.5, 5, 3);
+      gctx.fillRect(rx + rLenPx - 7, groundY - 1.5, 5, 3);
+
+      // Centerline dashes
+      gctx.fillStyle = 'rgba(248, 250, 252, 0.65)';
+      for (let dx = 14; dx < rLenPx - 14; dx += 14) {
+        gctx.fillRect(rx + dx, groundY - 0.5, 7, 1.4);
+      }
+
+      // Edge lights for sunset/night
+      if (thm.lights) {
+        for (let lx = 4; lx < rLenPx; lx += 22) {
+          gctx.fillStyle = (lx < 10) ? '#22c55e' : (lx > rLenPx - 14 ? '#ef4444' : '#fde047');
+          gctx.beginPath();
+          gctx.arc(rx + lx, groundY - 2.5, 1.3, 0, Math.PI * 2);
+          gctx.fill();
+        }
+      }
+
+      // 4 PAPI lights at arrival threshold
+      if (isArrival) {
+        const papiX = rx + 26;
+        const papiY = groundY - 6;
+        // Ideal glideslope: ~3.2 deg -> altIdeal = dist * 0.085
+        const distFromTd = (arrStart + 65) - wx;
+        const idealAlt = Math.max(0, distFromTd * 0.082);
+        const err = alt - idealAlt;
+        // Number of white lights (0..4): high -> more white, low -> more red
+        let whiteCount = 2;
+        if (err > 14) whiteCount = 4;
+        else if (err > 4.5) whiteCount = 3;
+        else if (err < -12) whiteCount = 0;
+        else if (err < -4.5) whiteCount = 1;
+
+        gctx.fillStyle = '#0f172a';
+        fillRoundRect(gctx, papiX - 3, papiY - 3, 22, 6, 2);
+        for (let i = 0; i < 4; i++) {
+          gctx.fillStyle = i < whiteCount ? '#f8fafc' : '#ef4444';
+          gctx.beginPath();
+          gctx.arc(papiX + i * 5, papiY, 1.8, 0, Math.PI * 2);
+          gctx.fill();
+        }
+      }
+    }
+
+    function tick() {
+      if (state.view !== 'game' || state.activeGame !== 'glideslope') return;
+
+      if (!paused && phase !== 'landed' && phase !== 'gameover') {
+        updatePhysics();
+      }
+
+      const thm = THEMES[(leg - 1) % THEMES.length];
+
+      // Sky gradient
+      const skyGrad = gctx.createLinearGradient(0, 0, 0, groundY);
+      skyGrad.addColorStop(0, thm.skyTop);
+      skyGrad.addColorStop(1, thm.skyBot);
+      gctx.fillStyle = skyGrad;
+      gctx.fillRect(0, 0, w, groundY);
+
+      // Stars at night
+      if (thm.stars) {
+        for (const st of stars) {
+          const a = 0.45 + 0.45 * Math.sin(tickCount * 0.05 + st.tw);
+          gctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
+          gctx.beginPath();
+          gctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          gctx.fill();
+        }
+      }
+
+      // Camera mapping: plane stays around x = 68px, ground scrolls down when climbing
+      const planeScreenX = 68;
+      const pxPerMeterX = 0.55;
+      const pxPerMeterY = 1.15;
+      const camAltOffset = Math.max(0, alt * pxPerMeterY - (groundY - 72));
+      const worldGroundY = groundY + camAltOffset;
+      const planeScreenY = Math.max(36, worldGroundY - alt * pxPerMeterY - 9.5);
+
+      // Parallax clouds
+      gctx.fillStyle = thm.cloud;
+      for (const c of clouds) {
+        const cx = ((c.x - wx * 0.18 * c.s) % (w + 140) + (w + 140)) % (w + 140) - 70;
+        const cy = c.y + camAltOffset * 0.45;
+        if (cy < groundY + 10) {
+          fillRoundRect(gctx, cx, cy, c.w, 11, 5.5);
+          fillRoundRect(gctx, cx + 8, cy - 5, c.w * 0.55, 10, 5);
+        }
+      }
+
+      // Distant hills
+      if (worldGroundY < h + 20) {
+        gctx.fillStyle = thm.hill;
+        gctx.beginPath();
+        gctx.moveTo(0, worldGroundY);
+        for (let hx = 0; hx <= w + 30; hx += 30) {
+          const hillH = 10 + Math.sin((hx + wx * 0.08) * 0.025) * 8 + Math.cos((hx + wx * 0.08) * 0.012) * 6;
+          gctx.lineTo(hx, worldGroundY - Math.max(2, hillH));
+        }
+        gctx.lineTo(w, worldGroundY);
+        gctx.closePath();
+        gctx.fill();
+      }
+
+      // Ground
+      if (worldGroundY < h) {
+        gctx.fillStyle = thm.ground;
+        gctx.fillRect(0, worldGroundY, w, h - worldGroundY);
+        gctx.fillStyle = thm.groundTop;
+        gctx.fillRect(0, worldGroundY, w, 3);
+      }
+
+      // Departure & Arrival Runways
+      const depScreenX = planeScreenX + (0 - wx) * pxPerMeterX;
+      const arrScreenX = planeScreenX + (arrStart - wx) * pxPerMeterX;
+
+      if (worldGroundY < h + 16) {
+        gctx.save();
+        gctx.translate(0, worldGroundY - groundY);
+        drawRunway(depScreenX, depLen * pxPerMeterX, thm, false);
+        drawRunway(arrScreenX, arrLen * pxPerMeterX, thm, true);
+        gctx.restore();
+      }
+
+      // Glideslope dashed corridor on approach
+      if (phase === 'approach' || (phase === 'climb' && arrStart - wx < 1300)) {
+        const tdWorldX = arrStart + 65;
+        const tdScreenX = planeScreenX + (tdWorldX - wx) * pxPerMeterX;
+        const tdScreenY = worldGroundY - 2;
+        const topWorldX = tdWorldX - 950;
+        const topScreenX = planeScreenX + (topWorldX - wx) * pxPerMeterX;
+        const topScreenY = worldGroundY - (950 * 0.082) * pxPerMeterY;
+
+        gctx.save();
+        gctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        gctx.lineWidth = 1.3;
+        gctx.setLineDash([5, 5]);
+        gctx.beginPath();
+        gctx.moveTo(topScreenX, topScreenY);
+        gctx.lineTo(tdScreenX, tdScreenY);
+        gctx.stroke();
+
+        // Upper & lower corridor bounds
+        gctx.strokeStyle = 'rgba(56, 189, 248, 0.2)';
+        gctx.beginPath();
+        gctx.moveTo(topScreenX, topScreenY - 14);
+        gctx.lineTo(tdScreenX, tdScreenY - 4);
+        gctx.moveTo(topScreenX, topScreenY + 14);
+        gctx.lineTo(tdScreenX, tdScreenY + 2);
+        gctx.stroke();
+        gctx.restore();
+      }
+
+      // Particles
+      for (const p of particles) {
+        gctx.globalAlpha = Math.max(0, p.life);
+        gctx.fillStyle = p.col;
+        gctx.beginPath();
+        gctx.arc(p.x, p.y + (worldGroundY - groundY), p.r, 0, Math.PI * 2);
+        gctx.fill();
+      }
+      gctx.globalAlpha = 1;
+
+      // Plane
+      drawPlane(planeScreenX, planeScreenY, pitch, thm);
+
+      // HUD Top-Left: Leg, Phase, Score
+      gctx.fillStyle = thm.hudText;
+      gctx.font = 'bold 10px sans-serif';
+      const phaseLabel = phase === 'takeoff' ? 'ВЗЛЁТ' : phase === 'climb' ? 'ЭШЕЛОН' : phase === 'approach' ? 'ГЛИССАДА' : phase === 'rollout' ? 'ПРОБЕГ' : 'ФИНИШ';
+      gctx.fillText(`РЕЙС ${leg} • ${phaseLabel}`, 8, 13);
+      gctx.fillStyle = thm.hudMuted;
+      gctx.font = '9px sans-serif';
+      gctx.fillText(`Очки: ${totalScore}`, 8, 24);
+
+      // HUD Top-Right: Speed, Alt, VSpeed, Gear
+      gctx.textAlign = 'right';
+      const kt = Math.round(vx * 1.94);
+      gctx.fillStyle = thm.hudText;
+      gctx.font = 'bold 9.5px sans-serif';
+      gctx.fillText(`${kt} уз  ${Math.round(alt)} м`, w - 8, 13);
+
+      const gearDanger = phase === 'approach' && alt < 36 && !gearDown && (Math.floor(tickCount / 10) % 2 === 0);
+      gctx.fillStyle = gearDanger ? '#ef4444' : (gearDown ? '#22c55e' : thm.hudMuted);
+      gctx.font = 'bold 9px sans-serif';
+      const vsStr = `${vy >= 0 ? '+' : ''}${vy.toFixed(1)} м/с`;
+      gctx.fillText(`${vsStr} • ШАССИ ${gearDown ? '▼' : '▲'}`, w - 8, 24);
+      gctx.textAlign = 'left';
+
+      // Stall / Brake / Gear alerts
+      if (stallWarnTimer > 0) {
+        gctx.fillStyle = 'rgba(239, 68, 68, 0.9)';
+        fillRoundRect(gctx, w / 2 - 42, 28, 84, 14, 4);
+        gctx.fillStyle = '#fff';
+        gctx.font = 'bold 9px sans-serif';
+        gctx.textAlign = 'center';
+        gctx.fillText('СВАЛИВАНИЕ!', w / 2, 38);
+        gctx.textAlign = 'left';
+      } else if (phase === 'climb' && alt > 28 && gearDown && wx < arrStart - 1100) {
+        gctx.fillStyle = 'rgba(245, 158, 11, 0.85)';
+        gctx.font = 'bold 8.5px sans-serif';
+        gctx.textAlign = 'center';
+        gctx.fillText('Center: убрать шасси', w / 2, 34);
+        gctx.textAlign = 'left';
+      } else if (phase === 'rollout') {
+        gctx.fillStyle = braking ? '#ef4444' : '#f8fafc';
+        gctx.font = 'bold 9px sans-serif';
+        gctx.textAlign = 'center';
+        gctx.fillText(braking ? 'ТОРМОЖЕНИЕ!' : 'Center: тормоз', w / 2, 34);
+        gctx.textAlign = 'left';
+      }
+
+      // Pitch trim indicator on left edge
+      const barX = 6, barY = 44, barH = 68;
+      gctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+      fillRoundRect(gctx, barX, barY, 4, barH, 2);
+      const midY = barY + barH * 0.55;
+      gctx.fillStyle = 'rgba(255,255,255,0.45)';
+      gctx.fillRect(barX - 1, midY, 6, 1);
+      const normP = (targetPitch - (-15)) / (18 - (-15));
+      const knobY = barY + barH - normP * barH;
+      gctx.fillStyle = '#38bdf8';
+      gctx.beginPath();
+      gctx.arc(barX + 2, knobY, 3, 0, Math.PI * 2);
+      gctx.fill();
+
+      // Bottom route progress bar
+      const prog = Math.max(0, Math.min(1, wx / (arrStart + arrLen * 0.5)));
+      gctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+      gctx.fillRect(0, h - 13, w, 13);
+      gctx.fillStyle = 'rgba(255,255,255,0.22)';
+      fillRoundRect(gctx, 10, h - 8, w - 20, 3, 1.5);
+      gctx.fillStyle = '#38bdf8';
+      fillRoundRect(gctx, 10, h - 8, (w - 20) * prog, 3, 1.5);
+      gctx.fillStyle = '#f8fafc';
+      gctx.beginPath();
+      gctx.arc(10 + (w - 20) * prog, h - 6.5, 2.6, 0, Math.PI * 2);
+      gctx.fill();
+
+      // Overlays: Paused / Landed / Gameover
+      if (paused) {
+        gctx.fillStyle = 'rgba(2, 6, 23, 0.62)';
+        gctx.fillRect(0, 0, w, h);
+        gctx.fillStyle = '#f8fafc';
+        gctx.font = 'bold 14px sans-serif';
+        gctx.textAlign = 'center';
+        gctx.fillText('ПАУЗА', w / 2, h / 2 - 4);
+        gctx.font = '10px sans-serif';
+        gctx.fillStyle = '#cbd5e1';
+        gctx.fillText('Center или ▶⏸ — продолжить', w / 2, h / 2 + 14);
+        gctx.textAlign = 'left';
+      } else if (phase === 'landed' && legSummary) {
+        gctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+        fillRoundRect(gctx, 22, 34, w - 44, h - 68, 8);
+        gctx.textAlign = 'center';
+        gctx.fillStyle = '#4ade80';
+        gctx.font = 'bold 13px sans-serif';
+        gctx.fillText('МЯГКАЯ ПОСАДКА!', w / 2, 56);
+        gctx.fillStyle = '#e2e8f0';
+        gctx.font = '10px sans-serif';
+        gctx.fillText(`Касание: ${Math.abs(legSummary.tdVy).toFixed(1)} м/с • +${legSummary.earned} очк.`, w / 2, 76);
+        gctx.fillStyle = '#fbbf24';
+        gctx.font = 'bold 10.5px sans-serif';
+        gctx.fillText(`Итого: ${totalScore} (Рекорд: ${Math.max(totalScore, state.scores.glideslope || 0)})`, w / 2, 95);
+        gctx.fillStyle = '#94a3b8';
+        gctx.font = '9.5px sans-serif';
+        const nextTheme = THEMES[leg % THEMES.length].name;
+        gctx.fillText(`Center: рейс ${leg + 1} (${nextTheme})`, w / 2, h - 46);
+        gctx.textAlign = 'left';
+      } else if (phase === 'gameover') {
+        gctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+        fillRoundRect(gctx, 18, 34, w - 36, h - 68, 8);
+        gctx.textAlign = 'center';
+        gctx.fillStyle = '#f87171';
+        gctx.font = 'bold 13px sans-serif';
+        gctx.fillText('КРУШЕНИЕ', w / 2, 56);
+        gctx.fillStyle = '#f1f5f9';
+        gctx.font = '9.5px sans-serif';
+        gctx.fillText(failReason, w / 2, 75);
+        gctx.fillStyle = '#fbbf24';
+        gctx.font = 'bold 10.5px sans-serif';
+        gctx.fillText(`Счёт: ${totalScore} • Рекорд: ${Math.max(totalScore, state.scores.glideslope || 0)}`, w / 2, 95);
+        gctx.fillStyle = '#94a3b8';
+        gctx.font = '9.5px sans-serif';
+        gctx.fillText('Center — новый вылет', w / 2, h - 46);
+        gctx.textAlign = 'left';
+      }
 
       gameRaf = frame60(tick);
     }
@@ -21464,7 +22247,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       ['ru_vinyl78', 'ru_classical', 'ru_audiobooks'].every(k => IA_AUDIO[k] && IA_AUDIO[k].fallbackQ) &&
       ['nude', 'venus', 'pinup', 'glamour90s', 'artnude90s', 'glamour10s', 'artnude10s', 'nude_photo_classic', 'nude_boudoir', 'nude_bodyscape', 'nude_nature', 'masters_fine_nude', 'masters_glamour', 'masters_magnum', 'ru_paintings', 'ru_avantgarde', 'ru_ballet', 'ru_history_photo'].every(k => PHOTO_CATS[k] && PHOTO_CATS[k].sources && PHOTO_CATS[k].sources.length >= 3);
     ok('ARCHIVE_ROBOT_MIRRORS', robotMirrorsOk);
-    ok('GAMES_COUNT', Array.isArray(GAMES) && GAMES.length === 13, `count=${GAMES.length}`);
+    ok('GAMES_COUNT', Array.isArray(GAMES) && GAMES.length === 14, `count=${GAMES.length}`);
     ok('BATTERY_ACCESSIBILITY', !!document.getElementById('batteryWrap') && !!document.getElementById('batteryPct') && !!document.getElementById('batteryFill') && 'colorblindMode' in state && 'batteryShowPct' in state);
     ok('CASE_ENGRAVINGS', !!document.getElementById('ipodEngrave') && 'caseEngravings' in state && Object.keys(CASE_SKETCHES).length >= 16);
     const passed = checks.every(c => c.pass);

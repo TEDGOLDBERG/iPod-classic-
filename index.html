@@ -14202,7 +14202,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
   }
 
   let gyroTiltState = { rx: 0, ry: 0, lastGamma: 0, hasSample: false };
-  const ANALOG_GYRO_GAMES = ['labyrinth', 'spaceimpact', 'etch', 'bricks', 'synthstudio', 'snake', 'viuviu', 'djdeck', 'drift'];
+  const ANALOG_GYRO_GAMES = ['labyrinth', 'spaceimpact', 'etch', 'bricks', 'synthstudio', 'snake', 'viuviu', 'djdeck', 'drift', 'francesca'];
 
   function screenAngle() {
     let a = 0;
@@ -18173,9 +18173,13 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       if (!checkHoldGuard()) flap();
     });
 
-    gameInputHandler = (ev) => {
-      if (ev === 'center' || ev === 'play' || ev === 'up' || ev === 'ccw') flap();
-      else if (ev === 'down' || ev === 'cw') steerDown();
+    gameInputHandler = (ev, dir) => {
+      if (ev === 'center' || ev === 'play' || ev === 'up') flap();
+      else if (ev === 'down') steerDown();
+      else if (ev === 'wheel') {
+        if (dir < 0) flap();
+        else if (dir > 0) steerDown();
+      }
     };
 
     function tick(now) {

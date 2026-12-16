@@ -84,38 +84,42 @@
 
   body.theme-powermac_g5 {
     --body-bg:
-      repeating-linear-gradient(90deg, rgba(255,255,255,0.08) 0 1px, rgba(15,23,42,0.03) 1px 2px),
-      linear-gradient(155deg, #eef1f5 0%, #d1d7e0 44%, #b3bac6 100%);
-    --body-border: #8791a0;
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.12) 0 1px, rgba(15,23,42,0.045) 1px 2px),
+      linear-gradient(150deg, #f3f5f8 0%, #d4dae3 38%, #b7c0ce 74%, #9aa4b4 100%);
+    --body-border: #7d8796;
     --body-shadow:
       0 30px 64px rgba(15, 23, 42, 0.58),
-      inset 0 2px 3px rgba(255, 255, 255, 0.96),
-      inset 0 -5px 12px rgba(51, 65, 85, 0.34);
+      inset 0 2px 3px rgba(255, 255, 255, 0.98),
+      inset 0 0 0 2px rgba(226, 232, 240, 0.65),
+      inset 0 -6px 14px rgba(51, 65, 85, 0.38);
     --wheel-bg:
-      radial-gradient(circle at 35% 25%, rgba(255,255,255,0.95) 0%, #dce2ea 55%, #b8c1cf 100%);
-    --wheel-border: #8b96a6;
+      radial-gradient(circle at 35% 25%, rgba(255,255,255,0.96) 0%, #dde3ec 52%, #b5bfce 100%);
+    --wheel-border: #828d9e;
     --wheel-text: #334155;
     --center-bg:
-      radial-gradient(circle at 35% 26%, rgba(255,255,255,0.96), #dbe2ec 54%, #adb7c6 100%);
-    --center-border: #7f8b9c;
+      radial-gradient(circle at 35% 24%, rgba(255,255,255,0.98), #dce3ed 52%, #a8b3c4 100%);
+    --center-border: #7a8698;
   }
 
   body.theme-powermac_g4 {
     --body-bg:
-      radial-gradient(120% 80% at 25% 12%, rgba(255,255,255,0.52) 0%, transparent 55%),
-      linear-gradient(155deg, #dce2ea 0%, #9ea8b6 40%, #5a6473 78%, #3c4452 100%);
-    --body-border: #2e3540;
+      linear-gradient(135deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.12) 32%, rgba(255,255,255,0.0) 52%, rgba(255,255,255,0.22) 100%),
+      linear-gradient(160deg, #e8edf4 0%, #b7c2d1 36%, #7d899b 72%, #4c5666 100%);
+    --body-border: rgba(255, 255, 255, 0.85);
     --body-shadow:
-      0 30px 64px rgba(10, 15, 26, 0.68),
-      inset 0 2px 3px rgba(255, 255, 255, 0.88),
-      inset 0 -6px 14px rgba(15, 23, 42, 0.52);
+      0 32px 68px rgba(8, 14, 28, 0.68),
+      0 0 0 1px rgba(148, 163, 184, 0.55),
+      inset 0 0 0 7px rgba(255, 255, 255, 0.34),
+      inset 0 0 0 8px rgba(255, 255, 255, 0.62),
+      inset 0 2px 6px rgba(255, 255, 255, 0.96),
+      inset 0 -8px 18px rgba(15, 23, 42, 0.48);
     --wheel-bg:
-      radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.94) 0%, rgba(203, 213, 225, 0.88) 54%, rgba(126, 138, 156, 0.95) 100%);
-    --wheel-border: rgba(255, 255, 255, 0.62);
+      radial-gradient(circle at 32% 22%, rgba(255, 255, 255, 0.98) 0%, rgba(226, 232, 240, 0.86) 44%, rgba(148, 163, 184, 0.92) 82%, rgba(255,255,255,0.7) 100%);
+    --wheel-border: rgba(255, 255, 255, 0.85);
     --wheel-text: #1e293b;
     --center-bg:
-      radial-gradient(circle at 34% 22%, rgba(255,255,255,0.98), rgba(226,232,240,0.9) 48%, rgba(148,163,184,0.96) 100%);
-    --center-border: rgba(255, 255, 255, 0.78);
+      radial-gradient(circle at 34% 22%, #ffffff 0%, rgba(226,232,240,0.92) 45%, rgba(148,163,184,0.96) 100%);
+    --center-border: rgba(255, 255, 255, 0.92);
   }
 
   body.theme-u2 {
@@ -1056,8 +1060,10 @@
     caret-color: transparent !important;
     -webkit-touch-callout: none;
   }
-  .ipod *, .screen *, .menu-item, .menu-item * {
-    caret-color: transparent;
+  .ipod, .ipod *, .screen, .screen *, .menu-list, .menu-item, .menu-item * {
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    caret-color: transparent !important;
     -webkit-touch-callout: none;
     outline: none;
   }
@@ -7319,7 +7325,7 @@
         { label: 'Утилиты', icon: ICONS.settings, arrow: true, action: () => openMenu('utilities') },
         { label: 'Настройки', icon: ICONS.settings, arrow: true, action: () => openMenu('settings') },
         { label: 'О плеере', icon: ICONS.info, arrow: true, action: () => openView('about') },
-        { label: 'Language', icon: ICONS.globe, arrow: true, action: () => openMenu('language') }
+        { label: 'Язык', icon: ICONS.globe, arrow: true, action: () => openMenu('language') }
       ];
       if (state.queue.length) items.unshift({ label: 'Сейчас играет', icon: ICONS.play, arrow: true, action: () => openView('nowPlaying') });
       return items;
@@ -8621,7 +8627,7 @@
       spoken: 'Книги и слово',
       my_files: 'Мои файлы',
       practice: 'Практика',
-      language: 'Language',
+      language: 'Язык',
       lock: 'Код доступа',
       lock_sections: 'Закрытые разделы',
       evening: 'Вечер',
@@ -8827,61 +8833,64 @@
   const CASE_ART = {
     powermac_g5: `<svg viewBox="0 0 320 530" preserveAspectRatio="none">
       <defs>
-        <pattern id="g5_mesh" width="8" height="8" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2.3" r="1.45" fill="#ffffff" opacity="0.55"/>
-          <circle cx="2" cy="1.8" r="1.4" fill="#1e293b" opacity="0.32"/>
-          <circle cx="6" cy="6.3" r="1.45" fill="#ffffff" opacity="0.55"/>
-          <circle cx="6" cy="5.8" r="1.4" fill="#1e293b" opacity="0.32"/>
+        <pattern id="g5_mesh" width="7.5" height="7.5" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2.35" r="1.65" fill="#ffffff" opacity="0.82"/>
+          <circle cx="2" cy="1.75" r="1.55" fill="#0f172a" opacity="0.62"/>
+          <circle cx="5.75" cy="6.1" r="1.65" fill="#ffffff" opacity="0.82"/>
+          <circle cx="5.75" cy="5.5" r="1.55" fill="#0f172a" opacity="0.62"/>
         </pattern>
         <linearGradient id="g5_alum" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.38"/>
-          <stop offset="48%" stop-color="#94a3b8" stop-opacity="0.06"/>
-          <stop offset="100%" stop-color="#334155" stop-opacity="0.22"/>
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.42"/>
+          <stop offset="50%" stop-color="#94a3b8" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="#1e293b" stop-opacity="0.24"/>
         </linearGradient>
-        <linearGradient id="g5_rail" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65"/>
-          <stop offset="50%" stop-color="#cbd5e1" stop-opacity="0.2"/>
-          <stop offset="100%" stop-color="#475569" stop-opacity="0.35"/>
+        <linearGradient id="g5_rail" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.8"/>
+          <stop offset="50%" stop-color="#cbd5e1" stop-opacity="0.25"/>
+          <stop offset="100%" stop-color="#475569" stop-opacity="0.45"/>
         </linearGradient>
       </defs>
       <rect width="320" height="530" fill="url(#g5_alum)"/>
-      <!-- Матовая перфорированная решётка G5 -->
-      <rect x="12" y="6" width="296" height="16" rx="6" fill="url(#g5_mesh)"/>
-      <rect x="12" y="230" width="296" height="28" rx="6" fill="url(#g5_mesh)" opacity="0.88"/>
-      <rect x="12" y="482" width="296" height="40" rx="8" fill="url(#g5_mesh)"/>
-      <!-- Фрезерованные ручки по бокам и слот привода -->
-      <rect x="6" y="14" width="6" height="502" rx="3" fill="url(#g5_rail)" opacity="0.55"/>
-      <rect x="308" y="14" width="6" height="502" rx="3" fill="url(#g5_rail)" opacity="0.55"/>
-      <rect x="108" y="226" width="104" height="3" rx="1.5" fill="#475569" opacity="0.45"/>
-      <rect x="116" y="241" width="88" height="14" rx="7" fill="rgba(226,232,240,0.72)" stroke="#94a3b8" stroke-width="0.7"/>
-      <text x="160" y="251" font-family="-apple-system,Helvetica,sans-serif" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="#334155" text-anchor="middle">POWER MAC G5</text>
+      <!-- Фирменная перфорированная решётка G5 ("Тёрка") по верхнему, среднему и нижнему полям -->
+      <rect x="14" y="6" width="292" height="16" rx="5" fill="url(#g5_mesh)"/>
+      <rect x="14" y="232" width="292" height="28" rx="6" fill="url(#g5_mesh)"/>
+      <rect x="14" y="476" width="292" height="46" rx="10" fill="url(#g5_mesh)"/>
+      <!-- Матовые боковые стойки-ручки Power Mac G5 -->
+      <rect x="4" y="10" width="7" height="510" rx="3.5" fill="url(#g5_rail)"/>
+      <rect x="309" y="10" width="7" height="510" rx="3.5" fill="url(#g5_rail)"/>
+      <!-- Алюминиевый шильдик привода -->
+      <rect x="102" y="238" width="116" height="16" rx="8" fill="rgba(241,245,249,0.92)" stroke="#94a3b8" stroke-width="0.9"/>
+      <text x="160" y="249" font-family="-apple-system,Helvetica,sans-serif" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="#334155" text-anchor="middle">POWER MAC G5</text>
     </svg>`,
     powermac_g4: `<svg viewBox="0 0 320 530" preserveAspectRatio="none">
       <defs>
-        <linearGradient id="g4_poly" x1="0" y1="0" x2="0.8" y2="1">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/>
-          <stop offset="42%" stop-color="#cbd5e1" stop-opacity="0.16"/>
-          <stop offset="100%" stop-color="#0f172a" stop-opacity="0.38"/>
+        <linearGradient id="g4_lucite" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.72"/>
+          <stop offset="28%" stop-color="#ffffff" stop-opacity="0.16"/>
+          <stop offset="56%" stop-color="#94a3b8" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.34"/>
         </linearGradient>
-        <pattern id="g4_stripe" width="4" height="4" patternUnits="userSpaceOnUse">
-          <line x1="0" y1="0" x2="4" y2="0" stroke="#ffffff" stroke-width="0.7" opacity="0.18"/>
-        </pattern>
-        <radialGradient id="g4_btn" cx="35%" cy="30%" r="65%">
+        <linearGradient id="g4_glare" x1="0" y1="0" x2="0.7" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/>
+          <stop offset="42%" stop-color="#ffffff" stop-opacity="0.0"/>
+        </linearGradient>
+        <radialGradient id="g4_led" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color="#ffffff"/>
-          <stop offset="55%" stop-color="#cbd5e1"/>
-          <stop offset="100%" stop-color="#64748b"/>
+          <stop offset="45%" stop-color="#93c5fd"/>
+          <stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/>
         </radialGradient>
       </defs>
-      <rect width="320" height="530" fill="url(#g4_poly)"/>
-      <rect width="320" height="530" fill="url(#g4_stripe)"/>
-      <!-- Поликарбонатные ручки Quicksilver сверху и снизу -->
-      <path d="M22 10 Q160 2 298 10" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" stroke-linecap="round"/>
-      <path d="M22 520 Q160 528 298 520" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round"/>
-      <!-- Хромированная панель привода и кнопка питания G4 -->
-      <rect x="20" y="232" width="280" height="22" rx="11" fill="rgba(255,255,255,0.34)" stroke="rgba(255,255,255,0.72)" stroke-width="1"/>
-      <line x1="68" y1="243" x2="140" y2="243" stroke="rgba(30,41,59,0.35)" stroke-width="1.5" stroke-linecap="round"/>
-      <circle cx="160" cy="243" r="6.5" fill="url(#g4_btn)" stroke="#ffffff" stroke-width="0.9"/>
-      <text x="278" y="246" font-family="-apple-system,Helvetica,sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.8" fill="#1e293b" opacity="0.65" text-anchor="end">G4</text>
+      <!-- Внутренний слой акрила + диагональный блик оргстекла (G4 Cube / Power Mac G4) -->
+      <rect x="8" y="8" width="304" height="514" rx="22" fill="url(#g4_lucite)" stroke="rgba(255,255,255,0.78)" stroke-width="1.5"/>
+      <polygon points="8,8 230,8 8,320" fill="url(#g4_glare)"/>
+      <!-- Прозрачные литые ручки-арки сверху и снизу -->
+      <path d="M24 11 Q160 3 296 11" fill="none" stroke="rgba(255,255,255,0.88)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M24 519 Q160 527 296 519" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="3" stroke-linecap="round"/>
+      <!-- Хромированная вставка Quicksilver с белым индикатором сна G4 -->
+      <rect x="24" y="232" width="272" height="22" rx="11" fill="rgba(255,255,255,0.44)" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/>
+      <circle cx="160" cy="243" r="6" fill="url(#g4_led)"/>
+      <circle cx="160" cy="243" r="2.2" fill="#ffffff"/>
+      <text x="278" y="246" font-family="-apple-system,Helvetica,sans-serif" font-size="8.5" font-weight="700" letter-spacing="1" fill="#1e293b" opacity="0.68" text-anchor="end">G4</text>
     </svg>`,
     tiger_aqua: `<svg viewBox="0 0 320 530" preserveAspectRatio="none">
       <defs>
@@ -9921,7 +9930,281 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
 Ищу пластическое ню...|Searching figure study video...|Suche Aktstudien...|Buscando desnudo plástico...
 Мастера арт-ню (по именам)|Fine Art Nude Masters|Meister der Aktfotografie|Maestros del desnudo artístico
 Мастера гламура (Playboy / Penthouse)|Glamour Masters (Playboy / Penthouse)|Glamour-Meister (Playboy / Penthouse)|Maestros del glamour (Playboy / Penthouse)
-Мастера Magnum и репортажа|Magnum & Documentary Masters|Magnum- & Reportage-Meister|Maestros de Magnum y reportaje`;
+Мастера Magnum и репортажа|Magnum & Documentary Masters|Magnum- & Reportage-Meister|Maestros de Magnum y reportaje
+Язык|Language|Sprache|Idioma
+Процент заряда|Battery %|Akku-%|Porcentaje de batería
+Батарея iPod|iPod Battery|iPod-Akku|Batería iPod
+Авто (84%)|Auto (84%)|Auto (84%)|Auto (84%)
+Живая|Live|Echtzeit|En vivo
+Заряд батареи|Battery level|Akkustand|Nivel de batería
+зарядка|charging|lädt|cargando
+Режим для дальтоников|Colorblind mode|Farbenblind-Modus|Modo daltónico
+Авто: |Auto: |Auto: |Auto: 
+Классика iPod|iPod Classic|iPod Classic|iPod Clásico
+Купертино 2001|Cupertino 2001|Cupertino 2001|Cupertino 2001
+ВКЛ|ON|EIN|ON
+ВЫКЛ|OFF|AUS|OFF
+Нет|No|Nein|No
+МБ|MB|MB|MB
+стр.|p.|S.|pág.
+тр.|trk.|Tit.|pist.
+мин|min|Min.|min
+раз|times|Mal|veces
+из|of|von|de
+м|m|m|m
+Словари|Dictionaries|Wörterbücher|Diccionarios
+Толковый робот: Русский|Dictionary Bot: Russian|Wörterbuch-Bot: Russisch|Diccionario Bot: Ruso
+Толковый робот: English|Dictionary Bot: English|Wörterbuch-Bot: Englisch|Diccionario Bot: Inglés
+Толковый робот: עברית|Dictionary Bot: Hebrew|Wörterbuch-Bot: Hebräisch|Diccionario Bot: Hebreo
+Толковый робот: العربية|Dictionary Bot: Arabic|Wörterbuch-Bot: Arabisch|Diccionario Bot: Árabe
+Толковый робот: Español|Dictionary Bot: Spanish|Wörterbuch-Bot: Spanisch|Diccionario Bot: Español
+Толковый робот: Deutsch|Dictionary Bot: German|Wörterbuch-Bot: Deutsch|Diccionario Bot: Alemán
+Словари русского языка (Даль, Брокгауз)|Russian Dictionaries (Dal, Brockhaus)|Russische Wörterbücher (Dal, Brockhaus)|Diccionarios rusos (Dal, Brockhaus)
+Английские словари (Webster, Oxford)|English Dictionaries (Webster, Oxford)|Englische Wörterbücher (Webster, Oxford)|Diccionarios ingleses (Webster, Oxford)
+Словари иврита (Gesenius, Ben-Yehuda)|Hebrew Dictionaries (Gesenius, Ben-Yehuda)|Hebräische Wörterbücher (Gesenius, Ben-Yehuda)|Diccionarios hebreos (Gesenius, Ben-Yehuda)
+Испанские словари (RAE / Diccionario)|Spanish Dictionaries (RAE / Diccionario)|Spanische Wörterbücher (RAE / Diccionario)|Diccionarios españoles (RAE / Diccionario)
+Немецкие словари (Grimm, Brockhaus)|German Dictionaries (Grimm, Brockhaus)|Deutsche Wörterbücher (Grimm, Brockhaus)|Diccionarios alemanes (Grimm, Brockhaus)
+Арабские словари (Lane, Классика)|Arabic Dictionaries (Lane, Classics)|Arabische Wörterbücher (Lane, Klassik)|Diccionarios árabes (Lane, Clásicos)
+Введите слово...|Enter word...|Wort eingeben...|Escribe una palabra...
+Найти|Search|Suchen|Buscar
+Случайное слово|Random word|Zufallswort|Palabra aleatoria
+Произношение|Pronounce|Aussprache|Pronunciar
+В избранное|Add to favorites|Zu Favoriten|A favoritos
+Поиск в словаре...|Searching dictionary...|Suche im Wörterbuch...|Buscando en el diccionario...
+Введите слово или нажмите ★ для случайного слова.|Enter a word or tap ★ for a random word.|Wort eingeben oder ★ für Zufallswort tippen.|Escribe una palabra o pulsa ★ para una al azar.
+Например|Example|Beispiel|Ejemplo
+Слово не найдено в словаре|Word not found in dictionary|Wort nicht im Wörterbuch gefunden|Palabra no encontrada en el diccionario
+Нет связи со словарём|No connection to dictionary|Keine Verbindung zum Wörterbuch|Sin conexión con el diccionario
+Слово сохранено ★|Word saved ★|Wort gespeichert ★|Palabra guardada ★
+Уже в избранном|Already in favorites|Bereits in Favoriten|Ya en favoritos
+Поиск по библиотеке|Library search|Bibliothekssuche|Buscar en la biblioteca
+Поиск инфо и слов...|Search tracks & words...|Titel & Wörter suchen...|Buscar pistas y palabras...
+Поиск по тегам и библиотеке|Search tags & library|Tags & Bibliothek durchsuchen|Buscar etiquetas y biblioteca
+Загрузить ещё...|Load more...|Mehr laden...|Cargar más...
+Загрузка следующей страницы...|Loading next page...|Lade nächste Seite...|Cargando siguiente página...
+Добавить папку...|Add folder...|Ordner hinzufügen...|Añadir carpeta...
+Добавлено: |Added: |Hinzugefügt: |Añadido: 
+Загружено: |Loaded: |Geladen: |Cargado: 
+Загружено (без сохранения): |Loaded (unsaved): |Geladen (ungespeichert): |Cargado (sin guardar): 
+Все треки уже в памяти|All tracks already in memory|Alle Titel bereits gespeichert|Todas las pistas ya guardadas
+Локальная музыка очищена|Local music cleared|Lokale Musik gelöscht|Música local borrada
+Локальный трек|Local track|Lokaler Titel|Pista local
+Исполнители|Artists|Künstler|Artistas
+Треки|Tracks|Titel|Pistas
+Удалить трек|Delete track|Titel löschen|Eliminar pista
+Трек удалён|Track deleted|Titel gelöscht|Pista eliminada
+Очистить всё|Clear all|Alle löschen|Borrar todo
+Нажмите ещё раз для очистки|Tap again to clear|Erneut tippen zum Löschen|Pulsa de nuevo para borrar
+Не удалось декодировать файл|Failed to decode file|Datei konnte nicht dekodiert werden|No se pudo decodificar el archivo
+Не удалось загрузить фото|Failed to load photo|Foto konnte nicht geladen werden|No se pudo cargar la foto
+Не удалось очистить|Failed to clear|Konnte nicht gelöscht werden|No se pudo borrar
+Не удалось удалить|Failed to delete|Konnte nicht gelöscht werden|No se pudo eliminar
+Неверный файл копии|Invalid backup file|Ungültige Backup-Datei|Archivo de copia inválido
+Ошибка экспорта|Export error|Exportfehler|Error de exportación
+Горизонт откалиброван|Horizon calibrated|Horizont kalibriert|Horizonte calibrado
+Вибрация отключена в системе или Chrome|Vibration disabled in system or Chrome|Vibration im System oder Chrome deaktiviert|Vibración desactivada en sistema o Chrome
+Вибрация: откройте по HTTPS (не из файла)|Vibration: open via HTTPS (not file)|Vibration: über HTTPS öffnen (nicht Datei)|Vibración: abrir por HTTPS (no archivo)
+Нет Vibration API (откройте в Chrome по HTTPS)|No Vibration API (open in Chrome via HTTPS)|Keine Vibration-API (in Chrome über HTTPS öffnen)|Sin API de vibración (abrir en Chrome por HTTPS)
+Удерживайте Центр в комиксе|Hold Center in comic|Mitte im Comic gedrückt halten|Mantén Centro en el cómic
+Удерживайте Центр на видео|Hold Center on video|Mitte im Video gedrückt halten|Mantén Centro en el vídeo
+Поток недоступен, пробую следующую...|Stream unavailable, trying next...|Stream nicht verfügbar, versuche nächsten...|Flujo no disponible, probando siguiente...
+Поток|Stream|Stream|Flujo
+Раздел временно пуст — скрыт|Section temporarily empty — hidden|Bereich vorübergehend leer — ausgeblendet|Sección temporalmente vacía — oculta
+Робот: витрина обновлена|Bot: showcase updated|Bot: Schaufenster aktualisiert|Bot: escaparate actualizado
+Колесо: громкость|Wheel: volume|Rad: Lautstärke|Rueda: volumen
+Колесо: громкость видео|Wheel: video volume|Rad: Videolautstärke|Rueda: volumen de vídeo
+Колесо: перемотка|Wheel: scrub|Rad: Spulen|Rueda: avanzar/retroceder
+Колесо: перемотка видео|Wheel: video scrub|Rad: Video spulen|Rueda: buscar en vídeo
+Колесо / свайп — следующее|Wheel / swipe — next|Rad / Wischen — nächstes|Rueda / deslizar — siguiente
+Колесо — клетка|Wheel — cell|Rad — Feld|Rueda — casilla
+Колесо — фигура|Wheel — piece|Rad — Figur|Rueda — pieza
+Колесо: гамма • ◀▶: тембр|Wheel: scale • ◀▶: timbre|Rad: Tonleiter • ◀▶: Klang|Rueda: escala • ◀▶: timbre
+Колесо: тембр • ◀▶: гамма • Тряска: стереть|Wheel: timbre • ◀▶: scale • Shake: clear|Rad: Klang • ◀▶: Tonleiter • Schütteln: löschen|Rueda: timbre • ◀▶: escala • Agitar: borrar
+Гиро / Колесо — руль • Центр — нитро|Gyro / Wheel — steer • Center — nitro|Gyro / Rad — Lenken • Mitte — Nitro|Giro / Rueda — volante • Centro — nitro
+• Центр:EMP • ◀▶:рывок|• Center:EMP • ◀▶:dash|• Mitte:EMP • ◀▶:Schub|• Centro:EMP • ◀▶:impulso
+Центр: пов.|Center: rot.|Mitte: drehen|Centro: girar
+Центр: режим|Center: mode|Mitte: Modus|Centro: modo
+⏯: сброс|⏯: reset|⏯: Reset|⏯: reiniciar
+GYRO ВКЛ|GYRO ON|GYRO EIN|GIRO ON
+GYRO ВЫКЛ|GYRO OFF|GYRO AUS|GIRO OFF
+Shake: случайный трек|Shake: random track|Schütteln: Zufallstitel|Agitar: pista aleatoria
+(локальные и синт)|(local & synth)|(lokal & Synth)|(locales y synth)
+(на iOS — только синт)|(iOS: synth only)|(iOS: nur Synth)|(en iOS: solo synth)
+Игра|Game|Spiel|Juego
+Визуал|Visual|Visuals|Visual
+Очки|Score|Punkte|Puntos
+Очки: |Score: |Punkte: |Puntos: 
+Новый рекорд: |New high score: |Neuer Rekord: |Nuevo récord: 
+Волна|Wave|Welle|Ola
+ВОЛНА|WAVE|WELLE|OLA
+БОСС!|BOSS!|BOSS!|¡JEFE!
+ТИТАН|TITAN|TITAN|TITÁN
+ДРЕДНОУТ|DREADNOUGHT|DREADNOUGHT|ACORAZADO
+АВИАНОСЕЦ|CARRIER|TRÄGER|PORTAAVIONES
+ЭТАП|STAGE|STUFE|FASE
+Ур.|Lv.|St.|Nv.
+Жизни: |Lives: |Leben: |Vidas: 
+Враги: |Enemies: |Gegner: |Enemigos: 
+Мины: |Mines: |Minen: |Minas: 
+Время: |Time: |Zeit: |Tiempo: 
+Ходов: |Moves: |Züge: |Mov.: 
+Ходы: |Moves: |Züge: |Mov.: 
+Шар: |Ball: |Ball: |Bola: 
+Поле: |Field: |Feld: |Campo: 
+Оружие: |Weapon: |Waffe: |Arma: 
+Перевес: |Balance: |Vorteil: |Ventaja: 
+Эквалайзер: |EQ: |EQ: |Ecualizador: 
+Шах!|Check!|Schach!|¡Jaque!
+ОБГОН +20|PASS +20|ÜBERHOLT +20|ADELANTO +20
+Лазер|Laser|Laser|Láser
+Плазма|Plasma|Plasma|Plasma
+Веер|Spread|Fächer|Abanico
+Двойная|Twin|Zwilling|Doble
+Диск|Disc|Disk|Disco
+Сталь|Steel|Stahl|Acero
+Лёд|Ice|Eis|Hielo
+Дерево|Wood|Holz|Madera
+Резина|Rubber|Gummi|Goma
+Стекло|Glass|Glas|Cristal
+Сланец|Slate|Schiefer|Pizarra
+3 полосы|3 bands|3 Bänder|3 bandas
+ПАТЕФОН|GRAMOPHONE|GRAMMOPHON|GRAMÓFONO
+Блюз|Blues|Blues|Blues
+Хаус|House|House|House
+Техно|Techno|Techno|Tecno
+Брейк|Break|Break|Break
+Лид|Lead|Lead|Lead
+Щипок|Pluck|Zupfen|Punteo
+Синтезатор|Synthesizer|Synthesizer|Sintetizador
+Колыбельная|Lullaby|Wiegenlied|Canción de cuna
+Кино|Cinema|Kino|Cine
+Карты|Cards|Karten|Naipes
+Мультфильмы|Cartoons|Zeichentrick|Dibujos animados
+Теги|Tags|Tags|Etiquetas
+Котик|Kitty|Kätzchen|Gatito
+Котик #|Kitty #|Kätzchen #|Gatito #
+Фото #|Photo #|Foto #|Foto #
+Радио · #|Radio · #|Radio · #|Radio · #
+Трейлер • Archive.org|Trailer • Archive.org|Trailer • Archive.org|Tráiler • Archive.org
+Cover Flow • Винил|Cover Flow • Vinyl|Cover Flow • Vinyl|Cover Flow • Vinilo
+90-е • Гиро/Колесо|90s • Gyro/Wheel|90er • Gyro/Rad|90s • Giro/Rueda
+MP4 • Свободный|MP4 • Free|MP4 • Frei|MP4 • Libre
+Русский|Russian|Russisch|Ruso
+Русское искусство|Russian Art|Russische Kunst|Arte ruso
+Русская живопись (XIX–XX вв.)|Russian Painting (19th–20th c.)|Russische Malerei (19.–20. Jh.)|Pintura rusa (s. XIX–XX)
+Русский авангард|Russian Avant-Garde|Russische Avantgarde|Vanguardia rusa
+Русский балет и театр|Russian Ballet & Theater|Russisches Ballett & Theater|Ballet y teatro ruso
+Русский балет и опера|Russian Ballet & Opera|Russisches Ballett & Oper|Ballet y ópera rusa
+Русская история и архитектура|Russian History & Architecture|Russische Geschichte & Architektur|Historia y arquitectura rusa
+Русская история и документы|Russian History & Documents|Russische Geschichte & Dokumente|Historia y documentos rusos
+Русская история и хроника|Russian History & Chronicle|Russische Geschichte & Chronik|Historia y crónica rusa
+Русская классика (книги)|Russian Classics (Books)|Russische Klassiker (Bücher)|Clásicos rusos (libros)
+Русская классика и опера|Russian Classics & Opera|Russische Klassik & Oper|Clásicos rusos y ópera
+Русские аудиокниги и поэзия|Russian Audiobooks & Poetry|Russische Hörbücher & Poesie|Audiolibros y poesía rusa
+Русские сказки и альбомы|Russian Fairy Tales & Albums|Russische Märchen & Alben|Cuentos y álbumes rusos
+Русский винил (78 оборотов)|Russian Vinyl (78 RPM)|Russisches Vinyl (78 RPM)|Vinilo ruso (78 RPM)
+Русское и советское кино|Russian & Soviet Cinema|Russisches & Sowjetisches Kino|Cine ruso y soviético
+Русская и советская анимация|Russian & Soviet Animation|Russische & Sowjetische Animation|Animación rusa y soviética
+Эфир: русская классика (RU)|Stream: Russian Classics (RU)|Stream: Russische Klassik (RU)|Emisora: Clásicos rusos (RU)
+Эфир: русский джаз и культура (RU)|Stream: Russian Jazz & Culture (RU)|Stream: Russischer Jazz & Kultur (RU)|Emisora: Jazz y cultura rusa (RU)
+Мастера Magnum и классики фото|Magnum Masters & Photo Classics|Magnum-Meister & Fotoklassiker|Maestros de Magnum y clásicos
+Французский романтизм|French Romanticism|Französische Romantik|Romanticismo francés
+Сказки и книги|Fairy Tales & Books|Märchen & Bücher|Cuentos y libros
+Мир и культура|World & Culture|Welt & Kultur|Mundo y cultura
+Глянец, мода и журналы|Gloss, Fashion & Magazines|Glamour, Mode & Magazine|Moda, glamour y revistas
+Гламур, эстетика и подиум|Glamour, Aesthetics & Runway|Glamour, Ästhetik & Laufsteg|Glamour, estética y pasarela
+Винтажные журналы XX века|20th-Century Vintage Magazines|Vintage-Magazine des 20. Jh.|Revistas vintage del s. XX
+Винтажный гламур и будуар|Vintage Glamour & Boudoir|Vintage-Glamour & Boudoir|Glamour vintage y tocador
+Палп-журналы 1920–50-х|Pulp Magazines (1920s–50s)|Pulp-Magazine (1920er–50er)|Revistas pulp (1920–50)
+Полуночное кино (18+)|Midnight Cinema (18+)|Mitternachtskino (18+)|Cine de medianoche (18+)
+Ню в искусстве (18+)|Art Nude (18+)|Akt in der Kunst (18+)|Desnudo artístico (18+)
+Арт-ню: живопись и скульптура|Art Nude: Painting & Sculpture|Aktkunst: Malerei & Skulptur|Desnudo artístico: pintura y escultura
+Арт-ню: фото и эстетика|Art Nude: Photo & Aesthetics|Aktkunst: Foto & Ästhetik|Desnudo artístico: foto y estética
+Арт-ню и гламур в кино|Art Nude & Glamour in Cinema|Aktkunst & Glamour im Kino|Desnudo artístico y glamour en cine
+Живопись и скульптура (18+)|Painting & Sculpture (18+)|Malerei & Skulptur (18+)|Pintura y escultura (18+)
+Арт-журналы и пин-ап 18+|Art Magazines & Pin-Up 18+|Kunstmagazine & Pin-Up 18+|Revistas de arte y pin-up 18+
+Бурлеск и пин-ап 18+|Burlesque & Pin-Up 18+|Burlesque & Pin-Up 18+|Burlesque y pin-up 18+
+Артхаус и авангард 18+|Arthouse & Avant-Garde 18+|Arthouse & Avantgarde 18+|Cine de autor y vanguardia 18+
+Венера и мифология (Ню)|Venus & Mythology (Nude)|Venus & Mythologie (Akt)|Venus y mitología (desnudo)
+Мастера арт-ню (фотография)|Art Nude Masters (Photography)|Meister der Aktfotografie|Maestros del desnudo artístico (foto)
+Аудио архив|Audio Archive|Audio-Archiv|Archivo de audio
+Виу-Виу|Viu-Viu|Viu-Viu|Viu-Viu
+Аквариум • Сказка|Aquarium • Tale|Aquarium • Märchen|Acuario • Cuento
+Весёлая 8-бит сказка|Cheerful 8-Bit Tale|Fröhliches 8-Bit-Märchen|Cuento alegre 8-bit
+Детская • Мягко|Kids • Soft|Kinder • Sanft|Infantil • Suave
+Детская • Сонный перебор|Kids • Sleepy Pluck|Kinder • Schläfriges Zupfen|Infantil • Arpegio suave
+Детская • Утро|Kids • Morning|Kinder • Morgen|Infantil • Mañana
+Детских треков: |Kids tracks: |Kindertitel: |Pistas infantiles: 
+Звёздочки над долиной|Stars Over the Valley|Sterne über dem Tal|Estrellas sobre el valle
+Утренний пиксель|Morning Pixel|Morgenpixel|Píxel matutino
+Ромашки и облачка|Daisies & Clouds|Gänseblümchen & Wolken|Margaritas y nubes
+Тихая орбита|Quiet Orbit|Stille Umlaufbahn|Órbita tranquila
+Классическая шкатулка|Classical Music Box|Klassische Spieluhr|Caja musical clásica
+Игровая тема|Game Theme|Spielthema|Tema de juego
+Бетховен: К Элизе (Шкатулка)|Beethoven: Für Elise (Music Box)|Beethoven: Für Elise (Spieluhr)|Beethoven: Para Elisa (Cajita)
+Моцарт: Ночная серенада|Mozart: Eine kleine Nachtmusik|Mozart: Kleine Nachtmusik|Mozart: Serenata nocturna
+Чайковский: Танец феи Драже|Tchaikovsky: Sugar Plum Fairy|Tschaikowski: Zuckerfee|Chaikovski: Hada de Azúcar
+Сен-Санс: Карнавал животных|Saint-Saëns: Carnival of Animals|Saint-Saëns: Karneval der Tiere|Saint-Saëns: Carnaval de los animales
+Щелкунчик • Челеста|Nutcracker • Celesta|Nussknacker • Celesta|Cascanueces • Celesta
+Web Audio • Детская|Web Audio • Kids|Web Audio • Kinder|Web Audio • Infantil
+Web Audio • Классика|Web Audio • Classical|Web Audio • Klassik|Web Audio • Clásica
+Web Audio • Колыбельная|Web Audio • Lullaby|Web Audio • Wiegenlied|Web Audio • Nana
+Ищу русские словари...|Searching Russian dictionaries...|Suche russische Wörterbücher...|Buscando diccionarios rusos...
+Ищу английские словари...|Searching English dictionaries...|Suche englische Wörterbücher...|Buscando diccionarios ingleses...
+Ищу словари иврита...|Searching Hebrew dictionaries...|Suche hebräische Wörterbücher...|Buscando diccionarios hebreos...
+Ищу испанские словари...|Searching Spanish dictionaries...|Suche spanische Wörterbücher...|Buscando diccionarios españoles...
+Ищу немецкие словари...|Searching German dictionaries...|Suche deutsche Wörterbücher...|Buscando diccionarios alemanes...
+Ищу арабские словари...|Searching Arabic dictionaries...|Suche arabische Wörterbücher...|Buscando diccionarios árabes...
+Ищу русскую классику...|Searching Russian classics...|Suche russische Klassiker...|Buscando clásicos rusos...
+Ищу русскую классику и оперу...|Searching Russian classics & opera...|Suche russische Klassik & Oper...|Buscando clásicos rusos y ópera...
+Ищу русские классические станции...|Searching Russian classical radio...|Suche russische Klassiksender...|Buscando emisoras clásicas rusas...
+Ищу российские джаз-станции...|Searching Russian jazz radio...|Suche russische Jazzsender...|Buscando emisoras de jazz rusas...
+Ищу русские аудиокниги...|Searching Russian audiobooks...|Suche russische Hörbücher...|Buscando audiolibros rusos...
+Ищу русский балет и оперу...|Searching Russian ballet & opera...|Suche russisches Ballett & Oper...|Buscando ballet y ópera rusa...
+Ищу русский винил 78 RPM...|Searching Russian 78 RPM vinyl...|Suche russisches 78-RPM-Vinyl...|Buscando vinilo ruso 78 RPM...
+Ищу исторические документы...|Searching historical documents...|Suche historische Dokumente...|Buscando documentos históricos...
+Ищу историческую хронику...|Searching historical chronicles...|Suche historische Chroniken...|Buscando crónicas históricas...
+Ищу шедевры русского кино...|Searching Russian cinema classics...|Suche russische Filmklassiker...|Buscando cine clásico ruso...
+Ищу советскую анимацию...|Searching Soviet animation...|Suche sowjetische Animation...|Buscando animación soviética...
+Ищу винтажные журналы...|Searching vintage magazines...|Suche Vintage-Magazine...|Buscando revistas vintage...
+Ищу иллюстрированные издания...|Searching illustrated editions...|Suche illustrierte Ausgaben...|Buscando ediciones ilustradas...
+Ищу палп-журналы...|Searching pulp magazines...|Suche Pulp-Magazine...|Buscando revistas pulp...
+Ищу арт-журналы и пин-ап...|Searching art magazines & pin-up...|Suche Kunstmagazine & Pin-Up...|Buscando revistas de arte y pin-up...
+Ищу бурлеск и пин-ап...|Searching burlesque & pin-up...|Suche Burlesque & Pin-Up...|Buscando burlesque y pin-up...
+Ищу полуночное кино...|Searching midnight cinema...|Suche Mitternachtskino...|Buscando cine de medianoche...
+Ищу артхаус 18+...|Searching arthouse 18+...|Suche Arthouse 18+...|Buscando cine de autor 18+...
+Балтимор • некоммерческое|Baltimore • public radio|Baltimore • öffentlich|Baltimore • radio pública
+Без рекламы • Швейцария|Ad-free • Switzerland|Werbefrei • Schweiz|Sin anuncios • Suiza
+Без рекламы • Швейцария (DE)|Ad-free • Switzerland (DE)|Werbefrei • Schweiz (DE)|Sin anuncios • Suiza (DE)
+Без рекламы • Швейцария (FR)|Ad-free • Switzerland (FR)|Werbefrei • Schweiz (FR)|Sin anuncios • Suiza (FR)
+Берлин • мягкие биты и чиллаут|Berlin • soft beats & chillout|Berlin • Soft-Beats & Chillout|Berlín • beats suaves y chillout
+Бостон • общественное радио|Boston • public radio|Boston • öffentlich|Boston • radio pública
+Калифорния • некоммерческое|California • public radio|Kalifornien • öffentlich|California • radio pública
+Кёльн • классика и культура|Cologne • classical & culture|Köln • Klassik & Kultur|Colonia • clásica y cultura
+Лондон • электроника, эксперимент|London • electronic & experimental|London • Elektronik & Experiment|Londres • electrónica y experimental
+Лондон • эмбиент, соул, редкие сеты|London • ambient, soul, rare sets|London • Ambient, Soul, seltene Sets|Londres • ambient, soul, sesiones raras
+Музыка и слово • Германия|Music & spoken word • Germany|Musik & Wort • Deutschland|Música y palabra • Alemania
+Некоммерческое • Нидерланды|Public radio • Netherlands|Öffentlich • Niederlande|Radio pública • Países Bajos
+Нидерланды • классика|Netherlands • classical|Niederlande • Klassik|Países Bajos • clásica
+Нью-Йорк • общественное радио|New York • public radio|New York • öffentlich|Nueva York • radio pública
+Ньюарк • джаз и блюз|Newark • jazz & blues|Newark • Jazz & Blues|Newark • jazz y blues
+Сиэтл • KNKX|Seattle • KNKX|Seattle • KNKX|Seattle • KNKX
+Сиэтл • инди, рок, живые сессии|Seattle • indie, rock, live sessions|Seattle • Indie, Rock, Live-Sessions|Seattle • indie, rock, sesiones en vivo
+Чикаго • классика и опера|Chicago • classical & opera|Chicago • Klassik & Oper|Chicago • clásica y ópera
+Concertgebouw, Амстердам|Concertgebouw, Amsterdam|Concertgebouw, Amsterdam|Concertgebouw, Ámsterdam
+ORF • Вена|ORF • Vienna|ORF • Wien|ORF • Viena
+Моя музыка|My Music|Meine Musik|Mi música
+Треск пластинки|Vinyl Crackle|Plattenknistern|Crujido de vinilo
+Стиль ОС|OS Style|OS-Stil|Estilo OS
+Подсветка|Backlight|Beleuchtung|Luz de fondo
+Таймер сна|Sleep Timer|Sleep-Timer|Temporizador
+Таймер сна выкл|Sleep timer off|Sleep-Timer aus|Temporizador desactivado
+Обновить витрину|Refresh showcase|Schaufenster aktualisieren|Actualizar escaparate
+На главный экран|Home screen|Startbildschirm|Pantalla principal
+MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
+Сон: |Sleep: |Schlaf: |Reposo: 
+Сброс горизонта|Reset horizon|Horizont zurücksetzen|Restablecer horizonte
+Ничего не играет|Nothing playing|Nichts wird abgespielt|Nada reproduciéndose`;
   const HE = {
     'Сейчас играет': 'מתנגן כעת',
     'Музыка': 'מוזיקה',
@@ -10147,6 +10430,65 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     'Ищу пластическое ню...': 'מחפש לימודי גוף...',
     'Мастера арт-ню (по именам)': 'אמני צילום עירום קלאסי',
     'Мастера гламура (Playboy / Penthouse)': 'אמני גלאמור (Playboy / Penthouse)',
+    'Язык': 'שפה',
+    'Процент заряда': 'אחוז סוללה',
+    'Батарея iPod': 'סוללת iPod',
+    'Авто (84%)': 'אוטו (84%)',
+    'Живая': 'חיה',
+    'Заряд батареи': 'מצב סוללה',
+    'зарядка': 'טעינה',
+    'Режим для дальтоников': 'מצב עיוורון צבעים',
+    'Авто: ': 'אוטו: ',
+    'Классика iPod': 'קלאסי iPod',
+    'Словари': 'מילונים',
+    'Толковый робот: Русский': 'בוט מילון: רוסית',
+    'Толковый робот: English': 'בוט מילון: אנגלית',
+    'Толковый робот: עברית': 'בוט מילון: עברית',
+    'Толковый робот: العربية': 'בוט מילון: ערבית',
+    'Толковый робот: Español': 'בוט מילון: ספרדית',
+    'Толковый робот: Deutsch': 'בוט מילון: גרמנית',
+    'Введите слово...': 'הקלד מילה...',
+    'Найти': 'חיפוש',
+    'Случайное слово': 'מילה אקראית',
+    'Произношение': 'הגייה',
+    'В избранное': 'למועדפים',
+    'Поиск в словаре...': 'מחפש במילון...',
+    'Введите слово или нажмите ★ для случайного слова.': 'הקלד מילה או לחץ ★ למילה אקראית.',
+    'Например': 'לדוגמה',
+    'Слово не найдено в словаре': 'המילה לא נמצאה במילון',
+    'Нет связи со словарём': 'אין חיבור למילון',
+    'Слово сохранено ★': 'המילה נשמרה ★',
+    'Уже в избранном': 'כבר במועדפים',
+    'Поиск по библиотеке': 'חיפוש בספרייה',
+    'Поиск инфо и слов...': 'חיפוש שירים ומילים...',
+    'ВКЛ': 'פועל',
+    'ВЫКЛ': 'כבוי',
+    'Нет': 'לא',
+    'Очки': 'ניקוד',
+    'Волна': 'גל',
+    'ВОЛНА': 'גל',
+    'БОСС!': 'בוס!',
+    'ТИТАН': 'טיטאן',
+    'Плазма': 'פלזמה',
+    'Лазер': 'לייזר',
+    'Веер': 'מניפה',
+    'Двойная': 'כפול',
+    'Исполнители': 'אמנים',
+    'Треки': 'רצועות',
+    'Удалить трек': 'מחק רצועה',
+    'Трек удалён': 'הרצועה נמחקה',
+    'Очистить всё': 'נקה הכל',
+    'Сброс горизонта': 'איפוס אופק',
+    'Эквалайзер': 'אקולייזר',
+    'Ничего не играет': 'שום דבר לא מתנגן',
+    'Моя музыка': 'המוזיקה שלי',
+    'Треск пластинки': 'פצפוץ תקליט',
+    'Стиль ОС': 'סגנון מערכת',
+    'Подсветка': 'תאורה אחורית',
+    'Таймер сна': 'טיימר שינה',
+    'Обновить витрину': 'רענן תצוגה',
+    'На главный экран': 'למסך הבית',
+    'MENU — выход': 'MENU — יציאה',
     'Мастера Magnum и репортажа': 'אמני Magnum וצילום תיעודי'
   };
   const AR = {
@@ -10374,6 +10716,65 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     'Ищу пластическое ню...': 'جارٍ البحث في دراسات الجسد...',
     'Мастера арт-ню (по именам)': 'رواد التصوير الفني الكلاسيكي',
     'Мастера гламура (Playboy / Penthouse)': 'رواد تصوير الغلامور (Playboy / Penthouse)',
+    'Язык': 'اللغة',
+    'Процент заряда': 'نسبة البطارية',
+    'Батарея iPod': 'بطارية iPod',
+    'Авто (84%)': 'تلقائي (84%)',
+    'Живая': 'مباشر',
+    'Заряд батареи': 'مستوى البطارية',
+    'зарядка': 'شحن',
+    'Режим для дальтоников': 'وضع عمى الألوان',
+    'Авто: ': 'تلقائي: ',
+    'Классика iPod': 'كلاسيك iPod',
+    'Словари': 'القواميس',
+    'Толковый робот: Русский': 'بوت القاموس: الروسية',
+    'Толковый робот: English': 'بوت القاموس: الإنجليزية',
+    'Толковый робот: עברית': 'بوت القاموس: العبرية',
+    'Толковый робот: العربية': 'بوت القاموس: العربية',
+    'Толковый робот: Español': 'بوت القاموس: الإسبانية',
+    'Толковый робот: Deutsch': 'بوت القاموس: الألمانية',
+    'Введите слово...': 'أدخل كلمة...',
+    'Найти': 'بحث',
+    'Случайное слово': 'كلمة عشوائية',
+    'Произношение': 'نطق',
+    'В избранное': 'إلى المفضلة',
+    'Поиск в словаре...': 'جارٍ البحث في القاموس...',
+    'Введите слово или нажмите ★ для случайного слова.': 'أدخل كلمة أو اضغط ★ لكلمة عشوائية.',
+    'Например': 'مثال',
+    'Слово не найдено в словаре': 'الكلمة غير موجودة في القاموس',
+    'Нет связи со словарём': 'لا يوجد اتصال بالقاموس',
+    'Слово сохранено ★': 'تم حفظ الكلمة ★',
+    'Уже в избранном': 'موجودة بالفعل في المفضلة',
+    'Поиск по библиотеке': 'البحث في المكتبة',
+    'Поиск инфо и слов...': 'ابحث عن المقاطع والكلمات...',
+    'ВКЛ': 'تشغيل',
+    'ВЫКЛ': 'إيقاف',
+    'Нет': 'لا',
+    'Очки': 'النقاط',
+    'Волна': 'موجة',
+    'ВОЛНА': 'موجة',
+    'БОСС!': 'زعيم!',
+    'ТИТАН': 'تايتان',
+    'Плазма': 'بلازما',
+    'Лазер': 'ليزر',
+    'Веер': 'مروحي',
+    'Двойная': 'مزدوج',
+    'Исполнители': 'الفنانون',
+    'Треки': 'المقاطع',
+    'Удалить трек': 'حذف المقطع',
+    'Трек удалён': 'تم حذف المقطع',
+    'Очистить всё': 'مسح الكل',
+    'Сброс горизонта': 'إعادة ضبط الأفق',
+    'Эквалайзер': 'معادل الصوت',
+    'Ничего не играет': 'لا يوجد تشغيل حالي',
+    'Моя музыка': 'موسيقاي',
+    'Треск пластинки': 'خشخشة الفينيل',
+    'Стиль ОС': 'نمط النظام',
+    'Подсветка': 'الإضاءة الخلفية',
+    'Таймер сна': 'مؤقت النوم',
+    'Обновить витрину': 'تحديث الواجهة',
+    'На главный экран': 'الشاشة الرئيسية',
+    'MENU — выход': 'MENU — خروج',
     'Мастера Magnum и репортажа': 'رواد وكالة Magnum والتصوير الوثائقي'
   };
   const DICT = { es: ES, en: {}, de: {}, he: HE, ar: AR };
@@ -10402,7 +10803,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     const px = PFX[state.lang] || (PFX[state.lang] = Object.keys(d).filter(k => /[ :]$/.test(k)).sort((a, b) => b.length - a.length));
     const k = TOK[state.lang];
     const tok = x => x.replace(/ из /g, k[0]).replace(/(\d) мин(?![А-Яа-яЁё])/g, '$1 ' + k[1]).replace(/(\d) сек(?![А-Яа-яЁё])/g, '$1 ' + k[2]).replace(/(\d) раз(?![А-Яа-яЁё])/g, '$1 ' + k[3]);
-    for (const p of px) if (s.startsWith(p)) return d[p] + tok(s.slice(p.length));
+    for (const p of px) if (s.startsWith(p)) { const rest = s.slice(p.length); return d[p] + (rest ? T(rest) : ''); }
     return tok(s);
   }
   let trLastLang = 'ru';
@@ -10422,6 +10823,18 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       n._es = v;
       if (n.nodeValue !== v) n.nodeValue = v;
     }
+    document.querySelectorAll('#screen [placeholder], #screen [title]').forEach(el => {
+      if (el.hasAttribute('placeholder')) {
+        if (el._ruPh === undefined) el._ruPh = el.getAttribute('placeholder');
+        const v = state.lang === 'ru' ? el._ruPh : T(el._ruPh);
+        if (el.getAttribute('placeholder') !== v) el.setAttribute('placeholder', v);
+      }
+      if (el.hasAttribute('title')) {
+        if (el._ruTi === undefined) el._ruTi = el.getAttribute('title');
+        const v = state.lang === 'ru' ? el._ruTi : T(el._ruTi);
+        if (el.getAttribute('title') !== v) el.setAttribute('title', v);
+      }
+    });
   }
   if (!CanvasRenderingContext2D.prototype._ftOrig) {
     CanvasRenderingContext2D.prototype._ftOrig = CanvasRenderingContext2D.prototype.fillText;
@@ -10445,21 +10858,21 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
   }
 
   function updateStatusBar() {
-    if (state.view === 'menu') statusTitle.textContent = getMenuTitle(state.currentMenu);
-    else if (state.view === 'nowPlaying') statusTitle.textContent = 'Сейчас играет';
+    if (state.view === 'menu') statusTitle.textContent = T(getMenuTitle(state.currentMenu));
+    else if (state.view === 'nowPlaying') statusTitle.textContent = T('Сейчас играет');
     else if (state.view === 'game') {
       const gm = GAMES.find(x => x.id === state.activeGame);
-      statusTitle.textContent = gm ? gm.name : 'Игра';
-    } else if (state.view === 'videoPlayer') statusTitle.textContent = state.currentVideo ? state.currentVideo.title : 'Видео';
+      statusTitle.textContent = T(gm ? gm.name : 'Игра');
+    } else if (state.view === 'videoPlayer') statusTitle.textContent = T(state.currentVideo ? state.currentVideo.title : 'Видео');
     else if (state.view === 'trailer') statusTitle.textContent = T('Трейлеры');
-    else if (state.view === 'visualizer') statusTitle.textContent = ['Осциллограф', 'Спектр', 'Винил'][state.vizMode] || 'Визуал';
-    else if (state.view === 'coverflow') statusTitle.textContent = state.cfMode === 'vinyl' ? 'Cover Flow • Винил' : 'Cover Flow';
-    else if (state.view === 'codecs') statusTitle.textContent = 'Кодеки';
-    else if (state.view === 'pin') statusTitle.textContent = 'Код доступа';
-    else if (state.view === 'comic') statusTitle.textContent = state.currentComic ? state.currentComic.title : 'Комикс';
-    else if (state.view === 'about') statusTitle.textContent = 'О плеере';
-    else if (state.view === 'photo') statusTitle.textContent = 'Фото';
-    else if (state.view === 'utility') statusTitle.textContent = utilState.title || 'Утилиты';
+    else if (state.view === 'visualizer') statusTitle.textContent = T(['Осциллограф', 'Спектр', 'Винил'][state.vizMode] || 'Визуал');
+    else if (state.view === 'coverflow') statusTitle.textContent = T(state.cfMode === 'vinyl' ? 'Cover Flow • Винил' : 'Cover Flow');
+    else if (state.view === 'codecs') statusTitle.textContent = T('Кодеки');
+    else if (state.view === 'pin') statusTitle.textContent = T('Код доступа');
+    else if (state.view === 'comic') statusTitle.textContent = T(state.currentComic ? state.currentComic.title : 'Комикс');
+    else if (state.view === 'about') statusTitle.textContent = T('О плеере');
+    else if (state.view === 'photo') statusTitle.textContent = T('Фото');
+    else if (state.view === 'utility') statusTitle.textContent = T(utilState.title || 'Утилиты');
 
     statusPlay.innerHTML = state.playing
       ? '<svg width="9" height="9" viewBox="0 0 12 12" fill="currentColor"><path d="M2 1.5l8.5 4.5L2 10.5v-9z"/></svg>'
@@ -10789,30 +11202,97 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
   // ===== Quick Dock (долгое нажатие MENU) =====
   const quickDock = { open: false, idx: 0 };
   function getQuickDockItems() {
-    const styleLabels = { auto: 'Авто', classic: 'Классика', tiger_aqua: 'Tiger Aqua', tiger_graphite: 'Tiger Graphite' };
-    const scrLabels = { auto: 'Авто', day: 'День', evening: 'Вечер', night: 'Ночь' };
+    const styleLabels = { auto: 'Авто', classic: 'Классика iPod', tiger_aqua: 'Tiger Aqua', tiger_graphite: 'Tiger Graphite' };
+    const scrLabels = { auto: 'Авто', light: 'Светлый', dark: 'Тёмный' };
     const themeLabels = {
-      auto: 'Авто', silver: 'Классик', black: 'Чёрный', u2: 'U2',
-      tiger_aqua: 'Tiger Aqua', tiger_graphite: 'Tiger Graphite'
+      auto: 'Авто', classic: 'Белый', graphite: 'Графит',
+      powermac_g5: 'Power Mac G5', powermac_g4: 'Power Mac G4',
+      tiger_aqua: 'Tiger Aqua', tiger_graphite: 'Tiger Graphite', u2: 'U2'
     };
     const sleepLeft = state.sleepMinutes > 0 && state.sleepEndsAt > Date.now()
       ? Math.max(1, Math.ceil((state.sleepEndsAt - Date.now()) / 60000)) + ' м'
       : 'Выкл';
     return [
       {
+        label: 'Моя музыка',
+        meta: state.localTracks.length ? state.localTracks.length + ' тр.' : '›',
+        action: () => {
+          closeQuickDock();
+          if (state.view === 'game') stopGame();
+          if (state.view === 'utility') stopUtility();
+          if (state.view === 'visualizer') stopVisualizer();
+          if (state.view === 'videoPlayer') stopVideoPlayer();
+          openMenu('local');
+        }
+      },
+      {
+        label: 'Гироскоп',
+        meta: state.gyroEnabled ? 'Вкл' : (state.gyroPending ? 'Тап' : 'Выкл'),
+        action: () => {
+          toggleGyroscope().then(() => { if (quickDock.open) renderQuickDock(); });
+        }
+      },
+      {
+        label: 'Сброс горизонта',
+        meta: '⌖',
+        action: () => {
+          gyroScroll.baseGamma = null;
+          gyroScroll.baseBeta = null;
+          gyroScroll.stillMs = 0;
+          showToast('Горизонт откалиброван');
+        }
+      },
+      {
+        label: 'Эквалайзер',
+        meta: (EQ_PRESETS[state.eqPreset] || EQ_PRESETS.off).label,
+        action: () => {
+          const keys = Object.keys(EQ_PRESETS);
+          state.eqPreset = keys[(keys.indexOf(state.eqPreset) + 1) % keys.length];
+          const tr = state.queue.length ? currentTrack() : null;
+          if (state.eqPreset === 'off') {
+            detachAudioFromWebAudio();
+          } else {
+            getAudioCtx();
+            if (tr && tr.sourceType === 'local') ensureGain();
+            applyEqPreset();
+          }
+          saveState();
+          showToast('Эквалайзер: ' + EQ_PRESETS[state.eqPreset].label + (IS_IOS ? ' (на iOS — только синт)' : ' (локальные и синт)'));
+        }
+      },
+      {
+        label: 'Треск пластинки',
+        meta: state.vinylCrackle ? 'Вкл' : 'Выкл',
+        action: () => {
+          state.vinylCrackle = !state.vinylCrackle;
+          syncVinylCrackle(); saveState(); updateStatusBar();
+        }
+      },
+      {
+        label: 'В избранное',
+        meta: '★',
+        action: () => {
+          if (state.view === 'photo' && state.photoList[state.photoIdx]) toggleFavPhoto(state.photoList[state.photoIdx]);
+          else if (state.view === 'videoPlayer' && state.currentVideo) toggleFavVideo(state.currentVideo);
+          else if (state.view === 'comic' && state.currentComic) toggleFavComic(state.currentComic);
+          else if (state.queue.length) toggleFavTrack(currentTrack());
+          else showToast('Ничего не играет');
+        }
+      },
+      {
         label: 'Стиль ОС',
         meta: styleLabels[state.uiStyle] || 'Авто',
         action: () => {
           const order = ['auto', 'classic', 'tiger_aqua', 'tiger_graphite'];
           state.uiStyle = order[(order.indexOf(state.uiStyle) + 1) % order.length];
-          applyTheme(false); saveState();
+          applyUiStyle(); saveState();
         }
       },
       {
         label: 'Корпус',
         meta: themeLabels[state.theme] || state.theme,
         action: () => {
-          const order = ['auto', 'silver', 'black', 'u2', 'tiger_aqua', 'tiger_graphite'];
+          const order = ['auto', 'classic', 'graphite', 'powermac_g5', 'powermac_g4', 'tiger_aqua', 'tiger_graphite', 'u2'];
           const cur = order.includes(state.theme) ? order.indexOf(state.theme) : 0;
           state.theme = order[(cur + 1) % order.length];
           applyTheme(false); saveState();
@@ -10830,9 +11310,9 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
         label: 'Экран',
         meta: scrLabels[state.screenMode] || 'Авто',
         action: () => {
-          const order = ['auto', 'day', 'evening', 'night'];
+          const order = ['auto', 'light', 'dark'];
           state.screenMode = order[(order.indexOf(state.screenMode) + 1) % order.length];
-          applyTheme(false); saveState();
+          applyScreenMode(); saveState();
         }
       },
       {
@@ -10846,14 +11326,6 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
           state.sleepEndsAt = next ? Date.now() + next * 60000 : 0;
           saveState();
           showToast(next ? `Сон: ${next} мин` : 'Таймер сна выкл');
-        }
-      },
-      {
-        label: 'Винил',
-        meta: state.vinylCrackle ? 'Вкл' : 'Выкл',
-        action: () => {
-          state.vinylCrackle = !state.vinylCrackle;
-          syncVinylCrackle(); saveState(); updateStatusBar();
         }
       },
       {
@@ -11967,7 +12439,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
             </select>
             <input id="dictQueryInput" type="text" placeholder="${escapeHtml(T('Введите слово...'))}" style="flex:1;min-width:0;font-size:11.5px;padding:4px 6px;border-radius:6px;border:1px solid rgba(148,163,184,0.4);background:rgba(255,255,255,0.1);color:#fff;outline:none;">
             <button id="dictGoBtn" type="button" style="font-size:11px;padding:4px 7px;border-radius:6px;border:0;background:#2563eb;color:#fff;cursor:pointer;">${escapeHtml(T('Найти'))}</button>
-            <button id="dictRndBtn" type="button" title="Случайное слово" style="font-size:11px;padding:4px 6px;border-radius:6px;border:0;background:#334155;color:#fff;cursor:pointer;">★</button>
+            <button id="dictRndBtn" type="button" title="${escapeHtml(T('Случайное слово'))}" style="font-size:11px;padding:4px 6px;border-radius:6px;border:0;background:#334155;color:#fff;cursor:pointer;">★</button>
           </div>
           <div id="dictResult" style="flex:1;overflow-y:auto;font-size:11.5px;line-height:1.38;padding:4px 2px;border-top:1px solid rgba(148,163,184,0.2);"></div>
         </div>
@@ -11999,8 +12471,8 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
           <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:2px;">
             <div><strong style="font-size:13.5px;color:#93c5fd;">${escapeHtml(wordTitle)}</strong> ${wordPhonetic ? `<span style="font-weight:400;font-size:11px;color:#cbd5e1;">${escapeHtml(wordPhonetic)}</span>` : ''}</div>
             <div style="display:flex;gap:4px;">
-              <button id="dictSpeakBtn" type="button" title="Произношение" style="font-size:11px;padding:2px 6px;border-radius:5px;border:0;background:#1e293b;color:#e2e8f0;cursor:pointer;">🔊</button>
-              <button id="dictFavBtn" type="button" title="В избранное" style="font-size:11px;padding:2px 6px;border-radius:5px;border:0;background:#1e293b;color:#fbbf24;cursor:pointer;">★</button>
+              <button id="dictSpeakBtn" type="button" title="${escapeHtml(T('Произношение'))}" style="font-size:11px;padding:2px 6px;border-radius:5px;border:0;background:#1e293b;color:#e2e8f0;cursor:pointer;">🔊</button>
+              <button id="dictFavBtn" type="button" title="${escapeHtml(T('В избранное'))}" style="font-size:11px;padding:2px 6px;border-radius:5px;border:0;background:#1e293b;color:#fbbf24;cursor:pointer;">★</button>
             </div>
           </div>
           ${entries.map(sec => `

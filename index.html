@@ -3408,7 +3408,7 @@
     classictv: { menu: 'Классическое ТВ', loading: 'Загрузка ТВ-архива...', q: 'mediatype:movies AND collection:classic_tv', sort: true },
     prelinger: { menu: 'Хроника Prelinger', loading: 'Загрузка хроники...', q: 'mediatype:movies AND collection:prelinger', sort: true },
     nasa: { menu: 'NASA: космос', loading: 'Загрузка архива NASA...', q: 'mediatype:movies AND collection:nasa', sort: true },
-    folkstreams: { menu: 'Фолк-документалки', loading: 'Загрузка Folkstreams...', q: 'mediatype:movies AND collection:folkstreams', sort: true },
+    ephemeral: { menu: 'Эфемерное кино и архив', loading: 'Загрузка архива кино...', q: 'mediatype:movies AND collection:ephemeral_films AND format:"MPEG4"', fallbackQ: 'mediatype:movies AND collection:prelinger AND format:"MPEG4"', sort: true },
     scifi: { menu: 'Фантастика и ужасы', loading: 'Загрузка фантастики...', q: 'mediatype:movies AND collection:SciFi_Horror', sort: true },
     fashion: { menu: 'Мода и 18+ ретро', loading: 'Ищу показы и ретро 18+...', q: 'mediatype:movies AND ("fashion show" OR lingerie OR swimsuit OR burlesque OR "pin-up" OR striptease OR glamour OR "exploitation") AND format:"MPEG4"', fallbackQ: 'mediatype:movies AND (fashion OR glamour OR runway OR swimsuit) AND format:"MPEG4"', sort: true, rows: 28, metas: 24 },
     burlesque: { menu: 'Бурлеск и пин-ап 18+', loading: 'Ищу бурлеск и пин-ап...', q: 'mediatype:movies AND (burlesque OR "pin-up" OR "pin up" OR showgirl OR glamour OR striptease) AND format:"MPEG4"', fallbackQ: 'mediatype:movies AND (cabaret OR vaudeville OR showgirl OR "pin-up") AND format:"MPEG4"', sort: true, rows: 28, metas: 24 },
@@ -4728,12 +4728,12 @@
     mkSt('cl-fm-easy', 'France Musique Easy Classique', 'Мягкая классика', RF('francemusiqueeasyclassique'), 'MP3 • 128 kbps', G('#0f766e', '#134e4a'), rfUrls('francemusiqueeasyclassique')),
     mkSt('cl-fm-contemp', 'France Musique La Contemporaine', 'Музыка XX–XXI веков', RF('francemusiquelacontemporaine'), 'MP3 • 128 kbps', G('#334155', '#020617'), rfUrls('francemusiquelacontemporaine')),
     mkSt('cl-fm-opera', 'France Musique Opéra', 'Опера круглосуточно', RF('francemusiqueopera'), 'MP3 • 128 kbps', G('#991b1b', '#450a0a'), rfUrls('francemusiqueopera')),
-    mkSt('cl-wqxr', 'WQXR 105.9', 'Нью-Йорк • общественное радио', 'https://stream.wqxr.org/wqxr', 'MP3 • 128 kbps', G('#0f172a', '#1d4ed8')),
+    mkSt('cl-wqxr', 'WQXR 105.9', 'Нью-Йорк • общественное радио', 'https://stream.wqxr.org/wqxr-web', 'MP3 • 128 kbps', G('#0f172a', '#1d4ed8'), ['https://stream.wqxr.org/wqxr-web', 'https://stream.wqxr.org/wqxr']),
     mkSt('cl-crb', 'CRB Classical', 'Бостон • общественное радио', 'https://wgbh-live.streamguys1.com/classical-hi', 'MP3 • HQ', G('#7c2d12', '#1c1917'), ['https://wgbh-live.streamguys1.com/classical-hi', 'https://wgbh-live.streamguys1.com/classical-hi/']),
     mkSt('cl-wfmt', 'WFMT Chicago', 'Чикаго • классика и опера', 'https://wfmt.streamguys1.com/main-source', 'MP3 • HQ', G('#3730a3', '#1e1b4b')),
     mkSt('cl-wbjc', 'WBJC Baltimore', 'Балтимор • некоммерческое', 'https://ice64.securenetsystems.net/WBJC', 'MP3 • HQ', G('#115e59', '#042f2e')),
     mkSt('cl-kusc', 'Classical California', 'Калифорния • некоммерческое', 'https://14103.live.streamtheworld.com/KUSCAAC96.aac', 'AAC • 96 kbps', G('#b45309', '#78350f')),
-    mkSt('cl-rco', 'RCO Live', 'Concertgebouw, Амстердам', 'https://ice.cr1.streamzilla.xlcdn.com:8000/sz=RCOLiveWebradio=mp3-192', 'MP3 • 192 kbps', G('#1e40af', '#172554')),
+    mkSt('cl-classicfm', 'Classic FM (UK)', 'Лондон • классика 24/7', 'https://media-ice.musicradio.com/ClassicFMMP3', 'MP3 • 128 kbps', G('#1e40af', '#172554'), ['https://media-ice.musicradio.com/ClassicFMMP3', 'https://media-ice.musicradio.com/ClassicFM']),
     mkSt('cl-bruzane', 'Bru Zane Radio', 'Французский романтизм', 'https://uk2.streamingpulse.com/ssl/bzr', 'MP3', G('#86198f', '#3b0764')),
     mkSt('cl-brk', 'BR-Klassik', 'Bayerischer Rundfunk', 'https://dispatcher.rndfnk.com/br/brklassik/live/mp3/mid', 'MP3 • 128 kbps', G('#1d4ed8', '#1e293b')),
     mkSt('cl-wdr3', 'WDR 3', 'Кёльн • классика и культура', 'https://wdr-wdr3-live.icecastssl.wdr.de/wdr/wdr3/live/mp3/128/stream.mp3', 'MP3 • 128 kbps', G('#0369a1', '#0c4a6e')),
@@ -4751,7 +4751,8 @@
     mkSt('jz-cz', 'Concertzender Jazz', 'Некоммерческое • Нидерланды', 'https://streams.greenhost.nl:8006/jazz', 'MP3', G('#4d7c0f', '#1a2e05')),
     mkSt('jz-wwoz', 'WWOZ 90.7 FM', 'Новый Орлеан • джаз, фанк, блюз', 'https://wwoz-sc.streamguys1.com/wwoz-hi.mp3', 'MP3 • HQ', G('#b45309', '#451a03')),
     mkSt('jz-tsf', 'TSF Jazz', 'Париж • отборный джаз 24/7', 'https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3', 'MP3 • 128 kbps', G('#1e293b', '#0f172a'), ['https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3', 'https://tsfjazz.ice.infomaniak.ch/tsfjazz-high']),
-    mkSt('jz-wnyc', 'New Standards (WNYC)', 'Нью-Йорк • современный джаз и фортепиано', 'https://tjc.wnyc.org/js-stream-web', 'MP3 • 128 kbps', G('#1e3a8a', '#312e81'))
+    mkSt('jz-wnyc', 'New Standards (WNYC)', 'Нью-Йорк • современный джаз и фортепиано', 'https://tjc.wnyc.org/js-stream-web', 'MP3 • 128 kbps', G('#1e3a8a', '#312e81')),
+    mkSt('jz-soma-sonic', 'SomaFM: Sonic Universe', 'Сан-Франциско • авангард и ню-джаз', 'https://ice1.somafm.com/sonicuniverse-192-mp3', 'MP3 • 192 kbps', G('#0f766e', '#1e293b'), ['https://ice1.somafm.com/sonicuniverse-192-mp3', 'https://ice2.somafm.com/sonicuniverse-128-mp3'])
   ];
 
   const PIANO_STATIONS = [
@@ -4796,7 +4797,12 @@
   const ELECTRO_CURATED_STATIONS = [
     mkSt('el-fip', 'FIP Electro', 'Radio France • Electro / House', 'https://icecast.radiofrance.fr/fipelectro-midfi.mp3?id=radiofrance', 'MP3 • 128 kbps', G('#0ea5e9', '#4f46e5'), rfUrls('fipelectro')),
     mkSt('el-plaza', 'Nightwave Plaza', 'Vaporwave / Chillwave 24/7', 'https://radio.plaza.one/mp3', 'MP3 • 128 kbps', G('#db2777', '#312e81'), ['https://radio.plaza.one/mp3', 'https://radio.plaza.one/mp3_low']),
-    mkSt('el-lofi', 'Lofi Girl', 'Lofi Beats / Study & Chill', 'https://stream.zeno.fm/f3wvbbqmdg8uv', 'MP3 • Stream', G('#f59e0b', '#7c2d12'), ['https://stream.zeno.fm/f3wvbbqmdg8uv', 'https://streams.fluxfm.de/Chillhop/mp3-128/streams.fluxfm.de/']),
+    mkSt('el-soma-groove', 'SomaFM: Groove Salad', 'Сан-Франциско • Ambient / Downtempo', 'https://ice1.somafm.com/groovesalad-256-mp3', 'MP3 • 256 kbps', G('#059669', '#064e3b'), ['https://ice1.somafm.com/groovesalad-256-mp3', 'https://ice2.somafm.com/groovesalad-128-mp3']),
+    mkSt('el-soma-drone', 'SomaFM: Drone Zone', 'Сан-Франциско • Deep Ambient', 'https://ice1.somafm.com/dronezone-256-mp3', 'MP3 • 256 kbps', G('#1e293b', '#09090b'), ['https://ice1.somafm.com/dronezone-256-mp3', 'https://ice2.somafm.com/dronezone-128-mp3']),
+    mkSt('el-soma-space', 'SomaFM: Deep Space One', 'Сан-Франциско • Space Ambient', 'https://ice1.somafm.com/deepspaceone-128-mp3', 'MP3 • 128 kbps', G('#312e81', '#020617'), ['https://ice1.somafm.com/deepspaceone-128-mp3', 'https://ice2.somafm.com/deepspaceone-128-mp3']),
+    mkSt('el-soma-defcon', 'SomaFM: DEF CON Radio', 'Хакерская электроника и IDM', 'https://ice1.somafm.com/defcon-256-mp3', 'MP3 • 256 kbps', G('#dc2626', '#111827'), ['https://ice1.somafm.com/defcon-256-mp3', 'https://ice2.somafm.com/defcon-128-mp3']),
+    mkSt('el-soma-secret', 'SomaFM: Secret Agent', 'Шпионский лаунж и даунтемпо', 'https://ice1.somafm.com/secretagent-256-mp3', 'MP3 • 256 kbps', G('#475569', '#0f172a'), ['https://ice1.somafm.com/secretagent-256-mp3', 'https://ice2.somafm.com/secretagent-128-mp3']),
+    mkSt('el-soma-lush', 'SomaFM: Lush', 'Синти-вокал и трип-хоп', 'https://ice1.somafm.com/lush-128-mp3', 'MP3 • 128 kbps', G('#9d174d', '#1e1b4b'), ['https://ice1.somafm.com/lush-128-mp3', 'https://ice2.somafm.com/lush-128-mp3']),
     mkSt('el-flux-chillhop', 'FluxFM: Chillhop', 'Берлин • мягкие биты и чиллаут', 'https://streams.fluxfm.de/Chillhop/mp3-320/streams.fluxfm.de/', 'MP3 • 320 kbps', G('#059669', '#0f172a'), ['https://streams.fluxfm.de/Chillhop/mp3-320/streams.fluxfm.de/', 'https://streams.fluxfm.de/Chillhop/mp3-128/streams.fluxfm.de/']),
     {
       id: 'el-nr-main',
@@ -7600,7 +7606,7 @@
     }
 
     if (menuId === 'video') {
-      const order = ['ru_cinema', 'ru_ballet_video', 'ru_anim', 'ru_chronicle', 'hw_golden', 'hw_noir_western', 'hw_scifi_cult', 'hw_bts', 'cats', 'memes', 'motivation', 'auteur', 'features', 'comedy', 'docs', 'silent', 'noir', 'scifi', 'classictv', 'cartoons', 'prelinger', 'folkstreams', 'concerts', 'nature', 'newsreels', 'nasa', 'opera'];
+      const order = ['ru_cinema', 'ru_ballet_video', 'ru_anim', 'ru_chronicle', 'hw_golden', 'hw_noir_western', 'hw_scifi_cult', 'hw_bts', 'cats', 'memes', 'motivation', 'auteur', 'features', 'comedy', 'docs', 'silent', 'noir', 'scifi', 'classictv', 'cartoons', 'prelinger', 'ephemeral', 'concerts', 'nature', 'newsreels', 'nasa', 'opera'];
       const items = order.map(id => ({
         label: IA_VIDEO[id].menu,
         icon: ICONS.video,

@@ -18113,11 +18113,32 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
   }
 
   function initFrancesca(w, h, gctx, canvas) {
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
     const groundH = 18;
     const playH = h - groundH;
     // Чуть шире проём и мягче для 3.5 лет
     const gap = Math.max(68, playH * 0.50);
     const gyroCal = createGyroCalibrator(2.2, 18);
+
+    let wheelOverrideUntil = 0;
+    let lastWheelSound = 0;
+    let pillarCount = 0;
+
+    const bgStars = Array.from({ length: 18 }, (_, i) => ({
+      x: ((i * 37) % Math.max(1, Math.floor(w))),
+      y: 16 + ((i * 53) % Math.max(20, Math.floor(playH - 28))),
+      r: (i % 3 === 0) ? 1.3 : 0.9,
+      phase: i * 0.9
+    }));
+    const bgClouds = Array.from({ length: 4 }, (_, i) => ({
+      x: i * (w / 3.2) + 18,
+      y: 22 + (i % 2) * 26,
+      s: 0.85 + (i % 3) * 0.2
+    }));
 
     const f = {
       x: w * 0.3,
@@ -18130,6 +18151,8 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       lives: 5,       // больше жизней
       inv: 0,
       pillars: [],
+      stars: [],
+      popups: [],
       spawnX: w + 30,
       lastT: performance.now()
     };
@@ -18137,7 +18160,46 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     function spawnPillar() {
       const gy = 34 + Math.random() * (playH - 68);
       f.pillars.push({ x: f.spawnX, w: 16, gy, passed: false }); // чуть уже столбы
+      pillarCount++;
+      if (pillarCount % 2 === 1) {
+        const offset = (pillarCount % 4 === 1 ? -1 : 1) * gap * 0.22;
+        f.stars.push({ x: f.spawnX + 8, y: gy + offset, r: 6, taken: false });
+      }
       f.spawnX += 125; // больше расстояние
+    }
+
+    function drawHeart(cx, cy, size, filled) {
+      gctx.save();
+      gctx.translate(cx, cy);
+      gctx.beginPath();
+      gctx.moveTo(0, size * 0.35);
+      gctx.bezierCurveTo(-size * 0.5, -size * 0.25, -size, size * 0.1, 0, size * 0.95);
+      gctx.bezierCurveTo(size, size * 0.1, size * 0.5, -size * 0.25, 0, size * 0.35);
+      gctx.fillStyle = filled ? '#fb7185' : 'rgba(148, 163, 184, 0.28)';
+      gctx.fill();
+      gctx.restore();
+    }
+
+    function drawStar(cx, cy, r) {
+      gctx.save();
+      gctx.translate(cx, cy);
+      gctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? r : r * 0.46;
+        const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+        const px = Math.cos(ang) * rad;
+        const py = Math.sin(ang) * rad;
+        if (i === 0) gctx.moveTo(px, py);
+        else gctx.lineTo(px, py);
+      }
+      gctx.closePath();
+      gctx.fillStyle = '#fbbf24';
+      gctx.fill();
+      gctx.fillStyle = '#fef08a';
+      gctx.beginPath();
+      gctx.arc(0, 0, r * 0.26, 0, Math.PI * 2);
+      gctx.fill();
+      gctx.restore();
     }
 
     function flap() {
@@ -18150,12 +18212,17 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         f.lives = 5;
         f.inv = 0;
         f.pillars = [];
+        f.stars = [];
+        f.popups = [];
+        pillarCount = 0;
         f.spawnX = w + 30;
+        wheelOverrideUntil = 0;
         gyroCal.recalibrate();
         return;
       }
       if (!f.started) gyroCal.recalibrate();
       f.started = true;
+      wheelOverrideUntil = performance.now() + 700;
       f.vy = -2.85;   // сильнее прыжок
       playKidsSound('jump');
       haptic(8);
@@ -18165,8 +18232,30 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       if (f.over) return;
       if (!f.started) gyroCal.recalibrate();
       f.started = true;
+      wheelOverrideUntil = performance.now() + 700;
       f.vy = Math.min(2.1, Math.max(0.75, f.vy + 0.95));
       haptic(4);
+    }
+
+    function steerWheel(dir) {
+      if (f.over || !dir) return;
+      const now = performance.now();
+      if (!f.started) gyroCal.recalibrate();
+      f.started = true;
+      wheelOverrideUntil = now + 700;
+      if (dir > 0) {
+        f.y = Math.max(f.r + 2, f.y - 5);
+        f.vy = Math.max(-2.6, Math.min(-0.9, f.vy - 1.05));
+        if (now - lastWheelSound > 220) {
+          playKidsSound('jump');
+          lastWheelSound = now;
+        }
+        haptic(5);
+      } else {
+        f.y = Math.min(playH - f.r, f.y + 5);
+        f.vy = Math.min(2.3, Math.max(0.9, f.vy + 1.05));
+        haptic(4);
+      }
     }
 
     canvas.addEventListener('pointerdown', () => {
@@ -18176,10 +18265,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     gameInputHandler = (ev, dir) => {
       if (ev === 'center' || ev === 'play' || ev === 'up') flap();
       else if (ev === 'down') steerDown();
-      else if (ev === 'wheel') {
-        if (dir < 0) flap();
-        else if (dir > 0) steerDown();
-      }
+      else if (ev === 'wheel') steerWheel(dir);
     };
 
     function tick(now) {
@@ -18187,11 +18273,22 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       const dt = Math.min(2.0, Math.max(0.3, (now - f.lastT) / (1000 / 60)));
       f.lastT = now;
 
+      const worldSpeed = Math.min(1.85, 1.15 + Math.floor(f.score / 10) * 0.12);
+
       if (!f.over) {
+        for (const s of bgStars) {
+          s.x -= 0.12 * dt;
+          if (s.x < -2) s.x = w + 2;
+        }
+        for (const c of bgClouds) {
+          c.x -= 0.25 * dt;
+          if (c.x < -30) c.x = w + 30;
+        }
+
         if (f.inv > 0) f.inv -= dt / 60;
         if (f.started) {
-          // Плавное ведение гироскопом при включённом датчике + мягкая гравитация
-          if (state.gyroEnabled && gyroTiltState.hasSample) {
+          // Плавное ведение гироскопом при включённом датчике (уступает колесу при ручном вводе) + мягкая гравитация
+          if (state.gyroEnabled && gyroTiltState.hasSample && now >= wheelOverrideUntil) {
             const tilt = gyroCal.read();
             const targetVy = Math.abs(tilt.y) > 0.04 ? tilt.y * 2.2 : 0.25;
             f.vy += (targetVy - f.vy) * Math.min(1, 0.16 * dt);
@@ -18217,7 +18314,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
           }
 
           for (const p of f.pillars) {
-            p.x -= 1.15 * dt; // чуть медленнее
+            p.x -= worldSpeed * dt;
             if (!p.passed && p.x + p.w < f.x - f.r) {
               p.passed = true;
               f.score++;
@@ -18227,6 +18324,8 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
               if (f.y - f.r < p.gy - gap / 2 || f.y + f.r > p.gy + gap / 2) {
                 f.lives--;
                 f.inv = 1.4;
+                f.y += (p.gy - f.y) * 0.35;
+                f.vy = 0;
                 playKidsSound('boom');
                 haptic([20, 20, 20]);
                 if (f.lives <= 0) { f.over = true; submitScore('francesca', f.score); }
@@ -18234,13 +18333,47 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
             }
           }
           f.pillars = f.pillars.filter(p => p.x + p.w > -10);
+
+          for (const st of f.stars) {
+            st.x -= worldSpeed * dt;
+            const sy = st.y + Math.sin(now / 220 + st.x * 0.05) * 2.5;
+            if (!st.taken && Math.hypot(f.x - st.x, f.y - sy) < f.r + st.r) {
+              st.taken = true;
+              f.score += 2;
+              f.popups.push({ x: st.x, y: sy - 4, text: '+2', life: 1 });
+              playKidsSound('sparkle');
+              haptic(6);
+            }
+          }
+          f.stars = f.stars.filter(st => !st.taken && st.x > -12);
         } else {
           f.y = playH * 0.45 + Math.sin(now / 360) * 5;
         }
+
+        for (const pop of f.popups) {
+          pop.y -= 0.45 * dt;
+          pop.life -= 0.025 * dt;
+        }
+        f.popups = f.popups.filter(pop => pop.life > 0);
       }
 
       gctx.fillStyle = '#071326';
       gctx.fillRect(0, 0, w, playH);
+
+      for (const s of bgStars) {
+        gctx.fillStyle = 'rgba(226, 232, 240, ' + (0.25 + 0.35 * Math.sin(now / 650 + s.phase)).toFixed(2) + ')';
+        gctx.beginPath();
+        gctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        gctx.fill();
+      }
+      gctx.fillStyle = 'rgba(148, 163, 184, 0.11)';
+      for (const c of bgClouds) {
+        gctx.beginPath();
+        gctx.arc(c.x, c.y, 9 * c.s, 0, Math.PI * 2);
+        gctx.arc(c.x + 8 * c.s, c.y - 3 * c.s, 7 * c.s, 0, Math.PI * 2);
+        gctx.arc(c.x + 15 * c.s, c.y, 6 * c.s, 0, Math.PI * 2);
+        gctx.fill();
+      }
 
       for (const p of f.pillars) {
         const topH = Math.max(0, p.gy - gap / 2);
@@ -18251,6 +18384,11 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.fillStyle = '#4ade80';
         gctx.fillRect(p.x - 1, topH - 4, p.w + 2, 4);
         gctx.fillRect(p.x - 1, botY, p.w + 2, 4);
+      }
+
+      for (const st of f.stars) {
+        const sy = st.y + Math.sin(now / 220 + st.x * 0.05) * 2.5;
+        drawStar(st.x, sy, st.r);
       }
 
       gctx.fillStyle = '#22c55e';
@@ -18298,11 +18436,35 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.restore();
       }
 
+      for (const pop of f.popups) {
+        gctx.fillStyle = 'rgba(253, 224, 71, ' + Math.max(0, pop.life).toFixed(2) + ')';
+        gctx.font = 'bold 10px sans-serif';
+        gctx.textAlign = 'center';
+        gctx.fillText(pop.text, pop.x, pop.y);
+        gctx.textAlign = 'start';
+      }
+
+      const best = Math.max(f.score, (state.scores && state.scores.francesca) || 0);
       gctx.fillStyle = '#f8fafc';
       gctx.font = 'bold 10px sans-serif';
       gctx.fillText('Очки: ' + f.score, 7, 13);
-      gctx.fillText('Жизни: ' + f.lives, w - 54, 13);
+      gctx.fillStyle = '#fbbf24';
+      gctx.font = '9px sans-serif';
+      gctx.fillText('★ ' + best, 7, 24);
+
+      for (let i = 0; i < 5; i++) {
+        drawHeart(w - 56 + i * 11, 6, 4.6, i < f.lives);
+      }
+
       if (state.gyroEnabled) gyroCal.drawLevel(gctx, w / 2, 10, 4.5);
+
+      if (!f.started && !f.over) {
+        gctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
+        gctx.font = '10px sans-serif';
+        gctx.textAlign = 'center';
+        gctx.fillText('Колесо или наклон — полёт', w / 2, playH - 8);
+        gctx.textAlign = 'start';
+      }
 
       if (f.over) {
         gctx.fillStyle = 'rgba(7, 19, 38, 0.85)';
@@ -18310,10 +18472,13 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
         gctx.fillStyle = '#fda4af';
         gctx.textAlign = 'center';
         gctx.font = 'bold 14px sans-serif';
-        gctx.fillText('BOOM!', w / 2, h / 2 - 8);
+        gctx.fillText('BOOM!', w / 2, h / 2 - 12);
         gctx.font = '11px sans-serif';
         gctx.fillStyle = '#e2e8f0';
-        gctx.fillText('Очки: ' + f.score + ' • Центр — снова', w / 2, h / 2 + 12);
+        gctx.fillText('Очки: ' + f.score + '  •  ★ ' + best, w / 2, h / 2 + 6);
+        gctx.fillStyle = '#94a3b8';
+        gctx.font = '10px sans-serif';
+        gctx.fillText('Центр — снова', w / 2, h / 2 + 22);
         gctx.textAlign = 'start';
       }
 
@@ -18322,7 +18487,6 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
 
     gameRaf = frame60(tick);
   }
-
   // НОВЫЕ ИГРЫ: Косынка, Pong, 2048, Сапёр, Мемори (кошки), Захватчики
   function initSolitaire(w, h, gctx, canvas) {
     const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];

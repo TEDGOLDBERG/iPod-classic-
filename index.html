@@ -483,8 +483,19 @@
     padding: 0 3px;
     display: none;
   }
-  .vinyl-badge.show {
+  .vinyl-badge.show, .eq-badge.show {
     display: inline-block;
+  }
+  .eq-badge {
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    color: #0b4f6c;
+    background: rgba(14, 165, 233, 0.14);
+    border: 1px solid rgba(14, 165, 233, 0.35);
+    border-radius: 3px;
+    padding: 0 3px;
+    display: none;
   }
 
   .gyro-badge {
@@ -2315,6 +2326,7 @@
           </div>
           <div class="status-right">
             <span class="gyro-badge" id="gyroBadge" aria-hidden="true">GYRO</span>
+            <span class="eq-badge" id="eqBadge" aria-hidden="true">EQ</span>
             <span class="vinyl-badge" id="vinylBadge" aria-hidden="true">LP</span>
             <span class="hold-badge" id="holdBadge" aria-hidden="true">HOLD</span>
             <div class="battery-wrap" id="batteryWrap" title="Заряд 84%" aria-label="Заряд батареи 84%">
@@ -4980,16 +4992,88 @@
 
   const sessionWorkingMirrors = new Map();
   const deadStationIds = new Set();
+  const stationHealth = new Map();
+  const HEALTH_TTL_MS = 180000;
+  let healthPingInFlight = 0;
+
+  function getStationHealth(st) {
+    if (!st || !st.id) return '';
+    if (deadStationIds.has(st.id)) return 'fail';
+    if (sessionWorkingMirrors.has(st.id)) return 'ok';
+    const rec = stationHealth.get(st.id);
+    if (!rec) return '';
+    if (rec.status !== 'checking' && Date.now() - rec.ts > HEALTH_TTL_MS) return '';
+    return rec.status;
+  }
+
+  async function pingStation(st) {
+    if (!st || !st.id || typeof fetch !== 'function') return;
+    const cur = getStationHealth(st);
+    if (cur === 'ok' || cur === 'fail' || cur === 'checking') return;
+    const urls = getTrackUrls(st);
+    if (!urls.length) return;
+    stationHealth.set(st.id, { status: 'checking', ts: Date.now() });
+    healthPingInFlight++;
+    let aliveUrl = null;
+    try {
+      for (const u of urls) {
+        const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        const tId = ctrl ? setTimeout(() => ctrl.abort(), 2600) : null;
+        try {
+          await fetch(u, { method: 'HEAD', mode: 'no-cors', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+          if (tId) clearTimeout(tId);
+          aliveUrl = u;
+          break;
+        } catch (_) {
+          if (tId) clearTimeout(tId);
+        }
+      }
+      if (aliveUrl) {
+        stationHealth.set(st.id, { status: 'ok', ts: Date.now() });
+        if (!sessionWorkingMirrors.has(st.id)) sessionWorkingMirrors.set(st.id, aliveUrl);
+      } else {
+        stationHealth.set(st.id, { status: 'fail', ts: Date.now() });
+        deadStationIds.add(st.id);
+      }
+    } finally {
+      healthPingInFlight = Math.max(0, healthPingInFlight - 1);
+      if (state.view === 'menu') {
+        try { render(); } catch (_) {}
+      }
+    }
+  }
+
+  function pingStationsBatch(list) {
+    if (!Array.isArray(list) || healthPingInFlight >= 4) return;
+    let started = 0;
+    for (const st of list) {
+      if (started >= 4 || healthPingInFlight >= 4) break;
+      if (!getStationHealth(st)) {
+        started++;
+        pingStation(st);
+      }
+    }
+  }
+
   function mapStationsToMenu(list, icon, metaFn, labelFn) {
+    pingStationsBatch(list);
     const live = [];
     const dead = [];
     list.forEach((st, idx) => (deadStationIds.has(st.id) ? dead : live).push({ st, idx }));
-    return [...live, ...dead].map(({ st, idx }) => ({
-      label: labelFn ? labelFn(st) : st.title,
-      icon,
-      meta: deadStationIds.has(st.id) ? '✕' : metaFn(st),
-      action: () => playQueueItem(list, idx, true)
-    }));
+    return [...live, ...dead].map(({ st, idx }) => {
+      const h = getStationHealth(st);
+      const baseMeta = metaFn ? metaFn(st) : '';
+      let meta = baseMeta;
+      if (h === 'fail') meta = '✕';
+      else if (h === 'ok') meta = baseMeta ? '● ' + baseMeta : '●';
+      else if (h === 'checking') meta = baseMeta ? '◌ ' + baseMeta : '◌';
+      return {
+        label: labelFn ? labelFn(st) : st.title,
+        icon,
+        meta,
+        action: () => playQueueItem(list, idx, true)
+      };
+    });
   }
   function getTrackUrls(tr) {
     if (!tr) return [];
@@ -7395,10 +7479,10 @@
       ];
     }
     if (menuId === 'adult_paint_nude') {
-      return phItems(['nude', 'venus', 'nude_nature', 'pinup']);
+      return phItems(['nude', 'venus', 'pinup']);
     }
     if (menuId === 'adult_video') {
-      return ['nude_art_film', 'nude_90s_00s', 'nude_10s', 'adult90s_runway', 'adult10s_runway', 'fashion', 'burlesque', 'arthouse18'].map(vid => ({
+      return ['nude_art_film', 'nude_90s_00s', 'burlesque', 'fashion', 'arthouse18'].map(vid => ({
         label: IA_VIDEO[vid].menu,
         icon: ICONS.video,
         arrow: true,
@@ -7409,7 +7493,7 @@
       }));
     }
     if (menuId === 'adult_photo') {
-      return phItems(['masters_fine_nude', 'masters_glamour', 'masters_magnum', 'artnude90s', 'artnude10s', 'glamour90s', 'glamour10s', 'nude_photo_classic', 'nude_boudoir', 'nude_bodyscape', 'vs', 'runway', 'couture']);
+      return phItems(['masters_fine_nude', 'masters_glamour', 'nude_boudoir', 'nude_bodyscape', 'artnude90s', 'glamour10s']);
     }
     if (menuId === 'adult_mags') {
       return ['pinup_art', 'mag90s_18', 'mag10s_18'].map(id => ({
@@ -11191,7 +11275,14 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     'Рок': '摇滚',
     'Джаз': '爵士',
     'Вокал': '人声',
-    'Ночной': '深夜'
+    'Ночной': '深夜',
+    'Эфемерное кино и архив': '经典短片与影像档案',
+    'Загрузка архива кино...': '正在加载电影档案...',
+    'Арт-ню: фото и эстетика': '人体艺术：摄影与美学',
+    'Арт-ню: живопись и скульптура': '人体艺术：绘画与雕塑',
+    'Арт-ню и гламур в кино': '人体艺术与魅力电影',
+    'Глянец, мода и журналы': '时尚与杂志',
+    'Загрузка...': '加载中...'
   };
 
   const PD = {
@@ -11404,7 +11495,13 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     'Рок': 'Хой! (Рок)',
     'Джаз': 'Джазец',
     'Вокал': 'Голосок',
-    'Ночной': 'Ночью тихо'
+    'Ночной': 'Ночью тихо',
+    'Эфемерное кино и архив': 'Древнее кинцо и архивы',
+    'Загрузка архива кино...': 'Качаем кинцо...',
+    'Арт-ню: фото и эстетика': 'Горячие фотке 18+',
+    'Арт-ню: живопись и скульптура': 'Голышом на холсте 18+',
+    'Арт-ню и гламур в кино': 'Киношка 18+',
+    'Глянец, мода и журналы': 'Глянец и пин-ап'
   };
 
   function padonkify(s) {
@@ -11553,6 +11650,11 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       : '';
     gyroBadge.classList.toggle('show', state.gyroEnabled);
     vinylBadge.classList.toggle('show', state.vinylCrackle);
+    const eqBadgeEl = document.getElementById('eqBadge');
+    if (eqBadgeEl) {
+      const eqOn = !!(state.eqPreset && state.eqPreset !== 'off');
+      eqBadgeEl.classList.toggle('show', eqOn);
+    }
     holdBadge.classList.toggle('show', state.hold);
     screenEl.classList.toggle('backlight-off', !state.backlight);
   }

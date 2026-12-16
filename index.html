@@ -431,6 +431,8 @@
   }
 
   .status-bar {
+    position: relative;
+    z-index: 26;
     height: 22px;
     padding: 0 8px;
     background: linear-gradient(180deg, #f9fbff 0%, #cfd9e6 100%);
@@ -1956,7 +1958,33 @@
     flex-direction: column;
     padding: 7px 9px;
     gap: 5px;
-    animation: qdFade 0.1s ease-out;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.36);
+    transform: translate3d(0, -100%, 0);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 180ms ease-out;
+  }
+  .quick-dock.is-open {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .quick-dock.is-closing {
+    transform: translate3d(0, -100%, 0);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 180ms cubic-bezier(0.4, 0, 1, 1),
+      opacity 150ms ease-in;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .quick-dock,
+    .quick-dock.is-closing {
+      transition-duration: 1ms;
+    }
   }
   body.os-tiger-aqua .quick-dock,
   body.os-tiger-graphite .quick-dock {
@@ -1971,10 +1999,6 @@
     background: rgba(14, 17, 23, 0.82);
     color: #f4f4f5;
     border-top-color: rgba(255, 255, 255, 0.16);
-  }
-  @keyframes qdFade {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
   }
   .qd-head {
     display: flex;
@@ -12161,7 +12185,7 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
   }
 
   // ===== Quick Dock (долгое нажатие MENU) =====
-  const quickDock = { open: false, idx: 0 };
+  const quickDock = { open: false, idx: 0, closeTimer: null };
   function getQuickDockItems() {
     const styleLabels = { auto: 'Авто', classic: 'Классика iPod', tiger_aqua: 'Tiger Aqua', tiger_graphite: 'Tiger Graphite' };
     const scrLabels = { auto: 'Авто', light: 'Светлый', dark: 'Тёмный' };
@@ -12304,14 +12328,42 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
   function renderQuickDock() {
     let el = document.getElementById('quickDockOverlay');
     if (!quickDock.open) {
-      if (el) el.remove();
+      if (!el) return;
+      if (el.classList.contains('is-closing')) return;
+      if (quickDock.closeTimer) {
+        clearTimeout(quickDock.closeTimer);
+        quickDock.closeTimer = null;
+      }
+      el.classList.remove('is-open');
+      el.classList.add('is-closing');
+      const finishClose = () => {
+        if (quickDock.closeTimer) {
+          clearTimeout(quickDock.closeTimer);
+          quickDock.closeTimer = null;
+        }
+        el.removeEventListener('transitionend', onEnd);
+        if (!quickDock.open && el.isConnected) el.remove();
+      };
+      const onEnd = (e) => {
+        if (e.target === el && e.propertyName === 'transform') finishClose();
+      };
+      el.addEventListener('transitionend', onEnd);
+      quickDock.closeTimer = setTimeout(finishClose, 220);
       return;
     }
+    if (quickDock.closeTimer) {
+      clearTimeout(quickDock.closeTimer);
+      quickDock.closeTimer = null;
+    }
+    let isNew = false;
     if (!el) {
       el = document.createElement('div');
       el.id = 'quickDockOverlay';
       el.className = 'quick-dock';
       screenEl.appendChild(el);
+      isNew = true;
+    } else if (el.classList.contains('is-closing')) {
+      el.classList.remove('is-closing');
     }
     const items = getQuickDockItems();
     quickDock.idx = Math.max(0, Math.min(items.length - 1, quickDock.idx));
@@ -12328,6 +12380,14 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     `;
     const activeRow = el.querySelector('.qd-item.active');
     if (activeRow && activeRow.scrollIntoView) activeRow.scrollIntoView({ block: 'nearest' });
+    if (isNew) {
+      void el.offsetHeight;
+      requestAnimationFrame(() => {
+        if (quickDock.open && el.isConnected) el.classList.add('is-open');
+      });
+    } else {
+      el.classList.add('is-open');
+    }
   }
   function openQuickDock() {
     quickDock.open = true;

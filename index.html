@@ -11,6 +11,15 @@
 <meta name="theme-color" content="#0b0d12">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAAFTklEQVR42u3d3WocZRjA8dklV+CRikraxiQQoRZTpHjghdiKHvqB3kJvQfHjUNF6IR6UUCK0ORBqaNNcgbcQTzplEnc3s5uZ2Xmf5/cHodBk7cz8+vSdfXc3k9ff2jqrpCBNnQIBLQEtAS0BLaAloCWgJaCldm1MJhNnQSa0BLQEtAS0gJbKbyPTwf76+x9pL/Rn9z5JcZyTN95+9wxiuIEuEPKd2zfTIj44PEoBOyToJubMiNvgjoZ68uY722FA//LbA5BXhP35p3dDHNMU5rw1z1Pz/AE90oukfOcrBOh6usB8NdQRpvQUZkVCbadQoSr6WY6203nz2g1X+mWnL54v/P36mY9Sn/UIP6FhznU+pi4e1JYcBSw3Zl20f56dpEW8s3W99fKj5GVHmvcUZsZcH/8s1AunXYE2pjDnQh09T9sJaAloCWgJaAEtxSjFu74/vv+vK21CSwVOaJ8+qnnZKZSAloCWgBbQEtAS0FIHpdgp/PP+a670y3YexD4+E1qxJrSdQs3LTqEEtAS0BLSAloCWgJaAloBW4OwUam52CiWgJaAloAW0BLQEtAS0BLQCZ6dQc7NTKAEtAS3lBb3sz7h2HoB2MR3/KAr72XanL55Xm9duQL3g/JjQLprzArSL53xYcriIWg20nULNy06hBLQEtAS0gJaAloCWgJaAVuDsFPbQX4//bv21+7f2RnscJdrYwG84vG2/f8zIgU6IeHtrs/VjHT87Xfj4cAM9KORl8LbF30Re/z/BBnrUkNsgBxvoXiH3ifiy6V3jBntxnrZrgXl7a3NwzLNwN/8MV70ZBTox5jEFtSVHCMjz1tiWICZ00ZhN60smtJ3CMjE3/7zNG8YuJ7X3FMJsUgMNM9RAwww10JchcDxAFz2do178+rgyTukpzBXUQJe/bnbcQFtnOk6gLTUsPYbMTqHmZqfQdDal1z2hzaH+enp8Mvf3drf9vBegC7jDX4R43tcNibvrFzABHfiO/yLmjz58f+7XPnz05Nz39Y26+ao8E1qtIS9CPA/7w0dPXj2GpYibwrXeDK6CeRHutksWN4cJQY9xMq8btQmtpTCO4XGA1srTuWuE9eOZ0iuCnkwmVYn/RcQ8NtQlugg7obPvDma9MbTkENDWzv3fwFlLAy0BLaAloCWgJaCVGrSdwuWqX97ZfD1zH9WPv86Xk9oplCw5+ql+m1GGd2ksU30+or4Ny4Qe4bJjDMsNoKGGGegYdYW67xtNoNVqSneBsfn9pjPQa7sx7AL1UJij3xBWlY8x6BT10+OTczjbfi6HqQz0StOp73ev7G5fP/f65bYTewjMWZ6+DP/po/u39gZ9u1ET5xg/226Z5UaJNiw5BsItN4VF3RyOfbkV/WYwFWiZ0Ka06Qx0aRfZcQIdYkpnK9NxT7Ne3OjTK9tSI/WSIzrqrJjTgo68zsz+hoa0P6ewuYM4xLb40Ji7mM5+TmHBN0ulT7auMVtyDNw3X31RVVVVHRwepUfdJeb6fNbnF2iT2mQGGmqYu2mys/fBWckH8P2PP1dVVVV3bt/s7DGbLzcd481iX5BLX26Y0AVOa1M5+ITua0pfnNTrntYX/2J1jTnCdA4Duk/Us2APhXvWvw59TOUomKsq4DtWDg6POkddI2rCrrH1AXsoyE3MYZYcu+/tn0U5mO9++OnVr/uY1Ism9qrT+7I1ep/r5Cbmb7/+EujssNvgvupNKchA/w/1ULhXQT7UMxWzlhbRMIcGvQh29iJCTgMa7viI04JW/OwUCmgJaAloabnSvqdQJrQEtAS0BLQEtICWgJaAloBW6v4DLO4+52eoSSEAAAAASUVORK5CYII=">
 <title>iPod Click Wheel</title>
+<!--
+  =====================================================================
+  ФИЛОСОФИЯ ПРОЕКТА И КОДА (АННАЛЫ):
+  Код, интерфейсы и визуальные темы в этом документе создаются так,
+  чтобы устройством было искренне приятно пользоваться каждую секунду —
+  с живым откликом, плавным движением, настоящим стеклом, бликами,
+  глубиной и любовью к деталям, а не ради галочки.
+  =====================================================================
+-->
 <style>
   /* ===== 01. Base, Tokens & Layout ===== */
   :root {
@@ -71,6 +80,42 @@
     --wheel-text: #c9d2de;
     --center-bg: linear-gradient(145deg, #2d333d 0%, #5c6676 52%, #39404c 100%);
     --center-border: #1b2028;
+  }
+
+  body.theme-powermac_g5 {
+    --body-bg:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.08) 0 1px, rgba(15,23,42,0.03) 1px 2px),
+      linear-gradient(155deg, #eef1f5 0%, #d1d7e0 44%, #b3bac6 100%);
+    --body-border: #8791a0;
+    --body-shadow:
+      0 30px 64px rgba(15, 23, 42, 0.58),
+      inset 0 2px 3px rgba(255, 255, 255, 0.96),
+      inset 0 -5px 12px rgba(51, 65, 85, 0.34);
+    --wheel-bg:
+      radial-gradient(circle at 35% 25%, rgba(255,255,255,0.95) 0%, #dce2ea 55%, #b8c1cf 100%);
+    --wheel-border: #8b96a6;
+    --wheel-text: #334155;
+    --center-bg:
+      radial-gradient(circle at 35% 26%, rgba(255,255,255,0.96), #dbe2ec 54%, #adb7c6 100%);
+    --center-border: #7f8b9c;
+  }
+
+  body.theme-powermac_g4 {
+    --body-bg:
+      radial-gradient(120% 80% at 25% 12%, rgba(255,255,255,0.52) 0%, transparent 55%),
+      linear-gradient(155deg, #dce2ea 0%, #9ea8b6 40%, #5a6473 78%, #3c4452 100%);
+    --body-border: #2e3540;
+    --body-shadow:
+      0 30px 64px rgba(10, 15, 26, 0.68),
+      inset 0 2px 3px rgba(255, 255, 255, 0.88),
+      inset 0 -6px 14px rgba(15, 23, 42, 0.52);
+    --wheel-bg:
+      radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.94) 0%, rgba(203, 213, 225, 0.88) 54%, rgba(126, 138, 156, 0.95) 100%);
+    --wheel-border: rgba(255, 255, 255, 0.62);
+    --wheel-text: #1e293b;
+    --center-bg:
+      radial-gradient(circle at 34% 22%, rgba(255,255,255,0.98), rgba(226,232,240,0.9) 48%, rgba(148,163,184,0.96) 100%);
+    --center-border: rgba(255, 255, 255, 0.78);
   }
 
   body.theme-u2 {
@@ -263,6 +308,8 @@
     -webkit-tap-highlight-color: transparent;
     user-select: none;
     -webkit-user-select: none;
+    caret-color: transparent;
+    -webkit-touch-callout: none;
   }
 
   img {
@@ -1003,6 +1050,22 @@
     text-overflow: ellipsis;
   }
 
+  html, body {
+    user-select: none;
+    -webkit-user-select: none;
+    caret-color: transparent !important;
+    -webkit-touch-callout: none;
+  }
+  .ipod *, .screen *, .menu-item, .menu-item * {
+    caret-color: transparent;
+    -webkit-touch-callout: none;
+    outline: none;
+  }
+  .ipod input, .ipod textarea, .screen input, .screen textarea {
+    caret-color: auto;
+    user-select: text;
+    -webkit-user-select: text;
+  }
   .menu-item {
     height: 26px;
     padding: 0 9px 0 6px;
@@ -1535,7 +1598,6 @@
     color: #ffffff;
   }
 
-
   /* ===== 02. Themes, Evening/Night & Mac OS X 10.4.11 Tiger ===== */
   body.screen-evening .screen {
     background: linear-gradient(180deg, #1e2531 0%, #141922 100%);
@@ -1683,19 +1745,129 @@
   body.os-tiger-graphite.screen-night .menu-item:nth-child(even):not(.active) {
     background: rgba(255, 255, 255, 0.04);
   }
+  body.os-tiger-aqua .screen,
+  body.os-tiger-graphite .screen {
+    box-shadow:
+      inset 0 1px 2px rgba(255, 255, 255, 0.55),
+      inset 0 -2px 6px rgba(0, 0, 0, 0.25),
+      0 0 0 1px rgba(255, 255, 255, 0.45);
+  }
+  body.os-tiger-aqua .status-bar {
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.45) 48%, rgba(190,218,252,0.72) 50%, rgba(226,240,255,0.92) 100%);
+    backdrop-filter: blur(10px) saturate(150%);
+    -webkit-backdrop-filter: blur(10px) saturate(150%);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), 0 2px 8px rgba(15, 45, 95, 0.22);
+  }
+  body.os-tiger-graphite .status-bar {
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(215,222,232,0.42) 48%, rgba(168,179,194,0.68) 50%, rgba(208,216,228,0.88) 100%);
+    backdrop-filter: blur(10px) saturate(130%);
+    -webkit-backdrop-filter: blur(10px) saturate(130%);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.88), 0 2px 8px rgba(15, 23, 42, 0.24);
+  }
   body.os-tiger-aqua .menu-item.active {
-    background: linear-gradient(180deg, #7ec2ff 0%, #2a85ff 46%, #0b5ed7 52%, #1d75f0 100%);
+    background:
+      radial-gradient(120% 85% at 50% 0%, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.08) 54%, transparent 74%),
+      linear-gradient(180deg, #6dc4ff 0%, #3795fc 28%, #106ae8 64%, #2587fc 88%, #5cb9ff 100%);
+    border-radius: 999px;
     color: #ffffff;
     font-weight: 700;
-    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 2px 6px rgba(11, 94, 215, 0.42);
+    text-shadow: 0 -1px 1px rgba(0, 28, 84, 0.42);
+    box-shadow:
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.92),
+      inset 0 -3px 6px rgba(186, 230, 253, 0.62),
+      0 3px 9px rgba(11, 94, 215, 0.36);
   }
   body.os-tiger-graphite .menu-item.active {
-    background: linear-gradient(180deg, #8b9bb0 0%, #526175 46%, #364252 52%, #4a596d 100%);
+    background:
+      radial-gradient(120% 85% at 50% 0%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.06) 54%, transparent 74%),
+      linear-gradient(180deg, #98a9be 0%, #66778d 28%, #414f62 64%, #56677d 88%, #8193aa 100%);
+    border-radius: 999px;
     color: #ffffff;
     font-weight: 700;
-    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.4);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 6px rgba(15, 23, 42, 0.42);
+    text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.45);
+    box-shadow:
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.84),
+      inset 0 -3px 6px rgba(226, 232, 240, 0.36),
+      0 3px 9px rgba(15, 23, 42, 0.42);
+  }
+  body.os-tiger-aqua .menu-item.active,
+  body.os-tiger-graphite .menu-item.active {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.38);
+  }
+  body.os-tiger-aqua .menu-item.active::before,
+  body.os-tiger-graphite .menu-item.active::before {
+    content: '';
+    position: absolute;
+    top: 1.5px;
+    left: 8px;
+    right: 8px;
+    height: 44%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.12) 72%, transparent 100%);
+    filter: blur(0.4px);
+    pointer-events: none;
+  }
+  body.os-tiger-aqua .menu-item.active::after,
+  body.os-tiger-graphite .menu-item.active::after {
+    content: '';
+    position: absolute;
+    bottom: 1.5px;
+    left: 16%;
+    right: 16%;
+    height: 30%;
+    border-radius: 999px;
+    background: radial-gradient(ellipse at 50% 100%, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.14) 52%, transparent 80%);
+    filter: blur(0.5px);
+    pointer-events: none;
+  }
+  body.theme-tiger_aqua .center-btn {
+    background:
+      radial-gradient(circle at 35% 24%, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.25) 36%, transparent 58%),
+      linear-gradient(180deg, #eff6ff 0%, #bfdbfe 52%, #93c5fd 100%);
+    box-shadow:
+      inset 0 2px 3px rgba(255, 255, 255, 0.95),
+      inset 0 -4px 7px rgba(29, 78, 216, 0.28),
+      0 3px 8px rgba(15, 23, 42, 0.24);
+  }
+  body.theme-tiger_graphite .center-btn {
+    background:
+      radial-gradient(circle at 35% 24%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.18) 36%, transparent 58%),
+      linear-gradient(180deg, #e2e8f0 0%, #94a3b8 52%, #64748b 100%);
+    box-shadow:
+      inset 0 2px 3px rgba(255, 255, 255, 0.85),
+      inset 0 -4px 7px rgba(15, 23, 42, 0.35),
+      0 3px 8px rgba(15, 23, 42, 0.28);
+  }
+  body.os-tiger-aqua .calc-btn,
+  body.os-tiger-graphite .calc-btn {
+    border-radius: 999px;
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.78),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.18),
+      0 1px 3px rgba(0, 0, 0, 0.22);
+  }
+
+  /* Full Okabe-Ito Colorblind Accessibility Mode */
+  body.cb-mode .menu-item.active {
+    background: linear-gradient(180deg, #0072B2 0%, #005689 100%) !important;
+    color: #ffffff !important;
+    box-shadow: inset 3px 0 0 #E69F00, 0 1px 4px rgba(0, 114, 178, 0.35) !important;
+  }
+  body.cb-mode .np-bar-fill,
+  body.cb-mode .vol-fill,
+  body.cb-mode .tm-fill {
+    background: #0072B2 !important;
+  }
+  body.cb-mode .status-play,
+  body.cb-mode .tr-badge {
+    color: #E69F00 !important;
+  }
+  body.cb-mode .menu-item .meta {
+    font-weight: 700;
   }
   body.os-tiger-graphite.screen-evening .menu-item.active,
   body.os-tiger-graphite.screen-night .menu-item.active {
@@ -1733,7 +1905,6 @@
     border-radius: 999px;
   }
 
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1.6s; }
   /* ===== 03. Quick Dock Overlay ===== */
   /* Quick Dock: полупрозрачный монохромный интерфейс с комфортной читаемостью */
   .quick-dock {
@@ -2218,6 +2389,7 @@
   <label id="tapticTrigger" for="tapticInput" style="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;overflow:hidden;z-index:-1;" aria-hidden="true"><input id="tapticInput" type="checkbox" switch tabindex="-1" style="margin:0;"></label>
 
 <script>
+  // ===== 01. State, Themes & Media Catalogs =====
 (() => {
   'use strict';
 
@@ -2303,7 +2475,7 @@
     }
   })();
 
-  const THEMES = ['auto', 'surprise', 'tiger_aqua', 'tiger_graphite', 'classic', 'graphite', 'u2', 'dino', 'nothing', 'cyberdino', 'voyager', 'walkman', 'noir', 'popart', 'classicart', 'modernart', 'stocks', 'cars', 'retroad'];
+  const THEMES = ['auto', 'surprise', 'tiger_aqua', 'tiger_graphite', 'powermac_g5', 'powermac_g4', 'classic', 'graphite', 'u2', 'dino', 'nothing', 'cyberdino', 'voyager', 'walkman', 'noir', 'popart', 'classicart', 'modernart', 'stocks', 'cars', 'retroad'];
   const practice = { target: 0, count: 0, timerEnd: 0, tick: null, bell: 'both', fade: true, bellRunning: false, baseVol: null, gain: null, tainted: false, log: { total: 0, days: {} } };
 
   const state = {
@@ -2322,6 +2494,7 @@
     snakeGyro: true,
     screenMode: 'auto',
     colorblindMode: false,
+    batteryLiveSim: false,
     batteryShowPct: true,
     uiStyle: 'auto',
     gyroEnabled: false,
@@ -3492,6 +3665,7 @@
         if (typeof saved.clickSound === 'boolean') state.clickSound = saved.clickSound;
         if (typeof saved.vibrateOn === 'boolean') state.vibrateOn = saved.vibrateOn;
         if (typeof saved.colorblindMode === 'boolean') state.colorblindMode = saved.colorblindMode;
+        if (typeof saved.batteryLiveSim === 'boolean') state.batteryLiveSim = saved.batteryLiveSim;
         if (typeof saved.batteryShowPct === 'boolean') state.batteryShowPct = saved.batteryShowPct;
         if (typeof saved.backlight === 'boolean') state.backlight = saved.backlight;
         if (typeof saved.vinylCrackle === 'boolean') state.vinylCrackle = saved.vinylCrackle;
@@ -3633,6 +3807,7 @@
     if (state.currentMenu === 'fav_comics') render();
   }
 
+  // ===== 02. Media Robot & Cache Layer =====
   // ===== Встроенный Медиа-робот: живая ротация страниц без потери Избранного ★ =====
   const ROBOT_KEY = 'ipod_robot_v1';
   const mediaRobot = { ts: 0, epoch: 0, running: false };
@@ -3658,6 +3833,7 @@
         clickSound: state.clickSound,
         vibrateOn: state.vibrateOn,
         colorblindMode: state.colorblindMode,
+        batteryLiveSim: state.batteryLiveSim,
         batteryShowPct: state.batteryShowPct,
         backlight: state.backlight,
         vinylCrackle: state.vinylCrackle,
@@ -4245,7 +4421,6 @@
     }
   ];
 
-
   const rfUrls = n => [
     `https://icecast.radiofrance.fr/${n}-midfi.mp3?id=radiofrance`,
     `https://icecast.radiofrance.fr/${n}-hifi.aac?id=radiofrance`,
@@ -4512,7 +4687,6 @@
       color: 'linear-gradient(135deg, #0f766e, #312e81)'
     }
   ];
-
 
   // ---------- Curated public, non-commercial classical / jazz / culture radio (HTTPS only) ----------
   const RF = n => 'https://icecast.radiofrance.fr/' + n + '-midfi.mp3?id=radiofrance';
@@ -5077,6 +5251,7 @@
   }
   bindAudio(htmlAudio);
 
+  // ===== 03. Audio, Meditation & Local IndexedDB Libraries =====
   // ===== Практика медитации: повтор со счётчиком, таймер, колокольчик, затухание =====
   const PR_KEY = 'ipod_practice_v1';
   try {
@@ -5624,7 +5799,7 @@
             codec: t.codec,
             size: f.size,
             coverMime: t.coverMime || '',
-            coverBlob: (i < 12 && t.coverUrl) ? await fetch(t.coverUrl).then(r => r.blob()).catch(() => null) : null,
+            coverBlob: (i < 80 && t.coverUrl) ? await fetch(t.coverUrl).then(r => r.blob()).catch(() => null) : null,
             blob: typedBlob,
             addedAt: Date.now()
           });
@@ -6652,6 +6827,7 @@
     }
   }, 1000);
 
+  // ===== 04. Photo Collections & Mirrors (AIC, Met, Cleveland, LOC, Wikimedia) =====
   // ===== Фото: открытые коллекции (NASA, Art Institute of Chicago, Cleveland Museum of Art) =====
   const PHOTO_CATS = {
     hubble: {
@@ -7100,6 +7276,7 @@
     cap.querySelector('i').textContent = `${state.photoIdx + 1} / ${n}`;
     [1, 2, -1].forEach(d => { const q = state.photoList[state.photoIdx + d]; if (q) new Image().src = q.u; });
   }
+  // ===== 05. Security (PIN), Menus & Localization =====
   // ===== Код доступа: замок на выбранные разделы =====
   const LOCKABLE = [['video', 'Видео'], ['comics', 'Комиксы'], ['comics_dark', 'Криминал и ужасы'], ['photo', 'Фото'], ['photo_nude', 'Ню в искусстве'], ['fashion', 'Мода и Victoria’s Secret'], ['evening', 'Вечер']];
   function needCode() { return state.lockOn && !state.adultUnlocked; }
@@ -8027,7 +8204,6 @@
       }));
     }
 
-
     if (menuId === 'rb_catalog') {
       if (state.rbStatus === 'loading') return [{ label: 'Загрузка HTTPS станций...' }];
       if (state.rbStatus === 'error') return [{ label: 'Повторить загрузку', action: () => loadRadioBrowserStations() }];
@@ -8122,6 +8298,8 @@
         ['surprise', 'Сюрприз дня'],
         ['tiger_aqua', 'Tiger Aqua'],
         ['tiger_graphite', 'Tiger Graphite'],
+        ['powermac_g5', 'Power Mac G5'],
+        ['powermac_g4', 'Power Mac G4'],
         ['classic', 'Белый'],
         ['graphite', 'Графит'],
         ['u2', 'U2 Черн/Красн'],
@@ -8264,7 +8442,7 @@
 
     if (menuId === 'settings') {
       const themeNames = {
-        surprise: 'Сюрприз дня', tiger_aqua: 'Tiger Aqua', tiger_graphite: 'Tiger Graphite', classic: 'Белый', graphite: 'Графит', u2: 'U2 Черн/Красн',
+        surprise: 'Сюрприз дня', tiger_aqua: 'Tiger Aqua', tiger_graphite: 'Tiger Graphite', powermac_g5: 'Power Mac G5', powermac_g4: 'Power Mac G4', classic: 'Белый', graphite: 'Графит', u2: 'U2 Черн/Красн',
         dino: 'Динозаврики', cyberdino: 'Кибер-дино', nothing: 'Прозрачный', voyager: 'Вояджер',
         walkman: 'Кассета 90-х', noir: 'Кино-нуар', popart: 'Поп-арт', classicart: 'Классика арт',
         modernart: 'Модерн арт', stocks: 'Биржа и деньги', cars: 'Спорткар', retroad: 'Ретро-реклама'
@@ -8379,6 +8557,11 @@
           action: () => { state.batteryShowPct = !state.batteryShowPct; applyAccessibility(); saveState(); render(); }
         },
         {
+          label: 'Батарея iPod',
+          meta: state.batteryLiveSim ? 'Живая' : 'Авто (84%)',
+          action: () => { state.batteryLiveSim = !state.batteryLiveSim; refreshBatteryDisplay(); saveState(); render(); }
+        },
+        {
           label: 'Корпус',
           arrow: true,
           meta: themeMeta,
@@ -8458,6 +8641,7 @@
       adult_hub: 'Взрослое (18+)',
       adult_video: 'Кино и видео (18+)',
       adult_photo: 'Фото и мода (18+)',
+      adult_paint_nude: 'Живопись и скульптура (18+)',
       adult_mags: 'Журналы и арт (18+)',
       photo_nude: 'Ню в искусстве (18+)',
       electronic: 'Электронная музыка',
@@ -8598,6 +8782,7 @@
     toastTimer = setTimeout(() => toastOverlay.classList.remove('show'), 1400);
   }
 
+  // ===== 06. Themes, Accessibility, Battery & Orientation =====
   // ===== Тема по времени суток (день — белый, вечер — графит, ночь — чёрный/красный) =====
   const GEO_KEY = 'ipod_geo';
   function readGeo() { try { return JSON.parse(localStorage.getItem(GEO_KEY) || 'null'); } catch (e) { return null; } }
@@ -8640,6 +8825,64 @@
     } else if (!g) ask();
   }
   const CASE_ART = {
+    powermac_g5: `<svg viewBox="0 0 320 530" preserveAspectRatio="none">
+      <defs>
+        <pattern id="g5_mesh" width="8" height="8" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2.3" r="1.45" fill="#ffffff" opacity="0.55"/>
+          <circle cx="2" cy="1.8" r="1.4" fill="#1e293b" opacity="0.32"/>
+          <circle cx="6" cy="6.3" r="1.45" fill="#ffffff" opacity="0.55"/>
+          <circle cx="6" cy="5.8" r="1.4" fill="#1e293b" opacity="0.32"/>
+        </pattern>
+        <linearGradient id="g5_alum" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.38"/>
+          <stop offset="48%" stop-color="#94a3b8" stop-opacity="0.06"/>
+          <stop offset="100%" stop-color="#334155" stop-opacity="0.22"/>
+        </linearGradient>
+        <linearGradient id="g5_rail" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.65"/>
+          <stop offset="50%" stop-color="#cbd5e1" stop-opacity="0.2"/>
+          <stop offset="100%" stop-color="#475569" stop-opacity="0.35"/>
+        </linearGradient>
+      </defs>
+      <rect width="320" height="530" fill="url(#g5_alum)"/>
+      <!-- Матовая перфорированная решётка G5 -->
+      <rect x="12" y="6" width="296" height="16" rx="6" fill="url(#g5_mesh)"/>
+      <rect x="12" y="230" width="296" height="28" rx="6" fill="url(#g5_mesh)" opacity="0.88"/>
+      <rect x="12" y="482" width="296" height="40" rx="8" fill="url(#g5_mesh)"/>
+      <!-- Фрезерованные ручки по бокам и слот привода -->
+      <rect x="6" y="14" width="6" height="502" rx="3" fill="url(#g5_rail)" opacity="0.55"/>
+      <rect x="308" y="14" width="6" height="502" rx="3" fill="url(#g5_rail)" opacity="0.55"/>
+      <rect x="108" y="226" width="104" height="3" rx="1.5" fill="#475569" opacity="0.45"/>
+      <rect x="116" y="241" width="88" height="14" rx="7" fill="rgba(226,232,240,0.72)" stroke="#94a3b8" stroke-width="0.7"/>
+      <text x="160" y="251" font-family="-apple-system,Helvetica,sans-serif" font-size="8.5" font-weight="700" letter-spacing="1.2" fill="#334155" text-anchor="middle">POWER MAC G5</text>
+    </svg>`,
+    powermac_g4: `<svg viewBox="0 0 320 530" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="g4_poly" x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/>
+          <stop offset="42%" stop-color="#cbd5e1" stop-opacity="0.16"/>
+          <stop offset="100%" stop-color="#0f172a" stop-opacity="0.38"/>
+        </linearGradient>
+        <pattern id="g4_stripe" width="4" height="4" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="4" y2="0" stroke="#ffffff" stroke-width="0.7" opacity="0.18"/>
+        </pattern>
+        <radialGradient id="g4_btn" cx="35%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="55%" stop-color="#cbd5e1"/>
+          <stop offset="100%" stop-color="#64748b"/>
+        </radialGradient>
+      </defs>
+      <rect width="320" height="530" fill="url(#g4_poly)"/>
+      <rect width="320" height="530" fill="url(#g4_stripe)"/>
+      <!-- Поликарбонатные ручки Quicksilver сверху и снизу -->
+      <path d="M22 10 Q160 2 298 10" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M22 520 Q160 528 298 520" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- Хромированная панель привода и кнопка питания G4 -->
+      <rect x="20" y="232" width="280" height="22" rx="11" fill="rgba(255,255,255,0.34)" stroke="rgba(255,255,255,0.72)" stroke-width="1"/>
+      <line x1="68" y1="243" x2="140" y2="243" stroke="rgba(30,41,59,0.35)" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="160" cy="243" r="6.5" fill="url(#g4_btn)" stroke="#ffffff" stroke-width="0.9"/>
+      <text x="278" y="246" font-family="-apple-system,Helvetica,sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.8" fill="#1e293b" opacity="0.65" text-anchor="end">G4</text>
+    </svg>`,
     tiger_aqua: `<svg viewBox="0 0 320 530" preserveAspectRatio="none">
       <defs>
         <linearGradient id="ta_sheen" x1="0" y1="0" x2="1" y2="1">
@@ -8943,11 +9186,33 @@
     }
   }
 
+  let hasRealBattery = false;
+  let simBatteryLevel = 0.84;
+  try {
+    const savedBat = parseFloat(localStorage.getItem('ipod_sim_bat'));
+    if (isFinite(savedBat) && savedBat >= 0.05 && savedBat <= 1) simBatteryLevel = savedBat;
+  } catch (_) {}
+
+  function refreshBatteryDisplay() {
+    if (hasRealBattery) return;
+    updateBatteryUI(state.batteryLiveSim ? simBatteryLevel : 0.84, state.batteryLiveSim && !state.playing && state.view !== 'game' && state.view !== 'videoPlayer');
+  }
+
   function initBatteryMonitor() {
     applyAccessibility();
-    updateBatteryUI(0.84, false);
+    refreshBatteryDisplay();
+    setInterval(() => {
+      if (hasRealBattery || !state.batteryLiveSim) return;
+      const busy = state.playing || state.view === 'game' || state.view === 'videoPlayer';
+      simBatteryLevel = busy
+        ? Math.max(0.05, simBatteryLevel - 0.0025)
+        : Math.min(1.0, simBatteryLevel + 0.004);
+      try { localStorage.setItem('ipod_sim_bat', simBatteryLevel.toFixed(3)); } catch (_) {}
+      refreshBatteryDisplay();
+    }, 15000);
     if (typeof navigator !== 'undefined' && typeof navigator.getBattery === 'function') {
       navigator.getBattery().then((bat) => {
+        hasRealBattery = true;
         const sync = () => updateBatteryUI(bat.level, bat.charging);
         sync();
         bat.addEventListener('levelchange', sync);
@@ -8979,13 +9244,17 @@
       applyUiStyle();
     const artEl = document.getElementById('ipodArt');
       if (artEl) {
-        artEl.innerHTML = name === 'surprise' ? buildDailySurpriseSkin() : (CASE_ART[name] || '');
+        const nextArtKey = name === 'surprise' ? ('surprise_' + new Date().toDateString()) : name;
+        if (artEl.dataset.artKey !== nextArtKey) {
+          artEl.dataset.artKey = nextArtKey;
+          artEl.innerHTML = name === 'surprise' ? buildDailySurpriseSkin() : (CASE_ART[name] || '');
+        }
       }
       document.documentElement.style.background = '#0b0d12';
       const metaTc = document.querySelector('meta[name="theme-color"]');
       if (metaTc) metaTc.setAttribute('content', '#0b0d12');
     };
-    if (animate && document.startViewTransition) document.startViewTransition(apply); else apply();
+    apply();
   }
   let hiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
@@ -9061,7 +9330,7 @@
 Оригинал|Original|Original
 Денди • ♪|NES • ♪|NES • ♪
 БАЗА РАЗРУШЕНА|BASE DESTROYED|BASIS ZERSTÖRT
-Враги: |Enemies: |Gegner: 
+Враги: |Enemies: |Gegner:
 Ждём (Топ-20 новинок)|Upcoming (Top 20)|Demnächst (Top 20)|Próximamente (Top 20 novedades)
 Выбор критиков (Топ-20)|Critics' Picks (Top 20)|Kritiker-Tipps (Top 20)|Elección de la crítica (Top 20)
 Сейчас в топе (Apple Live)|Top Charts (Apple Live)|Top-Charts (Apple Live)|Ahora en el top (Apple Live)
@@ -9108,7 +9377,7 @@ YouTube (4K / Шоу)|YouTube (4K / Shows)|YouTube (4K / Shows)
 Практика окончена|Practice finished|Praxis beendet
 Повтор|Repeat|Wiederholen
 Таймер|Timer|Timer
-Таймер |Timer |Timer 
+Таймер |Timer |Timer
 Таймер выключен|Timer off|Timer aus
 Колокольчик|Bell|Glocke
 Затухание|Fade out|Ausblenden
@@ -9136,7 +9405,7 @@ U2 Черн/Красн|U2 Black/Red|U2 Schwarz/Rot
 Спорткар|Sports Car|Sportwagen
 Ретро-реклама|Retro Ads|Retro-Werbung
 Авто|Auto|Auto
-Авто: |Auto: |Auto: 
+Авто: |Auto: |Auto:
 Выкл|Off|Aus
 Вкл|On|An
 вкл|on|an
@@ -9297,37 +9566,37 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
 Гиро + колесо|Gyro + Wheel|Gyro + Rad
 Гироскоп|Gyroscope|Gyroskop
 Гиро + тряска|Gyro + Shake|Gyro + Schütteln
-Ур. |Lv. |Lv. 
+Ур. |Lv. |Lv.
 Тряска — стереть|Shake to clear|Schütteln: löschen
 Перо: вкл|Pen: on|Stift: an
 Перо: выкл|Pen: off|Stift: aus
 Мины|Mines|Minen
-Мины: |Mines: |Minen: 
-Очки: |Score: |Punkte: 
-Очки |Score |Punkte 
+Мины: |Mines: |Minen:
+Очки: |Score: |Punkte:
+Очки |Score |Punkte
 ОЧКИ|SCORE|PUNKTE
-Жизни: |Lives: |Leben: 
+Жизни: |Lives: |Leben:
 ИГРА ОКОНЧЕНА|GAME OVER|SPIEL VORBEI
 ЗМЕЙКА ВРЕЗАЛАСЬ|THE SNAKE CRASHED|DIE SCHLANGE IST GECRASHT
 РЕКОРД|RECORD|REKORD
-Новый рекорд: |New record: |Neuer Rekord: 
+Новый рекорд: |New record: |Neuer Rekord:
 ПОБЕДА|VICTORY|SIEG
-ПОБЕДА! |VICTORY! |SIEG! 
+ПОБЕДА! |VICTORY! |SIEG!
 ПОБЕДА!|VICTORY!|SIEG!
 ТЫ ПОБЕДИЛ!|YOU WIN!|DU HAST GEWONNEN!
 ПОБЕДИЛ КОМПЬЮТЕР|THE COMPUTER WINS|DER COMPUTER GEWINNT
 Ваш ход|Your move|Du bist dran
 Ход белых|White to move|Weiß am Zug
 Ход чёрных|Black to move|Schwarz am Zug
-Шах! |Check! |Schach! 
+Шах! |Check! |Schach!
 Мат. Белые победили|Checkmate. White wins|Schachmatt. Weiß gewinnt
 Мат. Чёрные победили|Checkmate. Black wins|Schachmatt. Schwarz gewinnt
 Мат. Вы победили|Checkmate. You win|Schachmatt. Du gewinnst
 Мат. Вы проиграли|Checkmate. You lose|Schachmatt. Du verlierst
 Пат. Ничья|Stalemate. Draw|Patt. Remis
 ХОДОВ НЕТ|NO MOVES|KEINE ZÜGE
-Ходов: |Moves: |Züge: 
-Ходы: |Moves: |Züge: 
+Ходов: |Moves: |Züge:
+Ходы: |Moves: |Züge:
 Думаю…|Thinking…|Denke nach…
 Против ИИ|Vs. AI|Gegen KI
 Вдвоём|Two players|Zu zweit
@@ -9341,8 +9610,8 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
 ВЗРЫВ!|BOOM!|BUMM!
 ВТОРЖЕНИЕ!|INVASION!|INVASION!
 СТОЛКНОВЕНИЕ|COLLISION|ZUSAMMENSTOSS
-Время: |Time: |Zeit: 
-Перевес: |Advantage: |Vorteil: 
+Время: |Time: |Zeit:
+Перевес: |Advantage: |Vorteil:
 Центр — заново|Center: restart|Mitte: neu starten
 Центр — меню|Center: menu|Mitte: Menü
 Центр — ход|Center: move|Mitte: ziehen
@@ -9411,7 +9680,7 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
 ещё раз|again|nochmal
 Нажмите ещё раз для удаления|Press again to delete|Zum Löschen erneut drücken
 Запись удалена|Recording deleted|Aufnahme gelöscht
-Добавлено: |Added: |Hinzugefügt: 
+Добавлено: |Added: |Hinzugefügt:
 Не удалось сохранить|Could not save|Speichern fehlgeschlagen
 Кураторская электроника|Curated electronic|Kuratierte Elektronik|Electrónica seleccionada
 Электроника (Nightride / Sunshine)|Electronic (Nightride / Sunshine)|Elektronik (Nightride / Sunshine)|Electrónica (Nightride / Sunshine)
@@ -9580,7 +9849,7 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 Иерусалим|Jerusalem|Jerusalem|Jerusalén
 Ошибка|Error|Fehler|Error
 Метка снята|Mark removed|Markierung entfernt|Marca quitada
-Метка на |Mark on |Markierung am |Marca el 
+Метка на |Mark on |Markierung am |Marca el
 Центр: Пауза • ▶▶ Круг|Center: Pause • ▶▶ Lap|Mitte: Pause • ▶▶ Runde|Centro: Pausa • ▶▶ Vuelta
 Центр: Старт • ◀◀ Сброс|Center: Start • ◀◀ Reset|Mitte: Start • ◀◀ Reset|Centro: Inicio • ◀◀ Reiniciar
 Кругов пока нет|No laps yet|Noch keine Runden|Sin vueltas aún
@@ -10167,7 +10436,6 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     };
   }
 
-
   function formatTime(sec) {
     if (!isFinite(sec) || sec < 0) return '0:00';
     const s = Math.floor(sec);
@@ -10210,6 +10478,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       .replace(/"/g, '&quot;');
   }
 
+  // ===== 07. Cover Flow, Track Enrichment & Utilities =====
   // ---------- Cover Flow: генерация обложек + лёгкое обновление ----------
   const cfCoverCache = new Map();
   let cfDom = null;
@@ -10658,8 +10927,10 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
 
     if (state.view === 'menu') {
       const items = getMenuItems(state.currentMenu);
-      const itemH = window.matchMedia('(max-width: 520px)').matches ? 32 : 26;
-      const availMenuH = Math.max(156, (screenBody.clientHeight || 160) - 10);
+      const cachedMenu = screenBody._menuCache;
+      const prevH = (cachedMenu && cachedMenu.menu === state.currentMenu && cachedMenu.availH) || 0;
+      const itemH = window.innerWidth <= 520 ? 32 : 26;
+      const availMenuH = prevH || Math.max(156, (screenBody.clientHeight || 160) - 10);
       const visibleCount = Math.max(5, Math.floor(availMenuH / itemH));
       const fillRowH = items.length >= visibleCount ? (availMenuH / visibleCount).toFixed(2) + 'px' : '';
       if (state.selectedIndex >= items.length) state.selectedIndex = Math.max(0, items.length - 1);
@@ -10667,6 +10938,26 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       else if (state.selectedIndex >= state.scrollOffset + visibleCount) {
         state.scrollOffset = state.selectedIndex - visibleCount + 1;
       }
+
+      const ulExist = screenBody.firstElementChild && screenBody.firstElementChild.classList.contains('menu-wrap')
+        ? screenBody.querySelector('.menu-list') : null;
+      if (ulExist && cachedMenu &&
+          cachedMenu.menu === state.currentMenu &&
+          cachedMenu.len === items.length &&
+          cachedMenu.scrollOffset === state.scrollOffset &&
+          cachedMenu.visibleCount === visibleCount) {
+        const oldLi = ulExist.children[cachedMenu.selectedIndex - state.scrollOffset];
+        const newLi = ulExist.children[state.selectedIndex - state.scrollOffset];
+        if (oldLi) { oldLi.classList.remove('active'); oldLi.removeAttribute('aria-current'); }
+        if (newLi) { newLi.classList.add('active'); newLi.setAttribute('aria-current', 'true'); }
+        cachedMenu.selectedIndex = state.selectedIndex;
+        return;
+      }
+      screenBody._menuCache = {
+        menu: state.currentMenu, len: items.length,
+        scrollOffset: state.scrollOffset, visibleCount,
+        selectedIndex: state.selectedIndex, availH: availMenuH
+      };
 
       const ul = document.createElement('ul');
       ul.className = 'menu-list';
@@ -10679,8 +10970,8 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
         li.className = 'menu-item' + (realIdx === state.selectedIndex ? ' active' : '');
         if (fillRowH) li.style.height = fillRowH;
         li.setAttribute('role', 'menuitem');
-        li.setAttribute('tabindex', realIdx === state.selectedIndex ? '0' : '-1');
         if (realIdx === state.selectedIndex) li.setAttribute('aria-current', 'true');
+        li.addEventListener('mousedown', e => e.preventDefault());
 
         const leftWrap = document.createElement('span');
         leftWrap.className = 'menu-left';
@@ -12266,7 +12557,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     render();
   }
 
-  // ===== 06. Isolated Games Module (13 Hits) =====
+  // ===== 08. Isolated Games Module (13 Hits) =====
   const GAMES = [
     { id: 'spaceimpact', name: 'Space Impact', meta: '90-е • Гиро/Колесо', init: initSpaceImpact },
     { id: 'bricks', name: 'Кирпичики', meta: 'Колесо', init: initBricks },
@@ -13914,9 +14205,6 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     gameRaf = requestAnimationFrame(tick);
   }
 
-
-
-
   function initEtch(w, h, gctx, canvas) {
     const dpr = Math.min(window.devicePixelRatio || 1, 3);
     const off = document.createElement('canvas');
@@ -14210,7 +14498,6 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
 
     gameRaf = frame60(tick);
   }
-
 
   function initSynthStudio(w, h, gctx, canvas) {
     const ctx = getAudioCtx();
@@ -14803,7 +15090,6 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
 
     gameRaf = frame60(tick);
   }
-
 
   function initTetris(w, h, gctx, canvas) {
     const COLS = 10, ROWS = 18;
@@ -16046,9 +16332,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     gameRaf = frame60(tick);
   }
 
-  // =====================================================================
   // НОВЫЕ ИГРЫ: Косынка, Pong, 2048, Сапёр, Мемори (кошки), Захватчики
-  // =====================================================================
   function initSolitaire(w, h, gctx, canvas) {
     const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
     const ORDER = ['stock', 'waste', 't0', 't1', 't2', 't3', 't4', 't5', 't6', 'f0', 'f1', 'f2', 'f3'];
@@ -16858,11 +17142,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     S = start(); showMenu();
   }
 
-
-
-  // =====================================================================
   // 8-BIT NES CHIPTUNE ENGINE + ДЕНДИ-ИГРЫ (Марио, Пак-мен, Танчики)
-  // =====================================================================
   function createNesAudio() {
     let noiseBuf = null;
     let songTimer = null;
@@ -17027,10 +17307,6 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
 
     return { sfx, startMusic, stopMusic, setMuted, isMuted: () => musicMuted };
   }
-
-
-  // ==================== 1. МАРИО (SUPER PIXEL BROS) ====================
-
 
   function initDrift(w, h, gctx, canvas) {
     const FIXED_DT = 1 / 120;
@@ -18160,8 +18436,6 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     gameRaf = frame60(tick);
   }
 
-
-
   function checkHoldGuard() {
     if (state.hold) {
       showToast('Включена блокировка HOLD (H)');
@@ -18217,7 +18491,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     }
   }
 
-  // ===== 07. Click Wheel, Keyboard & Self-Check =====
+  // ===== 09. Click Wheel, Keyboard & Self-Check =====
   function onWheelStep(dir) {
     if (checkHoldGuard()) return;
     if (quickDock.open) {
@@ -18424,8 +18698,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
 
     accumAngle += delta;
 
-    const isNesHold = state.view === 'game' && state.activeGame === 'tanks';
-    if (isNesHold ? Math.abs(accumAngle) > 0.12 : Math.abs(delta) > 0.015) {
+    if (Math.abs(delta) > 0.015) {
       pointerMoved = true;
       clearMenuHold();
       clearZonePress();
@@ -18637,7 +18910,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
       return;
     }
     getAudioCtx();
-    const is2DGame = state.view === 'game' && (state.activeGame === 'tanks' || state.activeGame === 'labyrinth');
+    const is2DGame = state.view === 'game' && state.activeGame === 'labyrinth';
     if (state.wheelHold) {
       if (e.code === 'ArrowUp' || e.code === 'KeyW') state.kbUp = true;
       if (e.code === 'ArrowLeft') state.wheelHold.left = true;
@@ -18737,7 +19010,8 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
     const checks = [];
     const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
     ok('THEMES_COUNT', Array.isArray(THEMES) && THEMES.length >= 16, `count=${THEMES.length}`);
-    ok('TIGER_THEMES', THEMES.includes('tiger_aqua') && THEMES.includes('tiger_graphite') && 'uiStyle' in state);
+    ok('TIGER_THEMES', THEMES.includes('tiger_aqua') && THEMES.includes('tiger_graphite') && THEMES.includes('powermac_g5') && THEMES.includes('powermac_g4') && 'uiStyle' in state);
+    ok('ADULT_PAINT_MENU', Array.isArray(getMenuItems('adult_paint_nude')) && getMenuTitle('adult_paint_nude') !== 'iPod');
     ok('PRACTICE_INIT', typeof practice === 'object' && 'timerEnd' in practice);
     ok('SOURCE_BUCKETS', ['ia', 'v', 'cm', 'rbx'].every(p => state.sources[p] && Object.keys(state.sources[p]).length > 0));
     ok('TRAILERS_DATA', typeof TRAILERS_DATA === 'object' && Array.isArray(TRAILERS_DATA.upcoming) && TRAILERS_DATA.upcoming.length >= 20 && Array.isArray(TRAILERS_DATA.acclaimed) && TRAILERS_DATA.acclaimed.length >= 20 && Array.isArray(TRAILERS_DATA.hollywoodClassics) && TRAILERS_DATA.hollywoodClassics.length >= 12);

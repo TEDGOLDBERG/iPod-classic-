@@ -2695,6 +2695,24 @@
       q: 'mediatype:audio AND collection:librivoxaudio AND (language:Russian OR tolstoy OR chekhov OR pushkin OR dostoevsky OR gogol)',
       fallbackQ: 'mediatype:audio AND (tolstoy OR chekhov OR pushkin OR dostoevsky OR gogol) AND (librivox OR "spoken word" OR audiobook)',
       sort: true, color: 'linear-gradient(135deg, #581c87, #1e293b)', badge: 'RU'
+    },
+    bill_evans: {
+      menu: 'Билл Эванс (Bill Evans)', loading: 'Ищу записи Билла Эванса...',
+      q: 'mediatype:audio AND ("bill evans" OR "waltz for debby" OR "village vanguard" OR "portrait in jazz")',
+      fallbackQ: 'mediatype:audio AND "bill evans"',
+      sort: true, color: 'linear-gradient(135deg, #1e293b, #0f172a)', badge: 'PIANO'
+    },
+    jazz_piano: {
+      menu: 'Джаз-пиано: Питерсон, Монк, Джамал', loading: 'Ищу легенд джазового фортепиано...',
+      q: 'mediatype:audio AND ("oscar peterson" OR "thelonious monk" OR "ahmad jamal" OR "bud powell" OR "erroll garner" OR "art tatum" OR "dave brubeck" OR "bill evans") AND (jazz OR trio OR piano)',
+      fallbackQ: 'mediatype:audio AND ("oscar peterson" OR "thelonious monk" OR "erroll garner" OR "dave brubeck")',
+      sort: true, color: 'linear-gradient(135deg, #312e81, #0f172a)', badge: 'JAZZ'
+    },
+    solo_piano: {
+      menu: 'Ночное фортепиано (Шопен, Дебюсси, Сати)', loading: 'Ищу фортепианную лирику...',
+      q: 'mediatype:audio AND (chopin OR debussy OR satie OR rachmaninoff OR "piano solo" OR nocturne) AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons*)',
+      fallbackQ: 'mediatype:audio AND (chopin OR debussy OR satie) AND piano',
+      sort: true, color: 'linear-gradient(135deg, #0f766e, #1e293b)', badge: 'SOLO'
     }
   };
   const TRAILERS_DATA = {
@@ -3629,7 +3647,8 @@
     workout: { tag: 'workout', menu: 'Эфир: энергия', loading: 'Ищу энергичные станции...', color: 'linear-gradient(135deg, #dc2626, #7c2d12)' },
     focus: { tag: 'chillwave', menu: 'Эфир: фокус', loading: 'Ищу станции для фокуса...', color: 'linear-gradient(135deg, #0284c7, #312e81)' },
     ru_classical_radio: { tag: 'classical', country: 'RU', menu: 'Эфир: русская классика (RU)', loading: 'Ищу русские классические станции...', color: 'linear-gradient(135deg, #7f1d1d, #1e3a8a)' },
-    ru_jazz_radio: { tag: 'jazz', country: 'RU', menu: 'Эфир: русский джаз и культура (RU)', loading: 'Ищу российские джаз-станции...', color: 'linear-gradient(135deg, #1e3a8a, #312e81)' }
+    ru_jazz_radio: { tag: 'jazz', country: 'RU', menu: 'Эфир: русский джаз и культура (RU)', loading: 'Ищу российские джаз-станции...', color: 'linear-gradient(135deg, #1e3a8a, #312e81)' },
+    piano_jazz: { tag: 'piano', menu: 'Эфир: фортепиано и джаз (поиск)', loading: 'Ищу фортепианные радиостанции...', color: 'linear-gradient(135deg, #1e293b, #0f172a)' }
   };
   function initSourceBuckets(map, prefix, listSuffix) {
     state.sources[prefix] = {};
@@ -4731,7 +4750,15 @@
     mkSt('jz-j24', 'Jazz24', 'Сиэтл • KNKX', 'https://knkx-live-a.edge.audiocdn.com/6285_256k', 'MP3 • 256 kbps', G('#78350f', '#292524')),
     mkSt('jz-cz', 'Concertzender Jazz', 'Некоммерческое • Нидерланды', 'https://streams.greenhost.nl:8006/jazz', 'MP3', G('#4d7c0f', '#1a2e05')),
     mkSt('jz-wwoz', 'WWOZ 90.7 FM', 'Новый Орлеан • джаз, фанк, блюз', 'https://wwoz-sc.streamguys1.com/wwoz-hi.mp3', 'MP3 • HQ', G('#b45309', '#451a03')),
-    mkSt('jz-tsf', 'TSF Jazz', 'Париж • отборный джаз 24/7', 'https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3', 'MP3 • 128 kbps', G('#1e293b', '#0f172a'), ['https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3', 'https://tsfjazz.ice.infomaniak.ch/tsfjazz-high'])
+    mkSt('jz-tsf', 'TSF Jazz', 'Париж • отборный джаз 24/7', 'https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3', 'MP3 • 128 kbps', G('#1e293b', '#0f172a'), ['https://tsfjazz.ice.infomaniak.ch/tsfjazz-high.mp3', 'https://tsfjazz.ice.infomaniak.ch/tsfjazz-high']),
+    mkSt('jz-wnyc', 'New Standards (WNYC)', 'Нью-Йорк • современный джаз и фортепиано', 'https://tjc.wnyc.org/js-stream-web', 'MP3 • 128 kbps', G('#1e3a8a', '#312e81'))
+  ];
+
+  const PIANO_STATIONS = [
+    mkSt('pn-jazz', 'RadioArt: Jazz Piano', 'Джазовое фортепиано 24/7', 'https://live.radioart.com/fJazz_piano.mp3', 'MP3 • 96 kbps', G('#1e293b', '#334155')),
+    mkSt('pn-mellow', 'RadioArt: Mellow Piano Jazz', 'Мягкий вечерний джаз и рояль', 'https://live.radioart.com/fMellow_piano_jazz.mp3', 'MP3 • 96 kbps', G('#312e81', '#0f172a')),
+    mkSt('pn-ambient', 'RadioArt: Ambient Piano', 'Атмосферное сольное фортепиано', 'https://live.radioart.com/fAmbient_piano.mp3', 'MP3 • 96 kbps', G('#0f766e', '#0f172a')),
+    mkSt('pn-wnyc', 'New Standards (WNYC)', 'Нью-Йорк • современный джаз и фортепиано', 'https://tjc.wnyc.org/js-stream-web', 'MP3 • 128 kbps', G('#1e3a8a', '#312e81'))
   ];
 
   const WORLD_STATIONS = [
@@ -7306,7 +7333,7 @@
   }
   // ===== 05. Security (PIN), Menus & Localization =====
   // ===== Код доступа: замок на выбранные разделы =====
-  const LOCKABLE = [['video', 'Видео'], ['comics', 'Комиксы'], ['comics_dark', 'Криминал и ужасы'], ['photo', 'Фото'], ['photo_nude', 'Ню в искусстве'], ['fashion', 'Мода и Victoria’s Secret'], ['evening', 'Вечер']];
+  const LOCKABLE = [['video', 'Видео'], ['comics', 'Комиксы'], ['comics_dark', 'Криминал и ужасы'], ['photo', 'Фото'], ['photo_nude', 'Ню в искусстве'], ['fashion', 'Мода и Victoria’s Secret'], ['evening', 'Вечер'], ['diary', 'Дорогой дневник']];
   function needCode() { return state.lockOn && !state.adultUnlocked; }
   // Разделы с замком, в которые вошли с момента последнего возврата на главный экран.
   const openedLocks = new Set();
@@ -7853,7 +7880,8 @@
         { label: 'Таймер', icon: ICONS.info, arrow: true, meta: '05:00', action: () => openUtility('timer') },
         { label: 'Мировое время', icon: ICONS.globe, arrow: true, meta: 'UTC', action: () => openUtility('worldclock') },
         { label: 'Словари', icon: ICONS.book, arrow: true, meta: 'RU/EN/HE/AR', action: () => openMenu('dictionaries') },
-        { label: 'Поиск по библиотеке', icon: ICONS.globe, arrow: true, meta: 'Теги', action: () => openUtility('search') }
+        { label: 'Поиск по библиотеке', icon: ICONS.globe, arrow: true, meta: 'Теги', action: () => openUtility('search') },
+        { label: 'Дорогой дневник', icon: ICONS.vinyl, arrow: true, meta: '🎙', action: gated('diary', () => openUtility('diary')) }
       ];
     }
 
@@ -7894,6 +7922,7 @@
         { label: 'Поиск по тегам и библиотеке', icon: ICONS.globe, arrow: true, action: () => openUtility('search') },
         { label: 'Русское искусство', icon: ICONS.archive, arrow: true, action: () => openMenu('russian_art') },
         { label: 'Классика', icon: ICONS.music, arrow: true, action: () => openMenu('classical') },
+        { label: 'Билл Эванс и фортепиано', icon: ICONS.vinyl, arrow: true, meta: 'Jazz Piano', action: () => openMenu('piano_jazz') },
         { label: 'Электронная музыка', icon: ICONS.music, arrow: true, action: () => openMenu('electronic') },
         { label: 'Радио', icon: ICONS.radio, arrow: true, action: () => openMenu('radio') },
         { label: 'Винил', icon: ICONS.vinyl, arrow: true, action: () => openMenu('vinyl') },
@@ -7935,6 +7964,16 @@
         iaItem('ru_vinyl78', ICONS.vinyl),
         rbItem('ru_classical_radio'),
         iaItem('opera78', ICONS.vinyl)
+      ];
+    }
+
+    if (menuId === 'piano_jazz') {
+      return [
+        iaItem('bill_evans', ICONS.vinyl),
+        iaItem('jazz_piano', ICONS.music),
+        iaItem('solo_piano', ICONS.music),
+        rbItem('piano_jazz'),
+        ...mapStationsToMenu(PIANO_STATIONS, ICONS.radio, st => st.codec.split('•')[0].trim())
       ];
     }
 
@@ -8668,6 +8707,7 @@
       russian_art: 'Русское искусство',
       dictionaries: 'Словари',
       radio_curated: 'Выбор уровня KEXP',
+      piano_jazz: 'Билл Эванс и фортепиано',
       adult_hub: 'Взрослое (18+)',
       adult_video: 'Кино и видео (18+)',
       adult_photo: 'Фото и мода (18+)',
@@ -10246,7 +10286,31 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
 Париж • грув, фанк, хип-хоп, этно, электро|Paris • groove, funk, hip-hop, world, electro|Paris • Groove, Funk, Hip-Hop, World, Electro|París • groove, funk, hip-hop, world, electro
 Париж • отборный джаз 24/7|Paris • curated jazz 24/7|Paris • kuratierter Jazz 24/7|París • jazz seleccionado 24/7
 Париж • легендарная эклектика без рекламы|Paris • iconic ad-free eclecticism|Paris • legendäre werbefreie Vielfalt|París • eclecticismo mítico sin anuncios
-Калифорния • рок, фолк, электроника|California • rock, folk, electronic|Kalifornien • Rock, Folk, Elektronik|California • rock, folk, electrónica`;
+Калифорния • рок, фолк, электроника|California • rock, folk, electronic|Kalifornien • Rock, Folk, Elektronik|California • rock, folk, electrónica
+Билл Эванс и фортепиано|Bill Evans & Jazz Piano|Bill Evans & Jazz-Piano|Bill Evans y Piano Jazz
+Билл Эванс (Bill Evans)|Bill Evans|Bill Evans|Bill Evans
+Ищу записи Билла Эванса...|Searching Bill Evans recordings...|Suche Bill-Evans-Aufnahmen...|Buscando grabaciones de Bill Evans...
+Джаз-пиано: Питерсон, Монк, Джамал|Jazz Piano: Peterson, Monk, Jamal|Jazz-Piano: Peterson, Monk, Jamal|Piano Jazz: Peterson, Monk, Jamal
+Ищу легенд джазового фортепиано...|Searching jazz piano legends...|Suche Jazz-Piano-Legenden...|Buscando leyendas del piano jazz...
+Ночное фортепиано (Шопен, Дебюсси, Сати)|Night Piano (Chopin, Debussy, Satie)|Nachtpiano (Chopin, Debussy, Satie)|Piano nocturno (Chopin, Debussy, Satie)
+Ищу фортепианную лирику...|Searching solo piano works...|Suche Soloklavier-Werke...|Buscando obras para piano solo...
+Эфир: фортепиано и джаз (поиск)|Stream: Piano & Jazz (Search)|Stream: Piano & Jazz (Suche)|Emisora: Piano y Jazz (búsqueda)
+Ищу фортепианные радиостанции...|Searching piano radio stations...|Suche Piano-Radiosender...|Buscando emisoras de piano...
+Джазовое фортепиано 24/7|Jazz Piano 24/7|Jazz-Piano 24/7|Piano Jazz 24/7
+Мягкий вечерний джаз и рояль|Mellow evening jazz & piano|Sanfter Abend-Jazz & Klavier|Jazz nocturno suave y piano
+Атмосферное сольное фортепиано|Atmospheric solo piano|Atmosphärisches Soloklavier|Piano solo atmosférico
+Нью-Йорк • современный джаз и фортепиано|New York • modern jazz & piano|New York • Modern Jazz & Piano|Nueva York • jazz moderno y piano
+Дорогой дневник|Dear Diary|Liebes Tagebuch|Querido diario
+Запись|Record|Aufnahme|Grabar
+Стоп|Stop|Stopp|Parar
+Спокойно|Calm|Ruhig|Calma
+Идея|Idea|Idee|Idea
+Важно|Important|Wichtig|Importante
+Нажмите ● Запись, чтобы оставить первую мысль. Всё хранится только на устройстве.|Tap ● Record to save your first thought. Everything stays strictly on-device.|Tippe ● Aufnahme für deinen ersten Gedanken. Alles bleibt lokal auf dem Gerät.|Pulsa ● Grabar para guardar tu primera idea. Todo queda solo en tu dispositivo.
+Диктофон недоступен (нужен HTTPS)|Recorder unavailable (HTTPS required)|Rekorder nicht verfügbar (HTTPS nötig)|Grabadora no disponible (requiere HTTPS)
+Запись сохранена|Entry saved|Eintrag gespeichert|Entrada guardada
+Нет доступа к микрофону|Microphone access denied|Kein Mikrofonzugriff|Sin acceso al micrófono
+Ошибка воспроизведения|Playback error|Wiedergabefehler|Error de reproducción`;
   const HE = {
     'Сейчас играет': 'מתנגן כעת',
     'Музыка': 'מוזיקה',
@@ -10521,6 +10585,18 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     'Трек удалён': 'הרצועה נמחקה',
     'Очистить всё': 'נקה הכל',
     'Кураторский отбор (KEXP / Мир)': 'בחירה אוצרותית (KEXP / עולם)',
+    'Дорогой дневник': 'יומן יקר',
+    'Запись': 'הקלטה',
+    'Стоп': 'עצור',
+    'Спокойно': 'רגוע',
+    'Идея': 'רעיון',
+    'Важно': 'חשוב',
+    'Запись сохранена': 'ההקלטה נשמרה',
+    'Нет доступа к микрофону': 'אין גישה למיקרופון',
+    'Билл Эванс и фортепиано': 'ביל אוונס ופסנתר ג׳אז',
+    'Билл Эванс (Bill Evans)': 'ביל אוונס (Bill Evans)',
+    'Джаз-пиано: Питерсон, Монк, Джамал': 'פסנתר ג׳אז: פיטרסון, מונק, ג׳מאל',
+    'Ночное фортепиано (Шопен, Дебюсси, Сати)': 'פסנתר לילי (שופן, דביסי, סאטי)',
     'Выбор уровня KEXP': 'תחנות ברמת KEXP',
     'Сброс горизонта': 'איפוס אופק',
     'Эквалайзер': 'אקולייזר',
@@ -10809,6 +10885,18 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
     'Трек удалён': 'تم حذف المقطع',
     'Очистить всё': 'مسح الكل',
     'Кураторский отбор (KEXP / Мир)': 'اختيارات منسقة (KEXP / العالم)',
+    'Дорогой дневник': 'عزيزي اليوميات',
+    'Запись': 'تسجيل',
+    'Стоп': 'إيقاف',
+    'Спокойно': 'هادئ',
+    'Идея': 'فكرة',
+    'Важно': 'مهم',
+    'Запись сохранена': 'تم حفظ التسجيل',
+    'Нет доступа к микрофону': 'لا يوجد إذن للميكروفون',
+    'Билл Эванс и фортепиано': 'بيل إيفانز وبيانو الجاز',
+    'Билл Эванс (Bill Evans)': 'بيل إيفانز (Bill Evans)',
+    'Джаз-пиано: Питерсон, Монк, Джамал': 'بيانو الجاز: بيترسون، مونك، جمال',
+    'Ночное фортепиано (Шопен, Дебюсси, Сати)': 'بيانو ليلي (شوبان، ديبوسي، ساتي)',
     'Выбор уровня KEXP': 'مختارات بمستوى KEXP',
     'Сброс горизонта': 'إعادة ضبط الأفق',
     'Эквалайзер': 'معادل الصوت',
@@ -12038,13 +12126,14 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
   function stopUtility() {
     if (utilState.raf) { cancelAnimationFrame(utilState.raf); utilState.raf = 0; }
     if (utilState.timer) { clearInterval(utilState.timer); utilState.timer = 0; }
+    if (typeof utilState.cleanup === 'function') { try { utilState.cleanup(); } catch (_) {} utilState.cleanup = null; }
     gameInputHandler = null;
     utilState.kind = '';
   }
   function openUtility(kind, utilArg) {
     stopUtility();
     utilState.kind = kind;
-    const titles = { calendar: 'Календарь', calculator: 'Калькулятор', stopwatch: 'Секундомер', timer: 'Таймер', worldclock: 'Мировое время', dictionary: 'Словари' };
+    const titles = { calendar: 'Календарь', calculator: 'Калькулятор', stopwatch: 'Секундомер', timer: 'Таймер', worldclock: 'Мировое время', dictionary: 'Словари', diary: 'Дорогой дневник' };
     utilState.title = titles[kind] || 'Утилиты';
     openView('utility');
 
@@ -12460,6 +12549,337 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
       runLibSearch();
       setTimeout(() => inp && inp.focus(), 40);
       return;
+    } else if (kind === 'diary') {
+      const MOODS = ['Спокойно', 'Идея', 'Важно', 'Вечер'];
+      let moodIdx = 0;
+      let entries = [];
+      let recording = false;
+      let recStart = 0;
+      let recSec = 0;
+      let recTimer = null;
+      let mediaRec = null;
+      let mediaStream = null;
+      let chunks = [];
+      let vuLevel = 0;
+      let micCtx = null;
+      let micAnalyser = null;
+      let micData = null;
+      let speechRec = null;
+      let liveTranscript = '';
+      let playingId = null;
+      let playAudio = null;
+      let playUrl = '';
+      let delArmId = null;
+      let selIdx = -1; // -1 = кнопка записи
+
+      function openDiaryDB() {
+        return new Promise((resolve, reject) => {
+          if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+          const req = indexedDB.open('ipod_diary_db', 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('entries')) db.createObjectStore('entries', { keyPath: 'id' });
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+      async function dbLoadAll() {
+        try {
+          const db = await openDiaryDB();
+          return await new Promise(res => {
+            const tx = db.transaction('entries', 'readonly');
+            const req = tx.objectStore('entries').getAll();
+            req.onsuccess = () => res((req.result || []).sort((a, b) => b.createdAt - a.createdAt));
+            req.onerror = () => res([]);
+          });
+        } catch (_) { return []; }
+      }
+      async function dbPut(item) {
+        const db = await openDiaryDB();
+        return await new Promise((res, rej) => {
+          const tx = db.transaction('entries', 'readwrite');
+          tx.objectStore('entries').put(item);
+          tx.oncomplete = () => res(true);
+          tx.onerror = () => rej(tx.error);
+        });
+      }
+      async function dbDelete(id) {
+        const db = await openDiaryDB();
+        return await new Promise(res => {
+          const tx = db.transaction('entries', 'readwrite');
+          tx.objectStore('entries').delete(id);
+          tx.oncomplete = () => res(true);
+          tx.onerror = () => res(false);
+        });
+      }
+
+      function stopPlay() {
+        if (playAudio) { try { playAudio.pause(); } catch (_) {} playAudio = null; }
+        if (playUrl) { try { URL.revokeObjectURL(playUrl); } catch (_) {} playUrl = ''; }
+        playingId = null;
+      }
+
+      function cleanupMic() {
+        if (recTimer) { clearInterval(recTimer); recTimer = null; }
+        if (speechRec) { try { speechRec.stop(); } catch (_) {} speechRec = null; }
+        if (micCtx) { try { micCtx.close(); } catch (_) {} micCtx = null; micAnalyser = null; micData = null; }
+        if (mediaStream) { try { mediaStream.getTracks().forEach(t => t.stop()); } catch (_) {} mediaStream = null; }
+        vuLevel = 0;
+      }
+
+      utilState.cleanup = () => {
+        if (recording && mediaRec && mediaRec.state !== 'inactive') {
+          try { mediaRec.stop(); } catch (_) {}
+        }
+        recording = false;
+        cleanupMic();
+        stopPlay();
+      };
+
+      function formatDiaryStamp(ts) {
+        const d = new Date(ts);
+        const locMap = { ru: 'ru-RU', en: 'en-US', de: 'de-DE', es: 'es-ES', he: 'he-IL', ar: 'ar-SA' };
+        const loc = locMap[state.lang] || 'ru-RU';
+        try {
+          const dateStr = d.toLocaleDateString(loc, { day: 'numeric', month: 'short' });
+          const timeStr = d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+          return `${T('Дорогой дневник')} • ${dateStr}, ${timeStr}`;
+        } catch (_) {
+          return `${T('Дорогой дневник')} • ${d.toLocaleTimeString().slice(0, 5)}`;
+        }
+      }
+
+      function drawDiary() {
+        if (state.view !== 'utility' || utilState.kind !== 'diary') return;
+        const mood = MOODS[moodIdx % MOODS.length];
+        const bars = Array.from({ length: 14 }, (_, i) => {
+          const active = recording && (i / 14) < vuLevel;
+          const h = recording ? Math.max(4, Math.round((active ? (0.45 + vuLevel * 0.55) : 0.18) * 18)) : 4;
+          const col = active ? (i > 10 ? '#ef4444' : '#38bdf8') : 'rgba(148,163,184,0.35)';
+          return `<span style="display:inline-block;width:4px;height:${h}px;border-radius:2px;background:${col};transition:height .08s;"></span>`;
+        }).join('');
+
+        screenBody.innerHTML = `
+          <div style="display:flex;flex-direction:column;height:100%;padding:7px 9px;gap:6px;box-sizing:border-box;background:var(--screen-bg, #0f172a);color:var(--screen-fg, #f8fafc);font-size:11.5px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+              <span style="font-weight:700;font-size:12px;">🎙 ${escapeHtml(T('Дорогой дневник'))}</span>
+              <button id="diaryMoodBtn" type="button" style="font-size:10.5px;padding:2px 8px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:rgba(56,189,248,0.16);color:inherit;cursor:pointer;">${escapeHtml(T(mood))}</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:10px;background:rgba(148,163,184,0.12);border:1px solid ${selIdx === -1 ? 'rgba(56,189,248,0.85)' : 'rgba(148,163,184,0.22)'};">
+              <button id="diaryRecBtn" type="button" style="font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:999px;border:0;background:${recording ? '#dc2626' : '#2563eb'};color:#fff;cursor:pointer;white-space:nowrap;">${recording ? '⏹ ' + escapeHtml(T('Стоп')) : '● ' + escapeHtml(T('Запись'))}</button>
+              <div style="display:flex;align-items:flex-end;gap:2px;height:18px;">${bars}</div>
+              <span style="font-variant-numeric:tabular-nums;font-weight:600;font-size:12px;">${formatTime(recSec)}</span>
+            </div>
+            ${recording && liveTranscript ? `<div style="font-size:10.5px;opacity:0.85;padding:3px 6px;border-radius:6px;background:rgba(148,163,184,0.1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">«${escapeHtml(liveTranscript)}»</div>` : ''}
+            <div id="diaryList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding-right:2px;">
+              ${entries.length ? entries.map((e, i) => `
+                <div data-idx="${i}" style="display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 6px;border-radius:8px;background:${selIdx === i ? 'rgba(56,189,248,0.2)' : 'rgba(148,163,184,0.08)'};border:1px solid ${selIdx === i ? 'rgba(56,189,248,0.7)' : 'transparent'};">
+                  <div style="min-width:0;flex:1;">
+                    <div style="font-weight:600;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(e.title)}</div>
+                    <div style="font-size:10px;opacity:0.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(T(e.mood || 'Спокойно'))} • ${formatTime(e.duration || 0)}${e.transcript ? ' • «' + escapeHtml(e.transcript) + '»' : ''}</div>
+                  </div>
+                  <div style="display:flex;gap:3px;flex-shrink:0;">
+                    <button class="d-play" data-id="${escapeHtml(e.id)}" type="button" style="font-size:11px;padding:3px 6px;border-radius:6px;border:0;background:#1e293b;color:#fff;cursor:pointer;">${playingId === e.id ? '⏸' : '▶'}</button>
+                    <button class="d-exp" data-id="${escapeHtml(e.id)}" type="button" style="font-size:10.5px;padding:3px 5px;border-radius:6px;border:0;background:#334155;color:#fff;cursor:pointer;">⬇</button>
+                    <button class="d-del" data-id="${escapeHtml(e.id)}" type="button" style="font-size:10.5px;padding:3px 5px;border-radius:6px;border:0;background:${delArmId === e.id ? '#dc2626' : '#475569'};color:#fff;cursor:pointer;">✕</button>
+                  </div>
+                </div>
+              `).join('') : `<div style="opacity:0.7;text-align:center;padding:18px 8px;font-size:11px;">${escapeHtml(T('Нажмите ● Запись, чтобы оставить первую мысль. Всё хранится только на устройстве.'))}</div>`}
+            </div>
+          </div>
+        `;
+
+        const moodBtn = document.getElementById('diaryMoodBtn');
+        if (moodBtn) moodBtn.onclick = () => { moodIdx = (moodIdx + 1) % MOODS.length; drawDiary(); };
+        const recBtn = document.getElementById('diaryRecBtn');
+        if (recBtn) recBtn.onclick = () => toggleRec();
+
+        screenBody.querySelectorAll('.d-play').forEach(b => b.onclick = () => playEntry(b.dataset.id));
+        screenBody.querySelectorAll('.d-exp').forEach(b => b.onclick = () => exportEntry(b.dataset.id));
+        screenBody.querySelectorAll('.d-del').forEach(b => b.onclick = () => deleteEntry(b.dataset.id));
+
+        const actRow = screenBody.querySelector(`[data-idx="${selIdx}"]`);
+        if (actRow && actRow.scrollIntoView) actRow.scrollIntoView({ block: 'nearest' });
+      }
+
+      async function toggleRec() {
+        if (recording) {
+          recording = false;
+          if (mediaRec && mediaRec.state !== 'inactive') {
+            try { mediaRec.stop(); } catch (_) {}
+          }
+          cleanupMic();
+          drawDiary();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+          showToast('Диктофон недоступен (нужен HTTPS)');
+          return;
+        }
+        stopPlay();
+        if (state.playing) { try { htmlAudio.pause(); state.playing = false; updateStatusBar(); } catch (_) {} }
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const prefMime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+          mediaRec = prefMime ? new MediaRecorder(mediaStream, { mimeType: prefMime }) : new MediaRecorder(mediaStream);
+          chunks = [];
+          liveTranscript = '';
+          recStart = Date.now();
+          recSec = 0;
+          const moodSnap = MOODS[moodIdx % MOODS.length];
+
+          mediaRec.ondataavailable = ev => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+          mediaRec.onstop = async () => {
+            const dur = Math.max(1, Math.round((Date.now() - recStart) / 1000));
+            const mime = (mediaRec && mediaRec.mimeType) || prefMime || 'audio/mp4';
+            const blob = new Blob(chunks, { type: mime });
+            cleanupMic();
+            if (blob.size > 0) {
+              const item = {
+                id: 'd_' + Date.now(),
+                createdAt: Date.now(),
+                title: formatDiaryStamp(Date.now()),
+                duration: dur,
+                mood: moodSnap,
+                transcript: liveTranscript.trim(),
+                mimeType: mime,
+                blob
+              };
+              try {
+                await dbPut(item);
+                entries.unshift(item);
+                showToast('Запись сохранена');
+              } catch (_) {
+                showToast('Не удалось сохранить');
+              }
+            }
+            if (state.view === 'utility' && utilState.kind === 'diary') drawDiary();
+          };
+
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) {
+              micCtx = new AC();
+              const srcNode = micCtx.createMediaStreamSource(mediaStream);
+              micAnalyser = micCtx.createAnalyser();
+              micAnalyser.fftSize = 64;
+              micData = new Uint8Array(micAnalyser.frequencyBinCount);
+              srcNode.connect(micAnalyser);
+            }
+          } catch (_) {}
+
+          try {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SR) {
+              speechRec = new SR();
+              const sMap = { ru: 'ru-RU', en: 'en-US', de: 'de-DE', es: 'es-ES', he: 'he-IL', ar: 'ar-SA' };
+              speechRec.lang = sMap[state.lang] || 'ru-RU';
+              speechRec.continuous = true;
+              speechRec.interimResults = true;
+              speechRec.onresult = ev => {
+                let txt = '';
+                for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript + ' ';
+                liveTranscript = txt.trim();
+              };
+              speechRec.onerror = () => {};
+              speechRec.start();
+            }
+          } catch (_) {}
+
+          mediaRec.start(400);
+          recording = true;
+          recTimer = setInterval(() => {
+            recSec = Math.floor((Date.now() - recStart) / 1000);
+            if (micAnalyser && micData) {
+              micAnalyser.getByteFrequencyData(micData);
+              let sum = 0;
+              for (let i = 0; i < micData.length; i++) sum += micData[i];
+              vuLevel = Math.min(1, (sum / micData.length) / 90);
+            } else {
+              vuLevel = 0.35 + Math.random() * 0.4;
+            }
+            drawDiary();
+          }, 150);
+          drawDiary();
+        } catch (_) {
+          cleanupMic();
+          showToast('Нет доступа к микрофону');
+        }
+      }
+
+      function playEntry(id) {
+        if (recording) return;
+        const item = entries.find(x => x.id === id);
+        if (!item || !item.blob) return;
+        if (playingId === id && playAudio) {
+          stopPlay();
+          drawDiary();
+          return;
+        }
+        stopPlay();
+        if (state.playing) { try { htmlAudio.pause(); state.playing = false; updateStatusBar(); } catch (_) {} }
+        playUrl = URL.createObjectURL(item.blob);
+        playAudio = new Audio(playUrl);
+        playingId = id;
+        playAudio.onended = () => { stopPlay(); drawDiary(); };
+        playAudio.onerror = () => { stopPlay(); showToast('Ошибка воспроизведения'); drawDiary(); };
+        playAudio.play().catch(() => { stopPlay(); drawDiary(); });
+        drawDiary();
+      }
+
+      function exportEntry(id) {
+        const item = entries.find(x => x.id === id);
+        if (!item || !item.blob) return;
+        const ext = (item.mimeType || '').includes('mp4') ? 'm4a' : (item.mimeType || '').includes('ogg') ? 'ogg' : 'webm';
+        const u = URL.createObjectURL(item.blob);
+        const a = document.createElement('a');
+        a.href = u;
+        a.download = `dear-diary-${new Date(item.createdAt).toISOString().slice(0, 16).replace(/[:T]/g, '-')}.${ext}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 2000);
+      }
+
+      async function deleteEntry(id) {
+        if (delArmId !== id) {
+          delArmId = id;
+          showToast('Нажмите ещё раз для удаления');
+          drawDiary();
+          setTimeout(() => { if (delArmId === id) { delArmId = null; drawDiary(); } }, 3000);
+          return;
+        }
+        delArmId = null;
+        if (playingId === id) stopPlay();
+        await dbDelete(id);
+        entries = entries.filter(x => x.id !== id);
+        if (selIdx >= entries.length) selIdx = entries.length - 1;
+        showToast('Запись удалена');
+        drawDiary();
+      }
+
+      gameInputHandler = (ev, val) => {
+        if (ev === 'wheel') {
+          if (!entries.length) { selIdx = -1; return; }
+          selIdx = Math.max(-1, Math.min(entries.length - 1, selIdx + (val > 0 ? 1 : -1)));
+          drawDiary();
+        } else if (ev === 'next' || ev === 'prev') {
+          moodIdx = (moodIdx + (ev === 'next' ? 1 : MOODS.length - 1)) % MOODS.length;
+          drawDiary();
+        } else if (ev === 'center') {
+          if (selIdx === -1 || recording) toggleRec();
+          else if (entries[selIdx]) playEntry(entries[selIdx].id);
+        } else if (ev === 'play') {
+          if (entries[Math.max(0, selIdx)]) playEntry(entries[Math.max(0, selIdx)].id);
+        }
+      };
+
+      drawDiary();
+      dbLoadAll().then(list => {
+        entries = list;
+        if (state.view === 'utility' && utilState.kind === 'diary') drawDiary();
+      });
     } else if (kind === 'dictionary') {
       const DICT_LANGS = [
         { code: 'ru', name: 'Русский', sample: 'искусство' },

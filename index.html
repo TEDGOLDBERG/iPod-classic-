@@ -89,9 +89,9 @@ Kernel.boot('app'). Модуль — единица изоляции, тести
 /* ===== 01. Base, Tokens & Layout ===== */
 /* ===== 01.1 Дизайн-токены (:root и темы-переменные) ===== */
 :root {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-sans: "SF Pro Text", "SF Pro Display", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-serif: Palatino, "Book Antiqua", Georgia, serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --phi: 1.61803398875;
   --inv-phi: 0.61803398875;
   --u: 8px;
@@ -156,6 +156,9 @@ body {
   height: 100dvh;
   overflow: hidden;
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   background: radial-gradient(circle at 50% 24%, #1e232d 0%, #0b0d12 100%);
   display: flex;
   align-items: center;
@@ -558,6 +561,7 @@ body.cb-mode .battery.low .battery-fill {
   flex: 1;
   position: relative;
   overflow: hidden;
+  contain: layout paint;
 }
 .menu-wrap {
   position: relative;
@@ -972,6 +976,7 @@ body.fs-open .screen {
   display: flex;
   align-items: center;
   justify-content: center;
+  contain: layout style;
 }
 .cf-card {
   position: absolute;
@@ -2964,96 +2969,95 @@ const Kernel = (() => {
 // КАРТА МОДУЛЕЙ  (83 модулей · строка · размер в строках)
 // ════════════════════════════════════════════════════════════════════════════
 // FOUNDATION
-//   L3063  core.bus                      8
-//   L3071  core.hooks                    3
-//   L3074  core.runtime                 57
-//   L3131  core.sensors                  7
-//   L3138  core.state                  116
-//   L3254  lib.pure                    284
+//   L3065  core.bus                     8
+//   L3073  core.hooks                   3
+//   L3076  core.runtime                 57
+//   L3133  core.sensors                 7
+//   L3140  core.state                   116
+//   L3256  lib.pure                     283
 // SERVICES
-//   L3538  svc.audio-fx                318
-//   L3856  svc.audio-tags              134
-//   L3990  svc.cache                    56
-//   L4046  svc.engravings              113
-//   L4159  svc.enrich                  301
-//   L4460  svc.fullscreen               68
-//   L4528  svc.haptics                  94
-//   L4622  svc.i18n                     26
-//   L4648  svc.icons                    31
-//   L4679  svc.local-db                 10
-//   L4689  svc.local-music             286
-//   L4975  svc.my-recordings            84
-//   L5059  svc.persist                  90
-//   L5149  svc.pin-store                34
-//   L5183  svc.robot                    68
-//   L5251  svc.station-modal            67
-//   L5318  svc.stations                 18
-//   L5336  svc.statusbar               136
-//   L5472  svc.theme                    73
-//   L5545  svc.toast                    14
-//   L5559  svc.trailers                159
-//   L5718  svc.translate               275
-//   L5993  svc.wheel-fx                137
+//   L3539  svc.audio-fx                 318
+//   L3857  svc.audio-tags               134
+//   L3991  svc.cache                    62
+//   L4053  svc.engravings               113
+//   L4166  svc.enrich                   326
+//   L4492  svc.fullscreen               68
+//   L4560  svc.haptics                  94
+//   L4654  svc.i18n                     26
+//   L4680  svc.icons                    31
+//   L4711  svc.local-db                 10
+//   L4721  svc.local-music              286
+//   L5007  svc.my-recordings            84
+//   L5091  svc.persist                  90
+//   L5181  svc.pin-store                34
+//   L5215  svc.robot                    89
+//   L5304  svc.station-modal            67
+//   L5371  svc.stations                 18
+//   L5389  svc.statusbar                136
+//   L5525  svc.theme                    81
+//   L5606  svc.toast                    14
+//   L5620  svc.trailers                 159
+//   L5779  svc.translate                275
+//   L6054  svc.wheel-fx                 136
 // GAMES
-//   L6130  game.bricks                 368
-//   L6498  game.chess                  317
-//   L6815  game.glideslope             773
-//   L7588  game.labyrinth              597
-//   L8185  game.ring3d-render          199
-//   L8384  game.ring3d                 954
-//   L9338  game.snake                  388
-//   L9726  game.solitaire              478
-//   L10204 game.spaceimpact            768
-//   L10972 game.tetris                 297
-//   L11269 game.groove                 193
-//   L11462 game.columns                158
-//   L11620 games                        17
-//   L11637 games.gyro                   52
-//   L11689 games.runtime                92
+//   L6190  game.bricks                  368
+//   L6558  game.chess                   317
+//   L6875  game.glideslope              773
+//   L7648  game.labyrinth               597
+//   L8245  game.ring3d-render           199
+//   L8444  game.ring3d                  954
+//   L9398  game.snake                   388
+//   L9786  game.solitaire               478
+//   L10264 game.spaceimpact             768
+//   L11032 game.tetris                  297
+//   L11329 game.groove                  193
+//   L11522 game.columns                 158
+//   L11680 games                        17
+//   L11697 games.gyro                   52
+//   L11749 games.runtime                96
 // FEATURES
-//   L11781 feat.loaders                404
-//   L12185 feat.photos                 214
-//   L12399 feat.playback               556
-//   L12955 feat.util.diary             324
-//   L13279 feat.util.dictionary        204
-//   L13483 feat.utilities              470
-//   L13953 feat.viewers                285
+//   L11845 feat.loaders                 589
+//   L12434 feat.photos                  228
+//   L12662 feat.playback                556
+//   L13218 feat.util.diary              324
+//   L13542 feat.util.dictionary         204
+//   L13746 feat.utilities               470
+//   L14216 feat.viewers                 284
 // UI
-//   L14238 ui.coverflow                120
-//   L14358 ui.gyro                     263
-//   L14621 ui.menu-items               101
-//   L14722 ui.menu-kit                 365
-//   L15087 ui.menu-local                82
-//   L15169 ui.menu-radio                82
-//   L15251 ui.menu-registry              6
-//   L15257 ui.menu-settings            165
-//   L15422 ui.menus-adult               72
-//   L15494 ui.menus-home               111
-//   L15605 ui.menus-kids               132
-//   L15737 ui.menus-library            165
-//   L15902 ui.menus-music                5
-//   L15907 ui.menus-settings           138
-//   L16045 ui.menus-stations           209
-//   L16254 ui.menus-vinyl              126
-//   L16380 ui.menus-visual             204
-//   L16584 ui.navigation                57
-//   L16641 ui.quick-dock               324
-//   L16965 ui.renderer                 233
-//   L17198 ui.trailer-digest           101
-//   L17299 ui.visualizer               142
-//   L17441 ui.wheel-input              637
+//   L14500 ui.coverflow                 120
+//   L14620 ui.gyro                      263
+//   L14883 ui.menu-items                101
+//   L14984 ui.menu-kit                  365
+//   L15349 ui.menu-local                82
+//   L15431 ui.menu-radio                82
+//   L15513 ui.menu-registry             6
+//   L15519 ui.menu-settings             165
+//   L15684 ui.menus-adult               72
+//   L15756 ui.menus-home                111
+//   L15867 ui.menus-kids                132
+//   L15999 ui.menus-library             181
+//   L16180 ui.menus-music               5
+//   L16185 ui.menus-settings            138
+//   L16323 ui.menus-stations            209
+//   L16532 ui.menus-vinyl               129
+//   L16661 ui.menus-visual              205
+//   L16866 ui.navigation                57
+//   L16923 ui.quick-dock                324
+//   L17247 ui.renderer                  233
+//   L17480 ui.trailer-digest            101
+//   L17581 ui.visualizer                142
+//   L17723 ui.wheel-input               636
 // APP
-//   L18078 app                         299
-//   L18377 app.selftest                 98
+//   L18359 app                          299
+//   L18658 app.selftest                 97
 // STATIC DATA
-//   L18475 data.archive-catalogs      1441
-//   L19916 data.case-art               332
-//   L20248 data.games-meta              22
-//   L20270 data.photo-cats             285
-//   L20555 data.stations               473
-//   L21028 data.theme-presets           72
-//   L21100 i18n.dictionaries          2268
-
+//   L18755 data.archive-catalogs        1633
+//   L20388 data.case-art                332
+//   L20720 data.games-meta              22
+//   L20742 data.photo-cats              307
+//   L21049 data.stations                473
+//   L21522 data.theme-presets           72
+//   L21594 i18n.dictionaries            2308
 
 // ════════════════════════════════════════════════════════════════════════════
 // FOUNDATION — Чистые утилиты и состояние — не знают про DOM-экраны
@@ -3421,7 +3425,7 @@ function fmtMS(ms) {
 const LAST_LOCAL_KEY = 'ipod_last_local_v1';
 function iaSearchUrl(q, sort, rows, page = 1) {
   return 'https://archive.org/advancedsearch.php?q=' + encodeURIComponent(q) +
-    '&fl[]=identifier,title,creator,year,downloads&rows=' + rows + '&page=' + page + '&output=json' +
+    '&fl[]=identifier,title,creator,year,downloads,subject,description,collection&rows=' + rows + '&page=' + page + '&output=json' +
     (sort ? '&sort%5B%5D=downloads+desc' : '');
 }
 function iaHash(s) {
@@ -3528,7 +3532,6 @@ const WHEEL_KEY = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1 };
 const GAME_KEY = { ArrowDown: 'play', KeyS: 'play', ArrowUp: 'center', KeyW: 'center' };
   return { CACHE_MAX_ENTRIES, CACHE_PREFIX, CACHE_TTL_MS, CASE_ENGRAVE_ZONES, EQ_BANDS, EQ_PRESETS, FAV_KEY, G, GAME_KEY, GEO_KEY, HEALTH_TTL_MS, JAZZ_STATIONS, LANGS, LANG_FLAGS, LAST_LOCAL_KEY, LOCKABLE, PHI, PIANO_STATIONS, PR_KEY, RB_ENDPOINTS, RF, ROBOT_KEY, SEEN_KEY, STEP_RAD, TOK, WHEEL_INERTIA_DECAY, WHEEL_INERTIA_MAX, WHEEL_INERTIA_MIN, WHEEL_KEY, WHEEL_LIT_ORDER, WORLD_STATIONS, archiveThumbUrl, byId, dayKey, detectFormatFromNameOrMime, detectZone, escapeHtml, fillRoundRect, fmtMS, formatTime, hashStr, iaHash, iaSearchUrl, mkSt, normTitle, normalizeAndroidVibration, pinHex, ptrXY, rfUrls, rotateTilt, rpUrls, srgUrls, sslUrls, stripTags, sunEvents, wrapGyro180 };
 });
-
 
 // ════════════════════════════════════════════════════════════════════════════
 // SERVICES — Сервисы: тема, звук, haptics, кэш, хранилища, локаль
@@ -4014,12 +4017,13 @@ function pruneCache(maxKeep = CACHE_MAX_ENTRIES) {
     }
   } catch (e) {}
 }
+let _lastPruneTs = 0;
 function cacheGet(key) {
   try {
     const raw = localStorage.getItem(CACHE_PREFIX + key);
     if (!raw) return null;
     const obj = JSON.parse(raw);
-    if (!obj || !obj.ts || !Array.isArray(obj.data)) return null;
+    if (!obj || typeof obj.ts !== 'number' || obj.data === undefined || obj.data === null) return null;
     if (Date.now() - obj.ts > CACHE_TTL_MS) {
       localStorage.removeItem(CACHE_PREFIX + key);
       return null;
@@ -4028,13 +4032,18 @@ function cacheGet(key) {
   } catch (e) { return null; }
 }
 function cacheSet(key, data) {
-  const payload = JSON.stringify({ ts: Date.now(), data });
+  const now = Date.now();
+  const payload = JSON.stringify({ ts: now, data });
   try {
-    pruneCache(CACHE_MAX_ENTRIES - 1);
+    if (now - _lastPruneTs > 15000) {
+      pruneCache(CACHE_MAX_ENTRIES - 1);
+      _lastPruneTs = now;
+    }
     localStorage.setItem(CACHE_PREFIX + key, payload);
   } catch (e) {
     try {
       pruneCache(Math.floor(CACHE_MAX_ENTRIES / 2));
+      _lastPruneTs = now;
       localStorage.setItem(CACHE_PREFIX + key, payload);
     } catch (e2) {}
   }
@@ -4175,25 +4184,50 @@ function makeTimeoutSignal(ms, abortKey) {
     return AbortSignal.timeout(ms);
   }
   const c = new AbortController();
-  setTimeout(() => c.abort(), ms);
+  const tid = setTimeout(() => c.abort(), ms);
+  c.signal.addEventListener('abort', () => clearTimeout(tid), { once: true });
   return c.signal;
 }
 // Fetch item metadata in parallel (much faster than one-by-one).
 // Concurrency pool: browsers open ~6 connections per host, so >6 parallel
 // fetches just queue up. A pool of 6 returns the first metas noticeably
 // earlier and avoids abort-storms on slow networks.
+const _iaMetaCache = new Map();
+const _IA_META_TTL_MS = 10 * 60 * 1000;
+const _IA_META_MAX = 200;
 async function iaFetchMetas(docs, limit) {
-  const list = docs.slice(0, limit);
+  const list = [];
+  const seen = new Set();
+  for (const d of (docs || [])) {
+    if (!d || !d.identifier || seen.has(d.identifier)) continue;
+    seen.add(d.identifier);
+    list.push(d);
+    if (list.length >= limit) break;
+  }
   const CONC = 6;
   const out = new Array(list.length);
+  const now = Date.now();
   let idx = 0;
   const worker = async () => {
     while (idx < list.length) {
       const i = idx++;
       const doc = list[i];
+      const hit = _iaMetaCache.get(doc.identifier);
+      if (hit && now - hit.ts < _IA_META_TTL_MS) {
+        out[i] = { doc, files: hit.files };
+        continue;
+      }
       try {
         const mRes = await fetch('https://archive.org/metadata/' + encodeURIComponent(doc.identifier), { signal: makeTimeoutSignal(8000) });
-        out[i] = mRes.ok ? { doc, files: (await mRes.json()).files || [] } : null;
+        if (!mRes.ok) { out[i] = null; continue; }
+        const data = await mRes.json();
+        const files = (data && Array.isArray(data.files)) ? data.files : [];
+        if (_iaMetaCache.size >= _IA_META_MAX) {
+          const oldestKey = _iaMetaCache.keys().next().value;
+          if (oldestKey !== undefined) _iaMetaCache.delete(oldestKey);
+        }
+        _iaMetaCache.set(doc.identifier, { ts: Date.now(), files });
+        out[i] = { doc, files };
       } catch (e) { out[i] = null; }
     }
   };
@@ -4615,7 +4649,7 @@ function haptic(pattern, force = false) {
   }
 }
 const peekAudioCtx = () => actx; // живая ссылка: `actx` в экспорте остаётся значением на момент сборки модуля (null)
-return { IS_IOS, actx, getAudioCtx, haptic, peekAudioCtx, resetHapticWarning, uiMood, uiSound };
+return { IS_IOS, actx, getAudioCtx, haptic, normalizeAndroidVibration, peekAudioCtx, resetHapticWarning, uiMood, uiSound };
 });
 
 // ── svc.i18n  (24 строк)  ← core.state, i18n.dictionaries, lib.pure
@@ -4626,20 +4660,46 @@ const { TOK } = M['lib.pure'];
 // ===== Язык: русский (по умолчанию) и испанский =====
 const DICT = { es: ES, en: {}, de: {}, he: HE, ar: AR, zh: ZH, pd: PD };
 const PFX = {};
+const _tCache = Object.create(null);
+const _RE_CYR = /[А-Яа-яЁё]/;
+const _RE_PFX = /[ :]$/;
+const _RE_IZ = / из /g;
+const _RE_MIN = /(\d) мин(?![А-Яа-яЁё])/g;
+const _RE_SEC = /(\d) сек(?![А-Яа-яЁё])/g;
+const _RE_RAZ = /(\d) раз(?![А-Яа-яЁё])/g;
 function T(s) {
-  const d = DICT[state.lang];
-  if (!d || typeof s !== 'string' || !/[А-Яа-яЁё]/.test(s)) return s;
+  const lang = state.lang;
+  const d = DICT[lang];
+  if (!d || typeof s !== 'string' || !_RE_CYR.test(s)) return s;
   if (d[s]) return d[s];
+  let cache = _tCache[lang];
+  if (!cache) cache = _tCache[lang] = new Map();
+  const cached = cache.get(s);
+  if (cached !== undefined) return cached;
+  let res;
   const tr = s.trim();
-  if (tr && d[tr]) return s.replace(tr, d[tr]);
-  const px = PFX[state.lang] || (PFX[state.lang] = Object.keys(d).filter(k => /[ :]$/.test(k)).sort((a, b) => b.length - a.length));
-  const k = TOK[state.lang];
-  const tok = x => {
-    const out = x.replace(/ из /g, k[0]).replace(/(\d) мин(?![А-Яа-яЁё])/g, '$1 ' + k[1]).replace(/(\d) сек(?![А-Яа-яЁё])/g, '$1 ' + k[2]).replace(/(\d) раз(?![А-Яа-яЁё])/g, '$1 ' + k[3]);
-    return state.lang === 'pd' ? padonkify(out) : out;
-  };
-  for (const p of px) if (s.startsWith(p)) { const rest = s.slice(p.length); return d[p] + (rest ? T(rest) : ''); }
-  return tok(s);
+  if (tr && d[tr]) {
+    res = s.replace(tr, d[tr]);
+  } else {
+    const px = PFX[lang] || (PFX[lang] = Object.keys(d).filter(k => _RE_PFX.test(k)).sort((a, b) => b.length - a.length));
+    let matched = false;
+    for (let i = 0; i < px.length; i++) {
+      const p = px[i];
+      if (s.startsWith(p)) {
+        const rest = s.slice(p.length);
+        res = d[p] + (rest ? T(rest) : '');
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) {
+      const k = TOK[lang];
+      const out = s.replace(_RE_IZ, k[0]).replace(_RE_MIN, '$1 ' + k[1]).replace(_RE_SEC, '$1 ' + k[2]).replace(_RE_RAZ, '$1 ' + k[3]);
+      res = lang === 'pd' ? padonkify(out) : out;
+    }
+  }
+  if (cache.size < 2048) cache.set(s, res);
+  return res;
 }
 return { DICT, T };
 });
@@ -4763,7 +4823,7 @@ async function handlePickedFiles(fileList, target = 'main') {
           codec: t.codec,
           size: f.size,
           coverMime: t.coverMime || '',
-          coverBlob: (i < 80 && t.coverUrl) ? await fetch(t.coverUrl).then(r => r.blob()).catch(() => null) : null,
+          coverBlob: (i < 80 && t.coverUrl) ? await (() => { const ac = typeof AbortController !== 'undefined' ? new AbortController() : null; const tm = ac ? setTimeout(() => ac.abort(), 3000) : 0; return fetch(t.coverUrl, ac ? { signal: ac.signal } : undefined).then(r => r.ok ? r.blob() : null).catch(() => null).finally(() => { if (tm) clearTimeout(tm); }); })() : null,
           blob: typedBlob,
           addedAt: Date.now()
         });
@@ -5062,7 +5122,9 @@ const { THEMES } = M['data.theme-presets'];
 const { EQ_PRESETS, FAV_KEY, PR_KEY } = M['lib.pure'];
 function loadState() {
   try {
-    const saved = JSON.parse(localStorage.getItem('ipod_phi_v3') || 'null');
+    const _raw = localStorage.getItem('ipod_phi_v3') || 'null';
+    _lastSavedStateRaw = _raw === 'null' ? '' : _raw;
+    const saved = JSON.parse(_raw);
     if (saved) {
       if (typeof saved.clickSound === 'boolean') state.clickSound = saved.clickSound;
       if (typeof saved.vibrateOn === 'boolean') state.vibrateOn = saved.vibrateOn;
@@ -5102,9 +5164,12 @@ function loadState() {
     }
   } catch (e) {}
 }
+let _lastSavedStateRaw = '';
+let _lastSavedFavsRaw = '';
+let _lastSavedPracticeRaw = '';
 function saveState() {
   try {
-    localStorage.setItem('ipod_phi_v3', JSON.stringify({
+    const raw = JSON.stringify({
       clickSound: state.clickSound,
       vibrateOn: state.vibrateOn,
       colorblindMode: state.colorblindMode,
@@ -5133,14 +5198,30 @@ function saveState() {
       lockOn: state.lockOn,
       locks: state.locks,
       ipodSize: state.ipodSize
-    }));
+    });
+    if (raw !== _lastSavedStateRaw) {
+      localStorage.setItem('ipod_phi_v3', raw);
+      _lastSavedStateRaw = raw;
+    }
   } catch (e) {}
 }
 function saveFavs() {
-  try { localStorage.setItem(FAV_KEY, JSON.stringify(state.favs)); } catch (e) {}
+  try {
+    const raw = JSON.stringify(state.favs);
+    if (raw !== _lastSavedFavsRaw) {
+      localStorage.setItem(FAV_KEY, raw);
+      _lastSavedFavsRaw = raw;
+    }
+  } catch (e) {}
 }
 function savePractice() {
-  try { localStorage.setItem(PR_KEY, JSON.stringify({ target: practice.target, bell: practice.bell, fade: practice.fade, log: practice.log })); } catch (e) {}
+  try {
+    const raw = JSON.stringify({ target: practice.target, bell: practice.bell, fade: practice.fade, log: practice.log });
+    if (raw !== _lastSavedPracticeRaw) {
+      localStorage.setItem(PR_KEY, raw);
+      _lastSavedPracticeRaw = raw;
+    }
+  } catch (e) {}
 }
 return { loadState, saveFavs, savePractice, saveState };
 });
@@ -5194,25 +5275,43 @@ function robotPageFor(key, span = 4) {
   for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) | 0;
   return 1 + ((Math.abs(h) + mediaRobot.epoch) % span);
 }
+let _seenCache = null;
+let _seenFlushTimer = 0;
+function _flushSeenRobot() {
+  if (_seenFlushTimer) { clearTimeout(_seenFlushTimer); _seenFlushTimer = 0; }
+  if (!_seenCache) return;
+  try {
+    const _keys = Object.keys(_seenCache.ids);
+    if (_keys.length > 900) {
+      const drop = _keys.length - 450;
+      for (let i = 0; i < drop; i++) delete _seenCache.ids[_keys[i]];
+    }
+    localStorage.setItem(SEEN_KEY, JSON.stringify(_seenCache));
+  } catch (e) {}
+}
+try {
+  window.addEventListener('pagehide', _flushSeenRobot, { passive: true });
+} catch (e) {}
 function seenRobotGet() {
+  if (_seenCache) return _seenCache;
   try {
     const s = JSON.parse(localStorage.getItem(SEEN_KEY) || 'null');
-    if (s && s.ids && typeof s.ids === 'object') return s;
+    if (s && s.ids && typeof s.ids === 'object') { _seenCache = s; return s; }
   } catch (e) {}
-  return { epoch: mediaRobot.epoch, ids: {} };
+  _seenCache = { epoch: mediaRobot.epoch, ids: {} };
+  return _seenCache;
 }
 function seenRobotSave(s) {
-  try {
-    if (Object.keys(s.ids).length > 900) s.ids = {};
-    localStorage.setItem(SEEN_KEY, JSON.stringify(s));
-  } catch (e) {}
+  _seenCache = s;
+  _flushSeenRobot();
 }
 function seenRobotReset() { seenRobotSave({ epoch: mediaRobot.epoch, ids: {} }); }
 function seenRobotMark(id) {
   if (!id) return;
   const s = seenRobotGet();
+  if (s.ids[id]) return;
   s.ids[id] = 1;
-  seenRobotSave(s);
+  if (!_seenFlushTimer) _seenFlushTimer = setTimeout(_flushSeenRobot, 400);
 }
 // Идентификаторы избранных элементов (по URL archive.org/download/<id>/...)
 function favIdentSet() {
@@ -5230,9 +5329,12 @@ function favIdentSet() {
 }
 // Фильтр docs: пропустить то, что робот уже показывал в этой эпохе
 function filterUnseenDocs(docs) {
+  if (!Array.isArray(docs) || !docs.length) return [];
   const seenRobot = seenRobotGet();
+  const seenIds = seenRobot && seenRobot.ids;
+  if (!seenIds || !Object.keys(seenIds).length) return docs.filter(d => d && d.identifier);
   const favs = favIdentSet();
-  return (docs || []).filter(d => {
+  return docs.filter(d => {
     if (!d || !d.identifier) return false;
     if (seenRobot.ids[d.identifier]) return favs.has(d.identifier);
     return true;
@@ -5479,7 +5581,14 @@ function getThemeLabel(id) {
 if (id === 'auto') return 'Авто: ' + getThemeLabel(autoThemeName());
 return (THEME_PRESETS[id] && THEME_PRESETS[id].label) || 'Белый';
 }
-function readGeo() { try { return JSON.parse(localStorage.getItem(GEO_KEY) || 'null'); } catch (e) { return null; } }
+let _geoCache = null, _geoCacheTs = 0;
+function readGeo() {
+  const now = Date.now();
+  if (_geoCacheTs && now - _geoCacheTs < 60000) return _geoCache;
+  try { _geoCache = JSON.parse(localStorage.getItem(GEO_KEY) || 'null'); } catch (e) { _geoCache = null; }
+  _geoCacheTs = now;
+  return _geoCache;
+}
 function autoThemeName(now = new Date()) {
   const ms = now.getTime(), h = now.getHours() + now.getMinutes() / 60, g = readGeo();
   let day = h >= 7 && h < 18.5;
@@ -5495,25 +5604,26 @@ function ensureGeo() {
   const g = readGeo();
   if (g && Date.now() - g.ts < 7 * 864e5) return;
   const ask = () => navigator.geolocation.getCurrentPosition(p => {
-    try { localStorage.setItem(GEO_KEY, JSON.stringify({ lat: p.coords.latitude, lon: p.coords.longitude, ts: Date.now() })); } catch (e) {}
+    _geoCache = { lat: p.coords.latitude, lon: p.coords.longitude, ts: Date.now() }; _geoCacheTs = Date.now();
+    try { localStorage.setItem(GEO_KEY, JSON.stringify(_geoCache)); } catch (e) {}
     applyTheme(true);
   }, () => {}, { timeout: 8000, maximumAge: 864e5 * 7 });
   if (g && navigator.permissions && navigator.permissions.query) {
     navigator.permissions.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted') ask(); }).catch(() => {});
   } else if (!g) ask();
 }
-function applyTheme(animate) {
-const name = state.theme === 'auto' ? autoThemeName() : (THEME_PRESETS[state.theme] ? state.theme : 'classic');
-const preset = THEME_PRESETS[name] || THEME_PRESETS.classic;
-document.body.classList.remove(
+const _themeClasses = [
   ...Object.keys(THEME_PRESETS).map(t => 'theme-' + t),
   'screen-evening', 'screen-night',
   'os-classic', 'os-tiger-aqua', 'os-tiger-graphite',
   'os-powermac-g5', 'os-powermac-g4', 'os-u2', 'os-lotr-ring'
-);
-['--body-bg', '--body-border', '--wheel-bg', '--wheel-border', '--wheel-text', '--wheel-glow', '--center-bg', '--center-border', '--engrave-ink', '--engrave-sub', '--engrave-glow'].forEach(p => {
-  document.body.style.removeProperty(p);
-});
+];
+const _themeVars = ['--body-bg', '--body-border', '--wheel-bg', '--wheel-border', '--wheel-text', '--wheel-glow', '--center-bg', '--center-border', '--engrave-ink', '--engrave-sub', '--engrave-glow'];
+function applyTheme(animate) {
+const name = state.theme === 'auto' ? autoThemeName() : (THEME_PRESETS[state.theme] ? state.theme : 'classic');
+const preset = THEME_PRESETS[name] || THEME_PRESETS.classic;
+document.body.classList.remove(..._themeClasses);
+for (let i = 0; i < _themeVars.length; i++) document.body.style.removeProperty(_themeVars[i]);
 document.body.classList.add('theme-' + name);
 if (preset.wheelGlow) document.body.style.setProperty('--wheel-glow', preset.wheelGlow);
 if (preset.screenMode === 'night') document.body.classList.add('screen-night');
@@ -5945,15 +6055,16 @@ registerTranslations({
   'КОЛЬЦО ПОГЛОЩЕНО': { en: 'RING RECLAIMED', de: 'RING VERLOREN', he: 'הטבעת אבדה', ar: 'تمت استعادة الخاتم', zh: '至尊戒已被夺走', pd: 'КАЛЬЦО УТАЩИЛИ' }
 });
 let trLastLang = 'ru';
+let _trScrEl = null;
+const _RE_SKIP_TAG = /^(SCRIPT|STYLE)$/;
+const _trAccept = { acceptNode: n => _RE_SKIP_TAG.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT };
 function trDOM() {
   if (state.lang === 'ru' && trLastLang === 'ru') return;
   trLastLang = state.lang;
   document.documentElement.lang = state.lang;
-  const scrEl = document.getElementById('screen');
+  const scrEl = _trScrEl || (_trScrEl = document.getElementById('screen'));
   if (scrEl) scrEl.dir = (state.lang === 'he' || state.lang === 'ar') ? 'rtl' : 'ltr';
-  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-    acceptNode: n => /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
-  });
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, _trAccept);
   let n;
   while ((n = w.nextNode())) {
     if (n._ru === undefined || (n._ru !== n.nodeValue && n._es !== n.nodeValue)) n._ru = n.nodeValue;
@@ -6120,7 +6231,6 @@ function flashWheelLabelByDir(dir) {
 }
 return { clearMenuHold, clearZonePress, flashWheelLabelByAngle, flashWheelLabelByDir, getWheelMetrics, resetWheelPointer, seekWheel, stopWheelInertia, updateNowPlayingUI, wheelBtnEls, wheelEl, wheelVolume };
 });
-
 
 // ════════════════════════════════════════════════════════════════════════════
 // GAMES — Игры и их общий рантайм
@@ -8184,8 +8294,11 @@ return { id: 'labyrinth', name: 'Лабиринт', meta: 'Гироскоп', ca
 // ── game.ring3d-render  (197 строк)  ← —
 Kernel.define('game.ring3d-render', [], () => {
 // Рендер Кольца: тенгвар-маска и рейнмаршинг в оффскрин-буфер. Состояние поворота и жара передаётся аргументами.
-function createRingRenderer(w, h, gctx) {
-  const TEX_W = 512, TEX_H = 64;
+let _cachedTengwarMask = null;
+const _RING_TEX_W = 512, _RING_TEX_H = 64;
+function getTengwarMask() {
+  if (_cachedTengwarMask) return _cachedTengwarMask;
+  const TEX_W = _RING_TEX_W, TEX_H = _RING_TEX_H;
   const texCanvas = document.createElement('canvas');
   texCanvas.width = TEX_W;
   texCanvas.height = TEX_H;
@@ -8228,8 +8341,14 @@ function createRingRenderer(w, h, gctx) {
     }
   }
   const texImg = tctx.getImageData(0, 0, TEX_W, TEX_H).data;
-  const tengwarMask = new Uint8Array(TEX_W * TEX_H);
-  for (let i = 0; i < TEX_W * TEX_H; i++) tengwarMask[i] = texImg[i * 4];
+  const mask = new Uint8Array(TEX_W * TEX_H);
+  for (let i = 0; i < TEX_W * TEX_H; i++) mask[i] = texImg[i * 4];
+  _cachedTengwarMask = mask;
+  return mask;
+}
+function createRingRenderer(w, h, gctx) {
+  const TEX_W = _RING_TEX_W, TEX_H = _RING_TEX_H;
+  const tengwarMask = getTengwarMask();
   const PAL = {
     base: [218, 152, 34], bright: [255, 228, 134], deep: [72, 38, 6],
     runeCore: [255, 248, 214], runeEdge: [249, 115, 22]
@@ -8247,6 +8366,25 @@ function createRingRenderer(w, h, gctx) {
   const BOUND_R2 = (R_MAJOR + R_MINOR + 0.06) * (R_MAJOR + R_MINOR + 0.06);
   const CAM_Z = -3.05;
   const FOV = 2.05;
+  const TOTAL_PX = BW * BH;
+  const rayX = new Float32Array(TOTAL_PX);
+  const rayY = new Float32Array(TOTAL_PX);
+  const rayZ = new Float32Array(TOTAL_PX);
+  {
+    const invH = 1 / BH;
+    const invW = 1 / BW;
+    const aspect = BW / BH;
+    for (let py = 0, p = 0; py < BH; py++) {
+      const ny = (0.5 - (py + 0.5) * invH) * 2.0;
+      for (let px = 0; px < BW; px++, p++) {
+        const nx = ((px + 0.5) * invW - 0.5) * 2.0 * aspect;
+        const invLen = 1 / Math.sqrt(nx * nx + ny * ny + FOV * FOV);
+        rayX[p] = nx * invLen;
+        rayY[p] = ny * invLen;
+        rayZ[p] = FOV * invLen;
+      }
+    }
+  }
   function marchRing(rotX, rotY, rotZ, heat) {
     const sx = Math.sin(rotX), cxr = Math.cos(rotX);
     const sy = Math.sin(rotY), cyr = Math.cos(rotY);
@@ -8263,21 +8401,15 @@ function createRingRenderer(w, h, gctx) {
     const rox = m20 * CAM_Z;
     const roy = m21 * CAM_Z;
     const roz = m22 * CAM_Z;
-    const invH = 1 / BH;
-    const aspect = BW / BH;
-    for (let py = 0; py < BH; py++) {
-      const nyScreen = (0.5 - (py + 0.5) * invH) * 2.0;
-      for (let px = 0; px < BW; px++) {
-        const idx = (py * BW + px) * 4;
-        const nxScreen = ((px + 0.5) / BW - 0.5) * 2.0 * aspect;
-        let rdx = nxScreen, rdy = nyScreen, rdz = FOV;
-        const rLen = 1 / Math.sqrt(rdx * rdx + rdy * rdy + rdz * rdz);
-        rdx *= rLen; rdy *= rLen; rdz *= rLen;
+    const c = rox * rox + roy * roy + roz * roz - BOUND_R2;
+    for (let py = 0, p = 0; py < BH; py++) {
+      for (let px = 0; px < BW; px++, p++) {
+        const idx = p * 4;
+        const rdx = rayX[p], rdy = rayY[p], rdz = rayZ[p];
         const dx = m00 * rdx + m10 * rdy + m20 * rdz;
         const dy = m01 * rdx + m11 * rdy + m21 * rdz;
         const dz = m02 * rdx + m12 * rdy + m22 * rdz;
         const b = rox * dx + roy * dy + roz * dz;
-        const c = rox * rox + roy * roy + roz * roz - BOUND_R2;
         const disc = b * b - c;
         if (disc < 0) {
           pxOut[idx + 3] = 0;
@@ -11471,7 +11603,7 @@ function mount(ctx) {
   // Фигурки различаются формой; цвета (палитра для дальтоников) только помогают
   const COLORS = ['#F0E442', '#3A8DDE', '#D55E00', '#FFFFFF', '#CC79A7'];
   let mono = ctx.store.read(MONO_KEY) === '1';
-  let board, cur, next, px, py, score, gems, over, last, flash, flashUntil, chain;
+  let board, cur, next, px, py, score, gems, over, paused, last, flash, flashUntil, flashRemain, chain, comboText, comboUntil, comboRemain;
   const rnd = () => Math.floor(Math.random() * COLORS.length);
   const trio = () => [rnd(), rnd(), rnd()];
   const level = () => 1 + Math.floor(gems / 30);
@@ -11483,7 +11615,7 @@ function mount(ctx) {
   }
   function reset() {
     board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
-    score = 0; gems = 0; over = false; flash = null; next = trio();
+    score = 0; gems = 0; over = false; paused = false; flash = null; flashRemain = 0; comboText = ''; comboUntil = 0; comboRemain = 0; next = trio();
     spawn();
   }
   function findMatches() {
@@ -11507,6 +11639,7 @@ function mount(ctx) {
     flash = hit; flashUntil = performance.now() + 320;
     gems += hit.size;
     score += hit.size * 10 * chain;
+    if (chain >= 2) { comboText = '×' + chain; comboUntil = performance.now() + 900; }
     tone(520 + chain * 130, 0.12, 'sine', 0.07);
     haptic(15);
   }
@@ -11530,6 +11663,23 @@ function mount(ctx) {
     ctx.store.write(MONO_KEY, mono ? '1' : '0');
     click(1.1); haptic(8);
   }
+  function togglePause() {
+    if (over) return;
+    paused = !paused;
+    if (paused) {
+      const now = performance.now();
+      if (flash) flashRemain = Math.max(0, flashUntil - now);
+      if (comboText) comboRemain = Math.max(0, comboUntil - now);
+      tone(330, 0.06, 'sine', 0.05);
+    } else {
+      const now = performance.now();
+      last = now;
+      if (flash) flashUntil = now + flashRemain;
+      if (comboText) comboUntil = now + comboRemain;
+      tone(520, 0.06, 'sine', 0.05);
+    }
+    haptic(8);
+  }
   function gem(v, x, y, s) {
     const cx = x + s / 2, cy = y + s / 2, R = s * 0.42;
     const poly = pts => { g.beginPath(); pts.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](cx + a * R, cy + b * R)); g.closePath(); g.fill(); };
@@ -11550,13 +11700,22 @@ function mount(ctx) {
     const onTap = e => {
       const rect = canvas.getBoundingClientRect();
       if ((e.clientX - rect.left) / rect.width > (ox + bw) / w) toggleMono();
+      else togglePause();
     };
     canvas.addEventListener('pointerdown', onTap);
     ctx.onDestroy(() => canvas.removeEventListener('pointerdown', onTap));
   }
+  const onVis = () => { if (document.hidden && !over && !paused) togglePause(); };
+  document.addEventListener('visibilitychange', onVis);
+  ctx.onDestroy(() => document.removeEventListener('visibilitychange', onVis));
   ctx.onInput((ev, val) => {
     if (ev === 'shake') { toggleMono(); return; }
     if (over) { if (ev === 'center') reset(); return; }
+    if (ev === 'up') { togglePause(); return; }
+    if (paused) {
+      if (ev === 'center' || ev === 'play') togglePause();
+      return;
+    }
     if (!cur) return;
     if (ev === 'wheel' || ev === 'prev' || ev === 'next') {
       const dx = ev === 'wheel' ? (val > 0 ? 1 : -1) : (ev === 'next' ? 1 : -1);
@@ -11570,7 +11729,7 @@ function mount(ctx) {
     }
   });
   function tick(now) {
-    if (!over) {
+    if (!over && !paused) {
       if (flash) { if (now >= flashUntil) collapse(); }
       else if (now - last >= interval()) { last = now; step(); }
     }
@@ -11583,24 +11742,51 @@ function mount(ctx) {
       gem(board[r][c], ox + c * cell, oy + r * cell, cell);
     }
     if (cur && !over) {
-      g.strokeStyle = '#9ca3af'; g.lineWidth = 1;
-      g.strokeRect(ox + px * cell + 0.5, oy + py * cell + 0.5, cell - 1, cell * 3 - 1);
       cur.forEach((v, i) => gem(v, ox + px * cell, oy + (py + i) * cell, cell));
+    }
+    if (comboText && !over) {
+      if (!paused && now >= comboUntil) comboText = '';
+      else {
+        const rem = paused ? comboRemain : Math.max(0, comboUntil - now);
+        g.save();
+        g.globalAlpha = Math.min(1, rem / 300);
+        g.textAlign = 'center';
+        g.font = 'bold 18px sans-serif';
+        g.fillStyle = '#000000';
+        g.fillText(comboText, ox + bw / 2 + 1, oy + bh * 0.42 + 1);
+        g.fillStyle = '#F0E442';
+        g.fillText(comboText, ox + bw / 2, oy + bh * 0.42);
+        g.restore();
+      }
     }
     const ix = ox + bw + 10;
     g.textAlign = 'left';
     g.fillStyle = '#d1d5db'; g.font = 'bold 9px sans-serif';
     g.fillText(T('ОЧКИ'), ix, oy + 10);
-    g.fillText(T('ДАЛЕЕ'), ix, oy + 48);
+    g.fillText(T('ДАЛЕЕ'), ix, oy + 57);
     g.fillStyle = '#ffffff'; g.font = 'bold 12px sans-serif';
     g.fillText(String(score), ix, oy + 23);
     g.font = '9px sans-serif';
-    g.fillText('★ ' + Math.max(score, ctx.scores.best()), ix, oy + 35);
-    next.forEach((v, i) => gem(v, ix, oy + 54 + i * cell, cell));
+    g.fillText('★ ' + Math.max(score, ctx.scores.best()), ix, oy + 34);
+    g.fillStyle = '#9ca3af'; g.font = 'bold 8.5px sans-serif';
+    g.fillText(T('УР. ') + level(), ix, oy + 45);
+    next.forEach((v, i) => gem(v, ix, oy + 62 + i * cell, cell));
     g.fillStyle = '#d1d5db'; g.font = '8.5px sans-serif';
+    g.fillText(T('MENU: пауза'), ix, oy + bh - 36);
     g.fillText(T(mono ? 'Тап: цвет' : 'Тап: ч/б'), ix, oy + bh - 25);
     g.fillText(T('Центр: смена'), ix, oy + bh - 14);
     g.fillText(T('⏯: сброс'), ix, oy + bh - 3);
+    if (paused && !over) {
+      g.fillStyle = 'rgba(0,0,0,0.78)'; g.fillRect(0, 0, w, h);
+      g.textAlign = 'center';
+      g.fillStyle = '#ffffff'; g.font = 'bold 14px sans-serif';
+      g.fillText(T('ПАУЗА'), w / 2, h / 2 - 8);
+      g.fillStyle = '#d1d5db'; g.font = '10px sans-serif';
+      g.fillText(T('MENU / Центр — продолжить'), w / 2, h / 2 + 10);
+      g.fillStyle = '#9ca3af'; g.font = '9px sans-serif';
+      g.fillText(T('Удерж. MENU — выход'), w / 2, h / 2 + 24);
+      g.textAlign = 'start';
+    }
     if (over) {
       g.fillStyle = 'rgba(0,0,0,0.85)'; g.fillRect(0, 0, w, h);
       g.textAlign = 'center';
@@ -11614,7 +11800,7 @@ function mount(ctx) {
   reset();
   ctx.loop(tick);
 }
-return { id: 'columns', name: 'Колонны', meta: 'Колесо', storage: [MONO_KEY], mount };
+return { id: 'columns', name: 'Колонны', meta: 'Колесо', storage: [MONO_KEY], caps: { ownsTopZone: true }, mount };
 });
 
 Kernel.define('games', ['games.runtime', 'game.bricks', 'game.chess', 'game.columns', 'game.glideslope', 'game.groove', 'game.labyrinth', 'game.ring3d', 'game.snake', 'game.solitaire', 'game.spaceimpact', 'game.tetris'], (M) => {
@@ -11695,7 +11881,11 @@ Kernel.define('games.runtime', ['core.state'], (M) => {
   let gen = 0, acc = 0, last = 0;
   let cleanups = [];
   function frame60(cb) {
+    const myGen = gen;
     const f = t => {
+      if (myGen !== gen) return;
+      if (typeof document !== 'undefined' && document.hidden) { last = 0; acc = 0; slot.raf = requestAnimationFrame(f); return; }
+      if (last && t - last > 250) { acc = 0; last = t - 16.667; }
       acc += Math.min(t - (last || (t - 16.667)), 100);
       last = t;
       if (acc < 16) { slot.raf = requestAnimationFrame(f); return; }
@@ -11759,6 +11949,7 @@ Kernel.define('games.runtime', ['core.state'], (M) => {
       rawLoop: fn => {
         const tick = now => {
           if (!isActive()) return;
+          if (typeof document !== 'undefined' && document.hidden) { slot.raf = requestAnimationFrame(tick); return; }
           fn(now);
           if (myGen === gen) slot.raf = requestAnimationFrame(tick);
         };
@@ -11771,7 +11962,6 @@ Kernel.define('games.runtime', ['core.state'], (M) => {
   }
   return { init, slot, frame60, onGameCleanup, stopGameLoop, dispatchGameInput, mount };
 });
-
 
 // ════════════════════════════════════════════════════════════════════════════
 // FEATURES — Функции: фото, утилиты, загрузчики, плеер, вьюеры
@@ -11873,6 +12063,152 @@ async function loadRadioBrowserStations(tag = '') {
   }
   if (state.currentMenu === menuName) hooks.render();
 }
+const GENERIC_NOISE_RE = /\b(podcast|reaction|unboxing|gameplay|let'?s\s+play|walkthrough|minecraft|fortnite|roblox|ringtone|karaoke|test\s+upload|sample\s+video|how\s+to\s+fix|diy\s+tutorial|sermon|bible\s+study|product\s+review|webinar|zoom\s+meeting|livestream\s+replay)\b/i;
+let _audiusHostCache = '';
+function iaDocFieldStr(val) {
+  if (!val) return '';
+  return Array.isArray(val) ? val.join(' ') : String(val);
+}
+function iaFilterAndRankDocs(docs, def) {
+  if (!Array.isArray(docs) || !docs.length) return [];
+  if (!def) return docs;
+  const matchRe = def.matchRe || null;
+  const exclRe = def.excludeRe || null;
+  const yearRange = Array.isArray(def.yearRange) && def.yearRange.length === 2 ? def.yearRange : null;
+  const strict = !!def.strictMatch;
+  const scored = [];
+  for (const d of docs) {
+    if (!d || !d.identifier) continue;
+    const title = iaDocFieldStr(d.title);
+    const subj = iaDocFieldStr(d.subject);
+    const desc = iaDocFieldStr(d.description);
+    const ident = iaDocFieldStr(d.identifier);
+    const col = iaDocFieldStr(d.collection);
+    const combined = `${title} ${subj} ${desc} ${ident} ${col}`;
+    if (exclRe && exclRe.test(combined)) continue;
+    if (!def.allowNoise && GENERIC_NOISE_RE.test(title)) continue;
+    let score = 0;
+    let matched = !matchRe;
+    if (matchRe) {
+      if (matchRe.test(title)) { score += 14; matched = true; }
+      if (matchRe.test(subj)) { score += 8; matched = true; }
+      if (matchRe.test(ident)) { score += 6; matched = true; }
+      if (matchRe.test(desc)) { score += 3; matched = true; }
+    }
+    if (strict && !matched) continue;
+    if (yearRange && d.year) {
+      const y = parseInt(String(d.year).slice(0, 4), 10);
+      if (Number.isFinite(y) && y > 1880 && y < 2100) {
+        if (y < yearRange[0] || y > yearRange[1]) continue;
+        score += 3;
+      }
+    }
+    const dl = parseInt(d.downloads, 10) || 0;
+    score += Math.min(4, Math.log10(dl + 1));
+    scored.push({ d, score });
+  }
+  scored.sort((a, b) => b.score - a.score);
+  return scored.map(x => x.d);
+}
+async function getAudiusHost() {
+  if (_audiusHostCache) return _audiusHostCache;
+  try {
+    const r = await fetch('https://api.audius.co', { signal: makeTimeoutSignal(6000) });
+    if (r.ok) {
+      const j = await r.json();
+      if (j && Array.isArray(j.data) && j.data.length) {
+        _audiusHostCache = j.data[0];
+        return _audiusHostCache;
+      }
+    }
+  } catch (e) {}
+  _audiusHostCache = 'https://discoveryprovider.audius.co';
+  return _audiusHostCache;
+}
+async function fetchAudiusTracks(query, mode, extra) {
+  const host = await getAudiusHost();
+  const url = `${host}/v1/tracks/search?query=${encodeURIComponent(query)}&app_name=ipod_classic`;
+  const r = await fetch(url, { signal: makeTimeoutSignal(10000) });
+  if (!r.ok) return [];
+  const j = await r.json();
+  const items = (j && Array.isArray(j.data)) ? j.data : [];
+  const out = [];
+  for (const t of items.slice(0, 24)) {
+    if (!t || !t.id || t.is_stream_gated) continue;
+    out.push({
+      id: `audius-${mode}-${t.id}`,
+      sourceType: 'audius',
+      title: t.title || 'Untitled',
+      artist: (t.user && (t.user.name || t.user.handle)) || 'Audius',
+      codec: (extra && extra.badge ? extra.badge + ' • ' : 'AUD • ') + 'MP3',
+      duration: Number(t.duration) || 0,
+      url: `${host}/v1/tracks/${encodeURIComponent(t.id)}/stream?app_name=ipod_classic`,
+      color: (extra && extra.color) || 'linear-gradient(135deg, #4f46e5, #0f172a)',
+      fromCache: false
+    });
+  }
+  return out;
+}
+async function fetchNasaVideos(query, page, mode, seenIds) {
+  const searchUrl = `https://images-api.nasa.gov/search?media_type=video&q=${encodeURIComponent(query)}&page=${page}`;
+  const r = await fetch(searchUrl, { signal: makeTimeoutSignal(10000) });
+  if (!r.ok) return [];
+  const j = await r.json();
+  const items = (j && j.collection && Array.isArray(j.collection.items)) ? j.collection.items.slice(0, 14) : [];
+  const out = [];
+  await Promise.allSettled(items.map(async (it) => {
+    const meta = it && it.data && it.data[0];
+    if (!meta || !meta.nasa_id) return;
+    const vidId = `vid-${mode}-${meta.nasa_id}`;
+    if (seenIds.has(vidId)) return;
+    try {
+      const ar = await fetch(`https://images-api.nasa.gov/asset/${encodeURIComponent(meta.nasa_id)}`, { signal: makeTimeoutSignal(7000) });
+      if (!ar.ok) return;
+      const aj = await ar.json();
+      const urls = ((aj && aj.collection && aj.collection.items) || []).map(x => x.href).filter(Boolean);
+      const mp4 = urls.find(u => /~medium\.mp4$/i.test(u)) || urls.find(u => /~small\.mp4$/i.test(u)) || urls.find(u => /\.mp4$/i.test(u));
+      if (!mp4) return;
+      seenIds.add(vidId);
+      out.push({
+        id: vidId,
+        title: meta.title || meta.nasa_id,
+        creator: meta.center ? `NASA ${meta.center}` : 'NASA',
+        url: mp4.replace(/^http:\/\//i, 'https://'),
+        fromCache: false
+      });
+    } catch (e) {}
+  }));
+  return out;
+}
+async function fetchWikiVideos(query, page, mode, seenIds) {
+  const offset = Math.max(0, (page - 1) * 16);
+  const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=18&gsroffset=${offset}&gsrsearch=${encodeURIComponent('filetype:video ' + query)}&prop=imageinfo&iiprop=url|mime|size&format=json&origin=*`;
+  const r = await fetch(url, { signal: makeTimeoutSignal(10000) });
+  if (!r.ok) return [];
+  const j = await r.json();
+  const pages = j && j.query && j.query.pages ? Object.values(j.query.pages) : [];
+  const out = [];
+  for (const p of pages) {
+    const info = p && p.imageinfo && p.imageinfo[0];
+    if (!info || !info.url) continue;
+    const isPlayable = /video\/(mp4|webm)/i.test(info.mime || '') || /\.(mp4|webm)(\?|$)/i.test(info.url);
+    if (!isPlayable) continue;
+    const vidId = `vid-${mode}-${p.pageid}`;
+    if (seenIds.has(vidId)) continue;
+    seenIds.add(vidId);
+    const cleanTitle = String(p.title || '').replace(/^File:/i, '').replace(/\.(mp4|webm|ogv)$/i, '').replace(/_/g, ' ').trim();
+    out.push({
+      id: vidId,
+      title: cleanTitle || ('Clip #' + p.pageid),
+      creator: 'Wikimedia Commons',
+      url: info.url,
+      fromCache: false
+    });
+  }
+  return out;
+}
+const _inFlight = new Set();
+const NON_COMIC_RE = /\b(bibliography|encyclopedia|catalog|catalogue|thesis|dissertation|index to|guide to|companion|history of|essays on|traps for the young|dictionary|symposium|conference|proceedings)\b/i;
 async function loadArchiveAudio(mode = 'general', append = false) {
   const extra = IA_AUDIO[mode] || null;
   const statusMap = {
@@ -11887,17 +12223,16 @@ async function loadArchiveAudio(mode = 'general', append = false) {
     ? ['ia_' + mode + 'Status', 'ia_' + mode + 'Tracks', 'ia_' + mode]
     : (statusMap[mode] || statusMap.general);
   const cacheKey = 'ia_audio_' + mode;
-  if (state[stKey] === 'loading') return;
-  state[stKey] = 'loading';
-  hooks.render();
-  // stale-while-revalidate: мгновенно показать кэш, обновление — в фоне
-  if (!append) {
-    const preloaded = cacheGet(cacheKey);
-    if (preloaded && preloaded.length) {
-      state[listKey] = preloaded;
-      state[stKey] = 'ready';
-      if (state.currentMenu === menuName) hooks.render();
-    }
+  if (_inFlight.has(cacheKey) || state[stKey] === 'loading') return;
+  _inFlight.add(cacheKey);
+  const preloaded = !append ? cacheGet(cacheKey) : null;
+  if (preloaded && preloaded.length) {
+    state[listKey] = preloaded;
+    state[stKey] = 'ready';
+    if (state.currentMenu === menuName) hooks.render();
+  } else {
+    state[stKey] = 'loading';
+    hooks.render();
   }
   const queries = {
     kids: 'mediatype:audio AND (children OR fairytale OR "fairy tale" OR "children\'s" OR "story time" OR librivox) AND (kids OR children OR fable OR tale)',
@@ -11913,37 +12248,57 @@ async function loadArchiveAudio(mode = 'general', append = false) {
   let fromCache = false;
   const pageKey = mode === 'kids' ? 'kidsArchivePage' : (mode === 'kidsSongs' ? 'kidsSongsPage' : null);
   try {
+    if (extra && extra.source === 'audius') {
+      tracks = await fetchAudiusTracks(extra.q, mode, extra);
+      if (tracks.length) cacheSet(cacheKey, tracks);
+    } else {
     const aPage = pageKey
-      ? (append ? (state[pageKey] || 1) + 1 : (state[pageKey] || robotPageFor('a_' + mode, 5)))
-      : robotPageFor('a_' + mode, 4);
-    const searchUrls = [
-      extra ? iaSearchUrl(extra.q, extra.sort, 16, aPage) : iaSearchUrl(queries[mode] || queries.general, true, 18, aPage)
-    ];
-    if (extra && extra.fallbackQ) searchUrls.push(iaSearchUrl(extra.fallbackQ, extra.sort, 16, 1));
-    const settled = await Promise.allSettled(searchUrls.map(u => fetch(u, { signal: makeTimeoutSignal(10000) }).then(r => r.ok ? r.json() : null)));
+      ? (append ? (state[pageKey] || 1) + 1 : (state[pageKey] || robotPageFor('a_' + mode, 3)))
+      : robotPageFor('a_' + mode, 3);
+    const primaryRows = extra ? 24 : 20;
+    const primaryUrl = extra ? iaSearchUrl(extra.q, extra.sort, primaryRows, aPage) : iaSearchUrl(queries[mode] || queries.general, true, primaryRows, aPage);
+    let numFound = 0;
     let docs = [];
     const seenD = new Set();
-    for (const r of settled) {
-      const arr = (r.status === 'fulfilled' && r.value && r.value.response && r.value.response.docs) || [];
-      for (const d of arr) {
+    const pushDocs = (arr) => {
+      for (const d of (arr || [])) {
         if (d && d.identifier && !seenD.has(d.identifier)) { docs.push(d); seenD.add(d.identifier); }
       }
+    };
+    const r0 = await fetch(primaryUrl, { signal: makeTimeoutSignal(10000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+    if (r0 && r0.response) {
+      numFound = r0.response.numFound || 0;
+      pushDocs(r0.response.docs);
     }
-    if (!docs.length && aPage > 1) {
-      // Умный откат: случайная страница из реального диапазона numFound, а не всегда страница 1
-      let numFound = 0;
-      for (const r of settled) {
-        const nf = (r.status === 'fulfilled' && r.value && r.value.response && r.value.response.numFound) || 0;
-        if (nf > numFound) numFound = nf;
-      }
-      const rows = extra ? 16 : 18;
+    docs = iaFilterAndRankDocs(docs, extra);
+    // If deeper random page yielded too few relevant hits, try page 1 first
+    if (docs.length < 4 && aPage > 1) {
       const qB = extra ? extra.q : (queries[mode] || queries.general);
       const sB = extra ? extra.sort : true;
-      const smartPg = smartPageFor(numFound, rows, 'a_' + mode);
-      const r1 = await fetch(iaSearchUrl(qB, sB, rows, smartPg), { signal: makeTimeoutSignal(10000) });
-      if (r1.ok) { const j1 = await r1.json(); docs = (j1.response && j1.response.docs) || []; }
+      const r1 = await fetch(iaSearchUrl(qB, sB, primaryRows, 1), { signal: makeTimeoutSignal(10000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+      if (r1 && r1.response) {
+        numFound = Math.max(numFound, r1.response.numFound || 0);
+        pushDocs(r1.response.docs);
+        docs = iaFilterAndRankDocs(docs, extra);
+      }
     }
-    docs = filterUnseenDocs(docs);
+    // True fallback: only query fallbackQ if primary returned fewer than 6 relevant docs
+    if (docs.length < 6 && extra && extra.fallbackQ) {
+      const rf = await fetch(iaSearchUrl(extra.fallbackQ, extra.sort, 20, 1), { signal: makeTimeoutSignal(10000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+      if (rf && rf.response) {
+        pushDocs(rf.response.docs);
+        docs = iaFilterAndRankDocs(docs, extra);
+      }
+    }
+    if (!docs.length && numFound > 0 && aPage > 1) {
+      const qB = extra ? extra.q : (queries[mode] || queries.general);
+      const sB = extra ? extra.sort : true;
+      const smartPg = smartPageFor(numFound, primaryRows, 'a_' + mode);
+      const r2 = await fetch(iaSearchUrl(qB, sB, primaryRows, smartPg), { signal: makeTimeoutSignal(10000) });
+      if (r2.ok) { const j2 = await r2.json(); docs = iaFilterAndRankDocs((j2.response && j2.response.docs) || [], extra); }
+    }
+    const unseenA = filterUnseenDocs(docs);
+    docs = unseenA.length >= 3 ? unseenA : docs;
     const metas = await iaFetchMetas(docs, 24);
     for (const { doc, files } of metas) {
       const audioFile =
@@ -11974,6 +12329,7 @@ async function loadArchiveAudio(mode = 'general', append = false) {
       seenRobotMark(doc.identifier);
     }
     if (tracks.length) cacheSet(cacheKey, tracks);
+    }
   } catch (e) {
     tracks = [];
   }
@@ -11997,6 +12353,7 @@ async function loadArchiveAudio(mode = 'general', append = false) {
   } else {
     state[stKey] = 'error';
   }
+  _inFlight.delete(cacheKey);
   if (state.currentMenu === menuName) hooks.render();
 }
 async function loadArchiveVideo(mode = 'cartoons', nextPage = false) {
@@ -12004,19 +12361,18 @@ async function loadArchiveVideo(mode = 'cartoons', nextPage = false) {
   if (!def) return;
   const menuName = 'v_' + mode;
   const cacheKey = 'ia_video_' + mode;
-  if (videoSlice.status(mode) === 'loading') return;
-  const page = nextPage ? (videoSlice.page(mode, robotPageFor('v_' + mode, 4)) + 1) : robotPageFor('v_' + mode, 4);
-  if (!nextPage) videoSlice.setStatus(mode, 'loading');
-  else showToast('Загрузка следующей страницы...');
-  hooks.render();
-  // stale-while-revalidate: мгновенно показать кэш, обновление — в фоне
-  if (!nextPage) {
-    const preloaded = cacheGet(cacheKey);
-    if (preloaded && preloaded.length) {
-      videoSlice.setList(mode, preloaded);
-      videoSlice.setStatus(mode, 'ready');
-      if (state.currentMenu === menuName) hooks.render();
-    }
+  if (_inFlight.has(cacheKey) || videoSlice.status(mode) === 'loading') return;
+  _inFlight.add(cacheKey);
+  const page = nextPage ? (videoSlice.page(mode, 1) + 1) : robotPageFor('v_' + mode, def.strictMatch ? 2 : 3);
+  const preloaded = !nextPage ? cacheGet(cacheKey) : null;
+  if (preloaded && preloaded.length) {
+    videoSlice.setList(mode, preloaded);
+    videoSlice.setStatus(mode, 'ready');
+    if (state.currentMenu === menuName) hooks.render();
+  } else {
+    if (!nextPage) videoSlice.setStatus(mode, 'loading');
+    else showToast('Загрузка следующей страницы...');
+    hooks.render();
   }
   let videos = nextPage ? videoSlice.list(mode).slice() : [];
   const seenIds = new Set(videos.map(v => v.id));
@@ -12058,22 +12414,37 @@ async function loadArchiveVideo(mode = 'cartoons', nextPage = false) {
         seenRobotMark(doc.identifier);
       }
     };
-    const docBatches = await Promise.allSettled([
-      collectDocs(def.q, page),
-      ...(def.fallbackQ ? [collectDocs(def.fallbackQ, 1)] : [])
-    ]);
-    let docs = [];
-    const seenDocs = new Set();
-    for (const b of docBatches) {
-      if (b.status !== 'fulfilled' || !Array.isArray(b.value)) continue;
-      for (const d of b.value) {
-        if (d && d.identifier && !seenDocs.has(d.identifier)) { docs.push(d); seenDocs.add(d.identifier); }
+    if (def.source === 'nasa_video') {
+      const nasaList = await fetchNasaVideos(def.q, page, mode, seenIds);
+      videos.push(...nasaList);
+    } else if (def.source === 'wiki_video') {
+      const wikiList = await fetchWikiVideos(def.q, page, mode, seenIds);
+      videos.push(...wikiList);
+    } else {
+      let docs = [];
+      const seenDocs = new Set();
+      const mergeDocs = (arr) => {
+        for (const d of (arr || [])) {
+          if (d && d.identifier && !seenDocs.has(d.identifier)) { docs.push(d); seenDocs.add(d.identifier); }
+        }
+      };
+      // Fetch primary query first and filter for relevance before ever touching fallbackQ
+      mergeDocs(await collectDocs(def.q, page));
+      docs = iaFilterAndRankDocs(docs, def);
+      // If a deeper random page had sparse relevant results, check page 1
+      if (docs.length < 4 && page > 1) {
+        mergeDocs(await collectDocs(def.q, 1));
+        docs = iaFilterAndRankDocs(docs, def);
       }
+      // True fallback: only fetch fallbackQ when primary yielded fewer than 8 relevant docs
+      if (docs.length < 8 && def.fallbackQ) {
+        mergeDocs(await collectDocs(def.fallbackQ, 1));
+        docs = iaFilterAndRankDocs(docs, def);
+      }
+      const unseenDocs = filterUnseenDocs(docs);
+      if (unseenDocs.length >= 4) docs = unseenDocs;
+      if (docs.length) appendMetas(await iaFetchMetas(docs, Math.max(def.metas || 16, 24)));
     }
-    if (!docs.length && page > 1) docs = await collectDocs(def.q, 1);
-    const unseenDocs = filterUnseenDocs(docs);
-    if (unseenDocs.length) docs = unseenDocs;
-    if (docs.length) appendMetas(await iaFetchMetas(docs, Math.max(def.metas || 16, 24)));
     videoSlice.setPage(mode, page);
     if (videos.length) cacheSet(cacheKey, videos.slice(0, 40));
   } catch (e) {
@@ -12093,6 +12464,7 @@ async function loadArchiveVideo(mode = 'cartoons', nextPage = false) {
   } else {
     videoSlice.setStatus(mode, 'error');
   }
+  _inFlight.delete(cacheKey);
   if (state.currentMenu === menuName) hooks.render();
 }
 async function loadComics(mode) {
@@ -12100,22 +12472,21 @@ async function loadComics(mode) {
   if (!def) return;
   const stKey = 'cm_' + mode + 'Status', listKey = 'cm_' + mode + 'List', menuName = 'cm_' + mode;
   const cacheKey = 'ia_comics_v2_' + mode;
-  if (state[stKey] === 'loading') return;
-  state[stKey] = 'loading';
-  hooks.render();
-  // stale-while-revalidate: мгновенно показать кэш, обновление — в фоне
-  {
-    const preloaded = cacheGet(cacheKey);
-    if (preloaded && preloaded.length) {
-      state[listKey] = preloaded;
-      state[stKey] = 'ready';
-      if (state.currentMenu === menuName) hooks.render();
-    }
+  if (_inFlight.has(cacheKey) || state[stKey] === 'loading') return;
+  _inFlight.add(cacheKey);
+  const preloaded = cacheGet(cacheKey);
+  if (preloaded && preloaded.length) {
+    state[listKey] = preloaded;
+    state[stKey] = 'ready';
+    if (state.currentMenu === menuName) hooks.render();
+  } else {
+    state[stKey] = 'loading';
+    hooks.render();
   }
   let list = [];
   let fromCache = false;
   const minPages = def.minPages || 2;
-  const nonComicRe = /\b(bibliography|encyclopedia|catalog|catalogue|thesis|dissertation|index to|guide to|companion|history of|essays on|traps for the young|dictionary|symposium|conference|proceedings)\b/i;
+  const nonComicRe = NON_COMIC_RE;
   const inspectDocs = async (docs, seen) => {
     const out = await Promise.all(docs.map(async doc => {
       if (!doc || !doc.identifier || seen.has(doc.identifier)) return null;
@@ -12149,16 +12520,19 @@ async function loadComics(mode) {
   };
   try {
     const seen = new Set();
-    const cmUrls = [iaSearchUrl(def.q, true, 40)];
-    if (def.fallbackQ) cmUrls.push(iaSearchUrl(def.fallbackQ, true, 40));
-    const cmBatches = await Promise.allSettled(cmUrls.map(u => fetch(u, { signal: makeTimeoutSignal(10000) }).then(r => r.ok ? r.json() : null)));
     const allDocs = [];
     const seenDocIds = new Set();
-    for (const b of cmBatches) {
-      const arr = (b.status === 'fulfilled' && b.value && b.value.response && b.value.response.docs) || [];
-      for (const d of arr) {
+    const pushCm = (arr) => {
+      for (const d of (arr || [])) {
         if (d && d.identifier && !seenDocIds.has(d.identifier)) { allDocs.push(d); seenDocIds.add(d.identifier); }
       }
+    };
+    const rCm0 = await fetch(iaSearchUrl(def.q, true, 40), { signal: makeTimeoutSignal(10000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+    if (rCm0 && rCm0.response) pushCm(rCm0.response.docs);
+    // True fallback: only query fallbackQ if primary returned fewer than 8 docs
+    if (allDocs.length < 8 && def.fallbackQ) {
+      const rCmF = await fetch(iaSearchUrl(def.fallbackQ, true, 40), { signal: makeTimeoutSignal(10000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+      if (rCmF && rCmF.response) pushCm(rCmF.response.docs);
     }
     const freshDocs = filterUnseenDocs(allDocs);
     const docsToInspect = freshDocs.length ? freshDocs : allDocs;
@@ -12176,6 +12550,7 @@ async function loadComics(mode) {
     state[stKey] = fromCache ? 'cached' : 'ready';
     if (fromCache) showToast('Из кэша');
   } else state[stKey] = 'error';
+  _inFlight.delete(cacheKey);
   if (state.currentMenu === menuName) hooks.render();
 }
 return { loadArchiveAudio, loadArchiveVideo, loadComics, loadRadioBrowserStations };
@@ -12201,6 +12576,11 @@ const PH_MEM = {};
 function phFetch(u) {
   const a = new AbortController(), k = setTimeout(() => a.abort(), 12000);
   return fetch(u, { signal: a.signal }).finally(() => clearTimeout(k));
+}
+async function phJson(u, label) {
+  const res = await phFetch(u);
+  if (!res.ok) throw new Error((label || 'Photo') + ' HTTP ' + res.status);
+  return res.json();
 }
 async function fetchPhotoSource(s) {
   const enc = encodeURIComponent(s.q || '');
@@ -12273,6 +12653,15 @@ async function fetchPhotoSource(s) {
       };
     });
   }
+  if (s.src === 'openverse') {
+    const url = 'https://api.openverse.org/v1/images/?q=' + enc + '&page_size=30&filter_dead=true';
+    const r = await phJson(url, 'Openverse');
+    return ((r.results) || []).filter(x => x && x.url).map(x => ({
+      t: stripTags(x.title || 'Openverse').slice(0, 90),
+      a: (stripTags(x.creator || 'Openverse').slice(0, 60) || 'Openverse') + (x.license ? ' • CC ' + String(x.license).toUpperCase() : ''),
+      u: String(x.url).replace(/^http:\/\//i, 'https://')
+    }));
+  }
   if (s.src === 'catapi') {
     const batches = await Promise.all([
       phFetch('https://api.thecatapi.com/v1/images/search?limit=10').then(r => r.json()).catch(() => []),
@@ -12288,7 +12677,7 @@ async function fetchPhotoSource(s) {
     return out;
   }
   if (s.src === 'cataas') {
-    const arr = await (await phFetch('https://cataas.com/api/cats?limit=24')).json();
+    const arr = await phJson('https://cataas.com/api/cats?limit=24', 'Cataas');
     return (Array.isArray(arr) ? arr : []).filter(x => x._id || x.id).map((x, i) => ({
       t: (x.tags && x.tags.length) ? x.tags.slice(0, 3).join(', ') : ('Котик #' + (i + 1)),
       a: 'Cataas',
@@ -12296,13 +12685,13 @@ async function fetchPhotoSource(s) {
     }));
   }
   if (s.src === 'memeapi') {
-    const r = await (await phFetch('https://meme-api.com/gimme/25')).json();
+    const r = await phJson('https://meme-api.com/gimme/25', 'MemeAPI');
     return (r.memes || []).filter(x => x && !x.nsfw && !x.spoiler && x.url).map(x => ({
       t: x.title || 'Meme', a: 'r/' + (x.subreddit || 'memes'), u: x.url
     }));
   }
   if (s.src === 'imgflip') {
-    const r = await (await phFetch('https://api.imgflip.com/get_memes')).json();
+    const r = await phJson('https://api.imgflip.com/get_memes', 'Imgflip');
     return ((r.data && r.data.memes) || []).slice(0, 30).filter(x => x && x.url).map(x => ({
       t: x.name || 'Meme', a: 'Imgflip', u: x.url
     }));
@@ -13287,12 +13676,14 @@ const { utilState } = M['svc.statusbar'];
 const { showToast } = M['svc.toast'];
 function openDictionary(utilArg) {
     const DICT_LANGS = [
-      { code: 'ru', name: 'Русский', sample: 'искусство' },
-      { code: 'en', name: 'English', sample: 'serendipity' },
-      { code: 'he', name: 'עברית', sample: 'אהבה' },
-      { code: 'ar', name: 'العربية', sample: 'فن' },
-      { code: 'es', name: 'Español', sample: 'arte' },
-      { code: 'de', name: 'Deutsch', sample: 'Zeitgeist' }
+      { code: 'ru', name: 'Русский', sample: 'искусство', samples: ['искусство', 'вдохновение', 'созерцание', 'мироздание', 'благозвучие', 'провидение', 'равновесие', 'откровение', 'свободолюбие', 'очарование', 'дерзновение', 'бытие', 'лад', 'небосклон'] },
+      { code: 'en', name: 'English', sample: 'serendipity', samples: ['serendipity', 'ephemeral', 'mellifluous', 'solitude', 'labyrinth', 'resonance'] },
+      { code: 'fr', name: 'Français', sample: 'flâneur', samples: ['flâneur', 'rêverie', 'lumière', 'éternité', 'clarté'] },
+      { code: 'de', name: 'Deutsch', sample: 'Zeitgeist', samples: ['Zeitgeist', 'Fernweh', 'Wanderlust', 'Geborgenheit', 'Waldeinsamkeit'] },
+      { code: 'es', name: 'Español', sample: 'arte', samples: ['arte', 'duende', 'madrugada', 'sobremesa', 'horizonte'] },
+      { code: 'he', name: 'עברית', sample: 'אהבה', samples: ['אהבה', 'שלום', 'אור', 'חכמה', 'רוח'] },
+      { code: 'ar', name: 'العربية', sample: 'فن', samples: ['فن', 'نور', 'حكمة', 'أمل', 'سلام'] },
+      { code: 'la', name: 'Latina', sample: 'aurora', samples: ['aurora', 'carpe', 'memoria', 'veritas', 'stella'] }
     ];
     let dLang = (utilArg && DICT_LANGS.some(x => x.code === utilArg)) ? utilArg : 'ru';
     let loading = false;
@@ -13359,7 +13750,7 @@ function openDictionary(utilArg) {
           try {
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(wordTitle);
-            const lm = { ru:'ru-RU', en:'en-US', he:'he-IL', ar:'ar-SA', es:'es-ES', de:'de-DE' };
+            const lm = { ru:'ru-RU', en:'en-US', fr:'fr-FR', de:'de-DE', es:'es-ES', he:'he-IL', ar:'ar-SA', la:'la' };
             u.lang = lm[dLang] || 'en-US';
             window.speechSynthesis.speak(u);
           } catch (_) {}
@@ -13453,8 +13844,10 @@ function openDictionary(utilArg) {
         }
       } catch (_) {}
       const curObj = DICT_LANGS.find(x => x.code === dLang) || DICT_LANGS[0];
-      if (qInput) qInput.value = curObj.sample;
-      await lookupWord(curObj.sample);
+      const pool = Array.isArray(curObj.samples) && curObj.samples.length ? curObj.samples : [curObj.sample];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if (qInput) qInput.value = pick;
+      await lookupWord(pick);
     }
     if (langSel) langSel.addEventListener('change', () => { dLang = langSel.value; entries = []; errMsg = ''; renderDict(); });
     if (goBtn) goBtn.addEventListener('click', () => lookupWord(qInput ? qInput.value : ''));
@@ -14228,7 +14621,6 @@ function startVideoPlayer(videoObj, list = null, idx = 0) {
 }
 return { startComicReader, startVideoPlayer, toggleFavVideo, videoStepTrack };
 });
-
 
 // ════════════════════════════════════════════════════════════════════════════
 // UI — Интерфейс: меню, колесо, док, гироскоп, визуализатор
@@ -15449,11 +15841,11 @@ MENU_REGISTRY['adult_video'] = {
 };
 MENU_REGISTRY['adult_video_x'] = {
   title: 'Взрослое кино: ретро и наши дни (18+)',
-  items: () => ['adult_stag_films', 'adult_golden_age', 'adult_vhs_80s', 'adult_hardcore', 'adult_softcore_night', 'adult_naturist_retro', 'adult_striptease_loops', 'adult_fetish_kink', 'adult_queer_cinema', 'adult_animation', 'adult_music_clips', 'adult_sex_docs'].map(vItem)
+  items: () => ['adult_stag_films', 'adult_vintage_glamour', 'adult_golden_age', 'adult_french_erotica', 'adult_italian_sexy_comedy', 'adult_pink_cinema', 'adult_giallo_erotic', 'adult_vhs_80s', 'adult_hardcore', 'adult_softcore_night', 'adult_grindhouse_trailers', 'adult_naturist_retro', 'adult_striptease_loops', 'adult_fetish_kink', 'adult_queer_cinema', 'adult_animation', 'adult_music_clips', 'adult_sex_docs', 'adult_adult_collections'].map(vItem)
 };
 MENU_REGISTRY['adult_audio'] = {
   title: 'Аудио 18+',
-  items: () => ['adult_audio_classics', 'adult_audio_stories', 'adult_audio_asmr', 'adult_audio_risque78', 'adult_audio_party', 'adult_audio_lounge'].map(id => iaItem(id, ICONS.music))
+  items: () => ['adult_audio_classics', 'adult_audio_stories', 'adult_audio_asmr', 'adult_audio_risque78', 'adult_audio_french', 'adult_audio_party', 'adult_audio_lounge'].map(id => iaItem(id, ICONS.music))
 };
 MENU_REGISTRY['adult_photo'] = {
   title: 'Фото и мода (18+)',
@@ -15464,7 +15856,7 @@ MENU_REGISTRY['adult_photo'] = {
 MENU_REGISTRY['adult_mags'] = {
   title: 'Журналы и арт (18+)',
   items: () => {
-    return ['pinup_art', 'mag_modern_18', 'glam_press_18', 'adult_comics_18', 'adult_vintage_erotica', 'adult_mens_mags', 'adult_sleaze_paperbacks', 'adult_kamasutra_east', 'adult_sex_education', 'adult_mags_modern', 'adult_comix_underground', 'adult_erotic_poetry'].map(cmItem);
+    return ['pinup_art', 'mag_modern_18', 'glam_press_18', 'adult_comics_18', 'adult_vintage_erotica', 'adult_mens_mags', 'adult_sleaze_paperbacks', 'adult_pinup_albums', 'adult_kamasutra_east', 'adult_sex_education', 'adult_mags_modern', 'adult_comix_underground', 'adult_erotic_poetry'].map(cmItem);
   }
 };
 MENU_REGISTRY['lock'] = {
@@ -15571,17 +15963,35 @@ MENU_REGISTRY['dictionaries'] = {
     const dictBook = cmItem;
     return [
       { label: 'Толковый робот: Русский', icon: ICONS.globe, arrow: true, meta: 'RU', action: () => openUtility('dictionary', 'ru') },
+      dictBook('dict_ru_dal'),
+      dictBook('dict_ru_ushakov'),
+      dictBook('dict_ru_brokgauz'),
+      dictBook('dict_ru_etim'),
+      dictBook('dict_ru_sinonim'),
+      dictBook('dict_ru_inostr'),
+      dictBook('dict_ru_slang'),
+      dictBook('dict_ru_orth'),
+      dictBook('dict_ru_tech'),
+      dictBook('dict_ru_myth'),
+      dictBook('dict_ru_slav'),
+      dictBook('dict_ru'),
       { label: 'Толковый робот: English', icon: ICONS.globe, arrow: true, meta: 'EN', action: () => openUtility('dictionary', 'en') },
+      { label: 'Толковый робот: Français', icon: ICONS.globe, arrow: true, meta: 'FR', action: () => openUtility('dictionary', 'fr') },
+      { label: 'Толковый робот: Deutsch', icon: ICONS.globe, arrow: true, meta: 'DE', action: () => openUtility('dictionary', 'de') },
+      { label: 'Толковый робот: Español', icon: ICONS.globe, arrow: true, meta: 'ES', action: () => openUtility('dictionary', 'es') },
       { label: 'Толковый робот: עברית', icon: ICONS.globe, arrow: true, meta: 'HE', action: () => openUtility('dictionary', 'he') },
       { label: 'Толковый робот: العربية', icon: ICONS.globe, arrow: true, meta: 'AR', action: () => openUtility('dictionary', 'ar') },
-      { label: 'Толковый робот: Español', icon: ICONS.globe, arrow: true, meta: 'ES', action: () => openUtility('dictionary', 'es') },
-      { label: 'Толковый робот: Deutsch', icon: ICONS.globe, arrow: true, meta: 'DE', action: () => openUtility('dictionary', 'de') },
-      dictBook('dict_ru'),
+      { label: 'Толковый робот: Latina', icon: ICONS.globe, arrow: true, meta: 'LA', action: () => openUtility('dictionary', 'la') },
       dictBook('dict_en'),
+      dictBook('dict_en_etym'),
+      dictBook('dict_en_slang'),
+      dictBook('dict_fr'),
+      dictBook('dict_de'),
+      dictBook('dict_es'),
       dictBook('dict_he'),
       dictBook('dict_ar'),
-      dictBook('dict_es'),
-      dictBook('dict_de')
+      dictBook('dict_la'),
+      dictBook('dict_grc')
     ];
   }
 };
@@ -15597,6 +16007,243 @@ MENU_REGISTRY['games'] = {
       action: () => startGame(g.id)
     }));
   }
+};
+
+// ── Открытые источники без ключей и токенов (интегрированы в существующие меню) ──
+const OS_TOPICS = [
+  { id: 'classic', label: 'Классика' },
+  { id: 'space', label: 'Космос' },
+  { id: 'jazz', label: 'Джаз' },
+  { id: 'nature', label: 'Природа' },
+  { id: 'history', label: 'История' },
+  { id: 'science', label: 'Наука' }
+];
+const OS_STORE_KEY = 'ipod_open_sources_v1';
+const osState = {
+  topicIdx: 0,
+  status: {},
+  data: {},
+  err: {}
+};
+try {
+  const savedOs = JSON.parse(localStorage.getItem(OS_STORE_KEY) || 'null');
+  if (savedOs && typeof savedOs === 'object') {
+    if (Number.isInteger(savedOs.topicIdx) && savedOs.topicIdx >= 0 && savedOs.topicIdx < OS_TOPICS.length) {
+      osState.topicIdx = savedOs.topicIdx;
+    }
+    if (savedOs.data && typeof savedOs.data === 'object') osState.data = savedOs.data;
+  }
+} catch (e) {}
+
+function osSaveCache() {
+  try {
+    localStorage.setItem(OS_STORE_KEY, JSON.stringify({
+      topicIdx: osState.topicIdx,
+      data: osState.data
+    }));
+  } catch (e) {}
+}
+function osTopic() { return OS_TOPICS[osState.topicIdx] || OS_TOPICS[0]; }
+function osKey(src) { return src + ':' + osTopic().id; }
+function osOpenExternal(url) {
+  if (!url) return;
+  try { window.open(url, '_blank', 'noopener,noreferrer'); } catch (e) {}
+}
+function osSetReady(key, items) {
+  osState.data[key] = items;
+  osState.status[key] = 'ready';
+  osState.err[key] = '';
+  osSaveCache();
+  if (typeof hooks.render === 'function') hooks.render();
+}
+function osSetError(key, msg) {
+  osState.status[key] = 'error';
+  osState.err[key] = String(msg || 'Ошибка загрузки');
+  if (typeof hooks.render === 'function') hooks.render();
+}
+async function osFetchJson(url) {
+  const ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 12000) : null;
+  try {
+    const res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+async function osLoad(src, force = false) {
+  const topic = osTopic().id;
+  const key = osKey(src);
+  if (osState.status[key] === 'loading') return;
+  if (!force && osState.data[key] && osState.data[key].length) {
+    osState.status[key] = 'ready';
+    return;
+  }
+  osState.status[key] = 'loading';
+  osState.err[key] = '';
+  try {
+    if (src === 'gutendex') {
+      const q = encodeURIComponent(topic === 'classic' ? 'literature' : topic);
+      const json = await osFetchJson('https://gutendex.com/books/?search=' + q);
+      const results = Array.isArray(json && json.results) ? json.results.slice(0, 15) : [];
+      const items = results.map((b, i) => {
+        const fmts = b.formats || {};
+        const url = fmts['text/html; charset=utf-8'] || fmts['text/html'] || fmts['text/plain; charset=utf-8'] || fmts['text/plain'] || ('https://www.gutenberg.org/ebooks/' + b.id);
+        const author = Array.isArray(b.authors) && b.authors.length ? b.authors.map(a => a.name).slice(0, 2).join(', ') : 'Project Gutenberg';
+        return { id: 'gd-' + (b.id || i), title: b.title || ('Book #' + b.id), subtitle: author, meta: 'Gutenberg', url };
+      });
+      osSetReady(key, items);
+    } else if (src === 'openlibrary') {
+      const q = encodeURIComponent(topic === 'classic' ? 'classic literature' : topic);
+      const json = await osFetchJson('https://openlibrary.org/search.json?q=' + q + '&limit=15');
+      const docs = Array.isArray(json && json.docs) ? json.docs.slice(0, 15) : [];
+      const items = docs.map((d, i) => {
+        const author = Array.isArray(d.author_name) && d.author_name.length ? d.author_name.slice(0, 2).join(', ') : 'Open Library';
+        const yr = d.first_publish_year ? String(d.first_publish_year) : 'Book';
+        const url = d.key ? ('https://openlibrary.org' + d.key) : ('https://openlibrary.org/search?q=' + q);
+        return { id: 'ol-' + (d.key || i), title: d.title || 'Untitled', subtitle: author, meta: yr, url };
+      });
+      osSetReady(key, items);
+    } else if (src === 'openverse_audio') {
+      const q = encodeURIComponent(topic === 'classic' ? 'classical music' : topic);
+      const json = await osFetchJson('https://api.openverse.org/v1/audio/?q=' + q + '&page_size=15&mature=false');
+      const results = Array.isArray(json && json.results) ? json.results.slice(0, 15) : [];
+      const items = results.filter(r => r && r.url).map((r, i) => ({
+        id: 'ova-' + (r.id || i),
+        sourceType: 'archive',
+        title: r.title || ('Audio #' + (i + 1)),
+        artist: r.creator || r.source || 'Openverse',
+        codec: String(r.filetype || 'MP3').toUpperCase(),
+        duration: r.duration ? Math.round(r.duration / 1000) : 0,
+        url: r.url,
+        art: r.thumbnail || ''
+      }));
+      osSetReady(key, items);
+    } else if (src === 'nasa_audio') {
+      const q = encodeURIComponent(topic === 'classic' ? 'apollo' : (topic === 'space' ? 'mars' : topic));
+      const json = await osFetchJson('https://images-api.nasa.gov/search?media_type=audio&q=' + q);
+      const coll = (json && json.collection && Array.isArray(json.collection.items)) ? json.collection.items.slice(0, 12) : [];
+      const items = [];
+      for (let i = 0; i < coll.length; i++) {
+        const entry = coll[i];
+        const meta = entry && Array.isArray(entry.data) && entry.data[0] ? entry.data[0] : {};
+        let audioUrl = '';
+        if (entry && entry.href) {
+          try {
+            const assets = await osFetchJson(entry.href);
+            if (Array.isArray(assets)) audioUrl = assets.find(u => /\.(mp3|m4a|wav)$/i.test(u)) || '';
+          } catch (e) {}
+        }
+        if (audioUrl) {
+          const ext = (audioUrl.match(/\.(mp3|m4a|wav)(?:\?|$)/i) || ['', 'MP3'])[1].toUpperCase();
+          items.push({
+            id: 'nasa-a-' + (meta.nasa_id || i),
+            sourceType: 'archive',
+            title: meta.title || ('NASA Audio #' + (i + 1)),
+            artist: meta.center || 'NASA Audio',
+            codec: ext,
+            duration: 0,
+            url: audioUrl.replace(/^http:\/\//i, 'https://')
+          });
+        }
+      }
+      osSetReady(key, items);
+    } else if (src === 'loc_docs') {
+      const q = encodeURIComponent(topic === 'classic' ? 'literature' : topic);
+      const json = await osFetchJson('https://www.loc.gov/search/?q=' + q + '&fo=json&c=15');
+      const results = Array.isArray(json && json.results) ? json.results.slice(0, 15) : [];
+      const items = results.map((r, i) => ({
+        id: 'loc-' + i,
+        title: (Array.isArray(r.title) ? r.title[0] : r.title) || 'LOC Item',
+        subtitle: r.date || 'Library of Congress',
+        meta: 'LOC',
+        url: r.url || r.id || ('https://www.loc.gov/search/?q=' + q)
+      }));
+      osSetReady(key, items);
+    }
+  } catch (err) {
+    osSetError(key, err && err.message ? err.message : 'CORS / сеть');
+  }
+}
+function osControls(src) {
+  return [
+    {
+      label: 'Тема: ' + osTopic().label,
+      icon: ICONS.star,
+      meta: '↻',
+      action: () => {
+        osState.topicIdx = (osState.topicIdx + 1) % OS_TOPICS.length;
+        osSaveCache();
+        osLoad(src, false);
+        if (typeof hooks.render === 'function') hooks.render();
+      }
+    },
+    { label: 'Обновить', icon: ICONS.globe, meta: '↻', action: () => { osLoad(src, true); if (typeof hooks.render === 'function') hooks.render(); } }
+  ];
+}
+function osEnsureLoaded(src) {
+  const key = osKey(src);
+  if (!osState.status[key] && !(osState.data[key] && osState.data[key].length)) {
+    setTimeout(() => osLoad(src, false), 0);
+  }
+}
+function osRenderDocList(src, menuLabel, fallbackUrl) {
+  osEnsureLoaded(src);
+  const key = osKey(src);
+  const status = osState.status[key] || (osState.data[key] ? 'ready' : 'idle');
+  const list = osState.data[key] || [];
+  const items = osControls(src);
+  if (status === 'loading' && !list.length) {
+    items.push({ label: 'Загрузка ' + menuLabel + '...', icon: ICONS.info });
+  } else if (status === 'error' && !list.length) {
+    items.push({ label: 'Ошибка: ' + (osState.err[key] || 'нет сети/CORS'), icon: ICONS.info });
+    items.push({ label: 'Открыть сайт в браузере', icon: ICONS.globe, arrow: true, action: () => osOpenExternal(fallbackUrl) });
+  } else if (!list.length) {
+    items.push({ label: 'Нажмите «Обновить» для загрузки', icon: ICONS.info, action: () => { osLoad(src, true); if (typeof hooks.render === 'function') hooks.render(); } });
+  } else {
+    list.forEach(it => items.push({ label: it.title, icon: ICONS.book, meta: it.meta || '', arrow: true, action: () => osOpenExternal(it.url) }));
+  }
+  return items;
+}
+function osRenderAudioList(src, menuLabel) {
+  osEnsureLoaded(src);
+  const key = osKey(src);
+  const status = osState.status[key] || (osState.data[key] ? 'ready' : 'idle');
+  const list = osState.data[key] || [];
+  const items = osControls(src);
+  if (status === 'loading' && !list.length) {
+    items.push({ label: 'Загрузка ' + menuLabel + '...', icon: ICONS.info });
+  } else if (status === 'error' && !list.length) {
+    items.push({ label: 'Ошибка: ' + (osState.err[key] || 'нет сети'), icon: ICONS.info });
+    items.push({ label: 'Повторить', icon: ICONS.play, action: () => { osLoad(src, true); if (typeof hooks.render === 'function') hooks.render(); } });
+  } else if (!list.length) {
+    items.push({ label: 'Нажмите «Обновить» для загрузки', icon: ICONS.info, action: () => { osLoad(src, true); if (typeof hooks.render === 'function') hooks.render(); } });
+  } else {
+    list.forEach((tr, idx) => items.push({ label: tr.title, icon: ICONS.music, meta: tr.codec || 'MP3', action: () => hooks.playQueueItem(list, idx, true) }));
+  }
+  return items;
+}
+
+MENU_REGISTRY['os_gutendex'] = {
+  title: 'Gutendex (Gutenberg)',
+  items: () => osRenderDocList('gutendex', 'Gutendex', 'https://www.gutenberg.org/ebooks/search/?query=' + encodeURIComponent(osTopic().id))
+};
+MENU_REGISTRY['os_openlibrary'] = {
+  title: 'Open Library',
+  items: () => osRenderDocList('openlibrary', 'Open Library', 'https://openlibrary.org/search?q=' + encodeURIComponent(osTopic().id))
+};
+MENU_REGISTRY['os_openverse_audio'] = {
+  title: 'Openverse Audio',
+  items: () => osRenderAudioList('openverse_audio', 'Openverse Audio')
+};
+MENU_REGISTRY['os_nasa_audio'] = {
+  title: 'NASA Audio',
+  items: () => osRenderAudioList('nasa_audio', 'NASA Audio')
+};
+MENU_REGISTRY['os_loc_docs'] = {
+  title: 'Library of Congress',
+  items: () => osRenderDocList('loc_docs', 'Library of Congress', 'https://www.loc.gov/search/?q=' + encodeURIComponent(osTopic().id))
 };
 return {};
 });
@@ -15807,6 +16454,9 @@ MENU_REGISTRY['music'] = {
       { label: 'Русское искусство', icon: ICONS.archive, arrow: true, action: () => openMenu('russian_art') },
       { label: 'Классика', icon: ICONS.music, arrow: true, action: () => openMenu('classical') },
       { label: 'Билл Эванс и фортепиано', icon: ICONS.vinyl, arrow: true, meta: 'Jazz Piano', action: () => openMenu('piano_jazz') },
+      { label: 'Audius (современные треки)', icon: ICONS.music, arrow: true, meta: 'API', action: () => openMenu('audius_hub') },
+      { label: 'Openverse Audio', icon: ICONS.music, arrow: true, meta: 'API', action: () => openMenu('os_openverse_audio') },
+      { label: 'NASA Audio', icon: ICONS.radio, arrow: true, meta: 'API', action: () => openMenu('os_nasa_audio') },
       { label: 'Электронная музыка', icon: ICONS.music, arrow: true, action: () => openMenu('electronic') },
       { label: 'Радио', icon: ICONS.radio, arrow: true, action: () => openMenu('radio') },
       { label: 'Винил', icon: ICONS.vinyl, arrow: true, action: () => openMenu('vinyl') },
@@ -15817,6 +16467,19 @@ MENU_REGISTRY['music'] = {
       { label: 'Мои файлы', icon: ICONS.folder, arrow: true, action: () => openMenu('my_files') }
     ];
   }
+};
+MENU_REGISTRY['audius_hub'] = {
+  title: 'Audius: музыка без ключей',
+  items: () => ['audius_electronic', 'audius_lofi', 'audius_hiphop', 'audius_indie', 'audius_dnb'].map(k => ({
+    label: k === 'audius_electronic' ? 'Electronic & House' : k === 'audius_lofi' ? 'Lo-Fi & Chill' : k === 'audius_hiphop' ? 'Hip-Hop & Beats' : k === 'audius_dnb' ? 'DnB & EDM' : 'Indie & Alt',
+    icon: ICONS.music,
+    arrow: true,
+    meta: 'MP3',
+    action: () => {
+      openMenu('ia_' + k);
+      if (!state['ia_' + k + 'Status'] || state['ia_' + k + 'Status'] === 'idle') hooks.loadArchiveAudio(k);
+    }
+  }))
 };
 MENU_REGISTRY['classical'] = {
   title: 'Классика',
@@ -15844,6 +16507,7 @@ MENU_REGISTRY['classical'] = {
       iaItem('mot_classical'),
       iaItem('classicalPD'),
       iaItem('baroque'),
+      iaItem('gregorian'),
       iaItem('heavy'),
       iaItem('ru_classical', ICONS.music),
       iaItem('ru_vinyl78', ICONS.vinyl),
@@ -15873,6 +16537,7 @@ MENU_REGISTRY['spoken'] = {
       iaItem('otr', ICONS.radio),
       iaItem('otrCrime', ICONS.radio),
       iaItem('otr_scifi', ICONS.radio),
+      iaItem('otr_comedy', ICONS.radio),
       iaItem('sci_fi_books', ICONS.book),
       iaItem('philosophy', ICONS.book),
       iaItem('ru_audiobooks', ICONS.book),
@@ -16286,6 +16951,9 @@ MENU_REGISTRY['vinyl'] = {
         }
       },
       iaItem('jazz78', ICONS.vinyl),
+      iaItem('blues_gospel78', ICONS.vinyl),
+      iaItem('oldtime_country', ICONS.vinyl),
+      iaItem('klezmer78', ICONS.vinyl),
       {
         label: 'Соул, фанк и лаунж',
         icon: ICONS.vinyl,
@@ -16394,7 +17062,7 @@ const { startVisualizer } = M['ui.visualizer'];
   ['photo_cats',    'Котики',                ['cats_live', 'cats_breeds', 'cats_art', 'cats_ukiyo']],
   ['photo_memes',   'Мемы и мотивация',      ['memes_fresh', 'memes_classic', 'mot_nature', 'mot_space']],
   ['photo_space',   'Космос',                ['hubble', 'planets', 'earth', 'astro']],
-  ['photo_art',     'Искусство и дизайн',    ['impress', 'ukiyo', 'sculpt', 'oldphoto', 'arch', 'poster', 'objects', 'ru_paintings', 'ru_avantgarde', 'ru_ballet', 'ru_history_photo']]
+  ['photo_art',     'Искусство и дизайн',    ['impress', 'ukiyo', 'sculpt', 'oldphoto', 'arch', 'poster', 'objects', 'ov_vintage', 'ov_street', 'ov_modernart', 'ru_paintings', 'ru_avantgarde', 'ru_ballet', 'ru_history_photo']]
 ].forEach(([id, title, cats]) => {
   MENU_REGISTRY[id] = { title, items: () => phItems(cats) };
 });
@@ -16420,7 +17088,10 @@ MENU_REGISTRY['comics'] = {
   title: 'Комиксы',
   items: () => {
     return [
-      ...['ru_books', 'ru_art_books', 'ru_history_docs', 'classics', 'scifi', 'pulp_adventure', 'horror_mags', 'pulp_mag', 'vintage_mag'].map(cmItem),
+      ...['ru_books', 'ru_art_books', 'ru_history_docs', 'classics', 'superheroes_goldenage', 'illustrated_classics', 'scifi', 'pulp_adventure', 'horror_mags', 'pulp_mag', 'vintage_mag'].map(cmItem),
+      { label: 'Gutendex (Gutenberg)', icon: ICONS.book, arrow: true, meta: 'API', action: () => openMenu('os_gutendex') },
+      { label: 'Open Library', icon: ICONS.book, arrow: true, meta: 'API', action: () => openMenu('os_openlibrary') },
+      { label: 'Library of Congress', icon: ICONS.archive, arrow: true, meta: 'API', action: () => openMenu('os_loc_docs') },
       { label: 'Избранное ★', icon: ICONS.star, arrow: true, meta: state.favs.comics.length ? String(state.favs.comics.length) : '', action: () => openMenu('fav_comics') },
       {
         label: IA_COMICS.crime.menu, icon: ICONS.lock, arrow: true,
@@ -16527,9 +17198,10 @@ MENU_REGISTRY['tr_archive'] = {
 };
 const VIDEO_FOLDERS = [
   ['video_cinema', 'Русское и голливудское кино', ['ru_cinema', 'ru_ballet_video', 'ru_anim', 'ru_chronicle', 'hw_golden', 'hw_noir_western', 'hw_scifi_cult', 'hw_bts']],
-  ['video_genres', 'Кинозал по жанрам',  ['features', 'auteur', 'comedy', 'noir', 'westerns', 'martial_arts', 'horror80', 'scifi', 'silent', 'cc_cinema', 'cabaret']],
-  ['video_docs',   'Документалистика и мир', ['docs', 'nature', 'nasa', 'newsreels', 'prelinger', 'ephemeral']],
-  ['video_stage',  'Сцена, ТВ, мульты и ролики', ['concerts', 'opera', 'classictv', 'cartoons', 'motivation', 'cats', 'memes']]
+  ['video_genres', 'Кинозал по жанрам',  ['features', 'auteur', 'comedy', 'noir', 'westerns', 'martial_arts', 'horror80', 'scifi', 'silent', 'silent_comedy', 'precode_hollywood', 'cc_cinema', 'cabaret']],
+  ['video_docs',   'Документалистика и мир', ['docs', 'nature', 'nasa', 'newsreels', 'prelinger', 'ephemeral', 'art_docs']],
+  ['video_stage',  'Сцена, ТВ, мульты и ролики', ['concerts', 'opera', 'classictv', 'cartoons', 'motivation', 'cats', 'memes']],
+  ['video_open',   'Открытые архивы: NASA и Wiki', ['nasa_apollo_classic', 'nasa_modern_space', 'wiki_cinema_open', 'wiki_modern_docs']]
 ];
 MENU_REGISTRY['video'] = {
   title: 'Кино и видео',
@@ -16982,6 +17654,16 @@ function render() {
   renderBase();
   trDOM();
 }
+const _preventDefault = e => e.preventDefault();
+let _chevronTpl = null;
+function _getChevron() {
+  if (!_chevronTpl) {
+    const tmp = document.createElement('span');
+    tmp.innerHTML = '<svg width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 1.5L6 5L2 8.5"/></svg>';
+    _chevronTpl = tmp.firstChild || tmp;
+  }
+  return _chevronTpl.cloneNode(true);
+}
 function renderBase() {
   updateStatusBar();
   if (state.view === 'menu') {
@@ -17045,7 +17727,7 @@ function renderBase() {
       if (fillRowH) li.style.height = fillRowH;
       li.setAttribute('role', 'menuitem');
       if (realIdx === state.selectedIndex) li.setAttribute('aria-current', 'true');
-      li.addEventListener('mousedown', e => e.preventDefault());
+      li.addEventListener('mousedown', _preventDefault);
       const leftWrap = document.createElement('span');
       leftWrap.className = 'menu-left';
       if (item.icon) {
@@ -17065,7 +17747,7 @@ function renderBase() {
       if (item.meta) {
         right.textContent = item.meta;
       } else if (item.arrow) {
-        right.innerHTML = '<svg width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 1.5L6 5L2 8.5"/></svg>';
+        right.appendChild(_getChevron());
       }
       li.appendChild(leftWrap);
       li.appendChild(right);
@@ -18069,7 +18751,6 @@ window.addEventListener('blur', () => {
 return { checkHoldGuard };
 });
 
-
 // ════════════════════════════════════════════════════════════════════════════
 // APP — Точка сборки и самотест
 // ════════════════════════════════════════════════════════════════════════════
@@ -18466,18 +19147,31 @@ function runSelfTest() {
 return { runSelfTest };
 });
 
-
 // ════════════════════════════════════════════════════════════════════════════
 // STATIC DATA — Каталоги, станции, обложки, словари (только данные)
 // ════════════════════════════════════════════════════════════════════════════
 
 // ── data.archive-catalogs  (1439 строк)  ← data.stations, lib.pure
 Kernel.define('data.archive-catalogs', ['data.stations', 'lib.pure'], (M) => {
+function makeLazyCatalog(factory) {
+  let real = null;
+  const load = () => (real || (real = factory()));
+  return new Proxy({}, {
+    get: (_t, prop) => Reflect.get(load(), prop),
+    has: (_t, prop) => Reflect.has(load(), prop),
+    ownKeys: () => Reflect.ownKeys(load()),
+    getOwnPropertyDescriptor: (_t, prop) => Object.getOwnPropertyDescriptor(load(), prop),
+    set: (_t, prop, val) => Reflect.set(load(), prop, val),
+    deleteProperty: (_t, prop) => Reflect.deleteProperty(load(), prop),
+  });
+}
   const { CLASSICAL_STATIONS, ELECTRO_CURATED_STATIONS, FIP_STATIONS, RP_STATIONS } = M['data.stations'];
   const { JAZZ_STATIONS, WORLD_STATIONS, byId } = M['lib.pure'];
 // Защита для всех каталогов 18+: только взрослый контент, без любительского мусора и любых упоминаний несовершеннолетних
+const MP4_FMT = ' AND format:"MPEG4"';
+const IA_OPEN = ' AND NOT access-restricted-item:true AND NOT collection:inlibrary';
 const ADULT_EXCL = ' AND NOT (spam OR test OR sample OR amateur OR homemade OR webcam OR "home video" OR teen OR teens OR underage OR minor OR child OR children OR kid OR kids OR schoolgirl OR loli OR lolita OR jailbait)';
-const IA_AUDIO = {
+const IA_AUDIO = makeLazyCatalog(() => ({
   lotr_audiobook: {
     menu: 'Аудиокниги: ВК и Хоббит',
     loading: 'Ищу аудиокниги Толкина...',
@@ -18703,9 +19397,90 @@ const IA_AUDIO = {
     q: 'mediatype:audio AND (exotica OR "sensual jazz" OR "slow jam" OR "love songs" OR "bedroom" OR "late night" OR "adult lounge") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:78rpm)' + ADULT_EXCL,
     fallbackQ: 'mediatype:audio AND (lounge OR exotica OR "slow jam")' + ADULT_EXCL,
     sort: true, color: 'linear-gradient(135deg, #9d174d, #1e1b4b)', badge: 'CC/PD'
+  },
+  adult_audio_french: {
+    menu: 'Рискованный шансон и декаданс (18+)', loading: 'Ищу рискованный шансон...',
+    q: 'mediatype:audio AND (gainsbourg OR "je t\'aime" OR bardot OR paillarde OR grivoise OR "belle epoque" OR "cafe concert" OR "chanson realiste")' + ADULT_EXCL,
+    fallbackQ: 'mediatype:audio AND (chanson AND (risque OR bawdy OR decadent))' + ADULT_EXCL,
+    sort: true, color: 'linear-gradient(135deg, #831843, #1c1917)', badge: 'FR'
+  },
+  audius_electronic: {
+    menu: 'Audius: Electronic & House',
+    loading: 'Ищу треки на Audius...',
+    source: 'audius',
+    q: 'electronic house synthwave',
+    sort: true,
+    color: 'linear-gradient(135deg, #6366f1, #0f172a)',
+    badge: 'AUD'
+  },
+  audius_lofi: {
+    menu: 'Audius: Lo-Fi & Chill',
+    loading: 'Ищу Lo-Fi на Audius...',
+    source: 'audius',
+    q: 'lofi chill ambient beats',
+    sort: true,
+    color: 'linear-gradient(135deg, #0ea5e9, #1e1b4b)',
+    badge: 'AUD'
+  },
+  audius_hiphop: {
+    menu: 'Audius: Hip-Hop & Beats',
+    loading: 'Ищу Hip-Hop на Audius...',
+    source: 'audius',
+    q: 'hip hop instrumental boom bap',
+    sort: true,
+    color: 'linear-gradient(135deg, #d97706, #1c1917)',
+    badge: 'AUD'
+  },
+  audius_indie: {
+    menu: 'Audius: Indie & Alt',
+    loading: 'Ищу инди на Audius...',
+    source: 'audius',
+    q: 'indie rock alternative',
+    sort: true,
+    color: 'linear-gradient(135deg, #10b981, #064e3b)',
+    badge: 'AUD'
+  },
+  audius_dnb: {
+    menu: 'Audius: DnB & EDM',
+    loading: 'Ищу DnB и EDM на Audius...',
+    source: 'audius',
+    q: 'drum and bass dubstep edm festival',
+    sort: true,
+    color: 'linear-gradient(135deg, #7c3aed, #0e7490)',
+    badge: 'AUD'
+  },
+  otr_comedy: {
+    menu: 'Радиотеатр: комедия 30–50-х', loading: 'Ищу классическую комедию в эфире...',
+    q: 'collection:oldtimeradio AND mediatype:audio AND ("jack benny" OR "burns and allen" OR "fibber mcgee" OR "our miss brooks" OR "great gildersleeve" OR "abbott and costello" OR "bob hope" OR "life of riley")',
+    fallbackQ: 'collection:oldtimeradio AND mediatype:audio AND (comedy OR sitcom OR "situation comedy")',
+    sort: true, color: 'linear-gradient(135deg, #b45309, #1c1917)', badge: 'OTR'
+  },
+  blues_gospel78: {
+    menu: 'Блюз и госпел (78 оборотов)', loading: 'Ищу блюз и госпел...',
+    q: 'collection:78rpm AND mediatype:audio AND (blues OR gospel OR spiritual OR "country blues" OR "race record" OR hokum OR preaching OR choir)',
+    fallbackQ: 'collection:78rpm AND mediatype:audio AND (memphis OR delta OR preacher OR jubilee)',
+    sort: true, color: 'linear-gradient(135deg, #1c1917, #92400e)', badge: '78'
+  },
+  oldtime_country: {
+    menu: 'Олд-тайм и кантри (78 оборотов)', loading: 'Ищу олд-тайм и кантри...',
+    q: 'collection:78rpm AND mediatype:audio AND (hillbilly OR "old-time" OR bluegrass OR "country music" OR fiddle OR banjo OR "carter family" OR "jimmie rodgers")',
+    fallbackQ: 'collection:78rpm AND mediatype:audio AND (banjo OR fiddle OR appalachian OR folk)',
+    sort: true, color: 'linear-gradient(135deg, #713f12, #1c1917)', badge: '78'
+  },
+  klezmer78: {
+    menu: 'Клезмер и идиш-сцена (78 об.)', loading: 'Ищу клезмер...',
+    q: 'collection:78rpm AND mediatype:audio AND (klezmer OR yiddish OR bulgar OR "dave tarras" OR "naftule brandwein" OR "jewish orchestra")',
+    fallbackQ: 'mediatype:audio AND (klezmer OR yiddish) AND (licenseurl:*publicdomain* OR collection:78rpm)',
+    sort: true, color: 'linear-gradient(135deg, #065f46, #1c1917)', badge: '78 YD'
+  },
+  gregorian: {
+    menu: 'Григорианские распевы и хорал', loading: 'Ищу литургические распевы...',
+    q: 'mediatype:audio AND ("gregorian chant" OR plainsong OR "sacred choral" OR "monastic chant" OR polyphony OR "sacred music") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:78rpm)',
+    fallbackQ: 'mediatype:audio AND (gregorian OR chant OR plainsong)',
+    sort: true, color: 'linear-gradient(135deg, #7f1d1d, #1e293b)', badge: 'PD'
   }
-};
-const TRAILERS_DATA = {
+}));
+const TRAILERS_DATA = makeLazyCatalog(() => ({
 "updatedAt": "2026-12-14",
 "upcoming": [
   {
@@ -19362,8 +20137,8 @@ const TRAILERS_DATA = {
   }
 ],
 "topMovies": []
-};
-const IA_VIDEO = {
+}));
+const IA_VIDEO = makeLazyCatalog(() => ({
   lotr_film_archive: {
     menu: 'Видео: Средиземье и Толкин',
     loading: 'Ищу видео по Толкину...',
@@ -19381,22 +20156,22 @@ const IA_VIDEO = {
   noir: { menu: 'Кино-нуар', loading: 'Загрузка нуара...', q: 'mediatype:movies AND collection:film_noir', fallbackQ: 'mediatype:movies AND ("film noir" OR detective OR mystery) AND format:"MPEG4"', sort: true },
   auteur: {
     menu: 'Авторское и классика', loading: 'Загрузка классики...',
-    q: 'mediatype:movies AND (lumiere OR melies OR eisenstein OR vertov OR "fritz lang" OR hitchcock OR nosferatu OR caligari OR "arrival of a train") AND format:"MPEG4"',
+    q: 'mediatype:movies AND (lumiere OR melies OR eisenstein OR vertov OR "fritz lang" OR hitchcock OR nosferatu OR caligari OR "arrival of a train")' + MP4_FMT,
     sort: true, rows: 28, metas: 24, fallbackQ: 'mediatype:movies AND (hitchcock OR lang OR silent OR classic) AND format:"MPEG4"'
   },
   features: {
     menu: 'Полнометражное кино', loading: 'Загрузка фильмов...',
-    q: 'mediatype:movies AND (collection:feature_films OR collection:classic_cinema OR collection:comedy_films) AND format:"MPEG4" AND NOT (sex OR erotica OR adult OR nudity OR stag OR "blue movie" OR porn)',
+    q: 'mediatype:movies AND (collection:feature_films OR collection:classic_cinema OR collection:comedy_films)' + MP4_FMT + ' AND NOT (sex OR erotica OR adult OR nudity OR stag OR "blue movie" OR porn)',
     sort: true, rows: 32, metas: 24, fallbackQ: 'mediatype:movies AND collection:feature_films AND format:"MPEG4"'
   },
   comedy: {
     menu: 'Комедии и золотой век', loading: 'Загрузка комедий...',
-    q: 'mediatype:movies AND collection:comedy_films AND format:"MPEG4" AND NOT (sex OR erotica OR adult)',
+    q: 'mediatype:movies AND collection:comedy_films' + MP4_FMT + ' AND NOT (sex OR erotica OR adult)',
     sort: true, rows: 24, metas: 20, fallbackQ: 'mediatype:movies AND comedy AND format:"MPEG4"'
   },
   docs: {
     menu: 'Документальное кино', loading: 'Загрузка документалок...',
-    q: 'mediatype:movies AND collection:opensource_movies AND documentary AND format:"MPEG4" AND NOT (sex OR erotica OR adult)',
+    q: 'mediatype:movies AND collection:opensource_movies AND documentary' + MP4_FMT + ' AND NOT (sex OR erotica OR adult)',
     sort: true, rows: 24, metas: 20, fallbackQ: 'mediatype:movies AND documentary AND format:"MPEG4"'
   },
   opera: {
@@ -19408,388 +20183,675 @@ const IA_VIDEO = {
   nasa: { menu: 'NASA: космос', loading: 'Загрузка архива NASA...', q: 'mediatype:movies AND collection:nasa', sort: true, fallbackQ: 'mediatype:movies AND (nasa OR space OR apollo) AND format:"MPEG4"' },
   ephemeral: { menu: 'Эфемерное кино и архив', loading: 'Загрузка архива кино...', q: 'mediatype:movies AND collection:ephemeral_films AND format:"MPEG4"', fallbackQ: 'mediatype:movies AND collection:prelinger AND format:"MPEG4"', sort: true },
   scifi: { menu: 'Фантастика и ужасы', loading: 'Загрузка фантастики...', q: 'mediatype:movies AND collection:SciFi_Horror', sort: true, fallbackQ: 'mediatype:movies AND ("sci-fi" OR "science fiction" OR horror) AND format:"MPEG4"' },
-  fashion: { menu: 'Мода и 18+ ретро', loading: 'Ищу показы и ретро 18+...', q: 'mediatype:movies AND ("fashion show" OR lingerie OR swimsuit OR burlesque OR "pin-up" OR striptease OR glamour OR "exploitation") AND format:"MPEG4"', fallbackQ: 'mediatype:movies AND (fashion OR glamour OR runway OR swimsuit) AND format:"MPEG4"', sort: true, rows: 28, metas: 24 },
+  fashion: { menu: 'Мода и 18+ ретро', loading: 'Ищу показы и ретро 18+...', q: 'mediatype:movies AND ("fashion show" OR lingerie OR swimsuit OR burlesque OR "pin-up" OR striptease OR glamour OR "exploitation")' + MP4_FMT + ADULT_EXCL, fallbackQ: 'mediatype:movies AND (fashion OR glamour OR runway OR swimsuit)' + MP4_FMT + ADULT_EXCL, sort: true, rows: 28, metas: 24 },
   burlesque: { menu: 'Бурлеск и пин-ап 18+', loading: 'Ищу бурлеск и пин-ап...', q: 'mediatype:movies AND (burlesque OR "pin-up" OR "pin up" OR showgirl OR glamour OR striptease) AND format:"MPEG4"' + ADULT_EXCL, fallbackQ: 'mediatype:movies AND (cabaret OR vaudeville OR showgirl OR "pin-up") AND format:"MPEG4"', sort: true, rows: 28, metas: 24 },
-  midnight: { menu: 'Полуночное кино (18+)', loading: 'Ищу полуночное кино...', q: 'mediatype:movies AND (exploitation OR grindhouse OR "b-movie" OR giallo OR cult OR "drive-in") AND format:"MPEG4"', fallbackQ: 'mediatype:movies AND (collection:SciFi_Horror OR thriller OR horror) AND format:"MPEG4"', sort: true, rows: 28, metas: 24 },
-  arthouse18: { menu: 'Артхаус и авангард 18+', loading: 'Ищу артхаус 18+...', q: 'mediatype:movies AND (avant-garde OR surrealist OR erotica OR "french cinema" OR "experimental film") AND format:"MPEG4"', fallbackQ: 'mediatype:movies AND (experimental OR surreal OR "avant garde") AND format:"MPEG4"', sort: true, rows: 28, metas: 24 },
+  midnight: { menu: 'Полуночное кино (18+)', loading: 'Ищу полуночное кино...', q: 'mediatype:movies AND (exploitation OR grindhouse OR "b-movie" OR giallo OR cult OR "drive-in")' + MP4_FMT + ADULT_EXCL, fallbackQ: 'mediatype:movies AND (collection:SciFi_Horror OR thriller OR horror)' + MP4_FMT + ADULT_EXCL, sort: true, rows: 28, metas: 24 },
+  arthouse18: { menu: 'Артхаус и авангард 18+', loading: 'Ищу артхаус 18+...', q: 'mediatype:movies AND (avant-garde OR surrealist OR erotica OR "french cinema" OR "experimental film")' + MP4_FMT + ADULT_EXCL, fallbackQ: 'mediatype:movies AND (experimental OR surreal OR "avant garde")' + MP4_FMT + ADULT_EXCL, sort: true, rows: 28, metas: 24 },
   cats: { menu: 'Котики', loading: 'Ищу видео с котиками...', q: 'mediatype:movies AND ("felix the cat" OR "krazy kat" OR kitten OR kittens OR "cat video") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:classic_cartoons)', sort: true, fallbackQ: 'mediatype:movies AND (cat OR cats OR kitten)' },
   memes: { menu: 'Мемы и ретро-приколы', loading: 'Ищу приколы и рекламу...', q: 'mediatype:movies AND (funny OR parody OR blooper OR comedy) AND (collection:classic_tv_commercials OR collection:prelinger OR licenseurl:*creativecommons*)', sort: true, fallbackQ: 'mediatype:movies AND (funny OR comedy OR parody OR blooper)' },
   motivation: { menu: 'Мотивация и преодоление', loading: 'Ищу вдохновляющие видео...', q: 'mediatype:movies AND (motivation OR inspirational OR astronaut OR olympic OR everest OR "space walk") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:nasa OR collection:prelinger)', sort: true, fallbackQ: 'mediatype:movies AND (astronaut OR olympic OR inspirational OR adventure)' },
   ru_cinema: {
     menu: 'Русское и советское кино', loading: 'Ищу шедевры русского кино...',
-    q: 'mediatype:movies AND (eisenstein OR vertov OR pudovkin OR dovzhenko OR protazanov OR mosfilm OR tarkovsky OR "battleship potemkin" OR "man with a movie camera" OR "alexander nevsky") AND format:"MPEG4"',
-    fallbackQ: 'mediatype:movies AND ("soviet film" OR "russian film" OR mosfilm OR lenfilm) AND format:"MPEG4"',
+    q: 'mediatype:movies AND (eisenstein OR vertov OR pudovkin OR dovzhenko OR protazanov OR mosfilm OR tarkovsky OR "battleship potemkin" OR "man with a movie camera" OR "alexander nevsky")' + MP4_FMT,
+    fallbackQ: 'mediatype:movies AND ("soviet film" OR "russian film" OR mosfilm OR lenfilm)' + MP4_FMT,
     sort: true, rows: 28, metas: 24
   },
   ru_ballet_video: {
     menu: 'Русский балет и опера', loading: 'Ищу русский балет и оперу...',
-    q: 'mediatype:movies AND (bolshoi OR mariinsky OR kirov OR ulanova OR plisetskaya OR nureyev OR baryshnikov OR "swan lake" OR nutcracker OR tchaikovsky) AND (ballet OR opera OR dance) AND format:"MPEG4"',
-    fallbackQ: 'mediatype:movies AND (tchaikovsky OR rachmaninoff OR prokofiev OR shostakovich OR mussorgsky) AND (ballet OR opera OR symphony OR concert) AND format:"MPEG4"',
+    q: 'mediatype:movies AND (bolshoi OR mariinsky OR kirov OR ulanova OR plisetskaya OR nureyev OR baryshnikov OR "swan lake" OR nutcracker OR tchaikovsky) AND (ballet OR opera OR dance)' + MP4_FMT,
+    fallbackQ: 'mediatype:movies AND (tchaikovsky OR rachmaninoff OR prokofiev OR shostakovich OR mussorgsky) AND (ballet OR opera OR symphony OR concert)' + MP4_FMT,
     sort: true, rows: 24, metas: 20
   },
   ru_anim: {
     menu: 'Русская и советская анимация', loading: 'Ищу советскую анимацию...',
-    q: 'mediatype:movies AND (soyuzmultfilm OR starewicz OR "hedgehog in the fog" OR cheburashka OR "russian animation" OR "soviet animation") AND format:"MPEG4"',
-    fallbackQ: 'mediatype:movies AND (collection:classic_cartoons OR animation) AND (russian OR soviet OR fairy) AND format:"MPEG4"',
+    q: 'mediatype:movies AND (soyuzmultfilm OR starewicz OR "hedgehog in the fog" OR cheburashka OR "russian animation" OR "soviet animation")' + MP4_FMT,
+    fallbackQ: 'mediatype:movies AND (collection:classic_cartoons OR animation) AND (russian OR soviet OR fairy)' + MP4_FMT,
     sort: true, rows: 24, metas: 20
   },
   ru_chronicle: {
     menu: 'Русская история и хроника', loading: 'Ищу историческую хронику...',
-    q: 'mediatype:movies AND (russia OR moscow OR leningrad OR "saint petersburg" OR "russian revolution" OR romanov) AND (newsreel OR documentary OR collection:prelinger OR licenseurl:*publicdomain*) AND format:"MPEG4"',
-    fallbackQ: 'mediatype:movies AND (russia OR moscow OR siberia) AND documentary AND format:"MPEG4"',
+    q: 'mediatype:movies AND (russia OR moscow OR leningrad OR "saint petersburg" OR "russian revolution" OR romanov) AND (newsreel OR documentary OR collection:prelinger OR licenseurl:*publicdomain*)' + MP4_FMT,
+    fallbackQ: 'mediatype:movies AND (russia OR moscow OR siberia) AND documentary' + MP4_FMT,
     sort: true, rows: 24, metas: 20
   },
   hw_golden: {
     menu: 'Голливуд: Золотой век', loading: 'Ищу золотой век Голливуда...',
-    q: 'mediatype:movies AND (hitchcock OR capra OR "billy wilder" OR "howard hawks" OR "john ford" OR "orson welles" OR chaplin OR keaton OR bogart OR "cary grant" OR "james stewart" OR "audrey hepburn") AND (collection:feature_films OR collection:classic_cinema) AND format:"MPEG4" AND NOT (sex OR erotica OR adult OR stag OR porn)',
-    fallbackQ: 'mediatype:movies AND (collection:classic_cinema OR collection:feature_films) AND (hollywood OR classic) AND format:"MPEG4" AND NOT (sex OR erotica OR adult)',
+    q: 'mediatype:movies AND (hitchcock OR capra OR "billy wilder" OR "howard hawks" OR "john ford" OR "orson welles" OR chaplin OR keaton OR bogart OR "cary grant" OR "james stewart" OR "audrey hepburn") AND (collection:feature_films OR collection:classic_cinema)' + MP4_FMT + ' AND NOT (sex OR erotica OR adult OR stag OR porn)',
+    fallbackQ: 'mediatype:movies AND (collection:classic_cinema OR collection:feature_films) AND (hollywood OR classic)' + MP4_FMT + ' AND NOT (sex OR erotica OR adult)',
     sort: true, rows: 28, metas: 24
   },
   hw_noir_western: {
     menu: 'Голливуд: нуар и вестерны', loading: 'Ищу нуар и вестерны...',
-    q: 'mediatype:movies AND (collection:film_noir OR "john wayne" OR "scarlet street" OR detour OR "d.o.a." OR "the big sleep" OR stagecoach OR "high noon") AND format:"MPEG4" AND NOT (sex OR erotica OR adult)',
-    fallbackQ: 'mediatype:movies AND ("film noir" OR western OR detective) AND (collection:feature_films OR collection:classic_cinema) AND format:"MPEG4"',
+    q: 'mediatype:movies AND (collection:film_noir OR "john wayne" OR "scarlet street" OR detour OR "d.o.a." OR "the big sleep" OR stagecoach OR "high noon")' + MP4_FMT + ' AND NOT (sex OR erotica OR adult)',
+    fallbackQ: 'mediatype:movies AND ("film noir" OR western OR detective) AND (collection:feature_films OR collection:classic_cinema)' + MP4_FMT,
     sort: true, rows: 28, metas: 24
   },
   hw_scifi_cult: {
     menu: 'Голливуд: фантастика и культ', loading: 'Ищу культовую фантастику...',
-    q: 'mediatype:movies AND ("night of the living dead" OR "carnival of souls" OR "house on haunted hill" OR "little shop of horrors" OR "flash gordon" OR "plan 9" OR romero OR "vincent price") AND format:"MPEG4"',
-    fallbackQ: 'mediatype:movies AND collection:SciFi_Horror AND format:"MPEG4"',
+    q: 'mediatype:movies AND ("night of the living dead" OR "carnival of souls" OR "house on haunted hill" OR "little shop of horrors" OR "flash gordon" OR "plan 9" OR romero OR "vincent price")' + MP4_FMT,
+    fallbackQ: 'mediatype:movies AND collection:SciFi_Horror' + MP4_FMT,
     sort: true, rows: 28, metas: 24
   },
   hw_bts: {
     menu: 'Голливуд: хроника и интервью', loading: 'Ищу хронику Голливуда...',
-    q: 'mediatype:movies AND (hollywood OR oscar OR "academy awards" OR "screen test" OR "behind the scenes" OR "movie trailer") AND (collection:prelinger OR collection:movie_trailers OR documentary OR newsreel) AND format:"MPEG4" AND NOT (sex OR erotica OR adult)',
-    fallbackQ: 'mediatype:movies AND (hollywood OR cinema) AND (documentary OR interview OR trailer) AND format:"MPEG4"',
+    q: 'mediatype:movies AND (hollywood OR oscar OR "academy awards" OR "screen test" OR "behind the scenes" OR "movie trailer") AND (collection:prelinger OR collection:movie_trailers OR documentary OR newsreel)' + MP4_FMT + ' AND NOT (sex OR erotica OR adult)',
+    fallbackQ: 'mediatype:movies AND (hollywood OR cinema) AND (documentary OR interview OR trailer)' + MP4_FMT,
     sort: true, rows: 28, metas: 24
+  },
+  silent_comedy: {
+    menu: 'Немая комедия: Чаплин и Китон', loading: 'Ищу немую комедию...',
+    q: 'mediatype:movies AND (chaplin OR keaton OR "harold lloyd" OR "laurel and hardy" OR "buster keaton" OR slapstick OR "the general" OR "city lights")' + MP4_FMT,
+    fallbackQ: 'mediatype:movies AND (comedy AND silent)' + MP4_FMT,
+    sort: true, rows: 28, metas: 24
+  },
+  precode_hollywood: {
+    menu: 'Пре-Код Голливуда 1929–1935', loading: 'Ищу пре-Код Голливуд...',
+    q: 'mediatype:movies AND year:[1929 TO 1935] AND ("mae west" OR "jean harlow" OR "barbara stanwyck" OR "clark gable" OR "bette davis" OR "edward g. robinson" OR forbidden OR melodrama)' + MP4_FMT,
+    fallbackQ: 'mediatype:movies AND year:[1929 TO 1935] AND (drama OR melodrama OR gangster)' + MP4_FMT,
+    yearRange: [1928, 1936],
+    sort: true, rows: 28, metas: 24
+  },
+  art_docs: {
+    menu: 'Искусство: документалки', loading: 'Ищу документалки об искусстве...',
+    q: 'mediatype:movies AND (documentary AND (painting OR "art history" OR sculptor OR "van gogh" OR picasso OR michelangelo OR renaissance OR impressionism OR "modern art"))' + MP4_FMT,
+    fallbackQ: 'mediatype:movies AND (art OR museum OR gallery) AND (documentary OR biography)' + MP4_FMT,
+    sort: true, rows: 24, metas: 20
   },
   adult_cinema: {
     menu: 'Кино 18+ (1990–2010-е)', loading: 'Ищу кино 18+ 1990–2010-х...',
-    q: 'mediatype:movies AND year:[1990 TO 2019] AND (erotica OR sensual OR "art house" OR "independent film" OR thriller OR romance) AND format:"MPEG4" AND NOT (spam OR test OR sample OR amateur OR homemade OR vlog OR webcam OR "home video")',
-    fallbackQ: 'mediatype:movies AND year:[1990 TO 2019] AND (cinema OR indie OR drama OR night) AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND year:[1990 TO 2019] AND (erotica OR sensual OR "art house" OR "independent film" OR "erotic drama" OR "erotic thriller")' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(erotic|erotica|sensual|romance|drama|thriller|art\s*house|indie)\b/i,
+    excludeRe: /\b(podcast|review|reaction|gameplay|sermon|lecture|unboxing|news\s+report)\b/i,
+    yearRange: [1990, 2019],
+    strictMatch: true,
+    fallbackQ: 'mediatype:movies AND year:[1990 TO 2019] AND (cinema OR indie OR drama OR night)' + MP4_FMT + ADULT_EXCL,
     sort: true, rows: 28, metas: 24
   },
   adult_runway: {
     menu: 'Подиум и бельё 90–2010-х (18+)', loading: 'Ищу подиум 90–2010-х...',
-    q: 'mediatype:movies AND year:[1990 TO 2019] AND ("fashion show" OR lingerie OR swimwear OR runway OR supermodel OR glamour) AND format:"MPEG4"' + ADULT_EXCL,
-    fallbackQ: 'mediatype:movies AND year:[1990 TO 2019] AND (runway OR fashion OR glamour OR swimwear) AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND year:[1990 TO 2019] AND ("fashion show" OR lingerie OR swimwear OR runway OR supermodel OR glamour)' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND year:[1990 TO 2019] AND (runway OR fashion OR glamour OR swimwear)' + MP4_FMT + ADULT_EXCL,
     sort: true, rows: 28, metas: 24
   },
   adult_club: {
     menu: 'Ночная сцена 90–2010-х (18+)', loading: 'Ищу ночную сцену 90–2010-х...',
-    q: 'mediatype:movies AND year:[1990 TO 2019] AND (burlesque OR cabaret OR nightlife OR club OR dance OR showgirl) AND format:"MPEG4"' + ADULT_EXCL,
-    fallbackQ: 'mediatype:movies AND year:[1990 TO 2019] AND (burlesque OR cabaret OR nightlife OR showgirl) AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND year:[1990 TO 2019] AND (burlesque OR cabaret OR nightlife OR club OR dance OR showgirl)' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND year:[1990 TO 2019] AND (burlesque OR cabaret OR nightlife OR showgirl)' + MP4_FMT + ADULT_EXCL,
     sort: true, rows: 28, metas: 24
   },
   nude_art_film: {
     menu: 'Арт-ню в кино (18+)', loading: 'Ищу арт-ню в кино...',
-    q: 'mediatype:movies AND (nudity OR nude OR "artistic nude" OR "figure study" OR naturism) AND (art OR cinema OR avant-garde OR experimental OR "french cinema") AND format:"MPEG4" AND NOT (spam OR test OR sample OR amateur OR homemade OR vlog OR webcam OR "home video")',
-    fallbackQ: 'mediatype:movies AND (nude OR nudity OR erotica OR "art house") AND format:"MPEG4"',
+    q: 'mediatype:movies AND (nudity OR nude OR "artistic nude" OR "figure study" OR naturism) AND (art OR cinema OR avant-garde OR experimental OR "french cinema")' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND (nude OR nudity OR erotica OR "art house")' + MP4_FMT + ADULT_EXCL,
     sort: true, rows: 28, metas: 24
   },
   nude_modern: {
     menu: 'Ню и эротика 90–2010-х (18+)', loading: 'Ищу ню 90–2010-х...',
-    q: 'mediatype:movies AND year:[1990 TO 2019] AND (nude OR nudity OR erotica OR sensual OR glamour OR "artistic nude" OR boudoir) AND format:"MPEG4" AND NOT (spam OR test OR sample OR amateur OR homemade OR vlog OR webcam OR "home video")',
-    fallbackQ: 'mediatype:movies AND year:[1990 TO 2019] AND (erotica OR sensual OR glamour OR "art house") AND format:"MPEG4"',
+    q: 'mediatype:movies AND year:[1990 TO 2019] AND (nude OR nudity OR erotica OR sensual OR glamour OR "artistic nude" OR boudoir)' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND year:[1990 TO 2019] AND (erotica OR sensual OR glamour OR "art house")' + MP4_FMT + ADULT_EXCL,
+    excludeRe: /\b(podcast|review|reaction|gameplay|sermon|lecture|unboxing)\b/i,
+    yearRange: [1990, 2019],
+    strictMatch: true,
     sort: true, rows: 28, metas: 24
   },
   nude_figure_video: {
     menu: 'Пластическое ню и натурщицы (18+)', loading: 'Ищу пластическое ню...',
-    q: 'mediatype:movies AND ("figure drawing" OR "life drawing" OR "nude model" OR "artistic nude" OR "body painting" OR ("modern dance" AND nude)) AND format:"MPEG4"' + ADULT_EXCL,
-    fallbackQ: 'mediatype:movies AND (dance OR sculpture OR "figure study" OR burlesque) AND format:"MPEG4"',
+    q: 'mediatype:movies AND ("figure drawing" OR "life drawing" OR "nude model" OR "artistic nude" OR "body painting" OR ("modern dance" AND nude))' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND (dance OR sculpture OR "figure study" OR burlesque)' + MP4_FMT,
     sort: true, rows: 28, metas: 24
   },
   westerns: {
     menu: 'Вестерны и Дикий Запад', loading: 'Ищу вестерны...',
-    q: 'mediatype:movies AND (western OR "wild west" OR cowboy OR gunslinger OR "roy rogers" OR "john wayne") AND format:"MPEG4"',
-    fallbackQ: 'mediatype:movies AND western AND format:"MPEG4"',
+    q: 'mediatype:movies AND (western OR "wild west" OR cowboy OR gunslinger OR "roy rogers" OR "john wayne")' + MP4_FMT,
+    fallbackQ: 'mediatype:movies AND western' + MP4_FMT,
     sort: true, rows: 28, metas: 24
   },
   martial_arts: {
     menu: 'Боевые искусства', loading: 'Ищу фильмы о единоборствах...',
-    q: 'mediatype:movies AND ("kung fu" OR karate OR "martial arts" OR ninja OR "bruce lee" OR samurai) AND format:"MPEG4"',
-    fallbackQ: 'mediatype:movies AND ("martial arts" OR action) AND format:"MPEG4"',
+    q: 'mediatype:movies AND ("kung fu" OR karate OR "martial arts" OR ninja OR "bruce lee" OR samurai)' + MP4_FMT,
+    fallbackQ: 'mediatype:movies AND ("martial arts" OR action)' + MP4_FMT,
     sort: true, rows: 28, metas: 24
   },
   horror80: {
     menu: 'Ужасы 80-х', loading: 'Ищу хорроры 80-х...',
-    q: 'mediatype:movies AND year:[1980 TO 1989] AND (horror OR zombie OR slasher OR vampire OR werewolf) AND format:"MPEG4"',
-    fallbackQ: 'mediatype:movies AND collection:SciFi_Horror AND format:"MPEG4"',
+    q: 'mediatype:movies AND year:[1980 TO 1989] AND (horror OR zombie OR slasher OR vampire OR werewolf)' + MP4_FMT,
+    fallbackQ: 'mediatype:movies AND collection:SciFi_Horror' + MP4_FMT,
     sort: true, rows: 28, metas: 24
   },
   cc_cinema: {
     menu: 'Кино по открытой лицензии', loading: 'Ищу CC-кино...',
-    q: 'mediatype:movies AND licenseurl:*creativecommons* AND format:"MPEG4"',
-    fallbackQ: 'mediatype:movies AND collection:opensource_movies AND format:"MPEG4"',
+    q: 'mediatype:movies AND licenseurl:*creativecommons*' + MP4_FMT,
+    fallbackQ: 'mediatype:movies AND collection:opensource_movies' + MP4_FMT,
     sort: true, rows: 28, metas: 24
   },
   adult_sexploitation: {
     menu: 'Сэксплуатейшн 60–70-х (18+)', loading: 'Ищу ретро-эротику 60–70-х...',
-    q: 'mediatype:movies AND year:[1955 TO 1979] AND (sexploitation OR "nudie cutie" OR roughie OR "Russ Meyer" OR "bad girls go to hell" OR "adult picture") AND format:"MPEG4"' + ADULT_EXCL,
-    fallbackQ: 'mediatype:movies AND year:[1955 TO 1979] AND (exploitation OR grindhouse OR striptease OR burlesque) AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND year:[1955 TO 1979] AND (sexploitation OR "nudie cutie" OR roughie OR "Russ Meyer" OR "bad girls go to hell" OR "adult picture")' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND year:[1955 TO 1979] AND (exploitation OR grindhouse OR striptease OR burlesque)' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(sexploitation|exploitation|nudie|roughie|russ\s+meyer|grindhouse|striptease|burlesque|erotic)\b/i,
+    excludeRe: /\b(podcast|review|reaction|gameplay|sermon|lecture|news\s+report)\b/i,
+    yearRange: [1954, 1980],
+    strictMatch: true,
     sort: true, rows: 28, metas: 24
   },
   adult_euro_erotica: {
     menu: 'Европейская эротика (18+)', loading: 'Ищу европейскую эротику...',
-    q: 'mediatype:movies AND (emmanuelle OR "erotic film" OR "softcore" OR eurotica OR "erotic comedy" OR scandi) AND format:"MPEG4" AND NOT (spam OR test OR sample OR amateur OR homemade OR webcam OR "home video")',
-    fallbackQ: 'mediatype:movies AND (erotica OR sensual OR "french cinema" OR "italian cinema") AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND (emmanuelle OR "erotic film" OR "erotic comedy" OR eurotica OR "softcore")' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND (erotica OR "erotic drama" OR "italian erotic" OR "french erotic")' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(erotic|erotica|emmanuelle|softcore|eurotica|seduction|sensual|tinto\s+brass|radley\s+metzger)\b/i,
+    excludeRe: /\b(podcast|lecture|review|reaction|gameplay|trailer\s+only|punk|metal|sermon)\b/i,
+    strictMatch: true,
     sort: true, rows: 28, metas: 24
   },
   adult_dance_show: {
     menu: 'Клубы и шоу 18+', loading: 'Ищу клубы и шоу...',
-    q: 'mediatype:movies AND year:[1960 TO 2009] AND ("go-go" OR "night club" OR nightclub OR revue OR showgirl OR "exotic dancer") AND format:"MPEG4"' + ADULT_EXCL,
-    fallbackQ: 'mediatype:movies AND (showgirl OR revue OR cabaret) AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND year:[1960 TO 2009] AND ("go-go" OR "night club" OR nightclub OR revue OR showgirl OR "exotic dancer")' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND (showgirl OR revue OR cabaret)' + MP4_FMT + ADULT_EXCL,
     sort: true, rows: 28, metas: 24
   },
   adult_thriller_18: {
     menu: 'Эротический триллер 18+', loading: 'Ищу эротические триллеры...',
-    q: 'mediatype:movies AND year:[1980 TO 2019] AND (seduction OR "femme fatale" OR "erotic thriller" OR temptation OR obsession) AND format:"MPEG4" AND NOT (spam OR test OR sample OR amateur OR homemade OR webcam OR "home video")',
-    fallbackQ: 'mediatype:movies AND (thriller OR suspense OR noir) AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND year:[1980 TO 2019] AND ("erotic thriller" OR "femme fatale" OR "neo-noir" OR "late night thriller" OR seduction)' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND ("erotic thriller" OR "erotic drama" OR "femme fatale")' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(erotic|thriller|femme\s+fatale|seduction|noir|obsession|temptation|passion)\b/i,
+    excludeRe: /\b(podcast|review|reaction|gameplay|sermon|lecture|unboxing)\b/i,
+    yearRange: [1978, 2020],
+    strictMatch: true,
     sort: true, rows: 28, metas: 24
   },
   adult_stag_films: {
     menu: 'Стэг-фильмы и 8-мм лупы (18+)', loading: 'Ищу ретро-стэг и лупы...',
-    q: 'mediatype:movies AND year:[1915 TO 1979] AND ("stag film" OR "stag reel" OR "8mm loop" OR "peep show" OR "smoker film" OR "blue movie" OR kinsey) AND format:"MPEG4"' + ADULT_EXCL,
-    fallbackQ: 'mediatype:movies AND (erotic OR striptease OR burlesque OR "silent film") AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND year:[1915 TO 1979] AND ("stag film" OR "stag reel" OR "8mm loop" OR "peep show" OR "smoker film" OR "blue movie" OR kinsey)' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND year:[1915 TO 1980] AND (erotic OR striptease OR burlesque)' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(stag|8mm|16mm|loop|peep\s*show|smoker|blue\s+movie|erotic|striptease|burlesque|kinsey)\b/i,
+    excludeRe: /\b(podcast|review|reaction|gameplay|sermon|lecture|news\s+report)\b/i,
+    yearRange: [1915, 1980],
+    strictMatch: true,
     sort: true, rows: 28, metas: 24
   },
   adult_golden_age: {
     menu: 'Золотой век 70-х: взрослое кино (18+)', loading: 'Ищу взрослое кино 70-х...',
-    q: 'mediatype:movies AND year:[1969 TO 1985] AND ("adult film" OR "adult feature" OR "x-rated" OR hardcore OR "golden age of porn" OR "adults only" OR "sex film") AND format:"MPEG4"' + ADULT_EXCL,
-    fallbackQ: 'mediatype:movies AND (sexploitation OR erotic OR "adult picture") AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND year:[1969 TO 1985] AND ("adult film" OR "adult feature" OR "x-rated" OR "adults only" OR sexploitation)' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND year:[1969 TO 1985] AND (sexploitation OR "adult picture" OR "midnight movie")' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(adult\s+film|adult\s+feature|x-rated|adults\s+only|sexploitation|exploitation|erotic|grindhouse|70s|197\d)\b/i,
+    excludeRe: /\b(punk|hardcore\s+band|skate|gaming|podcast|sermon|lecture|news\s+report)\b/i,
+    yearRange: [1968, 1986],
+    strictMatch: true,
     sort: true, rows: 28, metas: 24
   },
   adult_vhs_80s: {
     menu: 'VHS-эра 80-х (18+)', loading: 'Ищу взрослые VHS 80-х...',
-    q: 'mediatype:movies AND year:[1980 TO 1989] AND (vhs OR "adult video" OR "x-rated" OR xxx OR "erotic video" OR hardcore) AND format:"MPEG4"' + ADULT_EXCL,
-    fallbackQ: 'mediatype:movies AND (erotic OR "adult video" OR vhs) AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND year:[1980 TO 1989] AND ("adult video" OR "x-rated" OR "erotic video" OR "softcore" OR sexploitation)' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND year:[1980 TO 1989] AND ("erotic" OR "adults only" OR "exploitation")' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(adult\s+video|adult\s+film|x-rated|erotic|softcore|sexploitation|adults\s+only|exploitation)\b/i,
+    excludeRe: /\b(commercials|cartoons|wrestling|arcade|nes|nintendo|punk|metal|sermon|news\s+broadcast)\b/i,
+    yearRange: [1979, 1991],
+    strictMatch: true,
     sort: true, rows: 28, metas: 24
   },
   adult_hardcore: {
     menu: 'Хардкор: 1990–2020-е (18+)', loading: 'Ищу взрослое видео 1990–2020-х...',
-    q: 'mediatype:movies AND year:[1990 TO 2026] AND (hardcore OR xxx OR "adult video" OR "x-rated" OR porn OR "adult film" OR explicit) AND format:"MPEG4"' + ADULT_EXCL,
-    fallbackQ: 'mediatype:movies AND (erotic OR "adult video" OR sensual) AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND year:[1990 TO 2026] AND ("adult film" OR "adult video" OR "x-rated" OR "adults only" OR "erotic film")' + MP4_FMT + ' AND NOT (punk OR metal OR band OR concert OR music OR skate OR gaming OR podcast OR sermon OR lecture OR news OR documentary)' + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND year:[1990 TO 2026] AND ("erotic drama" OR "softcore" OR "adult cinema")' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(adult\s+film|adult\s+video|adult\s+cinema|x-rated|adults\s+only|erotic|erotica|softcore)\b/i,
+    excludeRe: /\b(punk|metal|guitar|drum|concert|live\s+set|skate|skateboarding|minecraft|gameplay|podcast|sermon|lecture|anti[-\s]porn|addiction|recovery|bible|church|news\s+report)\b/i,
+    yearRange: [1990, 2026],
+    strictMatch: true,
     sort: true, rows: 28, metas: 24
   },
   adult_softcore_night: {
     menu: 'Софткор и ночной эфир (18+)', loading: 'Ищу софткор и ночной эфир...',
-    q: 'mediatype:movies AND year:[1980 TO 2026] AND (softcore OR "late night" OR cinemax OR "erotic thriller" OR "erotic drama" OR "after dark") AND format:"MPEG4"' + ADULT_EXCL,
-    fallbackQ: 'mediatype:movies AND (erotic OR sensual OR thriller) AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND year:[1980 TO 2026] AND (softcore OR "erotic thriller" OR "erotic drama" OR cinemax OR "late night cable")' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND year:[1980 TO 2026] AND ("erotic" OR "after dark cinema" OR "softcore")' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(softcore|erotic|cinemax|late\s+night|after\s+dark|seduction|drama|thriller)\b/i,
+    excludeRe: /\b(talk\s+show|conan|letterman|leno|fallon|kimmel|podcast|news|weather|gameplay)\b/i,
+    yearRange: [1980, 2026],
+    strictMatch: true,
     sort: true, rows: 28, metas: 24
   },
   adult_naturist_retro: {
     menu: 'Натуризм и нудисты, ретро (18+)', loading: 'Ищу нудистское ретро...',
-    q: 'mediatype:movies AND year:[1930 TO 1989] AND (nudist OR naturist OR nudism OR "nudist camp" OR "sun bathing" OR naturism) AND format:"MPEG4"' + ADULT_EXCL,
-    fallbackQ: 'mediatype:movies AND (nudist OR naturist OR sunbathing) AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND year:[1930 TO 1989] AND (nudist OR naturist OR nudism OR "nudist camp" OR "sun bathing" OR naturism)' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND (nudist OR naturist OR sunbathing)' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(nudist|naturist|nudism|naturism|sun\s*bath|colony|camp)\b/i,
+    excludeRe: /\b(podcast|review|reaction|gameplay|sermon|lecture|news\s+report)\b/i,
+    yearRange: [1928, 1992],
+    strictMatch: true,
     sort: true, rows: 28, metas: 24
   },
   adult_striptease_loops: {
     menu: 'Стриптиз, пин-ап и лупы (18+)', loading: 'Ищу стриптиз и пин-ап ролики...',
-    q: 'mediatype:movies AND (striptease OR "strip tease" OR "pin-up" OR "girlie film" OR "exotic dancer" OR "table dance" OR "lap dance") AND format:"MPEG4"' + ADULT_EXCL,
-    fallbackQ: 'mediatype:movies AND (striptease OR burlesque OR "exotic dancer") AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND (striptease OR "strip tease" OR "pin-up" OR "girlie film" OR "exotic dancer" OR "table dance" OR "lap dance")' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND (striptease OR burlesque OR "exotic dancer")' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(striptease|strip\s*tease|pin-?up|girlie|exotic\s+danc|burlesque|showgirl|stripper)\b/i,
+    excludeRe: /\b(podcast|review|reaction|gameplay|sermon|lecture|news\s+report)\b/i,
+    strictMatch: true,
     sort: true, rows: 28, metas: 24
   },
   adult_fetish_kink: {
     menu: 'Фетиш и BDSM-арт (18+)', loading: 'Ищу фетиш-арт...',
-    q: 'mediatype:movies AND (fetish OR bdsm OR bondage OR kink OR "leather" OR latex OR dominatrix) AND format:"MPEG4"' + ADULT_EXCL,
-    fallbackQ: 'mediatype:movies AND (fetish OR bondage OR latex OR kink) AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND (fetish OR bdsm OR bondage OR dominatrix OR "fetish fashion" OR "bettie page")' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND (fetish OR bondage OR "pin-up")' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(fetish|bdsm|bondage|kink|dominatrix|bettie\s+page|pin-?up|latex|corset)\b/i,
+    excludeRe: /\b(leathercraft|leatherwork|wallet|shoes\s+repair|belt\s+making|podcast|diy|tutorial)\b/i,
+    strictMatch: true,
     sort: true, rows: 28, metas: 24
   },
   adult_queer_cinema: {
     menu: 'Квир-кино: классика и новое (18+)', loading: 'Ищу квир-кино...',
-    q: 'mediatype:movies AND (queer OR gay OR lesbian OR lgbt OR "gay cinema" OR "lesbian film" OR "queer cinema") AND format:"MPEG4"' + ADULT_EXCL,
-    fallbackQ: 'mediatype:movies AND (gay OR lesbian OR queer) AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND (queer OR gay OR lesbian OR lgbt OR "gay cinema" OR "lesbian film" OR "queer cinema")' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND (gay OR lesbian OR queer)' + MP4_FMT + ADULT_EXCL,
     sort: true, rows: 28, metas: 24
   },
   adult_animation: {
     menu: 'Взрослая анимация (18+)', loading: 'Ищу взрослую анимацию...',
-    q: 'mediatype:movies AND ("adult animation" OR "adults only" OR "fritz the cat" OR "erotic animation" OR "animated erotica" OR "heavy metal") AND format:"MPEG4"' + ADULT_EXCL,
-    fallbackQ: 'mediatype:movies AND ("adult animation" OR "erotic animation") AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND ("adult animation" OR "fritz the cat" OR "ralph bakshi" OR "erotic animation" OR "animated erotica")' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND ("adult animation" OR "mature animation" OR "bakshi")' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(animation|animated|cartoon|bakshi|fritz|erotic|adult|mature)\b/i,
+    excludeRe: /\b(band|guitar|concert|album|metal\s+cover|podcast|reaction)\b/i,
+    strictMatch: true,
     sort: true, rows: 28, metas: 24
   },
   adult_music_clips: {
     menu: 'Чувственные клипы 90–2020-х (18+)', loading: 'Ищу клипы...',
-    q: 'mediatype:movies AND year:[1990 TO 2026] AND ("music video" AND (sensual OR erotic OR sexy OR "uncensored" OR "banned")) AND format:"MPEG4"' + ADULT_EXCL,
-    fallbackQ: 'mediatype:movies AND ("music video" AND (sensual OR erotic OR sexy)) AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND year:[1990 TO 2026] AND ("music video" AND (sensual OR erotic OR sexy OR "uncensored" OR "banned"))' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND ("music video" AND (sensual OR erotic OR sexy))' + MP4_FMT + ADULT_EXCL,
     sort: true, rows: 28, metas: 24
   },
   adult_sex_docs: {
     menu: 'Документалки о сексе и сексуальности (18+)', loading: 'Ищу документалки...',
-    q: 'mediatype:movies AND (documentary AND (sexuality OR "sex education" OR "sex industry" OR "history of sex" OR "sexual revolution" OR kinsey OR "red light")) AND format:"MPEG4"' + ADULT_EXCL,
-    fallbackQ: 'mediatype:movies AND (documentary AND (sexuality OR "sex education")) AND format:"MPEG4"' + ADULT_EXCL,
+    q: 'mediatype:movies AND (documentary AND (sexuality OR "sex education" OR "history of sex" OR "sexual revolution" OR kinsey OR "human sexuality"))' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND (documentary AND (sexuality OR "sex education"))' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(documentary|sexuality|sex\s+education|kinsey|sexual\s+revolution|history\s+of\s+sex|human\s+sexuality)\b/i,
+    allowNoise: true,
+    strictMatch: true,
     sort: true, rows: 28, metas: 24
+  },
+  adult_italian_sexy_comedy: {
+    menu: 'Итальянская sexy-комедия 70–80-х (18+)', loading: 'Ищу итальянские комедии...',
+    q: 'mediatype:movies AND year:[1968 TO 1989] AND ("commedia sexy" OR "italian sexy comedy" OR "sexy comedy" OR "edwige fenech" OR "gloria guida" OR "nadia cassini")' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND year:[1968 TO 1989] AND (italian AND (comedy OR erotic))' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(commedia\s+sexy|sexy\s+comedy|erotic|italian|fenech|comedy)\b/i,
+    excludeRe: /\b(podcast|review|reaction|gameplay|sermon|lecture|news\s+report)\b/i,
+    yearRange: [1966, 1990],
+    strictMatch: true,
+    sort: true, rows: 28, metas: 24
+  },
+  adult_vintage_glamour: {
+    menu: 'Винтажный гламур 40–60-х (18+)', loading: 'Ищу винтажный гламур...',
+    q: 'mediatype:movies AND year:[1940 TO 1969] AND ("bettie page" OR "irving klaw" OR "bunny yeager" OR "cheesecake" OR "glamour film" OR "pin-up reel" OR "girlie reel")' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND year:[1940 TO 1969] AND ("pin-up" OR glamour OR burlesque OR showgirl)' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(bettie|klaw|yeager|cheesecake|glamour|pin-?up|girlie|burlesque|showgirl|posing)\b/i,
+    excludeRe: /\b(podcast|review|reaction|gameplay|sermon|lecture|news\s+report|makeup\s+tutorial)\b/i,
+    yearRange: [1938, 1972],
+    strictMatch: true,
+    sort: true, rows: 28, metas: 24
+  },
+  adult_french_erotica: {
+    menu: 'Французская эротика 60–80-х (18+)', loading: 'Ищу французскую эротику...',
+    q: 'mediatype:movies AND year:[1960 TO 1989] AND (emmanuelle OR "sylvia kristel" OR "just jaeckin" OR borowczyk OR "jean rollin" OR "french erotica" OR "french erotic")' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND year:[1960 TO 1989] AND (french AND (erotic OR erotica OR sensual OR seduction))' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(emmanuelle|kristel|jaeckin|borowczyk|rollin|french|erotic|erotica|sensual|seduction)\b/i,
+    excludeRe: /\b(podcast|review|reaction|gameplay|sermon|lecture|news\s+report|language\s+lesson)\b/i,
+    yearRange: [1958, 1992],
+    strictMatch: true,
+    sort: true, rows: 28, metas: 24
+  },
+  adult_pink_cinema: {
+    menu: 'Японское pink-кино (18+)', loading: 'Ищу японское pink-кино...',
+    q: 'mediatype:movies AND year:[1965 TO 1998] AND ("pink film" OR "roman porno" OR "pinku eiga" OR "nikkatsu" OR ("japanese" AND (erotic OR erotica OR exploitation)))' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND ("pink film" OR "roman porno" OR "nikkatsu" OR "pinku")' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(pink\s+film|roman\s+porno|pinku|nikkatsu|erotic|erotica|exploitation|wakamatsu)\b/i,
+    excludeRe: /\b(podcast|review|reaction|gameplay|sermon|lecture|k-?pop|j-?pop|unboxing)\b/i,
+    yearRange: [1963, 2000],
+    strictMatch: true,
+    sort: true, rows: 28, metas: 24
+  },
+  adult_giallo_erotic: {
+    menu: 'Джалло и эротический хоррор (18+)', loading: 'Ищу джалло и хоррор 18+...',
+    q: 'mediatype:movies AND year:[1965 TO 1989] AND (giallo OR "jess franco" OR "jean rollin" OR "erotic horror" OR "vampire lovers" OR "mario bava" OR "joe d\'amato")' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND year:[1965 TO 1989] AND (giallo OR "jess franco" OR "erotic horror" OR "euro horror")' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(giallo|franco|rollin|bava|argento|d'?amato|vampire|erotic|horror|thriller)\b/i,
+    excludeRe: /\b(podcast|review|reaction|gameplay|sermon|lecture|let'?s\s+play)\b/i,
+    yearRange: [1962, 1992],
+    strictMatch: true,
+    sort: true, rows: 28, metas: 24
+  },
+  adult_grindhouse_trailers: {
+    menu: 'Трейлеры грайндхауса и drive-in (18+)', loading: 'Ищу трейлеры грайндхауса...',
+    q: 'mediatype:movies AND year:[1955 TO 1989] AND (trailer AND (grindhouse OR exploitation OR sexploitation OR "drive-in" OR "adults only" OR "x-rated"))' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND (grindhouse OR sexploitation OR "drive-in") AND trailer' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(trailer|grindhouse|exploitation|sexploitation|drive-?in|adults\s+only|x-?rated|preview|reel)\b/i,
+    excludeRe: /\b(podcast|reaction|gameplay|sermon|lecture|minecraft|fortnite|marvel)\b/i,
+    yearRange: [1954, 1992],
+    strictMatch: true,
+    sort: true, rows: 28, metas: 24
+  },
+  adult_adult_collections: {
+    menu: 'Ретро-архивы и сборники 18+', loading: 'Ищу ретро-сборники 18+...',
+    q: 'mediatype:movies AND year:[1920 TO 1989] AND (collection:ephemera OR collection:prelinger OR collection:feature_films) AND (burlesque OR striptease OR glamour OR "pin-up" OR nudist OR exploitation OR "adult")' + MP4_FMT + ADULT_EXCL,
+    fallbackQ: 'mediatype:movies AND (anthology OR compilation OR reel) AND (burlesque OR glamour OR striptease OR sexploitation)' + MP4_FMT + ADULT_EXCL,
+    matchRe: /\b(burlesque|striptease|glamour|pin-?up|nudist|exploitation|sexploitation|erotic|stag|anthology|compilation|reel)\b/i,
+    excludeRe: /\b(podcast|review|reaction|gameplay|sermon|lecture|news\s+report)\b/i,
+    yearRange: [1920, 1992],
+    strictMatch: true,
+    sort: true, rows: 28, metas: 24
+  },
+  // New open keyless media sources (classic & modern)
+  nasa_apollo_classic: {
+    menu: 'NASA: классика Apollo и Gemini', loading: 'Загружаю архив NASA...',
+    source: 'nasa_video',
+    q: 'Apollo moon landing Saturn V',
+    fallbackQ: 'mediatype:movies AND collection:nasa AND apollo' + MP4_FMT,
+    sort: true, rows: 16, metas: 16
+  },
+  nasa_modern_space: {
+    menu: 'NASA: Webb, Artemis и Марс', loading: 'Загружаю новые видео NASA...',
+    source: 'nasa_video',
+    q: 'James Webb Artemis Perseverance',
+    fallbackQ: 'mediatype:movies AND collection:nasa AND (artemis OR mars OR webb)' + MP4_FMT,
+    sort: true, rows: 16, metas: 16
+  },
+  wiki_cinema_open: {
+    menu: 'Wikimedia: классика кино и арт', loading: 'Ищу видео на Wikimedia Commons...',
+    source: 'wiki_video',
+    q: 'silent film OR animation OR historical cinema',
+    fallbackQ: 'mediatype:movies AND ("silent film" OR "classic cinema")' + MP4_FMT,
+    sort: true, rows: 16, metas: 16
+  },
+  wiki_modern_docs: {
+    menu: 'Wikimedia: природа и наука', loading: 'Ищу документальное видео на Wikimedia...',
+    source: 'wiki_video',
+    q: 'nature wildlife astronomy timelapse',
+    fallbackQ: 'mediatype:movies AND (nature OR wildlife OR astronomy)' + MP4_FMT,
+    sort: true, rows: 16, metas: 16
   }
-};
-const IA_COMICS = {
+}));
+const IA_COMICS = makeLazyCatalog(() => ({
   classics: {
     menu: 'Газетные ленты', loading: 'Открываю газетные ленты...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("little nemo" OR "krazy kat" OR "winsor mccay" OR "george herriman")',
+    q: 'mediatype:texts' + IA_OPEN + ' AND ("little nemo" OR "krazy kat" OR "winsor mccay" OR "george herriman")',
+    fallbackQ: 'mediatype:texts AND ("comic strip" OR "newspaper comic" OR "little nemo" OR "krazy kat")',
     minPages: 2, requireComicFile: false
   },
   crime: {
     menu: 'Криминал и ужасы 40–50-х', loading: 'Ищу золотой век...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (format:("Comic Book ZIP" OR "Comic Book RAR") OR collection:webcomicuniverse) AND (crime OR horror OR mystery OR weird OR terror OR suspense OR "tales of" OR "haunt of" OR "vault of" OR "chamber of" OR "adventures into")',
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND collection:comics AND (crime OR horror OR mystery OR terror OR suspense OR "chamber of chills" OR "adventures into the unknown" OR "crime does not pay")',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (format:("Comic Book ZIP" OR "Comic Book RAR") OR collection:webcomicuniverse) AND (crime OR horror OR mystery OR weird OR terror OR suspense OR "tales of" OR "haunt of" OR "vault of" OR "chamber of" OR "adventures into")',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND collection:comics AND (crime OR horror OR mystery OR terror OR suspense OR "chamber of chills" OR "adventures into the unknown" OR "crime does not pay")',
     minPages: 6, requireComicFile: true
   },
   scifi: {
     menu: 'Фантастика 40–50-х', loading: 'Ищу фантастику...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (format:("Comic Book ZIP" OR "Comic Book RAR") OR collection:webcomicuniverse) AND (science OR space OR "weird fantasy" OR "weird science" OR planet OR rocket OR cosmic OR "strange worlds" OR "unexplored worlds" OR atomic OR mars)',
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND collection:comics AND ("planet comics" OR "space adventures" OR "weird fantasy" OR "weird science" OR "strange worlds" OR "space detective" OR rocket OR planet)',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (format:("Comic Book ZIP" OR "Comic Book RAR") OR collection:webcomicuniverse) AND (science OR space OR "weird fantasy" OR "weird science" OR planet OR rocket OR cosmic OR "strange worlds" OR "unexplored worlds" OR atomic OR mars)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND collection:comics AND ("planet comics" OR "space adventures" OR "weird fantasy" OR "weird science" OR "strange worlds" OR "space detective" OR rocket OR planet)',
     minPages: 6, requireComicFile: true
   },
   pulp_mag: {
     menu: 'Палп-журналы 1920–50-х', loading: 'Ищу палп-журналы...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND collection:pulpmagazinearchive',
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("weird tales" OR "black mask" OR "detective story" OR "pulp magazine")',
+    q: 'mediatype:texts' + IA_OPEN + ' AND collection:pulpmagazinearchive',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("weird tales" OR "black mask" OR "detective story" OR "pulp magazine")',
     minPages: 6, requireComicFile: false
   },
   vintage_mag: {
     menu: 'Винтажные журналы XX века', loading: 'Ищу винтажные журналы...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND collection:magazine_rack',
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (magazine OR "photoplay" OR "vanity fair" OR "illustrated")',
+    q: 'mediatype:texts' + IA_OPEN + ' AND collection:magazine_rack',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND (magazine OR "photoplay" OR "vanity fair" OR "illustrated")',
     minPages: 6, requireComicFile: false
   },
   pinup_art: {
     menu: 'Арт-журналы и пин-ап 18+', loading: 'Ищу арт-журналы и пин-ап...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("pin-up" OR glamour OR burlesque OR "art magazine" OR vogue) AND (magazine OR illustrated OR art)',
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND collection:magazine_rack AND (fashion OR art OR photography OR glamour)',
+    q: 'mediatype:texts' + IA_OPEN + ' AND ("pin-up" OR glamour OR burlesque OR "art magazine" OR vogue) AND (magazine OR illustrated OR art)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND collection:magazine_rack AND (fashion OR art OR photography OR glamour)',
     minPages: 6, requireComicFile: false
   },
   mag_modern_18: {
     menu: 'Журналы и арт 90–2010-х (18+)', loading: 'Ищу журналы 90–2010-х...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND year:[1990 TO 2019] AND (fashion OR glamour OR photography OR "art magazine" OR vogue OR style) AND (magazine OR illustrated OR art)',
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND year:[1990 TO 2019] AND collection:magazine_rack',
+    q: 'mediatype:texts' + IA_OPEN + ' AND year:[1990 TO 2019] AND (fashion OR glamour OR photography OR "art magazine" OR vogue OR style) AND (magazine OR illustrated OR art)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND year:[1990 TO 2019] AND collection:magazine_rack',
     minPages: 6, requireComicFile: false
   },
   ru_books: {
     menu: 'Русская классика (книги)', loading: 'Ищу русскую классику...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (language:rus OR language:Russian) AND (pushkin OR tolstoy OR dostoevsky OR chekhov OR gogol OR turgenev OR lermontov OR bulgakov)',
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (pushkin OR tolstoy OR dostoevsky OR chekhov OR gogol) AND (russian OR fiction OR classic)',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (language:rus OR language:Russian) AND (pushkin OR tolstoy OR dostoevsky OR chekhov OR gogol OR turgenev OR lermontov OR bulgakov)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND (pushkin OR tolstoy OR dostoevsky OR chekhov OR gogol) AND (russian OR fiction OR classic)',
     minPages: 6, requireComicFile: false
   },
   ru_art_books: {
     menu: 'Русские сказки и альбомы', loading: 'Ищу иллюстрированные издания...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (bilibin OR "russian fairy tales" OR "ballets russes" OR bakst OR tretyakov OR hermitage OR "russian art")',
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("russian art" OR "russian painting" OR "russian folk tales" OR icon)',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (bilibin OR "russian fairy tales" OR "ballets russes" OR bakst OR tretyakov OR hermitage OR "russian art")',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("russian art" OR "russian painting" OR "russian folk tales" OR icon)',
     minPages: 4, requireComicFile: false
   },
   ru_history_docs: {
     menu: 'Русская история и документы', loading: 'Ищу исторические документы...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (language:rus OR language:Russian) AND (history OR chronicle OR история OR летопись OR россия OR москва)',
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("history of russia" OR "russian history" OR "russian empire" OR "chronicle")',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (language:rus OR language:Russian) AND (history OR chronicle OR история OR летопись OR россия OR москва)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("history of russia" OR "russian history" OR "russian empire" OR "chronicle")',
     minPages: 4, requireComicFile: false
   },
   dict_ru: {
     menu: 'Словари русского языка (Даль, Брокгауз)', loading: 'Ищу русские словари...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (language:rus OR language:Russian) AND (dictionary OR словарь OR энциклопедия OR даль OR ушаков OR брокгауз)',
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("russian dictionary" OR "толковый словарь" OR "brokgauz" OR "dal")',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (language:rus OR language:Russian) AND (dictionary OR словарь OR энциклопедия OR даль OR ушаков OR брокгауз)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("russian dictionary" OR "толковый словарь" OR "brokgauz" OR "dal")',
     minPages: 6, requireComicFile: false
   },
   dict_en: {
     menu: 'Английские словари (Webster, Oxford)', loading: 'Ищу английские словари...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("webster dictionary" OR "oxford dictionary" OR "roget thesaurus" OR "english dictionary") AND (dictionary OR lexicon OR thesaurus)',
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND dictionary AND webster',
+    q: 'mediatype:texts' + IA_OPEN + ' AND ("webster dictionary" OR "oxford dictionary" OR "roget thesaurus" OR "english dictionary") AND (dictionary OR lexicon OR thesaurus)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND dictionary AND webster',
     minPages: 6, requireComicFile: false
   },
   dict_he: {
     menu: 'Словари иврита (Gesenius, Ben-Yehuda)', loading: 'Ищу словари иврита...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (gesenius OR "ben-yehuda" OR "hebrew dictionary" OR "hebrew lexicon" OR "иврит")',
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND hebrew AND (dictionary OR lexicon OR grammar)',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (gesenius OR "ben-yehuda" OR "hebrew dictionary" OR "hebrew lexicon" OR "иврит")',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND hebrew AND (dictionary OR lexicon OR grammar)',
     minPages: 4, requireComicFile: false
   },
   dict_es: {
     menu: 'Испанские словари (RAE / Diccionario)', loading: 'Ищу испанские словари...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (language:spa OR language:Spanish) AND (diccionario OR enciclopedia OR vocabulario)',
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("spanish dictionary" OR diccionario)',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (language:spa OR language:Spanish) AND (diccionario OR enciclopedia OR vocabulario)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("spanish dictionary" OR diccionario)',
     minPages: 6, requireComicFile: false
   },
   dict_de: {
     menu: 'Немецкие словари (Grimm, Brockhaus)', loading: 'Ищу немецкие словари...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (language:ger OR language:German) AND (wörterbuch OR brockhaus OR grimm OR lexikon)',
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("german dictionary" OR brockhaus OR wörterbuch)',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (language:ger OR language:German) AND (wörterbuch OR brockhaus OR grimm OR lexikon)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("german dictionary" OR brockhaus OR wörterbuch)',
     minPages: 6, requireComicFile: false
   },
   dict_ar: {
     menu: 'Арабские словари (Lane, Классика)', loading: 'Ищу арабские словари...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (language:ara OR language:Arabic) AND (dictionary OR lexicon OR "lisan al-arab" OR قاموس OR معجم)',
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("arabic-english lexicon" OR "lane" OR "arabic dictionary")',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (language:ara OR language:Arabic) AND (dictionary OR lexicon OR "lisan al-arab" OR قاموس OR معجم)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("arabic-english lexicon" OR "lane" OR "arabic dictionary")',
+    minPages: 4, requireComicFile: false
+  },
+  dict_ru_dal: {
+    menu: 'Словарь Даля (живой великорусский)', loading: 'Ищу тома словаря Даля...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (language:rus OR language:Russian) AND (даль OR "живого великорусского" OR "dal") AND (словарь OR dictionary)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("владимир даль" OR "толковый словарь живого великорусского")',
+    minPages: 6, requireComicFile: false
+  },
+  dict_ru_ushakov: {
+    menu: 'Словарь Ушакова (толковый)', loading: 'Ищу словарь Ушакова...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (language:rus OR language:Russian) AND (ушаков OR ushakov) AND (словарь OR dictionary)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("толковый словарь русского языка" OR ushakov)',
+    minPages: 6, requireComicFile: false
+  },
+  dict_ru_brokgauz: {
+    menu: 'Брокгауз и Ефрон (энциклопедия)', loading: 'Ищу тома Брокгауза и Ефрона...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (language:rus OR language:Russian) AND (брокгауз OR ефрон OR brokgauz OR efron) AND (словарь OR энциклопедия)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("энциклопедический словарь" AND (брокгауз OR ефрон OR brockhaus))',
+    minPages: 6, requireComicFile: false
+  },
+  dict_ru_etim: {
+    menu: 'Этимологический словарь (Фасмер)', loading: 'Ищу этимологические словари...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (language:rus OR language:Russian) AND (этимологический OR фасмер OR преображенский OR etymological)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("этимологический словарь" OR vasmer OR "russian etymology")',
+    minPages: 6, requireComicFile: false
+  },
+  dict_ru_sinonim: {
+    menu: 'Синонимы и фразеологизмы', loading: 'Ищу словари синонимов и идиом...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (language:rus OR language:Russian) AND (синоним OR фразеологический OR омоним OR антоним OR крылатые)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("словарь синонимов" OR "фразеологический словарь" OR "russian idioms")',
+    minPages: 4, requireComicFile: false
+  },
+  dict_ru_inostr: {
+    menu: 'Словарь иностранных слов', loading: 'Ищу словари иностранных слов...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (language:rus OR language:Russian) AND ("иностранных слов" OR заимствования OR "foreign words")',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("словарь иностранных слов" OR "михельсон" OR "павленков")',
+    minPages: 4, requireComicFile: false
+  },
+  dict_ru_slang: {
+    menu: 'Пословицы, поговорки и народная речь', loading: 'Ищу сборники пословиц и говоров...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (language:rus OR language:Russian) AND (пословиц OR поговорок OR говор OR жаргон OR диалект OR арго)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("пословицы русского народа" OR "народная речь" OR "russian proverbs")',
+    minPages: 4, requireComicFile: false
+  },
+  dict_ru_orth: {
+    menu: 'Орфография и грамматика (Грот)', loading: 'Ищу орфографические справочники...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (language:rus OR language:Russian) AND (орфографический OR правописание OR ударений OR грамматика OR грот)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("русское правописание" OR "орфографический словарь" OR grot)',
+    minPages: 4, requireComicFile: false
+  },
+  dict_ru_tech: {
+    menu: 'Технический, морской и научный словарь', loading: 'Ищу технические словари...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (language:rus OR language:Russian) AND (технический OR морской OR физический OR медицинский OR ботанический) AND (словарь OR энциклопедия)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("технический словарь" OR "морской словарь" OR "russian technical dictionary")',
+    minPages: 4, requireComicFile: false
+  },
+  dict_ru_myth: {
+    menu: 'Мифология, история и древности', loading: 'Ищу исторические и мифологические словари...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (language:rus OR language:Russian) AND (мифологический OR исторический OR древностей OR биографический) AND (словарь OR энциклопедия)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("биографический словарь" OR "реальный словарь классических древностей")',
+    minPages: 6, requireComicFile: false
+  },
+  dict_ru_slav: {
+    menu: 'Древнерусский и церковнославянский', loading: 'Ищу славянские словари...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (церковнославянский OR древнерусский OR срезневский OR "old russian" OR "church slavonic") AND (словарь OR dictionary OR lexicon)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND (срезневский OR дьяченко OR "church slavonic dictionary")',
+    minPages: 6, requireComicFile: false
+  },
+  dict_en_etym: {
+    menu: 'Английская этимология (Skeat, Johnson)', loading: 'Ищу этимологические словари английского...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND ("etymological dictionary" OR "samuel johnson" OR skeat) AND english',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("johnson dictionary" OR "skeat etymological")',
+    minPages: 6, requireComicFile: false
+  },
+  dict_en_slang: {
+    menu: 'Английский сленг и фразеология (Grose, Brewer)', loading: 'Ищу словари сленга и идиом...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND ("dictionary of slang" OR "phrase and fable" OR "vulgar tongue" OR "brewer" OR "grose")',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND (slang OR idioms) AND dictionary AND english',
+    minPages: 4, requireComicFile: false
+  },
+  dict_fr: {
+    menu: 'Французские словари (Littré, Larousse)', loading: 'Ищу французские словари...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (language:fre OR language:French) AND (dictionnaire OR littré OR larousse OR encyclopédie)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("french dictionary" OR larousse OR littre)',
+    minPages: 6, requireComicFile: false
+  },
+  dict_la: {
+    menu: 'Латинские словари (Lewis & Short)', loading: 'Ищу латинские словари...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND ("latin dictionary" OR "lewis and short" OR "forcellini" OR "latin lexicon")',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND latin AND (dictionary OR lexicon)',
+    minPages: 6, requireComicFile: false
+  },
+  dict_grc: {
+    menu: 'Древнегреческие словари (Liddell & Scott)', loading: 'Ищу древнегреческие словари...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND ("liddell" OR "greek-english lexicon" OR "ancient greek dictionary")',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND greek AND lexicon',
+    minPages: 6, requireComicFile: false
+  },
+  superheroes_goldenage: {
+    menu: 'Супергерои золотого века', loading: 'Ищу супергероев золотого века...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND collection:goldenagecomics AND (superman OR batman OR "captain marvel" OR "sub-mariner" OR "human torch" OR superhero OR "captain america" OR "wonder woman" OR "green hornet")',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND collection:goldenagecomics',
+    minPages: 6, requireComicFile: true
+  },
+  illustrated_classics: {
+    menu: 'Иллюстрированная классика (Дорэ, Рэкхем)', loading: 'Ищу иллюстрированные издания...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND ("gustave dore" OR "arthur rackham" OR "edmund dulac" OR "kay nielsen" OR "aubrey beardsley" OR "walter crane" OR "john tenniel" OR "illustrated shakespeare")',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND (illustrated OR engravings) AND (bible OR dante OR "fairy tales" OR shakespeare OR milton)',
     minPages: 4, requireComicFile: false
   },
   pulp_adventure: {
     menu: 'Палп-приключения', loading: 'Ищу палп-приключения...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND collection:pulpmagazinearchive AND (adventure OR "doc savage" OR tarzan OR jungle OR pirate OR treasure)',
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (tarzan OR "doc savage" OR "adventure stories" OR pulps)',
+    q: 'mediatype:texts' + IA_OPEN + ' AND collection:pulpmagazinearchive AND (adventure OR "doc savage" OR tarzan OR jungle OR pirate OR treasure)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND (tarzan OR "doc savage" OR "adventure stories" OR pulps)',
     minPages: 6, requireComicFile: false
   },
   horror_mags: {
     menu: 'Хоррор-журналы', loading: 'Ищу хоррор-журналы...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (creepy OR eerie OR vampirella OR "tales from the crypt" OR "vault of horror" OR "haunt of fear") AND (magazine OR comic OR illustrated)',
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (horror magazine OR "american horror") AND year:[1950 TO 1990]',
+    q: 'mediatype:texts' + IA_OPEN + ' AND (creepy OR eerie OR vampirella OR "tales from the crypt" OR "vault of horror" OR "haunt of fear") AND (magazine OR comic OR illustrated)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND (horror magazine OR "american horror") AND year:[1950 TO 1990]',
     minPages: 6, requireComicFile: false
   },
   glam_press_18: {
     menu: 'Гламур-пресс 50–80-х (18+)', loading: 'Ищу гламур-пресс 50–80-х...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND year:[1950 TO 1989] AND (pin-up OR glamour OR burlesque OR "girlie magazine" OR erotica OR showgirl) AND (magazine OR illustrated)' + ADULT_EXCL,
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND year:[1950 TO 1989] AND collection:magazine_rack AND (fashion OR glamour OR photography)',
+    q: 'mediatype:texts' + IA_OPEN + ' AND year:[1950 TO 1989] AND (pin-up OR glamour OR burlesque OR "girlie magazine" OR erotica OR showgirl) AND (magazine OR illustrated)' + ADULT_EXCL,
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND year:[1950 TO 1989] AND collection:magazine_rack AND (fashion OR glamour OR photography)',
     minPages: 6, requireComicFile: false
   },
   adult_comics_18: {
     menu: 'Комиксы и арт 18+', loading: 'Ищу комиксы 18+...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (format:("Comic Book ZIP" OR "Comic Book RAR") OR collection:webcomicuniverse) AND (erotic OR adult OR nude OR burlesque OR pin-up OR satirical)' + ADULT_EXCL,
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND collection:comics AND (erotic OR adult OR "underground comix" OR satire)' + ADULT_EXCL,
+    q: 'mediatype:texts' + IA_OPEN + ' AND (format:("Comic Book ZIP" OR "Comic Book RAR") OR collection:webcomicuniverse) AND (erotic OR adult OR nude OR burlesque OR pin-up OR satirical)' + ADULT_EXCL,
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND collection:comics AND (erotic OR adult OR "underground comix" OR satire)' + ADULT_EXCL,
     minPages: 6, requireComicFile: true
   },
   adult_vintage_erotica: {
     menu: 'Винтажная эротическая литература (18+)', loading: 'Ищу винтажную эротику...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND year:[1880 TO 1989] AND (erotica OR erotic OR "erotic novel" OR "erotic stories" OR libertine OR "forbidden")' + ADULT_EXCL,
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (erotica OR erotic)' + ADULT_EXCL,
+    q: 'mediatype:texts' + IA_OPEN + ' AND year:[1880 TO 1989] AND (erotica OR erotic OR "erotic novel" OR "erotic stories" OR libertine OR "forbidden")' + ADULT_EXCL,
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND (erotica OR erotic)' + ADULT_EXCL,
     minPages: 6, requireComicFile: false
   },
   adult_mens_mags: {
     menu: 'Мужские журналы 60–80-х (18+)', loading: 'Ищу мужские журналы...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND year:[1955 TO 1989] AND ("men\'s magazine" OR "adult magazine" OR "girlie magazine" OR playboy OR penthouse OR "adam film" OR "adult entertainment") AND (magazine OR illustrated)' + ADULT_EXCL,
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("men\'s magazine" OR "adult magazine")' + ADULT_EXCL,
+    q: 'mediatype:texts' + IA_OPEN + ' AND year:[1955 TO 1989] AND ("men\'s magazine" OR "adult magazine" OR "girlie magazine" OR playboy OR penthouse OR "adam film" OR "adult entertainment") AND (magazine OR illustrated)' + ADULT_EXCL,
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("men\'s magazine" OR "adult magazine")' + ADULT_EXCL,
     minPages: 6, requireComicFile: false
   },
   adult_sleaze_paperbacks: {
     menu: 'Sleaze-пейпербеки 50–70-х (18+)', loading: 'Ищу sleaze-пейпербеки...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND year:[1950 TO 1979] AND ("sleaze paperback" OR "adult paperback" OR "adult novel" OR "pulp erotica" OR "lesbian pulp" OR "gay pulp")' + ADULT_EXCL,
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("pulp paperback" OR "adult paperback")' + ADULT_EXCL,
+    q: 'mediatype:texts' + IA_OPEN + ' AND year:[1950 TO 1979] AND ("sleaze paperback" OR "adult paperback" OR "adult novel" OR "pulp erotica" OR "lesbian pulp" OR "gay pulp")' + ADULT_EXCL,
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("pulp paperback" OR "adult paperback")' + ADULT_EXCL,
     minPages: 6, requireComicFile: false
   },
   adult_kamasutra_east: {
     menu: 'Камасутра, тантра и восточная эротика (18+)', loading: 'Ищу восточную эротику...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("kama sutra" OR kamasutra OR tantra OR "ananga ranga" OR "perfumed garden" OR "jin ping mei" OR shunga)' + ADULT_EXCL,
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("kama sutra" OR tantra OR shunga)' + ADULT_EXCL,
+    q: 'mediatype:texts' + IA_OPEN + ' AND ("kama sutra" OR kamasutra OR tantra OR "ananga ranga" OR "perfumed garden" OR "jin ping mei" OR shunga)' + ADULT_EXCL,
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("kama sutra" OR tantra OR shunga)' + ADULT_EXCL,
     minPages: 6, requireComicFile: false
   },
   adult_sex_education: {
     menu: 'Секс-просвет: история и пособия (18+)', loading: 'Ищу пособия...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("sex education" OR "sexual health" OR "joy of sex" OR sexology OR kinsey OR "human sexuality" OR "sex manual")' + ADULT_EXCL,
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("sex education" OR sexology)' + ADULT_EXCL,
+    q: 'mediatype:texts' + IA_OPEN + ' AND ("sex education" OR "sexual health" OR "joy of sex" OR sexology OR kinsey OR "human sexuality" OR "sex manual")' + ADULT_EXCL,
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("sex education" OR sexology)' + ADULT_EXCL,
     minPages: 6, requireComicFile: false
   },
   adult_mags_modern: {
     menu: 'Взрослые журналы 2010–2020-х (18+)', loading: 'Ищу журналы наших дней...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND year:[2010 TO 2026] AND ("men\'s magazine" OR "adult magazine" OR erotic OR glamour OR lingerie OR "adult entertainment" OR boudoir) AND (magazine OR illustrated OR photography)' + ADULT_EXCL,
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND (erotic OR glamour OR lingerie)' + ADULT_EXCL,
+    q: 'mediatype:texts' + IA_OPEN + ' AND year:[2010 TO 2026] AND ("men\'s magazine" OR "adult magazine" OR erotic OR glamour OR lingerie OR "adult entertainment" OR boudoir) AND (magazine OR illustrated OR photography)' + ADULT_EXCL,
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND (erotic OR glamour OR lingerie)' + ADULT_EXCL,
     minPages: 6, requireComicFile: false
   },
   adult_comix_underground: {
     menu: 'Андеграунд-комиксы 60–80-х (18+)', loading: 'Ищу андеграунд-комиксы...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND year:[1962 TO 1999] AND ("underground comix" OR "adults only" OR "erotic comics" OR "heavy metal magazine" OR "metal hurlant" OR "adult comic")' + ADULT_EXCL,
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("underground comix" OR "adult comic")' + ADULT_EXCL,
+    q: 'mediatype:texts' + IA_OPEN + ' AND year:[1962 TO 1999] AND ("underground comix" OR "adults only" OR "erotic comics" OR "heavy metal magazine" OR "metal hurlant" OR "adult comic")' + ADULT_EXCL,
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("underground comix" OR "adult comic")' + ADULT_EXCL,
     minPages: 6, requireComicFile: false
   },
   adult_erotic_poetry: {
     menu: 'Эротическая поэзия и классика (18+)', loading: 'Ищу эротическую поэзию...',
-    q: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("erotic poetry" OR sappho OR catullus OR ovid OR "ars amatoria" OR verlaine OR "love poems" OR "decameron")' + ADULT_EXCL,
-    fallbackQ: 'mediatype:texts AND NOT access-restricted-item:true AND NOT collection:inlibrary AND ("erotic poetry" OR sappho OR ovid)' + ADULT_EXCL,
+    q: 'mediatype:texts' + IA_OPEN + ' AND ("erotic poetry" OR sappho OR catullus OR ovid OR "ars amatoria" OR verlaine OR "love poems" OR "decameron")' + ADULT_EXCL,
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("erotic poetry" OR sappho OR ovid)' + ADULT_EXCL,
+    minPages: 6, requireComicFile: false
+  },
+  adult_pinup_albums: {
+    menu: 'Пин-ап альбомы: Элвгрен, Варгас (18+)', loading: 'Ищу пин-ап альбомы...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND ("gil elvgren" OR "alberto vargas" OR "vargas girl" OR "earl moran" OR "george petty" OR "petty girl" OR "pin-up art")' + ADULT_EXCL,
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("pin-up" OR pinup) AND (art OR album OR calendar)' + ADULT_EXCL,
     minPages: 6, requireComicFile: false
   }
-};
-const RB_TAGS = {
+}));
+const RB_TAGS = makeLazyCatalog(() => ({
   lotr_fantasy_radio: { tag: 'celtic', menu: 'Эфир: фэнтези и кельтика', loading: 'Ищу кельтские и фэнтези-станции...', color: 'linear-gradient(135deg, #78350f, #14532d)' },
   trance: { tag: 'trance', menu: 'Эфир: транс', loading: 'Загрузка...', color: 'linear-gradient(135deg, #1d4ed8, #7c3aed)' },
   techno: { tag: 'techno', menu: 'Эфир: техно', loading: 'Загрузка...', color: 'linear-gradient(135deg, #0f172a, #0e7490)' },
@@ -19821,8 +20883,8 @@ const RB_TAGS = {
   rock: { tag: 'rock', menu: 'Эфир: рок', loading: 'Загрузка...', color: 'linear-gradient(135deg, #dc2626, #1c1917)' },
   metal: { tag: 'metal', menu: 'Эфир: метал', loading: 'Загрузка...', color: 'linear-gradient(135deg, #171717, #7f1d1d)' },
   latin: { tag: 'latin', menu: 'Эфир: латино', loading: 'Загрузка...', color: 'linear-gradient(135deg, #ea580c, #14532d)' }
-};
-const RB_FALLBACKS = {
+}));
+const RB_FALLBACKS = makeLazyCatalog(() => ({
   downtempo: [
     byId(ELECTRO_CURATED_STATIONS, 'el-flux-chillhop'),
     byId(RP_STATIONS, 'rp-mellow'),
@@ -19908,7 +20970,7 @@ const RB_FALLBACKS = {
     byId(ELECTRO_CURATED_STATIONS, 'el-nr-chill'),
     byId(RP_STATIONS, 'rp-main')
   ].filter(Boolean)
-};
+}));
   return { IA_AUDIO, IA_COMICS, IA_VIDEO, RB_FALLBACKS, RB_TAGS, TRAILERS_DATA };
 });
 
@@ -20546,6 +21608,28 @@ const PHOTO_CATS = {
       { src: 'cle', q: 'body painting', type: 'Photograph' },
       { src: 'met', q: 'body art', dep: 19 }
     ]
+  },
+  ov_vintage: {
+    menu: 'Винтажная фотография (CC)',
+    sources: [
+      { src: 'openverse', q: 'vintage photograph 1900s portrait' },
+      { src: 'openverse', q: 'old glass negative photograph' },
+      { src: 'openverse', q: 'sepia vintage street photograph' }
+    ]
+  },
+  ov_street: {
+    menu: 'Уличная фотография (CC)',
+    sources: [
+      { src: 'openverse', q: 'street photography city black and white' },
+      { src: 'openverse', q: 'street scene documentary photograph people' }
+    ]
+  },
+  ov_modernart: {
+    menu: 'Современное искусство (CC)',
+    sources: [
+      { src: 'openverse', q: 'contemporary art installation gallery' },
+      { src: 'openverse', q: 'modern abstract painting artwork' }
+    ]
   }
 };
   return { PHOTO_CATS };
@@ -21099,6 +22183,22 @@ const THEMES = ['auto', ...Object.keys(THEME_PRESETS)];
 // ── i18n.dictionaries  (2257 строк)  ← —
 Kernel.define('i18n.dictionaries', [], (M) => {
 const ES = {
+  "Винтажная фотография (CC)": "Fotografía vintage (CC)",
+  "Уличная фотография (CC)": "Fotografía callejera (CC)",
+  "Современное искусство (CC)": "Arte moderno (CC)",
+  "Рискованный шансон и декаданс (18+)": "Chanson picante y decadencia (18+)",
+  "Радиотеатр: комедия 30–50-х": "Radioteatro: comedia 30–50",
+  "Блюз и госпел (78 оборотов)": "Blues y góspel (78 rpm)",
+  "Олд-тайм и кантри (78 оборотов)": "Old-time y country (78 rpm)",
+  "Клезмер и идиш-сцена (78 об.)": "Klezmer y escena yiddish (78 rpm)",
+  "Григорианские распевы и хорал": "Canto gregoriano y coral",
+  "Немая комедия: Чаплин и Китон": "Comedia muda: Chaplin y Keaton",
+  "Пре-Код Голливуда 1929–1935": "Hollywood pre-Code 1929–1935",
+  "Искусство: документалки": "Arte: documentales",
+  "Итальянская sexy-комедия 70–80-х (18+)": "Comedia sexy italiana 70–80 (18+)",
+  "Супергерои золотого века": "Superhéroes de la edad de oro",
+  "Иллюстрированная классика (Дорэ, Рэкхем)": "Clásicos ilustrados (Doré, Rackham)",
+  "Пин-ап альбомы: Элвгрен, Варгас (18+)": "Álbumes pin-up: Elvgren, Vargas (18+)",
 'Гироскоп: нет данных':'Giroscopio: sin datos',
 'Музыка':'Música','Радио':'Radio','Винил':'Vinilo','Детская музыка':'Música infantil','Медитация':'Meditación','Сейчас играет':'Reproduciendo','Видео':'Vídeo','Комиксы':'Cómics','Открытые каталоги':'Catálogos abiertos','Игры':'Juegos','Взрослое':'Adultos','Настройки':'Ajustes','О плеере':'Acerca del reproductor',
 'Практика':'Práctica','Практика: повтор, таймер':'Práctica: repetición y temporizador','Практика окончена':'Práctica terminada','Повтор':'Repetir','Таймер':'Temporizador','Таймер ':'Temporizador ','Таймер выключен':'Temporizador apagado','Колокольчик':'Campana','Затухание':'Desvanecimiento','Сегодня / всего кругов':'Hoy / total de vueltas','Сбросить счёт':'Reiniciar contador','Счёт сброшен':'Contador reiniciado','начало и конец':'inicio y final','только конец':'solo al final',
@@ -21167,7 +22267,6 @@ const ES = {
 Оригинал|Original|Original
 Денди • ♪|NES • ♪|NES • ♪
 БАЗА РАЗРУШЕНА|BASE DESTROYED|BASIS ZERSTÖRT
-Враги: |Enemies: |Gegner:
 Ждём (Топ-20 новинок)|Upcoming (Top 20)|Demnächst (Top 20)|Próximamente (Top 20 novedades)
 Выбор критиков (Топ-20)|Critics' Picks (Top 20)|Kritiker-Tipps (Top 20)|Elección de la crítica (Top 20)
 Сейчас в топе (Apple Live)|Top Charts (Apple Live)|Top-Charts (Apple Live)|Ahora en el top (Apple Live)
@@ -21213,7 +22312,6 @@ YouTube (4K / Шоу)|YouTube (4K / Shows)|YouTube (4K / Shows)
 Практика: повтор, таймер|Practice: repeat and timer|Praxis: Wiederholen und Timer
 Практика окончена|Practice finished|Praxis beendet
 Повтор|Repeat|Wiederholen
-Таймер|Timer|Timer
 Таймер |Timer |Timer
 Таймер выключен|Timer off|Timer aus
 Колокольчик|Bell|Glocke
@@ -21232,7 +22330,6 @@ U2 Черн/Красн|U2 Black/Red|U2 Schwarz/Rot
 Кибер-дино|Cyber-Dino|Cyber-Dino
 Вояджер|Voyager|Voyager
 Кассета 90-х|90s Cassette|90er Kassette
-Кино-нуар|Film Noir|Film Noir
 Сюрприз дня|Daily Surprise|Überraschung des Tages
 Динозаврики|Cute Dinos|Niedliche Dinos
 Поп-арт|Pop Art|Pop Art
@@ -21242,7 +22339,6 @@ U2 Черн/Красн|U2 Black/Red|U2 Schwarz/Rot
 Спорткар|Sports Car|Sportwagen
 Ретро-реклама|Retro Ads|Retro-Werbung
 Авто|Auto|Auto
-Авто: |Auto: |Auto:
 Выкл|Off|Aus
 Вкл|On|An
 вкл|on|an
@@ -21255,11 +22351,8 @@ U2 Черн/Красн|U2 Black/Red|U2 Schwarz/Rot
 Вибрация|Vibration|Vibration
 Щелчки колеса|Wheel clicks|Radklicks
 Треск винила|Vinyl crackle|Vinylknistern
-Треск пластинки|Record crackle|Plattenknistern
-Таймер сна|Sleep timer|Einschlaftimer
 Таймер сна: пауза|Sleep timer: paused|Einschlaftimer: Pause
 Колесо|Wheel|Rad
-Гироскоп|Gyroscope|Gyroskop
 Поддержка|Support|Unterstützung
 Аудит кодеков|Codec audit|Codec-Prüfung
 Кодеки|Codecs|Codecs
@@ -21398,7 +22491,6 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
 Бас|Bass|Bass
 Пэд|Pad|Pad
 Пентатоника|Pentatonic|Pentatonik
-Космос|Space|Weltraum
 Минор|Minor|Moll
 Дорийский|Dorian|Dorisch
 Гиро + колесо|Gyro + Wheel|Gyro + Rad
@@ -21409,15 +22501,11 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
 Перо: вкл|Pen: on|Stift: an
 Перо: выкл|Pen: off|Stift: aus
 Мины|Mines|Minen
-Мины: |Mines: |Minen:
-Очки: |Score: |Punkte:
 Очки |Score |Punkte
 ОЧКИ|SCORE|PUNKTE
-Жизни: |Lives: |Leben:
 ИГРА ОКОНЧЕНА|GAME OVER|SPIEL VORBEI
 ЗМЕЙКА ВРЕЗАЛАСЬ|THE SNAKE CRASHED|DIE SCHLANGE IST GECRASHT
 РЕКОРД|RECORD|REKORD
-Новый рекорд: |New record: |Neuer Rekord:
 ПОБЕДА|VICTORY|SIEG
 ПОБЕДА! |VICTORY! |SIEG!
 ПОБЕДА!|VICTORY!|SIEG!
@@ -21433,8 +22521,6 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
 Мат. Вы проиграли|Checkmate. You lose|Schachmatt. Du verlierst
 Пат. Ничья|Stalemate. Draw|Patt. Remis
 ХОДОВ НЕТ|NO MOVES|KEINE ZÜGE
-Ходов: |Moves: |Züge:
-Ходы: |Moves: |Züge:
 Думаю…|Thinking…|Denke nach…
 Против ИИ|Vs. AI|Gegen KI
 Вдвоём|Two players|Zu zweit
@@ -21448,8 +22534,6 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
 ВЗРЫВ!|BOOM!|BUMM!
 ВТОРЖЕНИЕ!|INVASION!|INVASION!
 СТОЛКНОВЕНИЕ|COLLISION|ZUSAMMENSTOSS
-Время: |Time: |Zeit:
-Перевес: |Advantage: |Vorteil:
 Центр — заново|Center: restart|Mitte: neu starten
 Центр — меню|Center: menu|Mitte: Menü
 Центр — ход|Center: move|Mitte: ziehen
@@ -21518,7 +22602,6 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
 ещё раз|again|nochmal
 Нажмите ещё раз для удаления|Press again to delete|Zum Löschen erneut drücken
 Запись удалена|Recording deleted|Aufnahme gelöscht
-Добавлено: |Added: |Hinzugefügt:
 Не удалось сохранить|Could not save|Speichern fehlgeschlagen
 Кураторская электроника|Curated electronic|Kuratierte Elektronik|Electrónica seleccionada
 Электроника (Nightride / Sunshine)|Electronic (Nightride / Sunshine)|Elektronik (Nightride / Sunshine)|Electrónica (Nightride / Sunshine)
@@ -21628,7 +22711,6 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 Ищу фантастику...|Searching for sci-fi...|Suche Science-Fiction...|Buscando ciencia ficción...
 Ищу цилиндры Эдисона...|Searching for Edison cylinders...|Suche Edison-Walzen...|Buscando cilindros de Edison...
 Криминал и ужасы 40–50-х|Crime and horror of the 40s–50s|Krimi und Horror der 40er–50er|Crimen y terror de los 40–50
-Ночь|Night|Nacht|Noche
 Опера, балет, оркестр|Opera, ballet, orchestra|Oper, Ballett, Orchester|Ópera, ballet, orquesta
 Оперные пластинки 78|Opera records 78|Opernplatten 78|Discos de ópera 78
 Открываю Достоевского...|Opening Dostoevsky...|Öffne Dostojewski...|Abriendo a Dostoievski...
@@ -21691,15 +22773,9 @@ YouTube: клипы|YouTube: videos|YouTube: Videos
 Центр: Пауза • ▶▶ Круг|Center: Pause • ▶▶ Lap|Mitte: Pause • ▶▶ Runde|Centro: Pausa • ▶▶ Vuelta
 Центр: Старт • ◀◀ Сброс|Center: Start • ◀◀ Reset|Mitte: Start • ◀◀ Reset|Centro: Inicio • ◀◀ Reiniciar
 Кругов пока нет|No laps yet|Noch keine Runden|Sin vueltas aún
-Стиль ОС|OS Style|OS-Stil|Estilo OS
-Подсветка|Backlight|Hintergrundbeleuchtung|Luz de fondo
-Обновить витрину|Refresh Showcase|Schaufenster aktualisieren|Actualizar escaparate
-На главный экран|Main Screen|Hauptbildschirm|Pantalla principal
-Таймер сна выкл|Sleep timer off|Sleep-Timer aus|Temporizador apagado
 День|Day|Tag|Día
 Классик|Classic|Klassik|Clásico
 Чёрный|Black|Schwarz|Negro
-MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
 Сначала выберите папку|Select a folder first|Zuerst einen Ordner wählen|Primero elige una carpeta
 Сохранение в Мои записи...|Saving to My Recordings...|Speichere in Meine Aufnahmen...|Guardando en Mis grabaciones...
 Все треки уже в Моих записях|All tracks already in My Recordings|Alle Titel bereits in Meine Aufnahmen|Todas las pistas ya en Mis grabaciones
@@ -21768,7 +22844,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
 Заряд батареи|Battery level|Akkustand|Nivel de batería
 зарядка|charging|lädt|cargando
 Режим для дальтоников|Colorblind mode|Farbenblind-Modus|Modo daltónico
-Авто: |Auto: |Auto: |Auto: 
+Авто: |Auto: |Auto: |Auto:
 Классика iPod|iPod Classic|iPod Classic|iPod Clásico
 Купертино 2001|Cupertino 2001|Cupertino 2001|Cupertino 2001
 ВКЛ|ON|EIN|ON
@@ -21790,7 +22866,7 @@ MENU — выход|MENU — close|MENU — schließen|MENU — cerrar
 Путь Кольца|Path of the Ring|Weg des Rings|Camino del Anillo
 Гиро • Колесо|Gyro • Wheel|Gyro • Rad|Giro • Rueda
 Конец пути|End of the Road|Ende des Wegs|Fin del camino
-Рекорд: |Best: |Rekord: |Récord: 
+Рекорд: |Best: |Rekord: |Récord:
 Центр — старт|Center — start|Mitte — Start|Centro — inicio
 Наклон — руль, колесо — скорость|Tilt steers, wheel sets speed|Neigen lenkt, Rad = Tempo|Inclina: dirige, rueda: velocidad
 Колесо — руль|Wheel steers|Rad lenkt|La rueda dirige
@@ -21859,9 +22935,9 @@ Center — новый вылет|Center — fly again|Mitte — neuer Flug|Centr
 Загрузить ещё...|Load more...|Mehr laden...|Cargar más...
 Загрузка следующей страницы...|Loading next page...|Lade nächste Seite...|Cargando siguiente página...
 Добавить папку...|Add folder...|Ordner hinzufügen...|Añadir carpeta...
-Добавлено: |Added: |Hinzugefügt: |Añadido: 
-Загружено: |Loaded: |Geladen: |Cargado: 
-Загружено (без сохранения): |Loaded (unsaved): |Geladen (ungespeichert): |Cargado (sin guardar): 
+Добавлено: |Added: |Hinzugefügt: |Añadido:
+Загружено: |Loaded: |Geladen: |Cargado:
+Загружено (без сохранения): |Loaded (unsaved): |Geladen (ungespeichert): |Cargado (sin guardar):
 Все треки уже в памяти|All tracks already in memory|Alle Titel bereits gespeichert|Todas las pistas ya guardadas
 Локальная музыка очищена|Local music cleared|Lokale Musik gelöscht|Música local borrada
 Локальный трек|Local track|Lokaler Titel|Pista local
@@ -21909,8 +22985,8 @@ Shake: случайный трек|Shake: random track|Schütteln: Zufallstitel|
 Игра|Game|Spiel|Juego
 Визуал|Visual|Visuals|Visual
 Очки|Score|Punkte|Puntos
-Очки: |Score: |Punkte: |Puntos: 
-Новый рекорд: |New high score: |Neuer Rekord: |Nuevo récord: 
+Очки: |Score: |Punkte: |Puntos:
+Новый рекорд: |New high score: |Neuer Rekord: |Nuevo récord:
 Волна|Wave|Welle|Ola
 ВОЛНА|WAVE|WELLE|OLA
 БОСС!|BOSS!|BOSS!|¡JEFE!
@@ -21919,17 +22995,17 @@ Shake: случайный трек|Shake: random track|Schütteln: Zufallstitel|
 АВИАНОСЕЦ|CARRIER|TRÄGER|PORTAAVIONES
 ЭТАП|STAGE|STUFE|FASE
 Ур.|Lv.|St.|Nv.
-Жизни: |Lives: |Leben: |Vidas: 
-Враги: |Enemies: |Gegner: |Enemigos: 
-Мины: |Mines: |Minen: |Minas: 
-Время: |Time: |Zeit: |Tiempo: 
-Ходов: |Moves: |Züge: |Mov.: 
-Ходы: |Moves: |Züge: |Mov.: 
-Шар: |Ball: |Ball: |Bola: 
-Поле: |Field: |Feld: |Campo: 
-Оружие: |Weapon: |Waffe: |Arma: 
-Перевес: |Balance: |Vorteil: |Ventaja: 
-Эквалайзер: |EQ: |EQ: |Ecualizador: 
+Жизни: |Lives: |Leben: |Vidas:
+Враги: |Enemies: |Gegner: |Enemigos:
+Мины: |Mines: |Minen: |Minas:
+Время: |Time: |Zeit: |Tiempo:
+Ходов: |Moves: |Züge: |Mov.:
+Ходы: |Moves: |Züge: |Mov.:
+Шар: |Ball: |Ball: |Bola:
+Поле: |Field: |Feld: |Campo:
+Оружие: |Weapon: |Waffe: |Arma:
+Перевес: |Balance: |Vorteil: |Ventaja:
+Эквалайзер: |EQ: |EQ: |Ecualizador:
 Шах!|Check!|Schach!|¡Jaque!
 ОБГОН +20|PASS +20|ÜBERHOLT +20|ADELANTO +20
 Лазер|Laser|Laser|Láser
@@ -22010,7 +23086,7 @@ MP4 • Свободный|MP4 • Free|MP4 • Frei|MP4 • Libre
 Детская • Мягко|Kids • Soft|Kinder • Sanft|Infantil • Suave
 Детская • Сонный перебор|Kids • Sleepy Pluck|Kinder • Schläfriges Zupfen|Infantil • Arpegio suave
 Детская • Утро|Kids • Morning|Kinder • Morgen|Infantil • Mañana
-Детских треков: |Kids tracks: |Kindertitel: |Pistas infantiles: 
+Детских треков: |Kids tracks: |Kindertitel: |Pistas infantiles:
 Звёздочки над долиной|Stars Over the Valley|Sterne über dem Tal|Estrellas sobre el valle
 Утренний пиксель|Morning Pixel|Morgenpixel|Píxel matutino
 Ромашки и облачка|Daisies & Clouds|Gänseblümchen & Wolken|Margaritas y nubes
@@ -22078,7 +23154,7 @@ ORF • Вена|ORF • Vienna|ORF • Wien|ORF • Viena
 Обновить витрину|Refresh showcase|Schaufenster aktualisieren|Actualizar escaparate
 На главный экран|Home screen|Startbildschirm|Pantalla principal
 MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
-Сон: |Sleep: |Schlaf: |Reposo: 
+Сон: |Sleep: |Schlaf: |Reposo:
 Сброс горизонта|Reset horizon|Horizont zurücksetzen|Restablecer horizonte
 Ничего не играет|Nothing playing|Nichts wird abgespielt|Nada reproduciéndose
 Кураторский отбор (KEXP / Мир)|Curated Selection (KEXP / World)|Kuratierte Auswahl (KEXP / Welt)|Selección curada (KEXP / Mundo)
@@ -22124,6 +23200,22 @@ MENU — выход|MENU — exit|MENU — Zurück|MENU — salir
 Нет доступа к микрофону|Microphone access denied|Kein Mikrofonzugriff|Sin acceso al micrófono
 Ошибка воспроизведения|Playback error|Wiedergabefehler|Error de reproducción`;
 const HE = {
+  "Винтажная фотография (CC)": "צילום וינטג׳ (CC)",
+  "Уличная фотография (CC)": "צילום רחוב (CC)",
+  "Современное искусство (CC)": "אמנות מודרנית (CC)",
+  "Рискованный шансон и декаданс (18+)": "שאנסון נועז ודקדנס (18+)",
+  "Радиотеатр: комедия 30–50-х": "תסכיתי רדיו: קומדיה 30–50",
+  "Блюз и госпел (78 оборотов)": "בלוז וגוספל (78 סל״ד)",
+  "Олд-тайм и кантри (78 оборотов)": "אולד-טיים וקאנטרי (78 סל״ד)",
+  "Клезмер и идиш-сцена (78 об.)": "כליזמר ובמת יידיש (78 סל״ד)",
+  "Григорианские распевы и хорал": "שירה גרגוריאנית וכוראל",
+  "Немая комедия: Чаплин и Китон": "קומדיה אילמת: צ׳פלין וקיטון",
+  "Пре-Код Голливуда 1929–1935": "הוליווד פרה-קוד 1929–1935",
+  "Искусство: документалки": "אמנות: סרטים תיעודיים",
+  "Итальянская sexy-комедия 70–80-х (18+)": "קומדיה איטלקית חושנית 70–80 (18+)",
+  "Супергерои золотого века": "גיבורי-על מתור הזהב",
+  "Иллюстрированная классика (Дорэ, Рэкхем)": "קלאסיקות מאוירות (דורה, רקהם)",
+  "Пин-ап альбомы: Элвгрен, Варгас (18+)": "אלבומי פין-אפ: אלווגרן, ורגאס (18+)",
 'Властелин колец: Кольцо':'שר הטבעות: הטבעת','Властелин колец: Лориэн':'שר הטבעות: לות׳לוריין','Кольцо (Тьма)':'טבעת (חושך)','Лориэн (Свет)':'לוריין (אור)','Кольцо':'הטבעת','Гиро + Колесо':'ג׳יירו + גלגל',
   'Сейчас играет': 'מתנגן כעת',
   'Музыка': 'מוזיקה',
@@ -22465,6 +23557,22 @@ const HE = {
   'Выкат за пределы полосы': 'חריגה מקצה המסלול'
 };
 const AR = {
+  "Винтажная фотография (CC)": "تصوير فوتوغرافي عتيق (CC)",
+  "Уличная фотография (CC)": "تصوير الشارع (CC)",
+  "Современное искусство (CC)": "فن حديث (CC)",
+  "Рискованный шансон и декаданс (18+)": "شانسون جريء وانحطاط (18+)",
+  "Радиотеатр: комедия 30–50-х": "مسرح إذاعي: كوميديا 30–50",
+  "Блюз и госпел (78 оборотов)": "بلوز وغوسبل (78 دورة)",
+  "Олд-тайм и кантри (78 оборотов)": "أولد تايم وكانتري (78 دورة)",
+  "Клезмер и идиш-сцена (78 об.)": "كليزمر ومسرح ييديش (78 دورة)",
+  "Григорианские распевы и хорал": "ترانيم غريغورية وكورال",
+  "Немая комедия: Чаплин и Китон": "كوميديا صامتة: تشابلن وكيتون",
+  "Пре-Код Голливуда 1929–1935": "هوليوود ما قبل الكود 1929–1935",
+  "Искусство: документалки": "الفن: وثائقيات",
+  "Итальянская sexy-комедия 70–80-х (18+)": "كوميديا إيطالية جريئة 70–80 (18+)",
+  "Супергерои золотого века": "أبطال العصر الذهبي الخارقون",
+  "Иллюстрированная классика (Дорэ, Рэкхем)": "كلاسيكيات مصوّرة (دوريه، راكهام)",
+  "Пин-ап альбомы: Элвгрен, Варгас (18+)": "ألبومات بن-أب: إلفغرين، فارغاس (18+)",
 'Властелин колец: Кольцо':'سيد الخواتم: الخاتم','Властелин колец: Лориэн':'سيد الخواتم: لوثلورين','Кольцо (Тьма)':'الخاتم (داكن)','Лориэн (Свет)':'لورين (فاتح)','Кольцо':'الخاتم','Гиро + Колесо':'جيروسكوب + عجلة',
   'Сейчас играет': 'يعمل الآن',
   'Музыка': 'الموسيقى',
@@ -22806,6 +23914,22 @@ const AR = {
   'Выкат за пределы полосы': 'تجاوز نهاية المدرج'
 };
 const ZH = {
+  "Винтажная фотография (CC)": "复古摄影 (CC)",
+  "Уличная фотография (CC)": "街头摄影 (CC)",
+  "Современное искусство (CC)": "现代艺术 (CC)",
+  "Рискованный шансон и декаданс (18+)": "香颂与颓废风 (18+)",
+  "Радиотеатр: комедия 30–50-х": "广播剧：30–50年代喜剧",
+  "Блюз и госпел (78 оборотов)": "布鲁斯与福音 (78转)",
+  "Олд-тайм и кантри (78 оборотов)": "老式乡村音乐 (78转)",
+  "Клезмер и идиш-сцена (78 об.)": "克莱兹默与意第绪舞台 (78转)",
+  "Григорианские распевы и хорал": "格里高利圣咏与合唱",
+  "Немая комедия: Чаплин и Китон": "默片喜剧：卓别林与基顿",
+  "Пре-Код Голливуда 1929–1935": "好莱坞法典前时期 1929–1935",
+  "Искусство: документалки": "艺术纪录片",
+  "Итальянская sexy-комедия 70–80-х (18+)": "70–80年代意大利性感喜剧 (18+)",
+  "Супергерои золотого века": "黄金时代超级英雄",
+  "Иллюстрированная классика (Дорэ, Рэкхем)": "插画经典（多雷、拉克姆）",
+  "Пин-ап альбомы: Элвгрен, Варгас (18+)": "海报女郎画册：埃尔夫格伦、瓦尔加斯 (18+)",
 'Властелин колец: Кольцо':'指环王：至尊戒','Властелин колец: Лориэн':'指环王：罗斯洛立安','Кольцо (Тьма)':'至尊戒（暗）','Лориэн (Свет)':'洛立安（亮）','Кольцо':'至尊戒','Гиро + Колесо':'陀螺仪 + 转盘',
   'Сейчас играет': '正在播放',
   'Музыка': '音乐',

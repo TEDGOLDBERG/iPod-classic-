@@ -2210,21 +2210,6 @@ body.theme-u2 {
   --center-bg: linear-gradient(145deg, #15161a 0%, #282a30 100%);
   --center-border: #0c0d10;
 }
-body.theme-lotr_ring {
-  --body-bg: linear-gradient(155deg, #241c15 0%, #14100d 54%, #090706 100%);
-  --body-border: #78480e;
-  --body-shadow:
-    0 30px 64px rgba(0, 0, 0, 0.82),
-    0 0 24px rgba(217, 119, 6, 0.16),
-    inset 0 1px 2px rgba(251, 191, 36, 0.24),
-    inset 0 -4px 12px rgba(0, 0, 0, 0.65);
-  --wheel-bg: radial-gradient(circle at 38% 32%, #292018 0%, #18120d 68%, #0f0b08 100%);
-  --wheel-border: #b45309;
-  --wheel-text: #fbbf24;
-  --center-bg: radial-gradient(circle at 35% 30%, #f59e0b 0%, #b45309 62%, #78350f 100%);
-  --center-border: #fbbf24;
-  --wheel-glow: rgba(245, 158, 11, 0.44);
-}
 /* Case Engraving Ink Tokens per Theme */
 body.theme-graphite .ipod,
 body.theme-tiger_graphite .ipod,
@@ -2778,6 +2763,7 @@ body.theme-lotr_ring {
 --wheel-text: #f3d08a;
 --center-bg: radial-gradient(circle at 38% 32%, #241a10 0%, #120c07 68%, #080503 100%);
 --center-border: #b45309;
+--wheel-glow: rgba(245, 158, 11, 0.44);
 }
 body.theme-lotr_ring .wheel {
 box-shadow:
@@ -2975,96 +2961,98 @@ const Kernel = (() => {
 })();
 
 // ════════════════════════════════════════════════════════════════════════════
-// КАРТА МОДУЛЕЙ  (строка · слой · размер)
+// КАРТА МОДУЛЕЙ  (83 модулей · строка · размер в строках)
 // ════════════════════════════════════════════════════════════════════════════
 // FOUNDATION
-//   L3074  core.bus                       6
-//   L3082  core.hooks                     1
-//   L3085  core.runtime                  55
-//   L3142  core.sensors                   5
-//   L3149  core.state                   114
-//   L3265  lib.pure                     277
+//   L3063  core.bus                      8
+//   L3071  core.hooks                    3
+//   L3074  core.runtime                 57
+//   L3131  core.sensors                  7
+//   L3138  core.state                  116
+//   L3254  lib.pure                    284
 // SERVICES
-//   L3549  svc.audio-fx                 316
-//   L3867  svc.audio-tags               132
-//   L4001  svc.cache                     54
-//   L4057  svc.engravings               111
-//   L4170  svc.enrich                   299
-//   L4471  svc.fullscreen                66
-//   L4539  svc.haptics                   92
-//   L4633  svc.i18n                      24
-//   L4659  svc.icons                     29
-//   L4690  svc.local-db                   8
-//   L4700  svc.local-music              284
-//   L4986  svc.my-recordings             82
-//   L5070  svc.persist                   88
-//   L5160  svc.pin-store                 32
-//   L5194  svc.robot                     66
-//   L5262  svc.station-modal             65
-//   L5329  svc.stations                  16
-//   L5347  svc.statusbar                134
-//   L5483  svc.theme                     71
-//   L5556  svc.toast                     12
-//   L5570  svc.trailers                 157
-//   L5729  svc.translate                281
-//   L6012  svc.wheel-fx                 130
+//   L3538  svc.audio-fx                318
+//   L3856  svc.audio-tags              134
+//   L3990  svc.cache                    56
+//   L4046  svc.engravings              113
+//   L4159  svc.enrich                  301
+//   L4460  svc.fullscreen               68
+//   L4528  svc.haptics                  94
+//   L4622  svc.i18n                     26
+//   L4648  svc.icons                    31
+//   L4679  svc.local-db                 10
+//   L4689  svc.local-music             286
+//   L4975  svc.my-recordings            84
+//   L5059  svc.persist                  90
+//   L5149  svc.pin-store                34
+//   L5183  svc.robot                    68
+//   L5251  svc.station-modal            67
+//   L5318  svc.stations                 18
+//   L5336  svc.statusbar               136
+//   L5472  svc.theme                    73
+//   L5545  svc.toast                    14
+//   L5559  svc.trailers                159
+//   L5718  svc.translate               275
+//   L5993  svc.wheel-fx                137
 // GAMES
-//   L6149  game.bricks                  366
-//   L6517  game.chess                   315
-//   L6834  game.glideslope              771
-//   L7607  game.labyrinth               595
-//   L8204  game.ring3d-render           197
-//   L8403  game.ring3d                  952
-//   L9357  game.snake                   386
-//   L9745  game.solitaire               476
-//   L10223 game.spaceimpact             766
-//   L10991 game.tetris                  295
-//   L11480 games                         15
-//   L11497 games.gyro                    50
-//   L11549 games.runtime                 85
+//   L6130  game.bricks                 368
+//   L6498  game.chess                  317
+//   L6815  game.glideslope             773
+//   L7588  game.labyrinth              597
+//   L8185  game.ring3d-render          199
+//   L8384  game.ring3d                 954
+//   L9338  game.snake                  388
+//   L9726  game.solitaire              478
+//   L10204 game.spaceimpact            768
+//   L10972 game.tetris                 297
+//   L11269 game.groove                 193
+//   L11462 game.columns                158
+//   L11620 games                        17
+//   L11637 games.gyro                   52
+//   L11689 games.runtime                92
 // FEATURES
-//   L11641 feat.loaders                 402
-//   L12045 feat.photos                  212
-//   L12259 feat.playback                554
-//   L12815 feat.util.diary              322
-//   L13139 feat.util.dictionary         202
-//   L13343 feat.utilities               470
-//   L13813 feat.viewers                 278
+//   L11781 feat.loaders                404
+//   L12185 feat.photos                 214
+//   L12399 feat.playback               556
+//   L12955 feat.util.diary             324
+//   L13279 feat.util.dictionary        204
+//   L13483 feat.utilities              470
+//   L13953 feat.viewers                285
 // UI
-//   L14098 ui.coverflow                 118
-//   L14218 ui.gyro                      261
-//   L14481 ui.menu-items                 99
-//   L14582 ui.menu-kit                  363
-//   L14947 ui.menu-local                 80
-//   L15029 ui.menu-radio                 80
-//   L15111 ui.menu-registry               4
-//   L15117 ui.menu-settings             163
-//   L15282 ui.menus-adult                70
-//   L15354 ui.menus-home                106
-//   L15465 ui.menus-kids                130
-//   L15597 ui.menus-library             163
-//   L15762 ui.menus-music                 3
-//   L15767 ui.menus-settings            136
-//   L15905 ui.menus-stations            207
-//   L16114 ui.menus-vinyl               124
-//   L16240 ui.menus-visual              202
-//   L16444 ui.navigation                 55
-//   L16501 ui.quick-dock                322
-//   L16825 ui.renderer                  231
-//   L17058 ui.trailer-digest             99
-//   L17159 ui.visualizer                140
-//   L17301 ui.wheel-input               630
+//   L14238 ui.coverflow                120
+//   L14358 ui.gyro                     263
+//   L14621 ui.menu-items               101
+//   L14722 ui.menu-kit                 365
+//   L15087 ui.menu-local                82
+//   L15169 ui.menu-radio                82
+//   L15251 ui.menu-registry              6
+//   L15257 ui.menu-settings            165
+//   L15422 ui.menus-adult               72
+//   L15494 ui.menus-home               111
+//   L15605 ui.menus-kids               132
+//   L15737 ui.menus-library            165
+//   L15902 ui.menus-music                5
+//   L15907 ui.menus-settings           138
+//   L16045 ui.menus-stations           209
+//   L16254 ui.menus-vinyl              126
+//   L16380 ui.menus-visual             204
+//   L16584 ui.navigation                57
+//   L16641 ui.quick-dock               324
+//   L16965 ui.renderer                 233
+//   L17198 ui.trailer-digest           101
+//   L17299 ui.visualizer               142
+//   L17441 ui.wheel-input              637
 // APP
-//   L17938 app                          308
-//   L18248 app.selftest                  91
+//   L18078 app                         299
+//   L18377 app.selftest                 98
 // STATIC DATA
-//   L18346 data.archive-catalogs       1439
-//   L19787 data.case-art                330
-//   L20119 data.games-meta               18
-//   L20140 data.photo-cats              283
-//   L20425 data.stations                471
-//   L20898 data.theme-presets            70
-//   L20970 i18n.dictionaries           2257
+//   L18475 data.archive-catalogs      1441
+//   L19916 data.case-art               332
+//   L20248 data.games-meta              22
+//   L20270 data.photo-cats             285
+//   L20555 data.stations               473
+//   L21028 data.theme-presets           72
+//   L21100 i18n.dictionaries          2268
 
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -4687,8 +4675,8 @@ const ICONS = {
 return { ICONS };
 });
 
-// ── svc.local-db  (8 строк)  ← core.hooks, core.runtime, core.state, data.stations, lib.pure, svc.audio-fx, svc.toast, svc.wheel-fx, svc.audio-tags, svc.local-music, svc.my-recordings
-Kernel.define('svc.local-db', ['core.hooks', 'core.runtime', 'core.state', 'data.stations', 'lib.pure', 'svc.audio-fx', 'svc.toast', 'svc.wheel-fx', 'svc.audio-tags', 'svc.local-music', 'svc.my-recordings'], (M) => {
+// ── svc.local-db  (8 строк)  ← svc.audio-tags, svc.local-music, svc.my-recordings
+Kernel.define('svc.local-db', ['svc.audio-tags', 'svc.local-music', 'svc.my-recordings'], (M) => {
 const { clearLocalMusic, deleteLocalTrack, filesInput, folderInput, kidsFilesInput, kidsFolderInput, loadLocalMusic, openMenu, saveLastLocalPosition } = M['svc.local-music'];
 const { deleteMy, loadMy, myInput } = M['svc.my-recordings'];
 const { parseMp4Basic } = M['svc.audio-tags'];
@@ -5750,14 +5738,14 @@ registerTranslations({
   'Русское и голливудское кино': { en: 'Russian & Hollywood cinema', de: 'Russisches & Hollywood-Kino', es: 'Cine ruso y de Hollywood' },
   'Сцена, ТВ, мульты и ролики': { en: 'Stage, TV, cartoons & clips', de: 'Bühne, TV, Cartoons & Clips', es: 'Escena, TV, dibujos y clips' },
   'Арт-ню: фото, живопись, эстетика': { en: 'Art Nude: Photo, Painting, Aesthetics', de: 'Kunst-Akt: Foto, Malerei, Ästhetik', es: 'Arte desnudo: foto, pintura, estética' },
-  'Хардкор: 1990–2020-е (18+)': { en: 'Hardcore: 1990s–2020s (18+)', de: 'Hardcore: 1990er–2020er (18+)', es: 'Hardcore: 1990–2020 (+18)' },
-  'Ищу кино 18+ 1990–2010-х...': { en: 'Searching 18+ cinema 1990s–2010s...', de: 'Suche 18+ Kino 1990er–2010er...', es: 'Buscando cine +18 1990–2010...' },
-  'Ищу подиум 90–2010-х...': { en: 'Searching runway 90s–2010s...', de: 'Suche Laufsteg 90er–2010er...', es: 'Buscando pasarela 90–2010...' },
-  'Ищу ночную сцену 90–2010-х...': { en: 'Searching nightlife 90s–2010s...', de: 'Suche Nachtleben 90er–2010er...', es: 'Buscando vida nocturna 90–2010...' },
-  'Ищу ню 90–2010-х...': { en: 'Searching nudes 90s–2010s...', de: 'Suche Akt 90er–2010er...', es: 'Buscando desnudos 90–2010...' },
-  'Ищу журналы 90–2010-х...': { en: 'Searching magazines 90s–2010s...', de: 'Suche Magazine 90er–2010er...', es: 'Buscando revistas 90–2010...' },
-  'Ищу мантры...': { en: 'Searching mantras...', de: 'Suche Mantras...', es: 'Buscando mantras...' },
-  'Ищу взрослое видео 1990–2020-х...': { en: 'Searching adult video 1990s–2020s...', de: 'Suche Erwachsenenvideo 1990er–2020er...', es: 'Buscando vídeo adulto 1990–2020...' },
+  'Хардкор: 1990–2020-е (18+)': { en: 'Hardcore: 1990s–2020s (18+)', de: 'Hardcore: 1990er–2020er (18+)', es: 'Hardcore: 1990–2020 (+18)', he: 'הארדקור: 1990–2020 (18+)', ar: 'هارد كور: 1990–2020 (18+)', zh: '硬核：1990–2020年代 (18+)' },
+  'Ищу кино 18+ 1990–2010-х...': { en: 'Searching 18+ cinema 1990s–2010s...', de: 'Suche 18+ Kino 1990er–2010er...', es: 'Buscando cine +18 1990–2010...', he: 'מחפש קולנוע 18+ משנות ה-90–2010...', ar: 'جارٍ البحث عن سينما 18+ من التسعينيات–2010...', zh: '正在搜索1990–2010年代18+电影...' },
+  'Ищу подиум 90–2010-х...': { en: 'Searching runway 90s–2010s...', de: 'Suche Laufsteg 90er–2010er...', es: 'Buscando pasarela 90–2010...', he: 'מחפש מסלולי אופנה 90–2010...', ar: 'جارٍ البحث عن عروض الأزياء 90–2010...', zh: '正在搜索90–2010年代T台...' },
+  'Ищу ночную сцену 90–2010-х...': { en: 'Searching nightlife 90s–2010s...', de: 'Suche Nachtleben 90er–2010er...', es: 'Buscando vida nocturna 90–2010...', he: 'מחפש חיי לילה 90–2010...', ar: 'جارٍ البحث عن الحياة الليلية 90–2010...', zh: '正在搜索90–2010年代夜场...' },
+  'Ищу ню 90–2010-х...': { en: 'Searching nudes 90s–2010s...', de: 'Suche Akt 90er–2010er...', es: 'Buscando desnudos 90–2010...', he: 'מחפש עירום 90–2010...', ar: 'جارٍ البحث عن العري 90–2010...', zh: '正在搜索90–2010年代人体...' },
+  'Ищу журналы 90–2010-х...': { en: 'Searching magazines 90s–2010s...', de: 'Suche Magazine 90er–2010er...', es: 'Buscando revistas 90–2010...', he: 'מחפש מגזינים 90–2010...', ar: 'جارٍ البحث عن مجلات 90–2010...', zh: '正在搜索90–2010年代杂志...' },
+  'Ищу мантры...': { en: 'Searching mantras...', de: 'Suche Mantras...', es: 'Buscando mantras...', he: 'מחפש מנטרות...', ar: 'جارٍ البحث عن المانترا...', zh: '正在搜索真言...' },
+  'Ищу взрослое видео 1990–2020-х...': { en: 'Searching adult video 1990s–2020s...', de: 'Suche Erwachsenenvideo 1990er–2020er...', es: 'Buscando vídeo adulto 1990–2020...', he: 'מחפש וידאו למבוגרים 1990–2020...', ar: 'جارٍ البحث عن فيديو للكبار 1990–2020...', zh: '正在搜索1990–2020年代成人视频...' },
 });
 // Недостающие переводы подписей каталогов (he/ar/zh и часть en/de/es)
 registerTranslations({
@@ -5775,7 +5763,6 @@ registerTranslations({
   'Стихи и слово': { he: 'שירה ודיבור', ar: 'الشعر والكلمة', zh: '诗歌与朗诵' },
   'Босса-нова и танго': { he: 'בוסה נובה וטנגו', ar: 'بوسا نوفا وتانغو', zh: '波萨诺瓦与探戈' },
   'Кабаре и свинг 30-х': { he: 'קברט וסווינג שנות ה-30', ar: 'الكباريه وسوينغ الثلاثينيات', zh: '30年代歌舞与摇摆乐' },
-  'Ищу мантры...': { he: 'מחפש מנטרות...', ar: 'جارٍ البحث عن المانترا...', zh: '正在搜索真言...' },
   'Киртан и санскрит': { he: 'קירטן וסנסקריט', ar: 'كيرتان والسنسكريتية', zh: '基尔坦与梵语' },
   'Ищу киртан и санскритские распевы...': { he: 'מחפש קירטן ופזמוני סנסקריט...', ar: 'جارٍ البحث عن كيرتان وترانيم سنسكريتية...', zh: '正在搜索基尔坦与梵语颂歌...' },
   'Музыка для медитации': { he: 'מוזיקה למדיטציה', ar: 'موسيقى للتأمل', zh: '冥想音乐' },
@@ -5867,12 +5854,8 @@ registerTranslations({
   'Ищу нуар и вестерны...': { zh: '正在搜索黑色电影与西部片...' },
   'Ищу культовую фантастику...': { zh: '正在搜索经典科幻...' },
   'Ищу хронику Голливуда...': { zh: '正在搜索好莱坞纪实...' },
-  'Ищу кино 18+ 1990–2010-х...': { he: 'מחפש קולנוע 18+ משנות ה-90–2010...', ar: 'جارٍ البحث عن سينما 18+ من التسعينيات–2010...', zh: '正在搜索1990–2010年代18+电影...' },
-  'Ищу подиум 90–2010-х...': { he: 'מחפש מסלולי אופנה 90–2010...', ar: 'جارٍ البحث عن عروض الأزياء 90–2010...', zh: '正在搜索90–2010年代T台...' },
-  'Ищу ночную сцену 90–2010-х...': { he: 'מחפש חיי לילה 90–2010...', ar: 'جارٍ البحث عن الحياة الليلية 90–2010...', zh: '正在搜索90–2010年代夜场...' },
   'Арт-ню в кино (18+)': { zh: '电影中的艺术人体 (18+)' },
   'Ищу арт-ню в кино...': { zh: '正在搜索电影中的艺术人体...' },
-  'Ищу ню 90–2010-х...': { he: 'מחפש עירום 90–2010...', ar: 'جارٍ البحث عن العري 90–2010...', zh: '正在搜索90–2010年代人体...' },
   'Пластическое ню и натурщицы (18+)': { zh: '人体造型与模特 (18+)' },
   'Ищу пластическое ню...': { zh: '正在搜索人体造型...' },
   'Вестерны и Дикий Запад': { en: 'Westerns & the Wild West', de: 'Western & Wilder Westen', es: 'Westerns y el Lejano Oeste', he: 'ווסטרנים והמערב הפרוע', ar: 'الويسترن والغرب الأمريكي', zh: '西部片与狂野西部' },
@@ -5919,7 +5902,6 @@ registerTranslations({
   'Ищу палп-журналы...': { he: 'מחפש מגזיני פאלפ...', ar: 'جارٍ البحث عن مجلات البالب...', zh: '正在搜索通俗杂志...' },
   'Ищу винтажные журналы...': { he: 'מחפש מגזינים וינטג׳...', ar: 'جارٍ البحث عن المجلات القديمة...', zh: '正在搜索复古杂志...' },
   'Ищу арт-журналы и пин-ап...': { he: 'מחפש מגזיני אמנות ופין-אפ...', ar: 'جارٍ البحث عن مجلات الفن والبين أب...', zh: '正在搜索艺术杂志与海报女郎...' },
-  'Ищу журналы 90–2010-х...': { he: 'מחפש מגזינים 90–2010...', ar: 'جارٍ البحث عن مجلات 90–2010...', zh: '正在搜索90–2010年代杂志...' },
   'Ищу русскую классику...': { he: 'מחפש קלאסיקה רוסית...', ar: 'جارٍ البحث عن الكلاسيكيات الروسية...', zh: '正在搜索俄罗斯经典...' },
   'Ищу иллюстрированные издания...': { he: 'מחפש מהדורות מאוירות...', ar: 'جارٍ البحث عن الإصدارات المصورة...', zh: '正在搜索插图版...' },
   'Ищу исторические документы...': { he: 'מחפש מסמכים היסטוריים...', ar: 'جارٍ البحث عن الوثائق التاريخية...', zh: '正在搜索历史文献...' },
@@ -5953,8 +5935,6 @@ registerTranslations({
   'Ищу андеграунд-комиксы...': { en: 'Searching underground comix...', de: 'Suche Underground-Comix...', es: 'Buscando cómics underground...', he: 'מחפש קומיקס אנדרגראונד...', ar: 'جارٍ البحث عن القصص المصورة السرية...', zh: '正在搜索地下漫画...' },
   'Эротическая поэзия и классика (18+)': { en: 'Erotic poetry & classics (18+)', de: 'Erotische Lyrik & Klassiker (18+)', es: 'Poesía erótica y clásicos (+18)', he: 'שירה אירוטית וקלאסיקה (18+)', ar: 'شعر إيروتيكي وكلاسيكيات (18+)', zh: '情色诗歌与经典 (18+)' },
   'Ищу эротическую поэзию...': { en: 'Searching erotic poetry...', de: 'Suche erotische Lyrik...', es: 'Buscando poesía erótica...', he: 'מחפש שירה אירוטית...', ar: 'جارٍ البحث عن الشعر الإيروتيكي...', zh: '正在搜索情色诗歌...' },
-  'Хардкор: 1990–2020-е (18+)': { he: 'הארדקור: 1990–2020 (18+)', ar: 'هارد كور: 1990–2020 (18+)', zh: '硬核：1990–2020年代 (18+)' },
-  'Ищу взрослое видео 1990–2020-х...': { he: 'מחפש וידאו למבוגרים 1990–2020...', ar: 'جارٍ البحث عن فيديو للكبار 1990–2020...', zh: '正在搜索1990–2020年代成人视频...' },
 });
 registerTranslations({
   'ОКО': { en: 'EYE', de: 'AUGE', he: 'עין', ar: 'العين', zh: '魔眼', pd: 'ОКОЪ' },
@@ -11478,10 +11458,169 @@ return { id: 'groove', name: 'Путь Кольца', meta: 'Гиро • Кол
 });
 
 // ── games  (15 строк)  ← games.runtime, game.bricks, game.chess, game.glideslope, game.labyrinth, game.ring3d, game.snake, game.solitaire, game.spaceimpact, game.tetris
-Kernel.define('games', ['games.runtime', 'game.bricks', 'game.chess', 'game.glideslope', 'game.groove', 'game.labyrinth', 'game.ring3d', 'game.snake', 'game.solitaire', 'game.spaceimpact', 'game.tetris'], (M) => {
+// ── game.columns  ← —
+Kernel.define('game.columns', [], () => {
+const MONO_KEY = 'ipod_columns_mono';
+function mount(ctx) {
+  const { w, h, g, T, haptic, canvas } = ctx;
+  const tone = ctx.audio.tone, click = ctx.audio.click;
+  const COLS = 6, ROWS = 13;
+  const cell = Math.max(8, Math.floor((h - 10) / ROWS));
+  const bw = COLS * cell, bh = ROWS * cell;
+  const ox = Math.floor((w - bw - 70) / 2), oy = Math.floor((h - bh) / 2);
+  // Фигурки различаются формой; цвета (палитра для дальтоников) только помогают
+  const COLORS = ['#F0E442', '#3A8DDE', '#D55E00', '#FFFFFF', '#CC79A7'];
+  let mono = ctx.store.read(MONO_KEY) === '1';
+  let board, cur, next, px, py, score, gems, over, last, flash, flashUntil, chain;
+  const rnd = () => Math.floor(Math.random() * COLORS.length);
+  const trio = () => [rnd(), rnd(), rnd()];
+  const level = () => 1 + Math.floor(gems / 30);
+  const interval = () => Math.max(170, 700 - (level() - 1) * 60);
+  const fits = (x, y) => x >= 0 && x < COLS && y + 2 < ROWS && [0, 1, 2].every(i => board[y + i][x] === null);
+  function spawn() {
+    cur = next; next = trio(); px = 2; py = 0; last = performance.now();
+    if (!fits(px, py)) { over = true; ctx.scores.submit(score); tone(130, 0.25, 'sawtooth', 0.08); }
+  }
+  function reset() {
+    board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+    score = 0; gems = 0; over = false; flash = null; next = trio();
+    spawn();
+  }
+  function findMatches() {
+    const hit = new Set();
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const v = board[r][c];
+      if (v === null) continue;
+      for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+        const line = [r * COLS + c];
+        let y = r + dr, x = c + dc;
+        while (y < ROWS && x >= 0 && x < COLS && board[y][x] === v) { line.push(y * COLS + x); y += dr; x += dc; }
+        if (line.length >= 3) line.forEach(i => hit.add(i));
+      }
+    }
+    return hit;
+  }
+  function resolve() {
+    const hit = findMatches();
+    if (!hit.size) { flash = null; spawn(); return; }
+    chain++;
+    flash = hit; flashUntil = performance.now() + 320;
+    gems += hit.size;
+    score += hit.size * 10 * chain;
+    tone(520 + chain * 130, 0.12, 'sine', 0.07);
+    haptic(15);
+  }
+  function collapse() {
+    flash.forEach(i => { board[Math.floor(i / COLS)][i % COLS] = null; });
+    for (let c = 0; c < COLS; c++) {
+      const left = board.map(row => row[c]).filter(v => v !== null);
+      for (let r = ROWS - 1; r >= 0; r--) board[r][c] = left.length ? left.pop() : null;
+    }
+    resolve();
+  }
+  function lock() {
+    cur.forEach((v, i) => { board[py + i][px] = v; });
+    cur = null; chain = 0;
+    click(0.9);
+    resolve();
+  }
+  function step() { if (fits(px, py + 1)) py++; else lock(); }
+  function toggleMono() {
+    mono = !mono;
+    ctx.store.write(MONO_KEY, mono ? '1' : '0');
+    click(1.1); haptic(8);
+  }
+  function gem(v, x, y, s) {
+    const cx = x + s / 2, cy = y + s / 2, R = s * 0.42;
+    const poly = pts => { g.beginPath(); pts.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](cx + a * R, cy + b * R)); g.closePath(); g.fill(); };
+    g.fillStyle = mono ? '#e5e7eb' : COLORS[v];
+    if (v === 0) { g.beginPath(); g.arc(cx, cy, R * 0.9, 0, Math.PI * 2); g.fill(); }
+    else if (v === 1) g.fillRect(cx - R * 0.8, cy - R * 0.8, R * 1.6, R * 1.6);
+    else if (v === 2) poly([[0, -1], [1, 0.8], [-1, 0.8]]);
+    else if (v === 3) poly(Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5, k = i % 2 ? 0.48 : 1.12; return [Math.sin(a) * k, -Math.cos(a) * k]; }));
+    else {
+      g.strokeStyle = g.fillStyle; g.lineWidth = Math.max(2, s * 0.2);
+      g.beginPath();
+      g.moveTo(cx - R * 0.75, cy - R * 0.75); g.lineTo(cx + R * 0.75, cy + R * 0.75);
+      g.moveTo(cx + R * 0.75, cy - R * 0.75); g.lineTo(cx - R * 0.75, cy + R * 0.75);
+      g.stroke();
+    }
+  }
+  if (canvas) {
+    const onTap = e => {
+      const rect = canvas.getBoundingClientRect();
+      if ((e.clientX - rect.left) / rect.width > (ox + bw) / w) toggleMono();
+    };
+    canvas.addEventListener('pointerdown', onTap);
+    ctx.onDestroy(() => canvas.removeEventListener('pointerdown', onTap));
+  }
+  ctx.onInput((ev, val) => {
+    if (ev === 'shake') { toggleMono(); return; }
+    if (over) { if (ev === 'center') reset(); return; }
+    if (!cur) return;
+    if (ev === 'wheel' || ev === 'prev' || ev === 'next') {
+      const dx = ev === 'wheel' ? (val > 0 ? 1 : -1) : (ev === 'next' ? 1 : -1);
+      if (fits(px + dx, py)) px += dx;
+    } else if (ev === 'center') {
+      cur = [cur[2], cur[0], cur[1]];
+      tone(440, 0.05, 'sine', 0.05);
+    } else if (ev === 'play') {
+      while (fits(px, py + 1)) py++;
+      lock();
+    }
+  });
+  function tick(now) {
+    if (!over) {
+      if (flash) { if (now >= flashUntil) collapse(); }
+      else if (now - last >= interval()) { last = now; step(); }
+    }
+    g.fillStyle = '#000000'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#111827'; g.fillRect(ox, oy, bw, bh);
+    g.strokeStyle = '#6b7280'; g.lineWidth = 1; g.strokeRect(ox - 0.5, oy - 0.5, bw + 1, bh + 1);
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      if (board[r][c] === null) continue;
+      if (flash && flash.has(r * COLS + c) && Math.floor(now / 80) % 2) continue;
+      gem(board[r][c], ox + c * cell, oy + r * cell, cell);
+    }
+    if (cur && !over) {
+      g.strokeStyle = '#9ca3af'; g.lineWidth = 1;
+      g.strokeRect(ox + px * cell + 0.5, oy + py * cell + 0.5, cell - 1, cell * 3 - 1);
+      cur.forEach((v, i) => gem(v, ox + px * cell, oy + (py + i) * cell, cell));
+    }
+    const ix = ox + bw + 10;
+    g.textAlign = 'left';
+    g.fillStyle = '#d1d5db'; g.font = 'bold 9px sans-serif';
+    g.fillText(T('ОЧКИ'), ix, oy + 10);
+    g.fillText(T('ДАЛЕЕ'), ix, oy + 48);
+    g.fillStyle = '#ffffff'; g.font = 'bold 12px sans-serif';
+    g.fillText(String(score), ix, oy + 23);
+    g.font = '9px sans-serif';
+    g.fillText('★ ' + Math.max(score, ctx.scores.best()), ix, oy + 35);
+    next.forEach((v, i) => gem(v, ix, oy + 54 + i * cell, cell));
+    g.fillStyle = '#d1d5db'; g.font = '8.5px sans-serif';
+    g.fillText(T(mono ? 'Тап: цвет' : 'Тап: ч/б'), ix, oy + bh - 25);
+    g.fillText(T('Центр: смена'), ix, oy + bh - 14);
+    g.fillText(T('⏯: сброс'), ix, oy + bh - 3);
+    if (over) {
+      g.fillStyle = 'rgba(0,0,0,0.85)'; g.fillRect(0, 0, w, h);
+      g.textAlign = 'center';
+      g.fillStyle = '#ffffff'; g.font = 'bold 14px sans-serif';
+      g.fillText(T('ИГРА ОКОНЧЕНА'), w / 2, h / 2 - 8);
+      g.font = '11px sans-serif';
+      g.fillText(T('Очки: ') + score + ' • ' + T('Центр — заново'), w / 2, h / 2 + 12);
+      g.textAlign = 'start';
+    }
+  }
+  reset();
+  ctx.loop(tick);
+}
+return { id: 'columns', name: 'Колонны', meta: 'Колесо', storage: [MONO_KEY], mount };
+});
+
+Kernel.define('games', ['games.runtime', 'game.bricks', 'game.chess', 'game.columns', 'game.glideslope', 'game.groove', 'game.labyrinth', 'game.ring3d', 'game.snake', 'game.solitaire', 'game.spaceimpact', 'game.tetris'], (M) => {
   const rt = M['games.runtime'];
   const CAP_KEYS = new Set(['analogGyro', 'gyroStepPref', 'motion', 'ownsTopZone', 'keyRepeat', 'theme']);
-  const ORDER = ['ring3d', 'spaceimpact', 'bricks', 'solitaire', 'tetris', 'snake', 'labyrinth', 'chess', 'glideslope', 'groove'];
+  const ORDER = ['ring3d', 'spaceimpact', 'bricks', 'solitaire', 'tetris', 'columns', 'snake', 'labyrinth', 'chess', 'glideslope', 'groove'];
   const GAMES = ORDER.map(id => {
     const def = M['game.' + id];
     if (def.id !== id) throw new Error('Game id mismatch: ' + id + ' vs ' + def.id);
@@ -13340,8 +13479,8 @@ function openDictionary(utilArg) {
 return { openDictionary };
 });
 
-// ── feat.utilities  (470 строк)  ← core.hooks, core.runtime, core.state, data.archive-catalogs, data.photo-cats, feat.photos, feat.util.diary, feat.util.dictionary, lib.pure, svc.audio-fx, svc.enrich, svc.haptics, svc.i18n, svc.local-db, svc.toast, svc.statusbar
-Kernel.define('feat.utilities', ['core.hooks', 'core.runtime', 'core.state', 'data.archive-catalogs', 'data.photo-cats', 'feat.photos', 'feat.util.diary', 'feat.util.dictionary', 'lib.pure', 'svc.audio-fx', 'svc.enrich', 'svc.haptics', 'svc.i18n', 'svc.local-db', 'svc.toast', 'svc.statusbar'], (M) => {
+// ── feat.utilities  (470 строк)  ← core.hooks, core.runtime, core.state, data.archive-catalogs, data.photo-cats, feat.photos, feat.util.diary, feat.util.dictionary, lib.pure, svc.audio-fx, svc.haptics, svc.i18n, svc.local-db, svc.toast, svc.statusbar
+Kernel.define('feat.utilities', ['core.hooks', 'core.runtime', 'core.state', 'data.archive-catalogs', 'data.photo-cats', 'feat.photos', 'feat.util.diary', 'feat.util.dictionary', 'lib.pure', 'svc.audio-fx', 'svc.haptics', 'svc.i18n', 'svc.local-db', 'svc.toast', 'svc.statusbar'], (M) => {
 const { openDiary } = M['feat.util.diary'];
 const { openDictionary } = M['feat.util.dictionary'];
 const { rtUi } = M['core.runtime'];
@@ -15108,8 +15247,8 @@ MENU_REGISTRY['radio'] = {
 return { registerRadioMenu };
 });
 
-// ── ui.menu-registry  (4 строк)  ← core.hooks, core.runtime, core.state, data.archive-catalogs, data.photo-cats, data.stations, data.theme-presets, feat.photos, feat.utilities, games, lib.pure, svc.audio-fx, svc.enrich, svc.haptics, svc.i18n, svc.icons, svc.local-db, svc.persist, svc.pin-store, svc.station-modal, svc.stations, svc.toast, svc.trailers, svc.engravings, svc.fullscreen, ui.gyro, svc.statusbar, svc.theme, ui.trailer-digest, ui.visualizer, ui.menu-settings, ui.menu-radio, ui.menu-local, ui.menu-kit, ui.menus-visual, ui.menus-music, ui.menus-home, ui.menus-adult, ui.menus-settings
-Kernel.define('ui.menu-registry', ['core.hooks', 'core.runtime', 'core.state', 'data.archive-catalogs', 'data.photo-cats', 'data.stations', 'data.theme-presets', 'feat.photos', 'feat.utilities', 'games', 'lib.pure', 'svc.audio-fx', 'svc.enrich', 'svc.haptics', 'svc.i18n', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.pin-store', 'svc.station-modal', 'svc.stations', 'svc.toast', 'svc.trailers', 'svc.engravings', 'svc.fullscreen', 'ui.gyro', 'svc.statusbar', 'svc.theme', 'ui.trailer-digest', 'ui.visualizer', 'ui.menu-settings', 'ui.menu-radio', 'ui.menu-local', 'ui.menu-kit', 'ui.menus-visual', 'ui.menus-music', 'ui.menus-home', 'ui.menus-adult', 'ui.menus-settings'], (M) => {
+// ── ui.menu-registry  (4 строк)  ← ui.menu-kit, ui.menus-visual, ui.menus-music, ui.menus-home, ui.menus-adult, ui.menus-settings
+Kernel.define('ui.menu-registry', ['ui.menu-kit', 'ui.menus-visual', 'ui.menus-music', 'ui.menus-home', 'ui.menus-adult', 'ui.menus-settings'], (M) => {
 const { cycleEqPreset, needCode, openedLocks, practiceLine, stopGame, updateIpodScale } = M['ui.menu-kit'];
 return { cycleEqPreset, needCode, openedLocks, practiceLine, stopGame, updateIpodScale };
 });
@@ -15759,8 +15898,8 @@ MENU_REGISTRY['meditation'] = {
 return {};
 });
 
-// ── ui.menus-music  (3 строк)  ← core.hooks, core.state, data.stations, feat.utilities, lib.pure, svc.audio-fx, svc.icons, svc.local-db, svc.persist, svc.statusbar, svc.toast, ui.menu-kit, ui.menu-local, ui.menu-radio, ui.menus-library, ui.menus-vinyl, ui.menus-kids, ui.menus-stations
-Kernel.define('ui.menus-music', ['core.hooks', 'core.state', 'data.stations', 'feat.utilities', 'lib.pure', 'svc.audio-fx', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.statusbar', 'svc.toast', 'ui.menu-kit', 'ui.menu-local', 'ui.menu-radio', 'ui.menus-library', 'ui.menus-vinyl', 'ui.menus-kids', 'ui.menus-stations'], (M) => {
+// ── ui.menus-music  (3 строк)  ← ui.menus-library, ui.menus-vinyl, ui.menus-kids, ui.menus-stations
+Kernel.define('ui.menus-music', ['ui.menus-library', 'ui.menus-vinyl', 'ui.menus-kids', 'ui.menus-stations'], (M) => {
 return {};
 });
 
@@ -17935,8 +18074,8 @@ return { checkHoldGuard };
 // APP — Точка сборки и самотест
 // ════════════════════════════════════════════════════════════════════════════
 
-// ── app  (308 строк)  ← feat.loaders, feat.playback, feat.viewers, ui.menu-registry, ui.quick-dock, ui.wheel-input, svc.local-db, feat.photos, svc.translate, feat.utilities, ui.visualizer, svc.audio-fx, svc.statusbar, svc.enrich, svc.wheel-fx, svc.fullscreen, core.hooks, core.runtime, svc.icons, svc.cache, svc.robot, svc.i18n, svc.toast, svc.haptics, svc.persist, core.sensors, core.state, data.archive-catalogs, app.selftest, data.case-art, data.games-meta, data.photo-cats, data.stations, data.theme-presets, games, i18n.dictionaries, lib.pure, svc.engravings, svc.theme, ui.menu-items, ui.coverflow, ui.renderer, ui.navigation
-Kernel.define('app', ['feat.loaders', 'feat.playback', 'feat.viewers', 'ui.menu-registry', 'ui.quick-dock', 'ui.wheel-input', 'svc.local-db', 'feat.photos', 'svc.translate', 'feat.utilities', 'ui.visualizer', 'svc.audio-fx', 'svc.statusbar', 'svc.enrich', 'svc.wheel-fx', 'svc.fullscreen', 'core.hooks', 'core.runtime', 'svc.icons', 'svc.cache', 'svc.robot', 'svc.i18n', 'svc.toast', 'svc.haptics', 'svc.persist', 'core.sensors', 'core.state', 'data.archive-catalogs', 'app.selftest', 'data.case-art', 'data.games-meta', 'data.photo-cats', 'data.stations', 'data.theme-presets', 'games', 'i18n.dictionaries', 'lib.pure', 'svc.engravings', 'svc.theme', 'ui.menu-items', 'ui.coverflow', 'ui.renderer', 'ui.navigation'], (M) => {
+// ── app  (308 строк)  ← feat.loaders, feat.playback, feat.viewers, ui.menu-registry, ui.quick-dock, svc.local-db, svc.statusbar, core.hooks, core.runtime, svc.icons, svc.cache, svc.robot, svc.i18n, svc.toast, svc.haptics, svc.persist, core.state, data.archive-catalogs, app.selftest, data.stations, i18n.dictionaries, lib.pure, svc.engravings, svc.theme, ui.menu-items, ui.coverflow, ui.renderer, ui.navigation
+Kernel.define('app', ['feat.loaders', 'feat.playback', 'feat.viewers', 'ui.menu-registry', 'ui.quick-dock', 'svc.local-db', 'svc.statusbar', 'core.hooks', 'core.runtime', 'svc.icons', 'svc.cache', 'svc.robot', 'svc.i18n', 'svc.toast', 'svc.haptics', 'svc.persist', 'core.state', 'data.archive-catalogs', 'app.selftest', 'data.stations', 'i18n.dictionaries', 'lib.pure', 'svc.engravings', 'svc.theme', 'ui.menu-items', 'ui.coverflow', 'ui.renderer', 'ui.navigation'], (M) => {
 const { loadArchiveAudio, loadArchiveVideo, loadComics, loadRadioBrowserStations } = M['feat.loaders'];
 const { bindAudio, endPractice, freshAudio, mountAudioEl, nextTrack, playQueueItem, prevTrack, togglePlay, updateMediaSession } = M['feat.playback'];
 const { startComicReader, startVideoPlayer, toggleFavVideo, videoStepTrack } = M['feat.viewers'];
@@ -18010,18 +18149,7 @@ Object.assign(hooks, { activateCoverFlowCenter, bindAudio, cfUpdate, endPractice
  *    (аудиоконтекст), отдаётся функцией-доступом peekAudioCtx(), а не значением `actx`.
  *    Полное описание — в шапке файла, раздел «ФОНОВОЕ ВОСПРОИЗВЕДЕНИЕ».
  */
-/*
- * КАРТА МОДУЛЕЙ (источник истины — список Kernel.define; здесь он для навигации):
- *    Данные и справочники: data.archive-catalogs, data.case-art, data.photo-cats, data.stations, data.theme-presets, i18n.dictionaries
- *    Чистые функции: lib.pure
- *    Ядро (состояние, шина, сенсоры, хуки): core.bus, core.sensors, core.state, core.runtime, core.hooks
- *    Сервисы: svc.theme, svc.engravings, svc.icons, svc.cache, svc.robot, svc.i18n, svc.toast, svc.haptics, svc.persist, svc.audio-fx, svc.statusbar, svc.enrich, svc.stations, svc.pin-store, svc.wheel-fx, svc.fullscreen, svc.local-db, svc.trailers, svc.station-modal, svc.translate
- *    Функции приложения: feat.photos, feat.utilities, feat.loaders, feat.playback, feat.viewers
- *    Интерфейс и ввод: ui.visualizer, ui.gyro, ui.menu-registry, ui.quick-dock, ui.wheel-input
- *    Игры: движок и реестр: games.runtime, games.gyro, games
- *    Игры: по одному модулю: game.tetris, game.ring3d, game.snake, game.bricks, game.chess, game.solitaire, game.glideslope, game.labyrinth, game.spaceimpact
- *    Корень: app
- */
+/* КАРТА МОДУЛЕЙ — см. актуальный индекс в начале <script> (источник истины — Kernel.define). */
 (function mountIconSprite() {
   if (typeof document === 'undefined' || !document.body) return;
   let defs = '';
@@ -20124,6 +20252,7 @@ Kernel.define('data.games-meta', [], () => {
     Object.freeze({ id: 'bricks', name: 'Кирпичики' }),
     Object.freeze({ id: 'solitaire', name: 'Косынка' }),
     Object.freeze({ id: 'tetris', name: 'Тетрис' }),
+    Object.freeze({ id: 'columns', name: 'Колонны' }),
     Object.freeze({ id: 'snake', name: 'Змейка' }),
     Object.freeze({ id: 'labyrinth', name: 'Лабиринт' }),
     Object.freeze({ id: 'chess', name: 'Шахматы' }),
@@ -21239,6 +21368,7 @@ HOLD: разблокировано|HOLD: unlocked|HOLD: entsperrt
 Гироскоп: коснитесь колеса|Gyroscope: touch the wheel|Gyroskop: Rad berühren
 Змейка|Snake|Snake
 Тетрис|Tetris|Tetris
+Колонны|Columns|Columnas
 Сапёр|Minesweeper|Minesweeper
 Шахматы|Chess|Schach
 Косынка|Solitaire|Solitaire

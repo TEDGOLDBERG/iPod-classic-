@@ -318,7 +318,11 @@ body:not(.fs-open) .ipod {
   position: relative;
   display: flex;
   flex-direction: column;
-  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.12);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.22),
+    inset 0 0 12px rgba(0, 0, 0, 0.12),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.45);
   transition: filter 0.25s ease, background 0.25s ease;
 }
 .screen.backlight-off {
@@ -367,8 +371,11 @@ body:not(.fs-open) .ipod {
   z-index: 26;
   height: 22px;
   padding: 0 8px;
-  background: linear-gradient(180deg, #f9fbff 0%, #cfd9e6 100%);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.22) 48%, rgba(164, 184, 210, 0.14) 50%, rgba(255, 255, 255, 0.08) 100%),
+    linear-gradient(180deg, #f9fbff 0%, #cfd9e6 100%);
   border-bottom: 1px solid #9ba8ba;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 1px 3px rgba(15, 23, 42, 0.12);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -594,8 +601,9 @@ body.cb-mode .battery.low .battery-fill {
   position: absolute;
   left: 0;
   width: 3px;
-  background: #232a34;
+  background: linear-gradient(90deg, #4b5563 0%, #1f2937 55%, #0f172a 100%);
   border-radius: 2px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 2px rgba(0, 0, 0, 0.22);
   transition: top 0.08s ease;
 }
 .menu-list {
@@ -1000,8 +1008,8 @@ body.fs-open .screen-body {
 }
 .cf-card {
   position: absolute;
-  width: 78px;
-  height: 78px;
+  width: 92px;
+  height: 92px;
   transform-style: preserve-3d;
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
   cursor: pointer;
@@ -1014,8 +1022,12 @@ body.fs-open .screen-body {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow:
+    0 5px 12px rgba(0, 0, 0, 0.52),
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28);
   background-size: cover;
   background-position: center;
   display: flex;
@@ -1024,6 +1036,18 @@ body.fs-open .screen-body {
   justify-content: center;
   padding: 6px;
   text-align: center;
+}
+.cf-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background:
+    linear-gradient(128deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.06) 28%, transparent 48%),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0%, rgba(0, 0, 0, 0.18) 4%, transparent 9%),
+    radial-gradient(circle at 50% 100%, rgba(0, 0, 0, 0.22), transparent 62%);
+  border-radius: inherit;
 }
 .cf-face img {
   position: absolute;
@@ -1073,8 +1097,8 @@ body.fs-open .screen-body {
   text-overflow: ellipsis;
 }
 .cf-wrap.cf-portrait .cf-card {
-  width: 66px;
-  height: 96px;
+  width: 74px;
+  height: 106px;
 }
 .cf-stub {
   display: flex;
@@ -1086,7 +1110,10 @@ body.fs-open .screen-body {
   width: 100%;
   height: 100%;
   text-align: center;
-  background: linear-gradient(155deg, #1e293b 0%, #0f172a 100%);
+  background:
+    radial-gradient(circle at 22% 18%, rgba(148, 163, 184, 0.18), transparent 56%),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 1px, transparent 1px, transparent 5px),
+    linear-gradient(155deg, #243247 0%, #0f172a 100%);
 }
 .cf-stub-badge {
   font-size: 7px;
@@ -1197,24 +1224,55 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+.np-bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  display: block;
 }
 .np-top {
   display: flex;
   gap: 9px;
   align-items: center;
+  position: relative;
+  z-index: 1;
 }
 .np-art {
-  width: 62px;
-  height: 62px;
+  width: 74px;
+  height: 74px;
   border-radius: 5px;
   background: linear-gradient(135deg, #2563eb, #6366f1);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.24);
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.28),
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   position: relative;
   overflow: hidden;
+  cursor: pointer;
+}
+.np-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.06) 32%, transparent 52%),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0%, rgba(0, 0, 0, 0.12) 4%, transparent 10%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 1px, transparent 1px, transparent 3px);
+  border-radius: inherit;
 }
 .np-art img {
   width: 100%;
@@ -1276,19 +1334,44 @@ html, body {
 }
 .np-progress-wrap {
   margin-top: 2px;
+  position: relative;
+  z-index: 1;
 }
 .np-bar {
   width: 100%;
   height: 7px;
-  background: #bac6d6;
+  background: linear-gradient(180deg, #98a8bc 0%, #c6d1df 100%);
   border-radius: 4px;
   overflow: hidden;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.24);
+  box-shadow: inset 0 1px 2.5px rgba(0, 0, 0, 0.32), 0 1px 0 rgba(255, 255, 255, 0.45);
+  position: relative;
 }
 .np-bar-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(180deg, #5a9cf8 0%, #2463d8 100%);
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(0, 0, 0, 0.08) 52%, rgba(255, 255, 255, 0.16) 100%),
+    linear-gradient(180deg, #5a9cf8 0%, #2463d8 100%);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.65), 0 0 4px rgba(59, 130, 246, 0.45);
+}
+.np-bar-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.42) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: npBarShimmer 2.8s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes npBarShimmer {
+  0% { transform: translateX(-100%); }
+  55%, 100% { transform: translateX(120%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .np-bar-fill::after { animation: none; opacity: 0; }
 }
 .np-times {
   display: flex;
@@ -1304,9 +1387,13 @@ html, body {
   left: 10px;
   right: 10px;
   bottom: 7px;
-  background: rgba(20, 26, 36, 0.9);
+  background: linear-gradient(180deg, rgba(36, 46, 62, 0.88) 0%, rgba(15, 21, 31, 0.92) 100%);
+  backdrop-filter: blur(8px) saturate(1.35);
+  -webkit-backdrop-filter: blur(8px) saturate(1.35);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   color: #ffffff;
-  border-radius: 5px;
+  border-radius: 6px;
   padding: 5px 9px;
   display: flex;
   align-items: center;
@@ -1343,9 +1430,13 @@ html, body {
   left: 10px;
   right: 10px;
   top: 26px;
-  background: rgba(20, 26, 36, 0.9);
+  background: linear-gradient(180deg, rgba(36, 46, 62, 0.88) 0%, rgba(15, 21, 31, 0.92) 100%);
+  backdrop-filter: blur(8px) saturate(1.35);
+  -webkit-backdrop-filter: blur(8px) saturate(1.35);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   color: #ffffff;
-  border-radius: 5px;
+  border-radius: 6px;
   padding: 4px 8px;
   font-size: 10.5px;
   font-weight: 600;
@@ -1450,13 +1541,25 @@ body.theme-graphite .engrave, body.theme-tiger_graphite .engrave, body.theme-u2 
   background: var(--wheel-bg);
   border: 1.5px solid var(--wheel-border);
   box-shadow:
-    0 8px 20px rgba(0, 0, 0, 0.2),
-    inset 0 2px 4px rgba(255, 255, 255, 0.45),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.12);
+    0 10px 24px rgba(0, 0, 0, 0.24),
+    0 2px 5px rgba(0, 0, 0, 0.14),
+    inset 0 2px 5px rgba(255, 255, 255, 0.5),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.16);
   position: relative;
   touch-action: none;
   cursor: grab;
   overflow: hidden;
+}
+.wheel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.032) 0px, rgba(255, 255, 255, 0.032) 1px, transparent 1px, transparent 3px),
+    conic-gradient(from -35deg, rgba(255, 255, 255, 0.18), transparent 22%, rgba(0, 0, 0, 0.06) 48%, rgba(255, 255, 255, 0.12) 72%, rgba(255, 255, 255, 0.18));
 }
 .wheel.dragging {
   cursor: grabbing;
@@ -1545,12 +1648,24 @@ body.theme-graphite .engrave, body.theme-tiger_graphite .engrave, body.theme-u2 
   background: var(--center-bg);
   border: 1.5px solid var(--center-border);
   box-shadow:
-    0 2px 5px rgba(0, 0, 0, 0.2),
-    inset 0 2px 3px rgba(255, 255, 255, 0.65);
+    0 3px 7px rgba(0, 0, 0, 0.24),
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    inset 0 2px 4px rgba(255, 255, 255, 0.72),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.16);
   cursor: pointer;
   z-index: 3;
   overflow: hidden;
   transition: transform 0.07s ease, box-shadow 0.07s ease;
+}
+.center-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 42% at 50% 24%, rgba(255, 255, 255, 0.36), transparent 72%),
+    radial-gradient(circle at 50% 50%, transparent 62%, rgba(0, 0, 0, 0.1) 100%);
 }
 .center-taptic-switch {
   position: absolute;
@@ -3330,6 +3445,7 @@ const state = {
   caseEngravings: true,
   wheelHold: { left: false, right: false, bottom: false, top: false, center: false },
   vizMode: 0,
+  npAnimMode: 0,
   eqPreset: 'off',
   hold: false,
   shuffle: false,
@@ -4595,50 +4711,131 @@ function genCover(tr) {
   const hue1 = h % 360;
   const hue2 = (hue1 + 40 + ((h >> 8) % 90)) % 360;
   const g = c.createLinearGradient(0, 0, S, S);
-  g.addColorStop(0, `hsl(${hue1}, 62%, 46%)`);
-  g.addColorStop(1, `hsl(${hue2}, 68%, 24%)`);
+  g.addColorStop(0, `hsl(${hue1}, 62%, 48%)`);
+  g.addColorStop(0.55, `hsl(${(hue1 + hue2) >> 1}, 58%, 34%)`);
+  g.addColorStop(1, `hsl(${hue2}, 70%, 20%)`);
   c.fillStyle = g;
   c.fillRect(0, 0, S, S);
+  // Layer 1: off-center ambient light halo
+  const halo = c.createRadialGradient(S * 0.28, S * 0.22, 4, S * 0.28, S * 0.22, S * 0.78);
+  halo.addColorStop(0, `hsla(${hue1}, 88%, 76%, 0.36)`);
+  halo.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = halo;
+  c.fillRect(0, 0, S, S);
+  // Layer 2: subtle diagonal sleeve weave / paper grain
+  let seed = (h ^ 0x9e3779b9) >>> 0;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < 160; i++) {
+    const gx = (rnd() * S) | 0;
+    const gy = (rnd() * S) | 0;
+    const bright = rnd() > 0.5;
+    c.fillStyle = bright ? 'rgba(255,255,255,0.055)' : 'rgba(0,0,0,0.065)';
+    c.fillRect(gx, gy, 1.4, 1.4);
+  }
   const id = String(tr.id);
   const isVinyl = state.cfMode === 'vinyl' || id.startsWith('vinyl') || id.startsWith('ia-vinyl');
   const letter = (tr.title || '?').replace(/^[^\p{L}\p{N}]+/u, '').charAt(0).toUpperCase() || '♪';
   if (isVinyl) {
+    // Contact shadow beneath vinyl disc
+    c.fillStyle = 'rgba(0,0,0,0.36)';
+    c.beginPath(); c.arc(S / 2, S / 2 + 2, S * 0.47, 0, Math.PI * 2); c.fill();
+    // Vinyl body
     c.fillStyle = '#0b0b0e';
     c.beginPath(); c.arc(S / 2, S / 2, S * 0.46, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = 'rgba(255,255,255,0.09)';
-    c.lineWidth = 1;
-    for (let r = S * 0.22; r < S * 0.45; r += 3.2) {
+    // Micro grooves
+    c.strokeStyle = 'rgba(255,255,255,0.08)';
+    c.lineWidth = 0.9;
+    for (let r = S * 0.215; r < S * 0.445; r += 2.6) {
       c.beginPath(); c.arc(S / 2, S / 2, r, 0, Math.PI * 2); c.stroke();
     }
-    c.fillStyle = `hsl(${hue1}, 70%, 52%)`;
+    // Specular wedge sheen across grooves
+    c.save();
+    c.translate(S / 2, S / 2);
+    c.rotate(-0.62);
+    c.fillStyle = 'rgba(255,255,255,0.11)';
+    c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, S * 0.455, -0.34, 0.34); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, S * 0.455, Math.PI - 0.34, Math.PI + 0.34); c.closePath(); c.fill();
+    c.restore();
+    // Dead-wax ring & center paper label
+    c.strokeStyle = 'rgba(255,255,255,0.18)';
+    c.lineWidth = 1;
+    c.beginPath(); c.arc(S / 2, S / 2, S * 0.195, 0, Math.PI * 2); c.stroke();
+    const lg = c.createRadialGradient(S * 0.45, S * 0.44, 2, S / 2, S / 2, S * 0.185);
+    lg.addColorStop(0, `hsl(${hue1}, 78%, 62%)`);
+    lg.addColorStop(1, `hsl(${hue2}, 70%, 38%)`);
+    c.fillStyle = lg;
     c.beginPath(); c.arc(S / 2, S / 2, S * 0.18, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#fff';
-    c.font = 'bold 20px -apple-system, Helvetica, Arial, sans-serif';
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText(letter, S / 2, S / 2 + 1);
-  } else if (tr.sourceType === 'radio') {
     c.strokeStyle = 'rgba(255,255,255,0.28)';
-    c.lineWidth = 3;
+    c.lineWidth = 0.8;
+    c.beginPath(); c.arc(S / 2, S / 2, S * 0.155, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = '#fff';
+    c.font = 'bold 19px -apple-system, Helvetica, Arial, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(letter, S / 2, S / 2 + 0.5);
+    c.fillStyle = 'rgba(10,12,16,0.72)';
+    c.beginPath(); c.arc(S / 2, S / 2, 2.2, 0, Math.PI * 2); c.fill();
+  } else if (tr.sourceType === 'radio') {
+    const rg = c.createRadialGradient(S / 2, S * 0.78, 2, S / 2, S * 0.78, 62);
+    rg.addColorStop(0, 'rgba(255,255,255,0.34)');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = rg;
+    c.fillRect(0, 0, S, S);
     for (let i = 1; i <= 4; i++) {
-      c.beginPath(); c.arc(S / 2, S * 0.78, i * 20, Math.PI * 1.22, Math.PI * 1.78); c.stroke();
+      c.strokeStyle = `rgba(255,255,255,${(0.36 - i * 0.05).toFixed(2)})`;
+      c.lineWidth = i % 2 === 0 ? 1.8 : 2.6;
+      c.beginPath(); c.arc(S / 2, S * 0.78, i * 19, Math.PI * 1.22, Math.PI * 1.78); c.stroke();
     }
-    c.fillStyle = 'rgba(255,255,255,0.9)';
-    c.beginPath(); c.arc(S / 2, S * 0.78, 5, 0, Math.PI * 2); c.fill();
+    // Retro tuning dial ticks
+    c.strokeStyle = 'rgba(255,255,255,0.22)';
+    c.lineWidth = 1;
+    for (let i = 0; i <= 10; i++) {
+      const tx = 14 + i * 9.2;
+      const th = i % 5 === 0 ? 6 : 3;
+      c.beginPath(); c.moveTo(tx, S - 10); c.lineTo(tx, S - 10 - th); c.stroke();
+    }
+    c.fillStyle = 'rgba(255,255,255,0.94)';
+    c.beginPath(); c.arc(S / 2, S * 0.78, 4.8, 0, Math.PI * 2); c.fill();
     c.font = 'bold 40px -apple-system, Helvetica, Arial, sans-serif';
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = 'rgba(255,255,255,0.95)';
+    c.fillStyle = 'rgba(255,255,255,0.96)';
     c.fillText(letter, S / 2, S * 0.34);
   } else {
-    c.fillStyle = 'rgba(255,255,255,0.16)';
+    // Layered equalizer bars with top-cap highlight
     for (let i = 0; i < 9; i++) {
       const bh = 14 + ((h >> (i * 2)) & 31) * 1.6;
-      c.fillRect(8 + i * 12.5, S - bh - 6, 9, bh);
+      const bx = 8 + i * 12.5;
+      const by = S - bh - 6;
+      const bg = c.createLinearGradient(0, by, 0, S - 6);
+      bg.addColorStop(0, 'rgba(255,255,255,0.34)');
+      bg.addColorStop(1, 'rgba(255,255,255,0.08)');
+      c.fillStyle = bg;
+      c.fillRect(bx, by, 9, bh);
+      c.fillStyle = 'rgba(255,255,255,0.62)';
+      c.fillRect(bx, by, 9, 2);
     }
     c.font = 'bold 54px -apple-system, Helvetica, Arial, sans-serif';
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = 'rgba(255,255,255,0.95)';
+    c.fillStyle = 'rgba(0,0,0,0.22)';
+    c.fillText(letter, S / 2 + 1, S * 0.42 + 2);
+    c.fillStyle = 'rgba(255,255,255,0.96)';
     c.fillText(letter, S / 2, S * 0.42);
   }
+  // Top layer: soft vignette + top Aqua glass sheen + sleeve spine crease
+  const vig = c.createRadialGradient(S / 2, S / 2, S * 0.28, S / 2, S / 2, S * 0.78);
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.28)');
+  c.fillStyle = vig;
+  c.fillRect(0, 0, S, S);
+  const sheen = c.createLinearGradient(0, 0, S * 0.7, S * 0.65);
+  sheen.addColorStop(0, 'rgba(255,255,255,0.2)');
+  sheen.addColorStop(0.45, 'rgba(255,255,255,0.04)');
+  sheen.addColorStop(0.46, 'rgba(255,255,255,0)');
+  c.fillStyle = sheen;
+  c.fillRect(0, 0, S, S);
+  c.fillStyle = 'rgba(255,255,255,0.16)';
+  c.fillRect(2, 0, 1.5, S);
+  c.fillStyle = 'rgba(0,0,0,0.22)';
+  c.fillRect(4, 0, 1, S);
   let url = '';
   try { url = cv.toDataURL('image/jpeg', 0.85); } catch (e) {}
   cfCoverCache.set(key, url);
@@ -5444,6 +5641,7 @@ function loadState() {
       if (['color', 'classic_lcd', 'amber_crt', 'green_phosphor', 'paper_bw'].includes(saved.displayMode)) state.displayMode = saved.displayMode;
     if (['auto', 'classic', 'tiger_aqua', 'tiger_graphite'].includes(saved.uiStyle)) state.uiStyle = saved.uiStyle;
       if (typeof saved.vizMode === 'number' && Number.isFinite(saved.vizMode)) state.vizMode = Math.abs(Math.floor(saved.vizMode)) % 3;
+      if (typeof saved.npAnimMode === 'number' && Number.isFinite(saved.npAnimMode)) state.npAnimMode = Math.abs(Math.floor(saved.npAnimMode)) % 4;
       if (typeof saved.eqPreset === 'string' && EQ_PRESETS[saved.eqPreset]) state.eqPreset = saved.eqPreset;
       if (saved.scores && typeof saved.scores === 'object') {
         const cleanScores = {};
@@ -5528,6 +5726,7 @@ function saveState() {
       lang: state.lang,
       volume: state.volume,
       vizMode: state.vizMode,
+      npAnimMode: state.npAnimMode,
       eqPreset: state.eqPreset,
       scores: state.scores,
       gyroWanted: state.gyroWanted,
@@ -6597,6 +6796,10 @@ registerTranslations({
   'Раздел пуст': { en: 'Section is empty', de: 'Abschnitt ist leer', es: 'Sección vacía', he: 'המדור ריק', ar: 'القسم فارغ', zh: '此栏目为空', pd: 'Пуста тут' },
   'Загрузка видео...': { en: 'Loading video...', de: 'Video wird geladen...', es: 'Cargando vídeo...', he: 'טוען וידאו...', ar: 'جاري تحميل الفيديو...', zh: '正在加载视频...', pd: 'Гружу видос...' },
   'Штрихи корпуса': { en: 'Case Brushed Lines', de: 'Gehäuse-Schliff', es: 'Líneas de carcasa', he: 'קווי מתכת', ar: 'خطوط الهيكل', zh: '机身拉丝纹理', pd: 'Полоски корпуса' },
+  'Фон плеера': { en: 'Player Backdrop', de: 'Player-Hintergrund', es: 'Fondo del reproductor', he: 'רקע הנגן', ar: 'خلفية المشغل', zh: '播放器背景', pd: 'Фон плеера' },
+  'Радиоволна': { en: 'Radio Wave', de: 'Radiowelle', es: 'Onda de radio', he: 'גל רדיו', ar: 'موجة راديو', zh: '无线电波', pd: 'Радиоволна' },
+  'Фрактал': { en: 'Fractal', de: 'Fraktal', es: 'Fractal', he: 'פרקטל', ar: 'فركتال', zh: '分形', pd: 'Фрактал' },
+  'Спираль φ': { en: 'Spiral φ', de: 'Spirale φ', es: 'Espiral φ', he: 'ספירלת φ', ar: 'حلزون φ', zh: 'φ 螺旋', pd: 'Спираль φ' },
   'Эквалайзер: ': { en: 'Equalizer: ', de: 'Equalizer: ', es: 'Ecualizador: ', he: 'אקולייזר: ', ar: 'المعادل: ', zh: '均衡器：', pd: 'Экволайзер: ' },
   'Игра не найдена': { en: 'Game not found', de: 'Spiel nicht gefunden', es: 'Juego no encontrado', he: 'המשחק לא נמצא', ar: 'اللعبة غير موجودة', zh: '未找到游戏', pd: 'Нинашол игру' },
   'Трек недоступен, пробую следующий...': { en: 'Track unavailable, trying next...', de: 'Titel nicht verfügbar, versuche nächsten...', es: 'Pista no disponible, probando siguiente...', he: 'הרצועה לא זמינה, מנסה הבאה...', ar: 'المقطع غير متاح، جاري تجربة التالي...', zh: '曲目不可用，尝试下一首...', pd: 'Трек дохлый, жму некст...' },
@@ -10391,11 +10594,14 @@ const { fillRoundRect, ptrXY, wrapGyro180 } = M['lib.pure'];
 function mount(ctx) {
   const { w, h, canvas, g: gctx, T, haptic } = ctx;
   const playGameTone = ctx.audio.tone, playWheelClick = ctx.audio.click;
-  const cell = 10;
-  const cols = Math.floor((w - 14) / cell);
-  const rows = Math.floor((h - 26) / cell);
+  const padX = Math.max(12, Math.round(w * 0.044));
+  const topBarH = Math.max(18, Math.round(h * 0.1));
+  const padBot = Math.max(6, Math.round(h * 0.03));
+  const cell = Math.max(8, Math.min(14, Math.floor(Math.min((w - padX) / 30, (h - topBarH - padBot) / 17))));
+  const cols = Math.floor((w - padX) / cell);
+  const rows = Math.floor((h - topBarH - padBot) / cell);
   const ox = Math.floor((w - cols * cell) / 2);
-  const oy = 20;
+  const oy = topBarH + Math.floor((h - topBarH - padBot - rows * cell) / 2);
   const DIRS = [
     { dx: 1, dy: 0 },
     { dx: 0, dy: 1 },
@@ -12268,20 +12474,48 @@ function mount(ctx) {
       t.lastDrop = now;
       stepDown();
     }
-    gctx.fillStyle = '#0f172a';
+    const drawTetBlock = (bx, by, sz, color) => {
+      gctx.fillStyle = 'rgba(0,0,0,0.28)';
+      gctx.fillRect(bx + 1, by + 1, sz, sz);
+      gctx.fillStyle = color;
+      gctx.fillRect(bx, by, sz, sz);
+      // Aqua glass upper band
+      gctx.fillStyle = 'rgba(255,255,255,0.24)';
+      gctx.fillRect(bx, by, sz, Math.max(1.5, sz * 0.36));
+      // Crisp top/left bevel highlight & bottom shade
+      gctx.fillStyle = 'rgba(255,255,255,0.42)';
+      gctx.fillRect(bx, by, sz, 1);
+      gctx.fillRect(bx, by, 1, sz);
+      gctx.fillStyle = 'rgba(0,0,0,0.24)';
+      gctx.fillRect(bx, by + sz - 1, sz, 1);
+      gctx.fillRect(bx + sz - 1, by, 1, sz);
+    };
+    const tBg = gctx.createLinearGradient(0, 0, 0, h);
+    tBg.addColorStop(0, '#0b1222');
+    tBg.addColorStop(1, '#060a14');
+    gctx.fillStyle = tBg;
     gctx.fillRect(0, 0, w, h);
-    gctx.fillStyle = '#1e293b';
+    const tWell = gctx.createLinearGradient(ox, oy, ox, oy + boardH);
+    tWell.addColorStop(0, '#1c283d');
+    tWell.addColorStop(1, '#101827');
+    gctx.fillStyle = tWell;
     gctx.fillRect(ox, oy, boardW, boardH);
-    gctx.strokeStyle = '#475569';
+    // Hairline recessed grid
+    gctx.strokeStyle = 'rgba(148,163,184,0.065)';
+    gctx.lineWidth = 1;
+    gctx.beginPath();
+    for (let c = 1; c < COLS; c++) { gctx.moveTo(ox + c * cell + 0.5, oy); gctx.lineTo(ox + c * cell + 0.5, oy + boardH); }
+    for (let r = 1; r < ROWS; r++) { gctx.moveTo(ox, oy + r * cell + 0.5); gctx.lineTo(ox + boardW, oy + r * cell + 0.5); }
+    gctx.stroke();
+    gctx.strokeStyle = 'rgba(148,163,184,0.45)';
     gctx.lineWidth = 1;
     gctx.strokeRect(ox - 0.5, oy - 0.5, boardW + 1, boardH + 1);
+    gctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    gctx.beginPath(); gctx.moveTo(ox, oy + 0.5); gctx.lineTo(ox + boardW, oy + 0.5); gctx.stroke();
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         if (t.board[r][c]) {
-          gctx.fillStyle = t.board[r][c];
-          gctx.fillRect(ox + c * cell + 1, oy + r * cell + 1, cell - 2, cell - 2);
-          gctx.fillStyle = 'rgba(255,255,255,0.22)';
-          gctx.fillRect(ox + c * cell + 1, oy + r * cell + 1, cell - 2, 1.5);
+          drawTetBlock(ox + c * cell + 1, oy + r * cell + 1, cell - 2, t.board[r][c]);
         }
       }
     }
@@ -12289,11 +12523,13 @@ function mount(ctx) {
       let gy = t.py;
       while (!collides(t.cur.m, t.px, gy + 1)) gy++;
       if (gy > t.py) {
-        gctx.strokeStyle = 'rgba(148,163,184,0.17)';
+        gctx.strokeStyle = 'rgba(148,163,184,0.28)';
+        gctx.fillStyle = 'rgba(255,255,255,0.045)';
         gctx.lineWidth = 1;
         for (let r = 0; r < t.cur.m.length; r++) {
           for (let c = 0; c < t.cur.m[r].length; c++) {
             if (t.cur.m[r][c] && gy + r >= 0) {
+              gctx.fillRect(ox + (t.px + c) * cell + 1.5, oy + (gy + r) * cell + 1.5, cell - 3, cell - 3);
               gctx.strokeRect(ox + (t.px + c) * cell + 1.5, oy + (gy + r) * cell + 1.5, cell - 3, cell - 3);
             }
           }
@@ -12302,10 +12538,7 @@ function mount(ctx) {
       for (let r = 0; r < t.cur.m.length; r++) {
         for (let c = 0; c < t.cur.m[r].length; c++) {
           if (t.cur.m[r][c] && t.py + r >= 0) {
-            gctx.fillStyle = t.cur.c;
-            gctx.fillRect(ox + (t.px + c) * cell + 1, oy + (t.py + r) * cell + 1, cell - 2, cell - 2);
-            gctx.fillStyle = 'rgba(255,255,255,0.24)';
-            gctx.fillRect(ox + (t.px + c) * cell + 1, oy + (t.py + r) * cell + 1, cell - 2, 1.5);
+            drawTetBlock(ox + (t.px + c) * cell + 1, oy + (t.py + r) * cell + 1, cell - 2, t.cur.c);
           }
         }
       }
@@ -12350,11 +12583,15 @@ function mount(ctx) {
     gctx.font = 'bold 9px sans-serif';
     gctx.fillText(T('ДАЛЕЕ'), infoX, oy + 48);
     if (t.next) {
-      gctx.fillStyle = t.next.c;
+      const nSz = Math.max(4, cell - 1);
+      gctx.fillStyle = 'rgba(15,23,42,0.7)';
+      gctx.fillRect(infoX - 3, oy + 53, nSz * 4 + 6, nSz * 3 + 6);
+      gctx.strokeStyle = 'rgba(148,163,184,0.28)'; gctx.lineWidth = 1;
+      gctx.strokeRect(infoX - 2.5, oy + 53.5, nSz * 4 + 5, nSz * 3 + 5);
       for (let r = 0; r < t.next.m.length; r++) {
         for (let c = 0; c < t.next.m[r].length; c++) {
           if (t.next.m[r][c]) {
-            gctx.fillRect(infoX + c * (cell - 1), oy + 56 + r * (cell - 1), cell - 3, cell - 3);
+            drawTetBlock(infoX + c * nSz, oy + 56 + r * nSz, Math.max(3, nSz - 2), t.next.c);
           }
         }
       }
@@ -12611,10 +12848,10 @@ const MONO_KEY = 'ipod_columns_mono';
 function mount(ctx) {
   const { w, h, g, T, haptic, canvas } = ctx;
   const tone = ctx.audio.tone, click = ctx.audio.click;
-  const COLS = 6, ROWS = 13;
-  const cell = Math.max(8, Math.floor((h - 10) / ROWS));
+  const COLS = 8, ROWS = 17;
+  const cell = Math.max(6, Math.floor((h - 10) / ROWS));
   const bw = COLS * cell, bh = ROWS * cell;
-  const ox = Math.floor((w - bw - 70) / 2), oy = Math.floor((h - bh) / 2);
+  const ox = Math.max(6, Math.floor((w - bw - 74) / 2)), oy = Math.floor((h - bh) / 2);
   // Фигурки различаются формой; цвета (палитра для дальтоников) только помогают
   const COLORS = ['#F0E442', '#3A8DDE', '#D55E00', '#FFFFFF', '#CC79A7'];
   // Сбрасываем случайно сохранённый ч/б флаг на iPad: элементы всегда цветные
@@ -12623,10 +12860,10 @@ function mount(ctx) {
   const rnd = () => Math.floor(Math.random() * COLORS.length);
   const trio = () => [rnd(), rnd(), rnd()];
   const level = () => 1 + Math.floor(gems / 30);
-  const interval = () => Math.max(170, 700 - (level() - 1) * 60);
+  const interval = () => Math.max(240, 920 - (level() - 1) * 55);
   const fits = (x, y) => x >= 0 && x < COLS && y + 2 < ROWS && [0, 1, 2].every(i => board[y + i][x] === null);
   function spawn() {
-    cur = next; next = trio(); px = 2; py = 0; last = performance.now();
+    cur = next; next = trio(); px = Math.floor((COLS - 1) / 2); py = 0; last = performance.now();
     if (!fits(px, py)) { over = true; ctx.scores.submit(score); tone(130, 0.25, 'sawtooth', 0.08); }
   }
   function reset() {
@@ -12693,20 +12930,60 @@ function mount(ctx) {
     haptic(8);
   }
   function gem(v, x, y, s) {
-    const cx = x + s / 2, cy = y + s / 2, R = s * 0.42;
-    const poly = pts => { g.beginPath(); pts.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](cx + a * R, cy + b * R)); g.closePath(); g.fill(); };
-    g.fillStyle = COLORS[v];
-    if (v === 0) { g.beginPath(); g.arc(cx, cy, R * 0.9, 0, Math.PI * 2); g.fill(); }
-    else if (v === 1) g.fillRect(cx - R * 0.8, cy - R * 0.8, R * 1.6, R * 1.6);
-    else if (v === 2) poly([[0, -1], [1, 0.8], [-1, 0.8]]);
-    else if (v === 3) poly(Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5, k = i % 2 ? 0.48 : 1.12; return [Math.sin(a) * k, -Math.cos(a) * k]; }));
-    else {
-      g.strokeStyle = g.fillStyle; g.lineWidth = Math.max(2, s * 0.2);
+    const cx = x + s / 2, cy = y + s / 2, R = s * 0.43;
+    const poly = (pts, oxOff = 0, oyOff = 0) => {
       g.beginPath();
-      g.moveTo(cx - R * 0.75, cy - R * 0.75); g.lineTo(cx + R * 0.75, cy + R * 0.75);
-      g.moveTo(cx + R * 0.75, cy - R * 0.75); g.lineTo(cx - R * 0.75, cy + R * 0.75);
+      pts.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](cx + oxOff + a * R, cy + oyOff + b * R));
+      g.closePath();
+      g.fill();
+    };
+    const drawShape = (oxOff, oyOff, scale = 1) => {
+      const r = R * scale;
+      if (v === 0) { g.beginPath(); g.arc(cx + oxOff, cy + oyOff, r * 0.9, 0, Math.PI * 2); g.fill(); }
+      else if (v === 1) {
+        const hw = r * 0.8;
+        g.fillRect(cx + oxOff - hw, cy + oyOff - hw, hw * 2, hw * 2);
+      } else if (v === 2) {
+        poly([[0, -scale], [scale, 0.8 * scale], [-scale, 0.8 * scale]], oxOff, oyOff);
+      } else if (v === 3) {
+        poly(Array.from({ length: 10 }, (_, i) => {
+          const a = i * Math.PI / 5, k = (i % 2 ? 0.48 : 1.12) * scale;
+          return [Math.sin(a) * k, -Math.cos(a) * k];
+        }), oxOff, oyOff);
+      } else {
+        g.lineWidth = Math.max(1.5, s * 0.2 * scale);
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(cx + oxOff - r * 0.72, cy + oyOff - r * 0.72); g.lineTo(cx + oxOff + r * 0.72, cy + oyOff + r * 0.72);
+        g.moveTo(cx + oxOff + r * 0.72, cy + oyOff - r * 0.72); g.lineTo(cx + oxOff - r * 0.72, cy + oyOff + r * 0.72);
+        g.stroke();
+      }
+    };
+    // Subtle contact shadow layer
+    g.save();
+    g.fillStyle = 'rgba(0,0,0,0.38)';
+    g.strokeStyle = 'rgba(0,0,0,0.38)';
+    drawShape(0.4, 0.9, 1.0);
+    // Core jewel color
+    g.fillStyle = COLORS[v];
+    g.strokeStyle = COLORS[v];
+    drawShape(0, 0, 1.0);
+    // Subtle inner bevel highlight (calm matte-satin sheen)
+    if (v !== 4) {
+      g.fillStyle = 'rgba(255,255,255,0.16)';
+      drawShape(-s * 0.07, -s * 0.09, 0.38);
+      g.fillStyle = 'rgba(255,255,255,0.28)';
+      g.beginPath();
+      g.arc(cx - R * 0.28, cy - R * 0.3, Math.max(0.65, s * 0.08), 0, Math.PI * 2);
+      g.fill();
+    } else {
+      g.strokeStyle = 'rgba(255,255,255,0.24)';
+      g.lineWidth = Math.max(0.65, s * 0.065);
+      g.beginPath();
+      g.moveTo(cx - R * 0.6, cy - R * 0.6); g.lineTo(cx + R * 0.08, cy + R * 0.08);
       g.stroke();
     }
+    g.restore();
   }
   if (canvas) {
     const onTap = () => togglePause();
@@ -12740,9 +13017,31 @@ function mount(ctx) {
       if (flash) { if (now >= flashUntil) collapse(); }
       else if (now - last >= interval()) { last = now; step(); }
     }
-    g.fillStyle = '#000000'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#111827'; g.fillRect(ox, oy, bw, bh);
-    g.strokeStyle = '#6b7280'; g.lineWidth = 1; g.strokeRect(ox - 0.5, oy - 0.5, bw + 1, bh + 1);
+    // Layered studio backdrop & recessed arcade well
+    const bgGrad = g.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, '#070b14');
+    bgGrad.addColorStop(1, '#02040a');
+    g.fillStyle = bgGrad; g.fillRect(0, 0, w, h);
+    const wellGrad = g.createLinearGradient(ox, oy, ox, oy + bh);
+    wellGrad.addColorStop(0, '#131d31');
+    wellGrad.addColorStop(1, '#0c1220');
+    g.fillStyle = wellGrad; g.fillRect(ox, oy, bw, bh);
+    // Hairline inner grid
+    g.strokeStyle = 'rgba(148,163,184,0.08)'; g.lineWidth = 1;
+    g.beginPath();
+    for (let c = 1; c < COLS; c++) { g.moveTo(ox + c * cell + 0.5, oy); g.lineTo(ox + c * cell + 0.5, oy + bh); }
+    for (let r = 1; r < ROWS; r++) { g.moveTo(ox, oy + r * cell + 0.5); g.lineTo(ox + bw, oy + r * cell + 0.5); }
+    g.stroke();
+    // Active column soft guide beam
+    if (cur && !over) {
+      g.fillStyle = 'rgba(148,163,184,0.032)';
+      g.fillRect(ox + px * cell, oy, cell, bh);
+    }
+    // Recessed bezel border
+    g.strokeStyle = 'rgba(148,163,184,0.45)'; g.lineWidth = 1;
+    g.strokeRect(ox - 0.5, oy - 0.5, bw + 1, bh + 1);
+    g.strokeStyle = 'rgba(255,255,255,0.12)';
+    g.beginPath(); g.moveTo(ox, oy + 0.5); g.lineTo(ox + bw, oy + 0.5); g.stroke();
     for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
       if (board[r][c] === null) continue;
       if (flash && flash.has(r * COLS + c) && Math.floor(now / 80) % 2) continue;
@@ -12777,7 +13076,13 @@ function mount(ctx) {
     g.fillText('★ ' + Math.max(score, ctx.scores.best()), ix, oy + 34);
     g.fillStyle = '#9ca3af'; g.font = 'bold 8.5px sans-serif';
     g.fillText(T('УР. ') + level(), ix, oy + 45);
-    next.forEach((v, i) => gem(v, ix, oy + 62 + i * cell, cell));
+    const nCell = Math.max(7, Math.min(cell + 1, 12));
+    const nPad = 3;
+    g.fillStyle = 'rgba(15,23,42,0.72)';
+    g.fillRect(ix - nPad, oy + 59, nCell + nPad * 2, nCell * 3 + nPad * 2);
+    g.strokeStyle = 'rgba(148,163,184,0.28)'; g.lineWidth = 1;
+    g.strokeRect(ix - nPad + 0.5, oy + 59.5, nCell + nPad * 2 - 1, nCell * 3 + nPad * 2 - 1);
+    next.forEach((v, i) => gem(v, ix, oy + 59 + nPad + i * nCell, nCell));
     g.fillStyle = '#d1d5db'; g.font = '8.5px sans-serif';
     g.fillText(T('MENU: пауза'), ix, oy + bh - 25);
     g.fillText(T('Центр: смена'), ix, oy + bh - 14);
@@ -17989,7 +18294,7 @@ return { cycleEqPreset, needCode, openedLocks, practiceLine, stopGame, updateIpo
 });
 
 // ── ui.menu-settings  (163 строк)  ← core.hooks, core.runtime, core.state, lib.pure, svc.audio-fx, svc.engravings, svc.haptics, svc.i18n, svc.icons, svc.local-db, svc.persist, svc.statusbar, svc.theme, svc.toast, ui.gyro
-Kernel.define('ui.menu-settings', ['core.hooks', 'core.runtime', 'core.state', 'lib.pure', 'svc.audio-fx', 'svc.display-mode', 'svc.engravings', 'svc.haptics', 'svc.i18n', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.statusbar', 'svc.theme', 'svc.toast', 'ui.gyro'], (M) => {
+Kernel.define('ui.menu-settings', ['core.hooks', 'core.runtime', 'core.state', 'lib.pure', 'svc.audio-fx', 'svc.display-mode', 'svc.engravings', 'svc.haptics', 'svc.i18n', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.statusbar', 'svc.theme', 'svc.toast', 'ui.gyro', 'ui.np-synth'], (M) => {
 const { hooks } = M['core.hooks'];
 const { rtPlayback } = M['core.runtime'];
 const { state } = M['core.state'];
@@ -18006,6 +18311,7 @@ const { getThemeLabel } = M['svc.theme'];
 const { getDisplayModeLabel } = M['svc.display-mode'];
 const { showToast } = M['svc.toast'];
 const { toggleGyroscope } = M['ui.gyro'];
+const { cycleNpSynth, getNpSynthLabel } = M['ui.np-synth'];
 function registerSettingsMenu({ cycleEqPreset, gated, needCode, startPin, updateIpodScale }) {
 MENU_REGISTRY['settings'] = {
   title: 'Настройки',
@@ -18055,6 +18361,15 @@ MENU_REGISTRY['settings'] = {
           saveState();
           if (typeof syncCaseEngravings === 'function') syncCaseEngravings(true);
           showToast(T('Штрихи корпуса') + ': ' + T(state.caseEngravings ? 'Вкл' : 'Выкл'));
+          hooks.render();
+        }
+      },
+      {
+        label: 'Фон плеера',
+        meta: getNpSynthLabel(),
+        action: () => {
+          cycleNpSynth();
+          showToast(T('Фон плеера') + ': ' + getNpSynthLabel());
           hooks.render();
         }
       },
@@ -19737,7 +20052,7 @@ return {};
 });
 
 // ── ui.navigation  (55 строк)  ← core.runtime, core.sensors, core.state, feat.utilities, svc.fullscreen, svc.haptics, ui.menu-registry, ui.quick-dock, ui.renderer, ui.visualizer
-Kernel.define('ui.navigation', ['core.runtime', 'core.sensors', 'core.state', 'feat.utilities', 'svc.fullscreen', 'svc.haptics', 'ui.menu-registry', 'ui.quick-dock', 'ui.renderer', 'ui.visualizer'], (M) => {
+Kernel.define('ui.navigation', ['core.runtime', 'core.sensors', 'core.state', 'feat.utilities', 'svc.fullscreen', 'svc.haptics', 'ui.menu-registry', 'ui.np-synth', 'ui.quick-dock', 'ui.renderer', 'ui.visualizer'], (M) => {
 const { rtUi } = M['core.runtime'];
 const { gyroScroll } = M['core.sensors'];
 const { state } = M['core.state'];
@@ -19747,12 +20062,14 @@ const { haptic } = M['svc.haptics'];
 const { openedLocks, stopGame } = M['ui.menu-registry'];
 const { stopVideoPlayer } = M['ui.quick-dock'];
 const { render } = M['ui.renderer'];
+const { stopNpSynth } = M['ui.np-synth'];
 const { stopVisualizer } = M['ui.visualizer'];
 function openView(viewName) {
   if (state.view !== viewName) {
     if (state.view === 'game') stopGame();
     if (state.view === 'utility') stopUtility();
     if (state.view === 'visualizer') stopVisualizer();
+    if (state.view === 'nowPlaying') stopNpSynth();
     if (state.view === 'videoPlayer') stopVideoPlayer();
     if (state.view === 'pin' || state.view === 'comic' || state.view === 'trailer') rtUi.gameInputHandler = null;
     exitFullscreenIfAny();
@@ -19777,6 +20094,7 @@ function goBack() {
   if (state.view === 'utility') stopUtility();
   if (state.view === 'pin' || state.view === 'comic' || state.view === 'trailer') rtUi.gameInputHandler = null;
   if (state.view === 'visualizer') stopVisualizer();
+  if (state.view === 'nowPlaying') stopNpSynth();
   if (state.view === 'videoPlayer') stopVideoPlayer();
   exitFullscreenIfAny();
   if (state.menuStack.length > 0) {
@@ -20142,8 +20460,416 @@ function stopVideoPlayer() {
 return { closeQuickDock, getQuickDockItems, mediaRobotRun, openQuickDock, quickDock, renderQuickDock, stopVideoPlayer, toggleFavComic, toggleFavPhoto, toggleFavTrack };
 });
 
+// ── ui.np-synth  (синтезированный фон экрана «Сейчас играет»)  ← core.state, lib.pure, svc.i18n, svc.persist
+Kernel.define('ui.np-synth', ['core.state', 'lib.pure', 'svc.i18n', 'svc.persist'], (M) => {
+const { state } = M['core.state'];
+const { PHI } = M['lib.pure'];
+const { T } = M['svc.i18n'];
+const { saveState } = M['svc.persist'];
+
+const NP_ANIM_MODES = ['Радиоволна', 'Фрактал', 'Спираль φ', 'Выкл'];
+let _npRaf = null;
+let _npPhase = 0;
+let _npLastTs = 0;
+let _npFractalLastTs = 0;
+let _npFracCanvas = null;
+let _npFracCtx = null;
+let _npFracImg = null;
+let _npGrainCanvas = null;
+let _npScanCanvas = null;
+const _FRAC_W = 88;
+const _FRAC_H = 56;
+const _GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 2π / φ²
+
+function getNpSynthLabel() {
+  const idx = ((state.npAnimMode | 0) % 4 + 4) % 4;
+  return T(NP_ANIM_MODES[idx]);
+}
+
+function _ensureGrainCanvas() {
+  if (_npGrainCanvas) return _npGrainCanvas;
+  const g = document.createElement('canvas');
+  g.width = 64;
+  g.height = 64;
+  const gx = g.getContext('2d');
+  if (!gx) return null;
+  let seed = 0x51a7beef;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < 420; i++) {
+    const x = (rnd() * 64) | 0;
+    const y = (rnd() * 64) | 0;
+    gx.fillStyle = rnd() > 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.04)';
+    gx.fillRect(x, y, 1, 1);
+  }
+  _npGrainCanvas = g;
+  return g;
+}
+
+function _ensureScanCanvas() {
+  if (_npScanCanvas) return _npScanCanvas;
+  const s = document.createElement('canvas');
+  s.width = 4;
+  s.height = 4;
+  const sx = s.getContext('2d');
+  if (!sx) return null;
+  sx.fillStyle = 'rgba(0,0,0,0.12)';
+  sx.fillRect(0, 0, 4, 1);
+  _npScanCanvas = s;
+  return s;
+}
+
+function _drawTextureVeil(ctx, w, h, pal) {
+  const isCrt = state.displayMode === 'amber_crt' || state.displayMode === 'green_phosphor';
+  const tile = isCrt ? _ensureScanCanvas() : _ensureGrainCanvas();
+  if (!tile || typeof ctx.createPattern !== 'function') return;
+  const pat = ctx.createPattern(tile, 'repeat');
+  if (!pat) return;
+  ctx.save();
+  ctx.globalAlpha = isCrt ? 0.55 : (pal.dark ? 0.65 : 0.5);
+  ctx.fillStyle = pat;
+  ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+}
+
+function _getPalette() {
+  const dm = state.displayMode || 'color';
+  const cl = document.body ? document.body.classList : null;
+  if (dm === 'amber_crt') {
+    return { r: 255, g: 176, b: 32, r2: 245, g2: 120, b2: 18, dark: true, a: 0.24 };
+  }
+  if (dm === 'green_phosphor') {
+    return { r: 56, g: 255, b: 118, r2: 20, g2: 210, b2: 96, dark: true, a: 0.22 };
+  }
+  if (dm === 'classic_lcd' || dm === 'paper_bw') {
+    return { r: 26, g: 38, b: 32, r2: 52, g2: 68, b2: 60, dark: false, a: 0.14 };
+  }
+  const isDark = cl && (
+    cl.contains('screen-night') ||
+    cl.contains('theme-graphite') ||
+    cl.contains('theme-u2') ||
+    cl.contains('theme-lotr')
+  );
+  if (isDark) {
+    return { r: 96, g: 165, b: 250, r2: 129, g2: 140, b2: 248, dark: true, a: 0.24 };
+  }
+  return { r: 37, g: 99, b: 235, r2: 99, g2: 102, b2: 241, dark: false, a: 0.16 };
+}
+
+function _drawRadioWave(ctx, w, h, p, pal, active) {
+  ctx.clearRect(0, 0, w, h);
+  const ox = 40;
+  const oy = Math.min(h * 0.36, 48);
+  const maxR = Math.hypot(w, h) * 0.92;
+
+  // Layer 1: breathing radial signal halo behind cover art
+  if (typeof ctx.createRadialGradient === 'function') {
+    const pulse = 0.85 + Math.sin(p * 1.9) * (active ? 0.22 : 0.08);
+    const rg = ctx.createRadialGradient(ox, oy, 6, ox, oy, maxR * 0.52 * pulse);
+    rg.addColorStop(0, `rgba(${pal.r},${pal.g},${pal.b},${(pal.a * 0.65).toFixed(3)})`);
+    rg.addColorStop(1, `rgba(${pal.r},${pal.g},${pal.b},0)`);
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  // Layer 2: primary concentric arcs + counter-drifting echo arcs
+  const rings = 7;
+  const drift = p * (active ? 0.48 : 0.12);
+  for (let i = 0; i < rings; i++) {
+    const t = (i / rings + drift) % 1;
+    const rad = 18 + t * maxR;
+    const fade = Math.sin(t * Math.PI);
+    ctx.strokeStyle = `rgba(${pal.r},${pal.g},${pal.b},${(pal.a * fade * 0.95).toFixed(3)})`;
+    ctx.lineWidth = active ? 1.25 : 0.95;
+    ctx.beginPath();
+    ctx.arc(ox, oy, rad, -Math.PI * 0.35, Math.PI * 0.62);
+    ctx.stroke();
+
+    const tEcho = (i / rings + drift + 0.08) % 1;
+    const rEcho = 14 + tEcho * maxR * 0.86;
+    const fEcho = Math.sin(tEcho * Math.PI);
+    ctx.strokeStyle = `rgba(${pal.r2},${pal.g2},${pal.b2},${(pal.a * fEcho * 0.42).toFixed(3)})`;
+    ctx.lineWidth = 0.7;
+    if (typeof ctx.setLineDash === 'function') ctx.setLineDash([3, 5]);
+    ctx.beginPath();
+    ctx.arc(ox, oy, rEcho, -Math.PI * 0.25, Math.PI * 0.55);
+    ctx.stroke();
+    if (typeof ctx.setLineDash === 'function') ctx.setLineDash([]);
+  }
+
+  // Layer 3: filled interference ribbon + sharp carrier wave + riding signal beads
+  const cy = h * 0.66;
+  const amp = active ? h * 0.09 : h * 0.042;
+  const waveY = (nx) => {
+    const env = Math.sin(nx * Math.PI);
+    return cy + (Math.sin(nx * 14 + p * 3.1) * 0.65 + Math.sin(nx * 27 - p * 2.1) * 0.35) * amp * env;
+  };
+
+  ctx.fillStyle = `rgba(${pal.r},${pal.g},${pal.b},${(pal.a * 0.24).toFixed(3)})`;
+  ctx.beginPath();
+  ctx.moveTo(0, cy);
+  for (let x = 0; x <= w; x += 3) ctx.lineTo(x, waveY(x / w));
+  ctx.lineTo(w, cy);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = `rgba(${pal.r2},${pal.g2},${pal.b2},${(pal.a * 1.2).toFixed(3)})`;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  for (let x = 0; x <= w; x += 3) {
+    const y = waveY(x / w);
+    if (x === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = `rgba(${pal.r},${pal.g},${pal.b},${(pal.a * 0.65).toFixed(3)})`;
+  ctx.lineWidth = 0.85;
+  ctx.beginPath();
+  for (let x = 0; x <= w; x += 4) {
+    const nx = x / w;
+    const env = Math.sin(nx * Math.PI);
+    const y = cy + Math.sin(nx * 9 - p * 1.7 + 1.1) * amp * 0.72 * env;
+    if (x === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Riding signal beads on carrier wave
+  ctx.fillStyle = `rgba(${pal.r2},${pal.g2},${pal.b2},${(pal.a * 1.35).toFixed(3)})`;
+  for (let i = 1; i <= 5; i++) {
+    const nx = i / 6;
+    const bx = nx * w;
+    const by = waveY(nx);
+    ctx.beginPath();
+    ctx.arc(bx, by, active ? 1.8 : 1.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Retro tuning scale ticks along wave axis
+  ctx.strokeStyle = `rgba(${pal.r},${pal.g},${pal.b},${(pal.a * 0.42).toFixed(3)})`;
+  ctx.lineWidth = 0.75;
+  ctx.beginPath();
+  for (let i = 1; i < 16; i++) {
+    const tx = (w / 16) * i;
+    const th = i % 4 === 0 ? 5.5 : 2.5;
+    ctx.moveTo(tx, cy - th * 0.5);
+    ctx.lineTo(tx, cy + th * 0.5);
+  }
+  ctx.stroke();
+
+  _drawTextureVeil(ctx, w, h, pal);
+}
+
+function _drawFractal(ctx, w, h, p, pal) {
+  if (!_npFracCanvas) {
+    _npFracCanvas = document.createElement('canvas');
+    _npFracCanvas.width = _FRAC_W;
+    _npFracCanvas.height = _FRAC_H;
+    _npFracCtx = _npFracCanvas.getContext('2d');
+    if (!_npFracCtx) return;
+    _npFracImg = _npFracCtx.createImageData(_FRAC_W, _FRAC_H);
+  }
+  const data = _npFracImg.data;
+  const cx = -0.745 + Math.cos(p * 0.41) * 0.085;
+  const cy = 0.186 + Math.sin(p * 0.33) * 0.075;
+  const zoom = 1.45 + Math.sin(p * 0.22) * 0.14;
+  const aspect = w / Math.max(1, h);
+  const maxIter = 20;
+  const alphaMax = pal.dark ? 116 : 68;
+
+  let idx = 0;
+  for (let y = 0; y < _FRAC_H; y++) {
+    const zi0 = (y / _FRAC_H - 0.5) * 2.2 / zoom;
+    for (let x = 0; x < _FRAC_W; x++) {
+      let zr = (x / _FRAC_W - 0.5) * 2.2 * aspect / zoom;
+      let zi = zi0;
+      let iter = 0;
+      let z2 = zr * zr + zi * zi;
+      while (z2 <= 4 && iter < maxIter) {
+        const tmp = zr * zr - zi * zi + cx;
+        zi = 2 * zr * zi + cy;
+        zr = tmp;
+        z2 = zr * zr + zi * zi;
+        iter++;
+      }
+      if (iter === maxIter) {
+        data[idx] = pal.r2;
+        data[idx + 1] = pal.g2;
+        data[idx + 2] = pal.b2;
+        data[idx + 3] = Math.floor(alphaMax * 0.46);
+      } else {
+        // Smooth continuous escape coloring (no harsh bands)
+        const smooth = iter + 1 - Math.log(Math.log(Math.max(2, z2)) * 0.5) / Math.LN2;
+        const mu = Math.max(0, Math.min(1, smooth / maxIter));
+        const glow = Math.pow(mu, 0.82);
+        data[idx] = (pal.r + (pal.r2 - pal.r) * mu) | 0;
+        data[idx + 1] = (pal.g + (pal.g2 - pal.g) * mu) | 0;
+        data[idx + 2] = (pal.b + (pal.b2 - pal.b) * mu) | 0;
+        data[idx + 3] = Math.floor(alphaMax * glow);
+      }
+      idx += 4;
+    }
+  }
+  _npFracCtx.putImageData(_npFracImg, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(_npFracCanvas, 0, 0, w, h);
+  ctx.restore();
+
+  // Layer 2: subtle breathing contour ring framing the fractal
+  ctx.strokeStyle = `rgba(${pal.r2},${pal.g2},${pal.b2},${(pal.a * 0.55).toFixed(3)})`;
+  ctx.lineWidth = 0.85;
+  ctx.beginPath();
+  ctx.arc(w * 0.52, h * 0.5, Math.min(w, h) * (0.36 + Math.sin(p * 0.9) * 0.03), 0, Math.PI * 2);
+  ctx.stroke();
+
+  _drawTextureVeil(ctx, w, h, pal);
+}
+
+function _drawSpiral(ctx, w, h, p, pal, active) {
+  ctx.clearRect(0, 0, w, h);
+  const cx = w * 0.56;
+  const cy = h * 0.5;
+  const maxR = Math.min(w, h) * 0.72;
+  const count = 96;
+  const rot = p * (active ? 0.34 : 0.08);
+  const breath = 1 + Math.sin(p * 1.1) * (active ? 0.045 : 0.015);
+
+  // Layer 1: counter-rotating orbital guide arcs
+  ctx.strokeStyle = `rgba(${pal.r},${pal.g},${pal.b},${(pal.a * 0.38).toFixed(3)})`;
+  ctx.lineWidth = 0.7;
+  for (let ring = 1; ring <= 3; ring++) {
+    const rr = maxR * (ring / 3.3);
+    const a0 = -rot * 0.8 + ring * 1.2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, rr, a0, a0 + Math.PI * 1.15);
+    ctx.stroke();
+  }
+
+  // Layer 2: compute coordinates once for filaments + two-tier dot depth
+  const pts = [];
+  for (let i = 1; i <= count; i++) {
+    const frac = i / count;
+    const r = Math.sqrt(frac) * maxR * breath;
+    const angle = i * _GOLDEN_ANGLE + rot;
+    pts.push({ x: cx + Math.cos(angle) * r, y: cy + Math.sin(angle) * r, frac, i });
+  }
+
+  // Delicate Fibonacci filaments linking core neighbors (parastichy 8)
+  ctx.strokeStyle = `rgba(${pal.r2},${pal.g2},${pal.b2},${(pal.a * 0.28).toFixed(3)})`;
+  ctx.lineWidth = 0.6;
+  ctx.beginPath();
+  for (let k = 8; k < 44; k++) {
+    ctx.moveTo(pts[k - 8].x, pts[k - 8].y);
+    ctx.lineTo(pts[k].x, pts[k].y);
+  }
+  ctx.stroke();
+
+  // Layer 3: softly pulsing phyllotaxis beads
+  for (let k = 0; k < pts.length; k++) {
+    const pt = pts[k];
+    const pulse = 0.55 + 0.45 * Math.sin(p * 2.1 - pt.frac * 6.5);
+    const dotR = (0.9 + pt.frac * 1.9) * (0.8 + 0.3 * pulse);
+    const rr = pt.i % 2 === 0 ? pal.r : pal.r2;
+    const gg = pt.i % 2 === 0 ? pal.g : pal.g2;
+    const bb = pt.i % 2 === 0 ? pal.b : pal.b2;
+    ctx.fillStyle = `rgba(${rr},${gg},${bb},${(pal.a * (0.45 + 0.85 * pulse) * (1 - pt.frac * 0.35)).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, dotR, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  _drawTextureVeil(ctx, w, h, pal);
+}
+
+function _renderFrame(canvas, ctx, w, h, p, mode) {
+  const pal = _getPalette();
+  const active = !!state.playing;
+  if (mode === 0) _drawRadioWave(ctx, w, h, p, pal, active);
+  else if (mode === 1) _drawFractal(ctx, w, h, p, pal);
+  else if (mode === 2) _drawSpiral(ctx, w, h, p, pal, active);
+  else ctx.clearRect(0, 0, w, h);
+}
+
+function stopNpSynth() {
+  if (_npRaf !== null) {
+    cancelAnimationFrame(_npRaf);
+    _npRaf = null;
+  }
+  _npLastTs = 0;
+  _npFractalLastTs = 0;
+}
+
+function startNpSynth() {
+  stopNpSynth();
+  const mode = ((state.npAnimMode | 0) % 4 + 4) % 4;
+  const canvas = document.getElementById('npBgCanvas');
+  if (!canvas || state.view !== 'nowPlaying') return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const w = Math.max(120, canvas.clientWidth || 320);
+  const h = Math.max(90, canvas.clientHeight || 160);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  if (mode === 3) {
+    ctx.clearRect(0, 0, w, h);
+    return;
+  }
+
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  _renderFrame(canvas, ctx, w, h, _npPhase, mode);
+  if (reduced) return;
+
+  const tick = (ts) => {
+    if (state.view !== 'nowPlaying' || !canvas.isConnected) {
+      stopNpSynth();
+      return;
+    }
+    _npRaf = requestAnimationFrame(tick);
+    if (document.hidden) {
+      _npLastTs = ts;
+      return;
+    }
+    const dt = _npLastTs ? Math.min(0.05, (ts - _npLastTs) / 1000) : 0.016;
+    _npLastTs = ts;
+    _npPhase += dt * (state.playing ? 1.0 : 0.25);
+
+    if (mode === 1 && _npFractalLastTs && ts - _npFractalLastTs < 48) return;
+    _npFractalLastTs = ts;
+
+    const cw = Math.max(120, canvas.clientWidth || w);
+    const ch = Math.max(90, canvas.clientHeight || h);
+    const cdpr = Math.min(window.devicePixelRatio || 1, 3);
+    if (canvas.width !== Math.round(cw * cdpr) || canvas.height !== Math.round(ch * cdpr)) {
+      canvas.width = Math.round(cw * cdpr);
+      canvas.height = Math.round(ch * cdpr);
+      ctx.setTransform(cdpr, 0, 0, cdpr, 0, 0);
+    }
+    _renderFrame(canvas, ctx, cw, ch, _npPhase, mode);
+  };
+  _npRaf = requestAnimationFrame(tick);
+}
+
+function cycleNpSynth() {
+  state.npAnimMode = (((state.npAnimMode | 0) + 1) % 4 + 4) % 4;
+  saveState();
+  if (state.view === 'nowPlaying') startNpSynth();
+  return state.npAnimMode;
+}
+
+return { startNpSynth, stopNpSynth, cycleNpSynth, getNpSynthLabel };
+});
+
 // ── ui.renderer  (231 строк)  ← core.hooks, core.runtime, core.state, data.stations, feat.photos, lib.pure, svc.audio-fx, svc.haptics, svc.statusbar, svc.translate, svc.wheel-fx, ui.coverflow, ui.menu-items, ui.menu-registry, ui.wheel-input
-Kernel.define('ui.renderer', ['core.hooks', 'core.runtime', 'core.state', 'data.stations', 'feat.photos', 'lib.pure', 'svc.audio-fx', 'svc.haptics', 'svc.statusbar', 'svc.translate', 'svc.wheel-fx', 'ui.coverflow', 'ui.menu-items', 'ui.menu-registry', 'ui.wheel-input'], (M) => {
+Kernel.define('ui.renderer', ['core.hooks', 'core.runtime', 'core.state', 'data.stations', 'feat.photos', 'lib.pure', 'svc.audio-fx', 'svc.haptics', 'svc.i18n', 'svc.statusbar', 'svc.toast', 'svc.translate', 'svc.wheel-fx', 'ui.coverflow', 'ui.menu-items', 'ui.menu-registry', 'ui.np-synth', 'ui.wheel-input'], (M) => {
 const { hooks } = M['core.hooks'];
 const { rtPlayback, rtUi } = M['core.runtime'];
 const { state } = M['core.state'];
@@ -20152,12 +20878,15 @@ const { renderPhoto, screenBody } = M['feat.photos'];
 const { PHI, WORLD_STATIONS, archiveThumbUrl, escapeHtml, formatTime, safeCssBg, safeUrl } = M['lib.pure'];
 const { currentTrack, playButtonClick } = M['svc.audio-fx'];
 const { getAudioCtx, haptic, uiSound } = M['svc.haptics'];
+const { T } = M['svc.i18n'];
 const { getMenuTitle, updateStatusBar } = M['svc.statusbar'];
+const { showToast } = M['svc.toast'];
 const { trDOM } = M['svc.translate'];
 const { updateNowPlayingUI } = M['svc.wheel-fx'];
 const { cfBuild, cfUpdate } = M['ui.coverflow'];
 const { CODEC_REPORT, getMenuItems, isFavTrack } = M['ui.menu-items'];
 const { practiceLine } = M['ui.menu-registry'];
+const { cycleNpSynth, getNpSynthLabel, startNpSynth } = M['ui.np-synth'];
 const { checkHoldGuard } = M['ui.wheel-input'];
 function render(preItems) {
   renderBase(Array.isArray(preItems) ? preItems : undefined);
@@ -20332,6 +21061,7 @@ function renderBase(preItems) {
       : `<div class="np-eq" id="npEq"><span></span><span></span><span></span><span></span><span></span></div>`;
     screenBody.innerHTML = `
       <div class="now-playing">
+        <canvas class="np-bg-canvas" id="npBgCanvas" aria-hidden="true"></canvas>
         <div class="np-top">
           <div class="np-art" style="background: ${safeCssBg(tr.color, 'linear-gradient(135deg, #2563eb, #6366f1)')}">
             ${artInner}
@@ -20354,6 +21084,17 @@ function renderBase(preItems) {
       </div>
     `;
     updateNowPlayingUI();
+    const npArtEl = screenBody.querySelector('.np-art');
+    if (npArtEl) {
+      npArtEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (checkHoldGuard()) return;
+        cycleNpSynth();
+        haptic(11, true);
+        showToast(T('Фон плеера') + ': ' + getNpSynthLabel());
+      });
+    }
+    startNpSynth();
   } else if (state.view === 'codecs') {
     screenBody.innerHTML = `
       <div class="info-box">

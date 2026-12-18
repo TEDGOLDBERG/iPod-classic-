@@ -18144,11 +18144,12 @@ return {};
 });
 
 // ── ui.menus-stations  (207 строк)  ← core.hooks, core.state, data.stations, lib.pure, svc.icons, svc.local-db, svc.persist, svc.statusbar, svc.toast, ui.menu-kit, ui.menu-local, ui.menu-radio
-Kernel.define('ui.menus-stations', ['core.hooks', 'core.state', 'data.stations', 'lib.pure', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.statusbar', 'svc.toast', 'ui.menu-kit', 'ui.menu-local', 'ui.menu-radio'], (M) => {
+Kernel.define('ui.menus-stations', ['core.hooks', 'core.state', 'data.stations', 'lib.pure', 'svc.i18n', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.statusbar', 'svc.toast', 'ui.menu-kit', 'ui.menu-local', 'ui.menu-radio'], (M) => {
 const { hooks } = M['core.hooks'];
 const { state } = M['core.state'];
 const { ELECTRO_CURATED_STATIONS, FIP_STATIONS, HIFI_STATIONS, RP_STATIONS, SYNTH_TRACKS } = M['data.stations'];
 const { formatTime } = M['lib.pure'];
+const { T } = M['svc.i18n'];
 const { ICONS } = M['svc.icons'];
 const { deleteLocalTrack, deleteMy, myInput, openMenu } = M['svc.local-db'];
 const { saveState } = M['svc.persist'];
@@ -20418,6 +20419,11 @@ Object.assign(hooks, { activateCoverFlowCenter, bindAudio, cfUpdate, endPractice
  *    трек, блокировка экрана, минута ожидания. Состояние, которое меняется в работе
  *    (аудиоконтекст), отдаётся функцией-доступом peekAudioCtx(), а не значением `actx`.
  *    Полное описание — в шапке файла, раздел «ФОНОВОЕ ВОСПРОИЗВЕДЕНИЕ».
+ * 11. «Моя музыка» тестируется всегда: при каждом тесте и перед каждой выдачей
+ *    обязательно проверять раздел «Мои файлы» / «Моя музыка» (меню my_files, local,
+ *    local_artists, local_artist_tracks и быстрый вход из Quick Dock) как с пустым
+ *    списком, так и с заполненным state.localTracks — включая переводы T(...),
+ *    счётчик треков, открытие списка и отсутствие ReferenceError/TypeError.
  */
 /* КАРТА МОДУЛЕЙ — см. актуальный индекс в начале <script> (источник истины — Kernel.define). */
 (function mountIconSprite() {

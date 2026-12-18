@@ -14394,7 +14394,7 @@ window.addEventListener('online', () => {
 return { bindAudio, endPractice, freshAudio, mountAudioEl, nextTrack, playQueueItem, prevTrack, togglePlay, updateMediaSession };
 });
 
-// ── feat.util.diary  (322 строк)  ← core.runtime, core.state, feat.photos, lib.pure, svc.i18n, svc.statusbar, svc.toast
+// ── feat.util.diary  (стабильный DOM + безопасная остановка на iOS)  ← core.runtime, core.state, feat.photos, lib.pure, svc.i18n, svc.statusbar, svc.toast
 Kernel.define('feat.util.diary', ['core.runtime', 'core.state', 'feat.photos', 'lib.pure', 'svc.i18n', 'svc.statusbar', 'svc.toast'], (M) => {
 const { rtPlayback, rtUi } = M['core.runtime'];
 const { state } = M['core.state'];
@@ -14405,12 +14405,19 @@ const { updateStatusBar, utilState } = M['svc.statusbar'];
 const { showToast } = M['svc.toast'];
 function openDiary() {
     const MOODS = ['Спокойно', 'Идея', 'Важно', 'Вечер'];
+    const isIOS = typeof navigator !== 'undefined' && (
+      /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    );
     let moodIdx = 0;
     let entries = [];
     let recording = false;
+    let stopping = false;
     let recStart = 0;
     let recSec = 0;
     let recTimer = null;
+    let stopFallbackTimer = null;
+    let finishCurrentRec = null;
     let mediaRec = null;
     let mediaStream = null;
     let chunks = [];
@@ -14425,6 +14432,19 @@ function openDiary() {
     let playUrl = '';
     let delArmId = null;
     let selIdx = -1; // -1 = кнопка записи
+    let lastListSig = '';
+    let lastScrolledIdx = -99;
+
+    // Ссылки на стабильные узлы DOM (не пересоздаются на тиках таймера)
+    let rootEl = null;
+    let moodBtnEl = null;
+    let recBoxEl = null;
+    let recBtnEl = null;
+    let recTimeEl = null;
+    let vuBarEls = [];
+    let liveTextEl = null;
+    let listEl = null;
+
     function openDiaryDB() {
       return new Promise((resolve, reject) => {
         if (!window.indexedDB) return reject(new Error('No IndexedDB'));
@@ -14471,18 +14491,24 @@ function openDiary() {
       if (playUrl) { try { URL.revokeObjectURL(playUrl); } catch (_) {} playUrl = ''; }
       playingId = null;
     }
-    function cleanupMic() {
+    function clearTimers() {
       if (recTimer) { clearInterval(recTimer); recTimer = null; }
-      if (speechRec) { try { speechRec.stop(); } catch (_) {} speechRec = null; }
+      if (stopFallbackTimer) { clearTimeout(stopFallbackTimer); stopFallbackTimer = null; }
+    }
+    function cleanupMic() {
+      clearTimers();
+      if (speechRec) { try { speechRec.onresult = null; speechRec.onerror = null; speechRec.stop(); } catch (_) {} speechRec = null; }
       if (micCtx) { try { micCtx.close(); } catch (_) {} micCtx = null; micAnalyser = null; micData = null; }
-      if (mediaStream) { try { mediaStream.getTracks().forEach(t => t.stop()); } catch (_) {} mediaStream = null; }
+      if (mediaStream) { try { mediaStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} }); } catch (_) {} mediaStream = null; }
       vuLevel = 0;
     }
     utilState.cleanup = () => {
       if (recording && mediaRec && mediaRec.state !== 'inactive') {
-        try { mediaRec.stop(); } catch (_) {}
+        try { mediaRec.onstop = null; mediaRec.onerror = null; mediaRec.stop(); } catch (_) {}
       }
       recording = false;
+      stopping = false;
+      finishCurrentRec = null;
       cleanupMic();
       stopPlay();
     };
@@ -14498,62 +14524,154 @@ function openDiary() {
         return `${T('Дорогой дневник')} • ${d.toLocaleTimeString().slice(0, 5)}`;
       }
     }
-    function drawDiary() {
+    function ensureDiaryDom() {
+      if (rootEl && screenBody.contains && screenBody.contains(rootEl)) return;
+      const barsHtml = Array.from({ length: 14 }, () =>
+        `<span class="diary-vu-bar" style="display:inline-block;width:4px;height:4px;border-radius:2px;background:rgba(148,163,184,0.35);transition:height .08s;"></span>`
+      ).join('');
+      screenBody.innerHTML = `
+        <div id="diaryRoot" style="display:flex;flex-direction:column;height:100%;padding:7px 9px;gap:6px;box-sizing:border-box;background:var(--screen-bg, #0f172a);color:var(--screen-fg, #f8fafc);font-size:11.5px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+            <span id="diaryTitle" style="font-weight:700;font-size:12px;">🎙 ${escapeHtml(T('Дорогой дневник'))}</span>
+            <button id="diaryMoodBtn" type="button" style="font-size:10.5px;padding:3px 9px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:rgba(56,189,248,0.16);color:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;"></button>
+          </div>
+          <div id="diaryRecBox" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:10px;background:rgba(148,163,184,0.12);border:1px solid rgba(148,163,184,0.85);">
+            <button id="diaryRecBtn" type="button" style="font-size:11.5px;font-weight:700;padding:6px 12px;border-radius:999px;border:0;background:#2563eb;color:#fff;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-user-select:none;user-select:none;"></button>
+            <div id="diaryVu" style="display:flex;align-items:flex-end;gap:2px;height:18px;">${barsHtml}</div>
+            <span id="diaryRecTime" style="font-variant-numeric:tabular-nums;font-weight:600;font-size:12px;">0:00</span>
+          </div>
+          <div id="diaryLiveText" style="display:none;font-size:10.5px;opacity:0.85;padding:3px 6px;border-radius:6px;background:rgba(148,163,184,0.1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+          <div id="diaryList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding-right:2px;"></div>
+        </div>
+      `;
+      rootEl = document.getElementById('diaryRoot');
+      moodBtnEl = document.getElementById('diaryMoodBtn');
+      recBoxEl = document.getElementById('diaryRecBox');
+      recBtnEl = document.getElementById('diaryRecBtn');
+      recTimeEl = document.getElementById('diaryRecTime');
+      vuBarEls = Array.from(screenBody.querySelectorAll('.diary-vu-bar'));
+      liveTextEl = document.getElementById('diaryLiveText');
+      listEl = document.getElementById('diaryList');
+      lastListSig = '';
+      lastScrolledIdx = -99;
+
+      if (moodBtnEl) {
+        moodBtnEl.onclick = (e) => {
+          if (e && e.stopPropagation) e.stopPropagation();
+          moodIdx = (moodIdx + 1) % MOODS.length;
+          drawDiary();
+        };
+      }
+      if (recBtnEl) {
+        recBtnEl.onclick = (e) => {
+          if (e && e.stopPropagation) e.stopPropagation();
+          toggleRec();
+        };
+      }
+    }
+    function updateRecUi() {
       if (state.view !== 'utility' || utilState.kind !== 'diary') return;
-      const mood = MOODS[moodIdx % MOODS.length];
-      const bars = Array.from({ length: 14 }, (_, i) => {
+      ensureDiaryDom();
+      if (recTimeEl) recTimeEl.textContent = formatTime(recSec);
+      for (let i = 0; i < vuBarEls.length; i++) {
+        const el = vuBarEls[i];
         const active = recording && (i / 14) < vuLevel;
         const h = recording ? Math.max(4, Math.round((active ? (0.45 + vuLevel * 0.55) : 0.18) * 18)) : 4;
         const col = active ? (i > 10 ? '#ef4444' : '#38bdf8') : 'rgba(148,163,184,0.35)';
-        return `<span style="display:inline-block;width:4px;height:${h}px;border-radius:2px;background:${col};transition:height .08s;"></span>`;
-      }).join('');
-      screenBody.innerHTML = `
-        <div style="display:flex;flex-direction:column;height:100%;padding:7px 9px;gap:6px;box-sizing:border-box;background:var(--screen-bg, #0f172a);color:var(--screen-fg, #f8fafc);font-size:11.5px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-            <span style="font-weight:700;font-size:12px;">🎙 ${escapeHtml(T('Дорогой дневник'))}</span>
-            <button id="diaryMoodBtn" type="button" style="font-size:10.5px;padding:2px 8px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:rgba(56,189,248,0.16);color:inherit;cursor:pointer;">${escapeHtml(T(mood))}</button>
+        el.style.height = h + 'px';
+        el.style.background = col;
+      }
+      if (liveTextEl) {
+        if (recording && liveTranscript) {
+          liveTextEl.style.display = 'block';
+          liveTextEl.textContent = '«' + liveTranscript + '»';
+        } else {
+          liveTextEl.style.display = 'none';
+          liveTextEl.textContent = '';
+        }
+      }
+    }
+    function drawDiary() {
+      if (state.view !== 'utility' || utilState.kind !== 'diary') return;
+      ensureDiaryDom();
+      const mood = MOODS[moodIdx % MOODS.length];
+      if (moodBtnEl) moodBtnEl.textContent = T(mood);
+      if (recBoxEl) {
+        recBoxEl.style.borderColor = selIdx === -1 ? 'rgba(56,189,248,0.85)' : 'rgba(148,163,184,0.22)';
+      }
+      if (recBtnEl) {
+        recBtnEl.disabled = stopping;
+        recBtnEl.style.opacity = stopping ? '0.7' : '1';
+        if (stopping) {
+          recBtnEl.style.background = '#475569';
+          recBtnEl.textContent = '… ' + T('Стоп');
+        } else if (recording) {
+          recBtnEl.style.background = '#dc2626';
+          recBtnEl.textContent = '⏹ ' + T('Стоп');
+        } else {
+          recBtnEl.style.background = '#2563eb';
+          recBtnEl.textContent = '● ' + T('Запись');
+        }
+      }
+      updateRecUi();
+      if (!listEl) return;
+      const listSig = [
+        state.lang || '',
+        selIdx,
+        playingId || '',
+        delArmId || '',
+        entries.map(e => `${e.id}:${e.duration || 0}:${e.mood || ''}:${(e.transcript || '').length}`).join('|')
+      ].join('::');
+      if (listSig !== lastListSig) {
+        lastListSig = listSig;
+        listEl.innerHTML = entries.length ? entries.map((e, i) => `
+          <div data-idx="${i}" style="display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 6px;border-radius:8px;background:${selIdx === i ? 'rgba(56,189,248,0.2)' : 'rgba(148,163,184,0.08)'};border:1px solid ${selIdx === i ? 'rgba(56,189,248,0.7)' : 'transparent'};">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:600;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(e.title)}</div>
+              <div style="font-size:10px;opacity:0.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(T(e.mood || 'Спокойно'))} • ${formatTime(e.duration || 0)}${e.transcript ? ' • «' + escapeHtml(e.transcript) + '»' : ''}</div>
+            </div>
+            <div style="display:flex;gap:3px;flex-shrink:0;">
+              <button class="d-play" data-id="${escapeHtml(e.id)}" type="button" style="font-size:11px;padding:3px 6px;border-radius:6px;border:0;background:#1e293b;color:#fff;cursor:pointer;touch-action:manipulation;">${playingId === e.id ? '⏸' : '▶'}</button>
+              <button class="d-exp" data-id="${escapeHtml(e.id)}" type="button" style="font-size:10.5px;padding:3px 5px;border-radius:6px;border:0;background:#334155;color:#fff;cursor:pointer;touch-action:manipulation;">⬇</button>
+              <button class="d-del" data-id="${escapeHtml(e.id)}" type="button" style="font-size:10.5px;padding:3px 5px;border-radius:6px;border:0;background:${delArmId === e.id ? '#dc2626' : '#475569'};color:#fff;cursor:pointer;touch-action:manipulation;">✕</button>
+            </div>
           </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:10px;background:rgba(148,163,184,0.12);border:1px solid ${selIdx === -1 ? 'rgba(56,189,248,0.85)' : 'rgba(148,163,184,0.22)'};">
-            <button id="diaryRecBtn" type="button" style="font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:999px;border:0;background:${recording ? '#dc2626' : '#2563eb'};color:#fff;cursor:pointer;white-space:nowrap;">${recording ? '⏹ ' + escapeHtml(T('Стоп')) : '● ' + escapeHtml(T('Запись'))}</button>
-            <div style="display:flex;align-items:flex-end;gap:2px;height:18px;">${bars}</div>
-            <span style="font-variant-numeric:tabular-nums;font-weight:600;font-size:12px;">${formatTime(recSec)}</span>
-          </div>
-          ${recording && liveTranscript ? `<div style="font-size:10.5px;opacity:0.85;padding:3px 6px;border-radius:6px;background:rgba(148,163,184,0.1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">«${escapeHtml(liveTranscript)}»</div>` : ''}
-          <div id="diaryList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding-right:2px;">
-            ${entries.length ? entries.map((e, i) => `
-              <div data-idx="${i}" style="display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 6px;border-radius:8px;background:${selIdx === i ? 'rgba(56,189,248,0.2)' : 'rgba(148,163,184,0.08)'};border:1px solid ${selIdx === i ? 'rgba(56,189,248,0.7)' : 'transparent'};">
-                <div style="min-width:0;flex:1;">
-                  <div style="font-weight:600;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(e.title)}</div>
-                  <div style="font-size:10px;opacity:0.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(T(e.mood || 'Спокойно'))} • ${formatTime(e.duration || 0)}${e.transcript ? ' • «' + escapeHtml(e.transcript) + '»' : ''}</div>
-                </div>
-                <div style="display:flex;gap:3px;flex-shrink:0;">
-                  <button class="d-play" data-id="${escapeHtml(e.id)}" type="button" style="font-size:11px;padding:3px 6px;border-radius:6px;border:0;background:#1e293b;color:#fff;cursor:pointer;">${playingId === e.id ? '⏸' : '▶'}</button>
-                  <button class="d-exp" data-id="${escapeHtml(e.id)}" type="button" style="font-size:10.5px;padding:3px 5px;border-radius:6px;border:0;background:#334155;color:#fff;cursor:pointer;">⬇</button>
-                  <button class="d-del" data-id="${escapeHtml(e.id)}" type="button" style="font-size:10.5px;padding:3px 5px;border-radius:6px;border:0;background:${delArmId === e.id ? '#dc2626' : '#475569'};color:#fff;cursor:pointer;">✕</button>
-                </div>
-              </div>
-            `).join('') : `<div style="opacity:0.7;text-align:center;padding:18px 8px;font-size:11px;">${escapeHtml(T('Нажмите ● Запись, чтобы оставить первую мысль. Всё хранится только на устройстве.'))}</div>`}
-          </div>
-        </div>
-      `;
-      const moodBtn = document.getElementById('diaryMoodBtn');
-      if (moodBtn) moodBtn.onclick = () => { moodIdx = (moodIdx + 1) % MOODS.length; drawDiary(); };
-      const recBtn = document.getElementById('diaryRecBtn');
-      if (recBtn) recBtn.onclick = () => toggleRec();
-      screenBody.querySelectorAll('.d-play').forEach(b => b.onclick = () => playEntry(b.dataset.id));
-      screenBody.querySelectorAll('.d-exp').forEach(b => b.onclick = () => exportEntry(b.dataset.id));
-      screenBody.querySelectorAll('.d-del').forEach(b => b.onclick = () => deleteEntry(b.dataset.id));
-      const actRow = screenBody.querySelector(`[data-idx="${selIdx}"]`);
-      if (actRow && actRow.scrollIntoView) actRow.scrollIntoView({ block: 'nearest' });
+        `).join('') : `<div style="opacity:0.7;text-align:center;padding:18px 8px;font-size:11px;">${escapeHtml(T('Нажмите ● Запись, чтобы оставить первую мысль. Всё хранится только на устройстве.'))}</div>`;
+        listEl.querySelectorAll('.d-play').forEach(b => b.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); playEntry(b.dataset.id); });
+        listEl.querySelectorAll('.d-exp').forEach(b => b.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); exportEntry(b.dataset.id); });
+        listEl.querySelectorAll('.d-del').forEach(b => b.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); deleteEntry(b.dataset.id); });
+      }
+      if (selIdx !== lastScrolledIdx) {
+        lastScrolledIdx = selIdx;
+        const actRow = listEl.querySelector(`[data-idx="${selIdx}"]`);
+        if (actRow && actRow.scrollIntoView) actRow.scrollIntoView({ block: 'nearest' });
+      }
     }
     async function toggleRec() {
+      if (stopping) return;
       if (recording) {
         recording = false;
-        if (mediaRec && mediaRec.state !== 'inactive') {
-          try { mediaRec.stop(); } catch (_) {}
-        }
-        cleanupMic();
+        stopping = true;
+        if (recTimer) { clearInterval(recTimer); recTimer = null; }
         drawDiary();
+        if (stopFallbackTimer) clearTimeout(stopFallbackTimer);
+        stopFallbackTimer = setTimeout(() => {
+          if (typeof finishCurrentRec === 'function') finishCurrentRec();
+        }, 1200);
+        try {
+          if (mediaRec && mediaRec.state !== 'inactive') {
+            mediaRec.stop();
+          } else if (typeof finishCurrentRec === 'function') {
+            await finishCurrentRec();
+          } else {
+            cleanupMic();
+            stopping = false;
+            drawDiary();
+          }
+        } catch (_) {
+          if (typeof finishCurrentRec === 'function') await finishCurrentRec();
+          else { cleanupMic(); stopping = false; drawDiary(); }
+        }
         return;
       }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
@@ -14571,11 +14689,17 @@ function openDiary() {
         recStart = Date.now();
         recSec = 0;
         const moodSnap = MOODS[moodIdx % MOODS.length];
-        mediaRec.ondataavailable = ev => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
-        mediaRec.onstop = async () => {
+        let stopDone = false;
+        const finishRec = async () => {
+          if (stopDone) return;
+          stopDone = true;
+          finishCurrentRec = null;
+          if (stopFallbackTimer) { clearTimeout(stopFallbackTimer); stopFallbackTimer = null; }
           const dur = Math.max(1, Math.round((Date.now() - recStart) / 1000));
           const mime = (mediaRec && mediaRec.mimeType) || prefMime || 'audio/mp4';
           const blob = new Blob(chunks, { type: mime });
+          recording = false;
+          stopping = false;
           cleanupMic();
           if (blob.size > 0) {
             const item = {
@@ -14598,10 +14722,15 @@ function openDiary() {
           }
           if (state.view === 'utility' && utilState.kind === 'diary') drawDiary();
         };
+        finishCurrentRec = finishRec;
+        mediaRec.ondataavailable = ev => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+        mediaRec.onstop = () => { finishRec(); };
+        mediaRec.onerror = () => { finishRec(); };
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (AC) {
             micCtx = new AC();
+            if (micCtx.state === 'suspended' && micCtx.resume) micCtx.resume().catch(() => {});
             const srcNode = micCtx.createMediaStreamSource(mediaStream);
             micAnalyser = micCtx.createAnalyser();
             micAnalyser.fftSize = 64;
@@ -14609,45 +14738,57 @@ function openDiary() {
             srcNode.connect(micAnalyser);
           }
         } catch (_) {}
-        try {
-          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (SR) {
-            speechRec = new SR();
-            const sMap = { ru: 'ru-RU', en: 'en-US', de: 'de-DE', es: 'es-ES', he: 'he-IL', ar: 'ar-SA' };
-            speechRec.lang = sMap[state.lang] || 'ru-RU';
-            speechRec.continuous = true;
-            speechRec.interimResults = true;
-            speechRec.onresult = ev => {
-              let txt = '';
-              for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript + ' ';
-              liveTranscript = txt.trim();
-            };
-            speechRec.onerror = () => {};
-            speechRec.start();
-          }
-        } catch (_) {}
+        // На iOS Safari параллельный SpeechRecognition конфликтует с MediaRecorder и может вешать аудиосессию
+        if (!isIOS) {
+          try {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SR) {
+              speechRec = new SR();
+              const sMap = { ru: 'ru-RU', en: 'en-US', de: 'de-DE', es: 'es-ES', he: 'he-IL', ar: 'ar-SA' };
+              speechRec.lang = sMap[state.lang] || 'ru-RU';
+              speechRec.continuous = true;
+              speechRec.interimResults = true;
+              speechRec.onresult = ev => {
+                let txt = '';
+                for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript + ' ';
+                liveTranscript = txt.trim();
+              };
+              speechRec.onerror = () => {};
+              speechRec.start();
+            }
+          } catch (_) {}
+        }
         mediaRec.start(400);
         recording = true;
+        stopping = false;
         recTimer = setInterval(() => {
           recSec = Math.floor((Date.now() - recStart) / 1000);
           if (micAnalyser && micData) {
-            micAnalyser.getByteFrequencyData(micData);
-            let sum = 0;
-            for (let i = 0; i < micData.length; i++) sum += micData[i];
-            vuLevel = Math.min(1, (sum / micData.length) / 90);
+            try {
+              micAnalyser.getByteFrequencyData(micData);
+              let sum = 0;
+              for (let i = 0; i < micData.length; i++) sum += micData[i];
+              vuLevel = Math.min(1, (sum / micData.length) / 90);
+            } catch (_) {
+              vuLevel = 0.25;
+            }
           } else {
             vuLevel = 0.35 + Math.random() * 0.4;
           }
-          drawDiary();
+          updateRecUi();
         }, 150);
         drawDiary();
       } catch (_) {
+        recording = false;
+        stopping = false;
+        finishCurrentRec = null;
         cleanupMic();
+        drawDiary();
         showToast('Нет доступа к микрофону');
       }
     }
     function playEntry(id) {
-      if (recording) return;
+      if (recording || stopping) return;
       const item = entries.find(x => x.id === id);
       if (!item || !item.blob) return;
       if (playingId === id && playAudio) {
@@ -14706,7 +14847,8 @@ function openDiary() {
         if (selIdx === -1 || recording) toggleRec();
         else if (entries[selIdx]) playEntry(entries[selIdx].id);
       } else if (ev === 'play') {
-        if (entries[Math.max(0, selIdx)]) playEntry(entries[Math.max(0, selIdx)].id);
+        if (recording) toggleRec();
+        else if (entries[Math.max(0, selIdx)]) playEntry(entries[Math.max(0, selIdx)].id);
       }
     };
     drawDiary();

@@ -2055,6 +2055,10 @@ body.screen-evening .calc-btn {
     height: 100dvh;
     background: #0b0d12;
   }
+  :root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
   body {
     position: fixed;
     inset: 0;
@@ -2063,8 +2067,21 @@ body.screen-evening .calc-btn {
     height: 100dvh;
     align-items: center;
     justify-content: center;
-    padding: calc(10px + env(safe-area-inset-top)) 7px calc(10px + env(safe-area-inset-bottom));
+    padding: calc(4px + env(safe-area-inset-top)) 7px calc(2px + env(safe-area-inset-bottom));
     background: radial-gradient(circle at 50% 24%, #1e232d 0%, #0b0d12 100%);
+  }
+  body.ipod-edge {
+    padding: 0;
+  }
+  body.ipod-edge .ipod {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    -webkit-box-reflect: none;
+    padding-left: 16px;
+    padding-right: 16px;
+    padding-top: calc(10px + var(--safe-top) / var(--ipod-scale, 1));
+    padding-bottom: calc(10px + var(--safe-bot) / var(--ipod-scale, 1));
   }
   .ipod {
     border-radius: 34px;
@@ -2300,9 +2317,9 @@ body.theme-powermac_g4 .ipod {
 --engrave-glow: rgba(255, 255, 255, 0.62);
 }
 body.theme-lotr_ring .ipod {
---engrave-ink: rgba(251, 191, 36, 0.68);
---engrave-sub: rgba(245, 158, 11, 0.48);
---engrave-glow: rgba(234, 88, 12, 0.62);
+--engrave-ink: rgba(226, 232, 240, 0.56);
+--engrave-sub: rgba(148, 163, 184, 0.36);
+--engrave-glow: rgba(255, 255, 255, 0.14);
 }
 /* ===== 02. Themes, Evening/Night & Mac OS X 10.4.11 Tiger ===== */
 body.screen-evening .screen {
@@ -2488,52 +2505,15 @@ body.os-tiger-graphite .menu-item.active {
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.38);
 }
-/* ===== Lord of the Rings OS Styles (Кольцо и Лориэн) ===== */
+/* ===== Lord of the Rings OS Styles (Obsidian & Mithril — gold belongs ONLY to the One Ring) ===== */
 body.os-lotr-ring .screen {
   font-family: var(--font-serif);
-}
-body.os-lotr-ring .screen {
-  background: radial-gradient(circle at 50% 25%, #231810 0%, #130e0a 58%, #090705 100%);
-  color: #f6e7c8;
-  box-shadow: inset 0 1px 4px rgba(245, 158, 11, 0.22), 0 0 0 1px rgba(180, 83, 9, 0.45);
-}
-body.os-lotr-ring .status-bar {
-  background: linear-gradient(180deg, #332314 0%, #21160d 55%, #18100a 100%);
-  color: #fbbf24;
-  border-bottom: 1px solid rgba(245, 158, 11, 0.32);
-  box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.16);
-}
-body.os-lotr-ring .menu-item {
-  color: #f3e2bf;
-  border-radius: 5px;
-  margin: 1px 4px;
-  padding: 0 8px;
-}
-body.os-lotr-ring .menu-item:nth-child(even):not(.active) {
-  background: rgba(245, 158, 11, 0.055);
-}
-body.os-lotr-ring .menu-item .meta,
-body.os-lotr-ring .np-artist,
-body.os-lotr-ring .np-time {
-  color: #d6b685;
-}
-body.os-lotr-ring .menu-item.active {
-  background: linear-gradient(180deg, #d97706 0%, #b45309 55%, #78350f 100%);
-  color: #fffbeb;
-  font-weight: 700;
-  border: 1px solid rgba(251, 191, 36, 0.48);
-  box-shadow: inset 0 1px 1px rgba(254, 243, 199, 0.45), 0 2px 8px rgba(217, 119, 6, 0.35);
-}
-body.os-lotr-ring .np-bar {
-  background: rgba(245, 158, 11, 0.18);
-}
-/* ===== Lord of the Rings OS: кинематографичная полировка (по мотивам фильмов Питера Джексона) ===== */
-/* Экран: тёплое золото канделябра над бездной, мягкая виньетка, плёночное зерно */
-body.os-lotr-ring .screen {
   background:
-    radial-gradient(ellipse 92% 58% at 50% -10%, rgba(245, 158, 11, 0.13) 0%, rgba(245, 158, 11, 0) 58%),
-    radial-gradient(ellipse 74% 44% at 50% 112%, rgba(120, 53, 15, 0.20) 0%, rgba(0, 0, 0, 0) 62%),
-    radial-gradient(circle at 50% 30%, #241811 0%, #140e09 55%, #0a0705 100%);
+    radial-gradient(ellipse 92% 58% at 50% -10%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 58%),
+    radial-gradient(ellipse 74% 44% at 50% 112%, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0) 62%),
+    radial-gradient(circle at 50% 30%, #141418 0%, #0b0b0e 58%, #040406 100%);
+  color: #e5e7eb;
+  box-shadow: inset 0 1px 4px rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.10);
 }
 body.os-lotr-ring .screen-body::after {
   content: '';
@@ -2541,81 +2521,106 @@ body.os-lotr-ring .screen-body::after {
   inset: 0;
   z-index: 24;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 50% 44%, rgba(0, 0, 0, 0) 50%, rgba(16, 7, 2, 0.42) 100%);
+  background: radial-gradient(circle at 50% 44%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.44) 100%);
   mix-blend-mode: multiply;
 }
+body.os-lotr-ring .status-bar {
+  background: linear-gradient(180deg, #1f1f24 0%, #141418 55%, #0e0e11 100%);
+  color: #e5e7eb;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
 body.os-lotr-ring .menu-item {
+  color: #e5e7eb;
   font-family: var(--font-serif);
   letter-spacing: 0.2px;
+  border-radius: 5px;
+  margin: 1px 4px;
+  padding: 0 8px;
   transition: background 0.16s ease, color 0.16s ease, text-shadow 0.16s ease;
+}
+body.os-lotr-ring .menu-item:nth-child(even):not(.active) {
+  background: rgba(255, 255, 255, 0.025);
+}
+body.os-lotr-ring .menu-item .meta,
+body.os-lotr-ring .np-artist,
+body.os-lotr-ring .np-time {
+  color: #9ca3af;
 }
 body.os-lotr-ring .menu-item.active {
   background:
-    radial-gradient(120% 90% at 50% 0%, rgba(254, 243, 199, 0.38) 0%, rgba(254, 243, 199, 0.05) 52%, transparent 76%),
-    linear-gradient(180deg, #e8a020 0%, #c05f0a 55%, #7c2d05 100%);
-  text-shadow: 0 1px 2px rgba(69, 26, 3, 0.75);
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 52%, transparent 76%),
+    linear-gradient(180deg, #3f3f46 0%, #27272a 55%, #18181b 100%);
+  color: #fafafa;
+  font-weight: 700;
+  border: 1px solid rgba(228, 228, 231, 0.45);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
   box-shadow:
-    inset 0 1px 1px rgba(254, 243, 199, 0.55),
-    0 0 12px rgba(217, 119, 6, 0.45),
-    0 2px 8px rgba(0, 0, 0, 0.5);
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    0 2px 8px rgba(0, 0, 0, 0.55);
 }
 body.os-lotr-ring .menu-item.active .menu-ico {
-  filter: drop-shadow(0 0 3px rgba(254, 240, 138, 0.9));
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.45));
 }
 body.os-lotr-ring .menu-scrollbar {
-  background: rgba(245, 158, 11, 0.08);
-  border-right: 1px solid rgba(245, 158, 11, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
 }
 body.os-lotr-ring .menu-scroll-track {
-  background: rgba(245, 158, 11, 0.14);
+  background: rgba(255, 255, 255, 0.08);
 }
 body.os-lotr-ring .menu-scroll-thumb {
-  background: linear-gradient(180deg, #fbbf24, #b45309);
+  background: linear-gradient(180deg, #d4d4d8, #71717a);
+}
+body.os-lotr-ring .np-bar {
+  background: rgba(255, 255, 255, 0.12);
 }
 body.os-lotr-ring .np-bar-fill {
-  background: linear-gradient(90deg, #b45309, #f59e0b, #fde68a);
-  box-shadow: 0 0 6px rgba(245, 158, 11, 0.55);
+  background: linear-gradient(90deg, #71717a, #d4d4d8, #f4f4f5);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.25);
 }
 body.os-lotr-ring .np-codec {
-  color: #fcd34d;
-  background: rgba(245, 158, 11, 0.12);
-  border-color: rgba(245, 158, 11, 0.4);
+  color: #e4e4e7;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.25);
 }
 body.os-lotr-ring .vol-overlay,
 body.os-lotr-ring .toast-overlay {
-  background: rgba(26, 16, 8, 0.92);
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  color: #fde68a;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  background: rgba(14, 14, 18, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #f4f4f5;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
 }
 body.os-lotr-ring .vol-fill {
-  background: linear-gradient(90deg, #b45309, #fbbf24);
+  background: linear-gradient(90deg, #71717a, #f4f4f5);
 }
-/* Загрузочный экран: «Один Кольцо, чтоб править всеми…» */
+/* Загрузочный экран: «Одно Кольцо, чтоб править всеми…» */
 body.os-lotr-ring .splash {
-  background: radial-gradient(circle at 50% 42%, #241811 0%, #120c08 60%, #070504 100%);
+  background: radial-gradient(circle at 50% 42%, #18181b 0%, #09090b 60%, #020203 100%);
 }
 body.os-lotr-ring .splash-title {
-  color: #fde68a;
+  color: #f4f4f5;
   font-family: var(--font-serif);
   letter-spacing: 0.5px;
-  text-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.22);
 }
 body.os-lotr-ring .splash-sub,
 body.os-lotr-ring .splash-author {
-  color: #b48a58;
+  color: #a1a1aa;
   font-family: var(--font-serif);
 }
 body.os-lotr-ring .splash::after {
-  content: 'Один Кольцо, чтоб править всеми';
+  content: 'Одно Кольцо, чтоб править всеми';
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 9.5px;
-  color: rgba(217, 180, 90, 0.75);
+  color: rgba(212, 212, 216, 0.72);
   margin-top: 10px;
-  text-shadow: 0 0 8px rgba(245, 158, 11, 0.3);
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.16);
 }
+html[lang="en"] body.os-lotr-ring .splash::after { content: 'One Ring to rule them all'; }
+html[lang="de"] body.os-lotr-ring .splash::after { content: 'Ein Ring, sie zu knechten'; }
+html[lang="es"] body.os-lotr-ring .splash::after { content: 'Un Anillo para gobernarlos a todos'; }
 /* Живое пламя Кольца: колесо-артефакт дышит жаром, центральная кнопка — зрачок Ока */
 @keyframes ringFirePulse {
   0%, 100% { opacity: 0.6; }
@@ -2807,38 +2812,38 @@ body.os-powermac-g4 .np-bar-fill,
 body.os-powermac-g4 .vol-fill {
 background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
 }
-/* ===== Lord of the Rings: The One Ring Click Wheel & Case ===== */
+/* ===== Lord of the Rings: The One Ring Click Wheel & Case (Pure Obsidian contrast — only the Ring is gold) ===== */
 body.theme-lotr_ring {
---body-bg: linear-gradient(155deg, #1b150e 0%, #0f0c08 55%, #070503 100%);
---body-border: #3b2a14;
+--body-bg: linear-gradient(155deg, #131316 0%, #09090b 55%, #020203 100%);
+--body-border: #27272a;
 --body-shadow:
-  0 30px 68px rgba(0, 0, 0, 0.86),
-  inset 0 1px 2px rgba(253, 230, 138, 0.22),
-  inset 0 -4px 12px rgba(0, 0, 0, 0.72);
+  0 30px 68px rgba(0, 0, 0, 0.90),
+  inset 0 1px 2px rgba(255, 255, 255, 0.10),
+  inset 0 -4px 12px rgba(0, 0, 0, 0.80);
 --wheel-bg: radial-gradient(circle at 50% 50%,
-  #0b0805 0%,
-  #120d07 35.5%,
+  #09090b 0%,
+  #0e0e11 35.5%,
   #451a03 37.2%,
   #f59e0b 40.5%,
   #fef08a 47.5%,
   #d97706 54.5%,
   #92400e 59.5%,
   #451a03 61.8%,
-  #1a140d 63.2%,
-  #120d08 82%,
-  #0a0704 100%);
---wheel-border: #5c3d18;
---wheel-text: #f3d08a;
---center-bg: radial-gradient(circle at 38% 32%, #241a10 0%, #120c07 68%, #080503 100%);
---center-border: #b45309;
---wheel-glow: rgba(245, 158, 11, 0.44);
+  #111114 63.2%,
+  #0b0b0e 82%,
+  #050507 100%);
+--wheel-border: #1f1f23;
+--wheel-text: #f8fafc;
+--center-bg: radial-gradient(circle at 38% 32%, #18181b 0%, #0b0b0e 68%, #030304 100%);
+--center-border: #27272a;
+--wheel-glow: rgba(245, 158, 11, 0.50);
 }
 body.theme-lotr_ring .wheel {
 box-shadow:
-  0 12px 28px rgba(0, 0, 0, 0.72),
-  0 0 22px rgba(245, 158, 11, 0.18),
-  inset 0 1px 2px rgba(251, 191, 36, 0.22),
-  inset 0 -3px 8px rgba(0, 0, 0, 0.82);
+  0 12px 28px rgba(0, 0, 0, 0.82),
+  0 0 26px rgba(245, 158, 11, 0.24),
+  inset 0 1px 2px rgba(255, 255, 255, 0.08),
+  inset 0 -3px 8px rgba(0, 0, 0, 0.88);
 }
 body.theme-lotr_ring .wheel::after {
 content: '';
@@ -2860,18 +2865,18 @@ mask: radial-gradient(circle, transparent 60.5%, #000 62%, #000 97%, transparent
 opacity: 0.85;
 }
 body.theme-lotr_ring .wheel-btn {
-color: #fffbeb;
-text-shadow: 0 1px 3px rgba(69, 26, 3, 0.92), 0 0 8px rgba(245, 158, 11, 0.55);
+color: #f8fafc;
+text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
 }
 body.theme-lotr_ring .center-btn {
 box-shadow:
-  inset 0 2px 6px rgba(251, 191, 36, 0.35),
-  inset 0 -4px 10px rgba(0, 0, 0, 0.88),
-  0 0 0 2px rgba(217, 119, 6, 0.55);
+  inset 0 2px 6px rgba(255, 255, 255, 0.07),
+  inset 0 -4px 10px rgba(0, 0, 0, 0.92),
+  0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 body.theme-lotr_ring .screen-bezel {
-border-color: rgba(217, 119, 6, 0.55);
-box-shadow: 0 0 18px rgba(245, 158, 11, 0.16), inset 0 1px 3px rgba(0, 0, 0, 0.85);
+border-color: rgba(255, 255, 255, 0.14);
+box-shadow: 0 0 14px rgba(0, 0, 0, 0.65), inset 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 /* Animated Elvish Tengwar case engraving shimmer */
 @keyframes elvishFlow {
@@ -2885,7 +2890,7 @@ will-change: opacity;
 animation: elvishFlow 5.5s ease-in-out infinite;
 }
 body.theme-lotr_ring .lotr-case-elvish {
-filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.65));
+filter: drop-shadow(0 0 5px rgba(203, 213, 225, 0.35));
 will-change: opacity;
 animation: elvishFlow 7.2s ease-in-out infinite;
 }
@@ -3608,7 +3613,8 @@ const LANG_FLAGS = {
   pd: '<svg viewBox="0 0 18 13" width="14" height="10" style="border-radius:2px;box-shadow:0 0 0 0.5px rgba(0,0,0,0.22);display:block"><rect width="18" height="4.33" fill="#fff"/><rect y="4.33" width="18" height="4.34" fill="#0039a6"/><rect y="8.67" width="18" height="4.33" fill="#d52b1e"/><rect x="4" y="2.2" width="10" height="8.6" rx="2" fill="#111" opacity="0.88"/><text x="9" y="8.8" text-anchor="middle" font-family="monospace" font-size="7" font-weight="700" fill="#ffd400">Ъ</text></svg>',
   he: '<svg viewBox="0 0 18 13" width="14" height="10" style="border-radius:2px;box-shadow:0 0 0 0.5px rgba(0,0,0,0.22);display:block"><rect width="18" height="13" fill="#fff"/><rect y="1.5" width="18" height="2" fill="#0038b8"/><rect y="9.5" width="18" height="2" fill="#0038b8"/><polygon points="9,4 11.1,7.6 6.9,7.6" fill="none" stroke="#0038b8" stroke-width="0.75"/><polygon points="9,9 11.1,5.4 6.9,5.4" fill="none" stroke="#0038b8" stroke-width="0.75"/></svg>',
   ar: '<svg viewBox="0 0 18 13" width="14" height="10" style="border-radius:2px;box-shadow:0 0 0 0.5px rgba(0,0,0,0.22);display:block"><rect x="4.5" width="13.5" height="4.33" fill="#00732f"/><rect x="4.5" y="4.33" width="13.5" height="4.34" fill="#fff"/><rect x="4.5" y="8.67" width="13.5" height="4.33" fill="#000"/><rect width="4.5" height="13" fill="#ff0000"/></svg>',
-  en: '<svg viewBox="0 0 18 13" width="14" height="10" style="border-radius:2px;box-shadow:0 0 0 0.5px rgba(0,0,0,0.22);display:block"><rect width="18" height="13" fill="#012169"/><path d="M0 0L18 13M18 0L0 13" stroke="#fff" stroke-width="2.2"/><path d="M0 0L18 13M18 0L0 13" stroke="#c8102e" stroke-width="1"/><path d="M9 0V13M0 6.5H18" stroke="#fff" stroke-width="3.6"/><path d="M9 0V13M0 6.5H18" stroke="#c8102e" stroke-width="2"/></svg>',
+  en: '<svg viewBox="0 0 18 13" width="14" height="10" style="border-radius:2px;box-shadow:0 0 0 0.5px rgba(0,0,0,0.22);display:block"><rect width="18" height="13" fill="#b22234"/><path d="M0 1.5H18M0 3.5H18M0 5.5H18M0 7.5H18M0 9.5H18M0 11.5H18" stroke="#fff" stroke-width="1"/><rect width="8" height="7" fill="#3c3b6e"/><g fill="#fff"><circle cx="1.6" cy="1.4" r="0.45"/><circle cx="3.2" cy="1.4" r="0.45"/><circle cx="4.8" cy="1.4" r="0.45"/><circle cx="6.4" cy="1.4" r="0.45"/><circle cx="2.4" cy="2.6" r="0.45"/><circle cx="4" cy="2.6" r="0.45"/><circle cx="5.6" cy="2.6" r="0.45"/><circle cx="1.6" cy="3.8" r="0.45"/><circle cx="3.2" cy="3.8" r="0.45"/><circle cx="4.8" cy="3.8" r="0.45"/><circle cx="6.4" cy="3.8" r="0.45"/><circle cx="2.4" cy="5" r="0.45"/><circle cx="4" cy="5" r="0.45"/><circle cx="5.6" cy="5" r="0.45"/><circle cx="1.6" cy="6.1" r="0.45"/><circle cx="3.2" cy="6.1" r="0.45"/><circle cx="4.8" cy="6.1" r="0.45"/><circle cx="6.4" cy="6.1" r="0.45"/></g></svg>',
+  en_uk: '<svg viewBox="0 0 18 13" width="14" height="10" style="border-radius:2px;box-shadow:0 0 0 0.5px rgba(0,0,0,0.22);display:block"><rect width="18" height="13" fill="#012169"/><path d="M0 0L18 13M18 0L0 13" stroke="#fff" stroke-width="2.2"/><path d="M0 0L18 13M18 0L0 13" stroke="#c8102e" stroke-width="1"/><path d="M9 0V13M0 6.5H18" stroke="#fff" stroke-width="3.6"/><path d="M9 0V13M0 6.5H18" stroke="#c8102e" stroke-width="2"/></svg>',
   es: '<svg viewBox="0 0 18 13" width="14" height="10" style="border-radius:2px;box-shadow:0 0 0 0.5px rgba(0,0,0,0.22);display:block"><rect width="18" height="3.25" fill="#aa151b"/><rect y="3.25" width="18" height="6.5" fill="#f1bf00"/><rect y="9.75" width="18" height="3.25" fill="#aa151b"/><rect x="3.8" y="4.8" width="2.2" height="3.2" rx="0.6" fill="#aa151b"/></svg>',
   de: '<svg viewBox="0 0 18 13" width="14" height="10" style="border-radius:2px;box-shadow:0 0 0 0.5px rgba(0,0,0,0.22);display:block"><rect width="18" height="4.33" fill="#000"/><rect y="4.33" width="18" height="4.34" fill="#dd0000"/><rect y="8.67" width="18" height="4.33" fill="#ffce00"/></svg>'
 };
@@ -4949,13 +4955,26 @@ const _RE_IZ = / из /g;
 const _RE_MIN = /(\d) мин(?![А-Яа-яЁё])/g;
 const _RE_SEC = /(\d) сек(?![А-Яа-яЁё])/g;
 const _RE_RAZ = /(\d) раз(?![А-Яа-яЁё])/g;
+const _OX_MAP = {
+  Favorites: 'Favourites', favorites: 'favourites', Favorite: 'Favourite', favorite: 'favourite',
+  Colorblind: 'Colour-blind', colorblind: 'colour-blind', Color: 'Colour', color: 'colour',
+  Center: 'Centre', center: 'centre', Theater: 'Theatre', theater: 'theatre',
+  Catalogs: 'Catalogues', catalogs: 'catalogues', Catalog: 'Catalogue', catalog: 'catalogue',
+  Humor: 'Humour', humor: 'humour', Analog: 'Analogue', analog: 'analogue'
+};
+const _RE_OX = /\b(?:Favorites|favorites|Favorite|favorite|Colorblind|colorblind|Color|color|Center|center|Theater|theater|Catalogs|catalogs|Catalog|catalog|Humor|humor|Analog|analog)\b/g;
+function _oxfordize(s) {
+  return s.replace(_RE_OX, m => _OX_MAP[m] || m);
+}
 function T(s) {
   const lang = state.lang;
   const d = DICT[lang];
   if (!d || typeof s !== 'string' || !_RE_CYR.test(s)) return s;
-  if (d[s]) return d[s];
-  let cache = _tCache[lang];
-  if (!cache) cache = _tCache[lang] = new Map();
+  const isOx = lang === 'en' && state.theme === 'lotr_ring';
+  if (d[s]) return isOx ? _oxfordize(d[s]) : d[s];
+  const cacheKey = isOx ? 'en_ox' : lang;
+  let cache = _tCache[cacheKey];
+  if (!cache) cache = _tCache[cacheKey] = new Map();
   const cached = cache.get(s);
   if (cached !== undefined) return cached;
   let res;
@@ -4980,6 +4999,7 @@ function T(s) {
       res = lang === 'pd' ? padonkify(out) : out;
     }
   }
+  if (isOx && typeof res === 'string') res = _oxfordize(res);
   if (cache.size < 2048) cache.set(s, res);
   return res;
 }
@@ -6819,16 +6839,48 @@ registerTranslations({
   'ЗОЛОТО': { en: 'GOLD', de: 'GOLD', he: 'זהב', ar: 'ذهب', zh: '真金', pd: 'ЗОЛАТА' },
   'МИФРИЛ': { en: 'MITHRIL', de: 'MITHRIL', he: 'מיתריל', ar: 'ميثريل', zh: '秘银', pd: 'МИФРИЛЪ' },
   'ПЛАМЯ': { en: 'FLAME', de: 'FLAMME', he: 'להבה', ar: 'لهب', zh: '烈焰', pd: 'АГОНЬ' },
-  'КОЛЬЦО ПОГЛОЩЕНО': { en: 'RING RECLAIMED', de: 'RING VERLOREN', he: 'הטבעת אבדה', ar: 'تمت استعادة الخاتم', zh: '至尊戒已被夺走', pd: 'КАЛЬЦО УТАЩИЛИ' }
+  'КОЛЬЦО ПОГЛОЩЕНО': { en: 'RING RECLAIMED', de: 'RING VERLOREN', he: 'הטבעת אבדה', ar: 'تمت استعادة الخاتم', zh: '至尊戒已被夺走', pd: 'КАЛЬЦО УТАЩИЛИ' },
+  'Властелин колец': { en: 'The Lord of the Rings', de: 'Der Herr der Ringe', es: 'El Señor de los Anillos', he: 'שר הטבעות', ar: 'سيد الخواتم', zh: '指环王', pd: 'Властелин калец' },
+  'ХОББИТ': { en: 'HOBBIT', de: 'HOBBIT', es: 'HOBBIT', he: 'הוביט', ar: 'هوبيت', zh: '霍比特人', pd: 'ХОББИТЪ' },
+  'СЛЕДОПЫТ': { en: 'RANGER', de: 'WALDLÄUFER', es: 'MONTARAZ', he: 'סייר', ar: 'جوال', zh: '游侠', pd: 'СЛЕДОПЫТЪ' },
+  'ХРАНИТЕЛЬ': { en: 'RING-BEARER', de: 'RINGTRÄGER', es: 'PORTADOR', he: 'נושא הטבעת', ar: 'حامل الخاتم', zh: '持戒人', pd: 'ХРАНИТЕЛЬ' },
+  'Кольцо в пламени!': { en: 'Ring cast into the fire!', de: 'Ring im Feuer!', es: '¡Anillo en el fuego!', he: 'הטבעת באש!', ar: 'الخاتم في النار!', zh: '至尊戒入火！', pd: 'Кальцо в агне!' },
+  'ОКО ВИДИТ ТЕБЯ': { en: 'THE EYE SEES YOU', de: 'DAS AUGE SIEHT DICH', es: 'EL OJO TE VE', he: 'העין רואה אותך', ar: 'العين تراك', zh: '魔眼看见你了', pd: 'ОКО ПАЛИТ ТЕБЯ' },
+  'Око настороже…': { en: 'The Eye is watching…', de: 'Das Auge wacht…', es: 'El Ojo vigila…', he: 'העין עורבת…', ar: 'العين تترقب…', zh: '魔眼正在注视…', pd: 'Око бдит…' },
+  'ОРОДРУИН': { en: 'ORODRUIN', de: 'ORODRUIN', es: 'ORODRUIN', he: 'אורודרואין', ar: 'أورودروين', zh: '末日火山', pd: 'АРОДРУИНЪ' },
+  'Центр — брось Кольцо в пламя': { en: 'Center — cast the Ring into the fire', de: 'Mitte — wirf den Ring ins Feuer', es: 'Centro — lanza el Anillo al fuego', he: 'מרכז — השלך את הטבעת לאש', ar: 'الوسط — ألقِ الخاتم في النار', zh: '中心键 — 将至尊戒投入烈焰', pd: 'Центр — кинь Кальцо в агонь' },
+  'КОЛЬЦО В ПЛАМЕНИ!': { en: 'THE RING IS IN THE FIRE!', de: 'DER RING IST IM FEUER!', es: '¡EL ANILLO ESTÁ EN EL FUEGO!', he: 'הטבעת באש!', ar: 'الخاتم في النار!', zh: '至尊戒落入烈焰！', pd: 'КАЛЬЦО В АГНЕ!' },
+  'Роковая гора ': { en: 'Mount Doom ', de: 'Schicksalsberg ', es: 'Monte del Destino ', he: 'הר האבדון ', ar: 'جبل الهلاك ', zh: '末日火山 ', pd: 'Ракавая гара ' },
+  'Волна ': { en: 'Wave ', de: 'Welle ', es: 'Oleada ', he: 'גל ', ar: 'موجة ', zh: '波次 ', pd: 'Вална ' },
+  'КОЛЬЦО НАДЕТО — назгулы слепы, но Око жжёт': { en: 'RING WORN — Nazgûl are blind, but the Eye burns', de: 'RING GETRAGEN — Nazgûl blind, aber das Auge brennt', es: 'ANILLO PUESTO — Nazgûl ciegos, pero el Ojo quema', he: 'הטבעת עונדת — הנאזגול עיוורים, אך העין שורפת', ar: 'الخاتم في إصبعك — النازغول عمي لكن العين تحرق', zh: '佩戴至尊戒 — 戒灵失明，但魔眼灼烧', pd: 'КАЛЬЦО НАДЕТО — назгулы слепы, но Око жжот' },
+  'Колесо — идти • Центр — надеть/снять Кольцо': { en: 'Wheel — walk • Center — wear/remove Ring', de: 'Rad — gehen • Mitte — Ring auf-/absetzen', es: 'Rueda — andar • Centro — poner/quitar Anillo', he: 'גלגל — הליכה • מרכז — ענד/הסר טבעת', ar: 'العجلة — مشي • الوسط — ارتدِ/اخلع الخاتم', zh: '转盘 — 前行 • 中心键 — 佩戴/摘下至尊戒', pd: 'Калесо — идти • Центр — надеть/снять Кальцо' },
+  'ПРИВАЛ': { en: 'CAMP', de: 'RAST', es: 'DESCANSO', he: 'מנוחה', ar: 'استراحة', zh: '休整', pd: 'ПРИВАЛЪ' },
+  'MENU / ▶ — дальше в путь': { en: 'MENU / ▶ — continue the journey', de: 'MENU / ▶ — weiter auf der Reise', es: 'MENU / ▶ — seguir el viaje', he: 'MENU / ▶ — המשך בדרך', ar: 'MENU / ▶ — واصل الرحلة', zh: 'MENU / ▶ — 继续旅程', pd: 'MENU / ▶ — дальше в путь' },
+  'КОЛЬЦО': { en: 'THE RING', de: 'DER RING', es: 'EL ANILLO', he: 'הטבעת', ar: 'الخاتم', zh: '至尊戒', pd: 'КАЛЬЦО' },
+  'Побег из Мордора': { en: 'Escape from Mordor', de: 'Flucht aus Mordor', es: 'Huida de Mordor', he: 'בריחה ממורדור', ar: 'الهروب من موردور', zh: '逃离魔多', pd: 'Пабег из Мордора' },
+  'ПРОБУЖДЕНИЕ КОЛЬЦА… ': { en: 'AWAKENING THE RING… ', de: 'ERWECKEN DES RINGS… ', es: 'DESPERTANDO EL ANILLO… ', he: 'מעורר את הטבעת… ', ar: 'إيقاظ الخاتم… ', zh: '唤醒至尊戒… ', pd: 'ПРАБУЖДЕНИЕ КАЛЬЦА… ' },
+  'КОЛЬЦО ПРОБУЖДЕНО': { en: 'THE RING AWAKENS', de: 'DER RING ERWACHT', es: 'EL ANILLO DESPIERTA', he: 'הטבעת התעוררה', ar: 'استيقظ الخاتم', zh: '至尊戒已觉醒', pd: 'КАЛЬЦО ПРАБУЖДЕНО' },
+  'Тряси телефон или крути колесо': { en: 'Shake the phone or turn the wheel', de: 'Handy schütteln oder Rad drehen', es: 'Agita el teléfono o gira la rueda', he: 'נער את הטלפון או סובב את הגלגל', ar: 'هز الهاتف أو أدر العجلة', zh: '摇晃手机或转动转盘', pd: 'Тряси тилифон или крути калесо' },
+  'Центр — пропустить': { en: 'Center — skip', de: 'Mitte — überspringen', es: 'Centro — omitir', he: 'מרכז — דלג', ar: 'الوسط — تخطي', zh: '中心键 — 跳过', pd: 'Центр — прапустить' },
+  'Центр — начать путь': { en: 'Center — begin the journey', de: 'Mitte — Reise beginnen', es: 'Centro — iniciar el viaje', he: 'מרכז — התחל במסע', ar: 'الوسط — ابدأ الرحلة', zh: '中心键 — 启程', pd: 'Центр — начать путь' },
+  'ОКО НАШЛО ТЕБЯ': { en: 'THE EYE HAS FOUND YOU', de: 'DAS AUGE HAT DICH GEFUNDEN', es: 'EL OJO TE ENCONTRÓ', he: 'העין מצאה אותך', ar: 'العين وجدتك', zh: '魔眼找到了你', pd: 'ОКО НАШЛО ТЕБЯ' },
+  'НАЗГУЛ ДОГНАЛ ТЕБЯ': { en: 'A NAZGÛL CAUGHT YOU', de: 'EIN NAZGÛL HAT DICH EINGEHOLT', es: 'UN NAZGÛL TE ALCANZÓ', he: 'נאזגול תפס אותך', ar: 'أمسك بك النازغول', zh: '戒灵追上了你', pd: 'НАЗГУЛ ДАГНАЛ' },
+  'КОЛЬЦО УТЕРЯНО В ТЕМНОТЕ': { en: 'THE RING IS LOST IN DARKNESS', de: 'DER RING IST IN DER FINSTERNIS VERLOREN', es: 'EL ANILLO SE PERDIÓ EN LA OSCURIDAD', he: 'הטבעת אבדה בחשיכה', ar: 'ضاع الخاتم في الظلام', zh: '至尊戒迷失于黑暗', pd: 'КАЛЬЦО ПАТЕРЯНО' },
+  'Путь: ': { en: 'Journey: ', de: 'Weg: ', es: 'Viaje: ', he: 'מסע: ', ar: 'الرحلة: ', zh: '旅程：', pd: 'Путь: ' },
+  'НОВЫЙ РЕКОРД!': { en: 'NEW RECORD!', de: 'NEUER REKORD!', es: '¡NUEVO RÉCORD!', he: 'שיא חדש!', ar: 'رقم قياسي جديد!', zh: '新纪录！', pd: 'НОВЫЙ РЕКОРДЪ!' },
+  'Центр — снова в путь': { en: 'Center — journey again', de: 'Mitte — erneut aufbrechen', es: 'Centro — volver al camino', he: 'מרכז — שוב לדרך', ar: 'الوسط — رحلة جديدة', zh: '中心键 — 再次启程', pd: 'Центр — снова в путь' }
 });
 let trLastLang = 'ru';
+let trLastOx = false;
 let _trScrEl = null;
 const _RE_SKIP_TAG = /^(SCRIPT|STYLE)$/;
 const _trAccept = { acceptNode: n => _RE_SKIP_TAG.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT };
 function trDOM() {
+  const isOx = state.lang === 'en' && state.theme === 'lotr_ring';
   if (state.lang === 'ru' && trLastLang === 'ru') return;
-  const langChanged = state.lang !== trLastLang;
+  const langChanged = state.lang !== trLastLang || isOx !== trLastOx;
   trLastLang = state.lang;
+  trLastOx = isOx;
   const scrEl = _trScrEl || (_trScrEl = document.getElementById('screen'));
   if (langChanged) {
     document.documentElement.lang = state.lang;
@@ -6859,10 +6911,11 @@ function trDOM() {
 if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype._ftOrig) {
   CanvasRenderingContext2D.prototype._ftOrig = CanvasRenderingContext2D.prototype.fillText;
   const _ftCache = new Map();
-  let _ftLang = state.lang;
+  let _ftKey = state.lang;
   CanvasRenderingContext2D.prototype.fillText = function (s, ...a) {
     if (typeof s !== 'string') return this._ftOrig(s, ...a);
-    if (_ftLang !== state.lang) { _ftCache.clear(); _ftLang = state.lang; }
+    const ftKey = state.lang + (state.lang === 'en' && state.theme === 'lotr_ring' ? '_ox' : '');
+    if (_ftKey !== ftKey) { _ftCache.clear(); _ftKey = ftKey; }
     let v = _ftCache.get(s);
     if (v === undefined) { v = T(s); if (_ftCache.size > 2000) _ftCache.clear(); _ftCache.set(s, v); }
     return this._ftOrig(v, ...a);
@@ -9637,7 +9690,7 @@ function mount(ctx) {
     goldFlash = 1; castMode = false; castAnim = -1;
     obsT = 1.0; nazT = 2.4;
     mode = 'play';
-    bannerMsg = 'Кольцо в пламени! +' + bonus;
+    bannerMsg = T('Кольцо в пламени!') + ' +' + bonus;
     bannerT = 2.4;
     playRingChime(660, 0.3, 0.05);
     setTimeout(() => playRingChime(880, 0.35, 0.05), 160);
@@ -10271,7 +10324,7 @@ function mount(ctx) {
         gctx.fillText('Побег из Мордора', w / 2, 35);
         gctx.font = '600 10px -apple-system, sans-serif';
         gctx.fillStyle = '#fbbf24';
-        gctx.fillText('◄  ' + DIFFS[diffIdx].label + '  ►', w / 2, h - 30);
+        gctx.fillText('◄  ' + T(DIFFS[diffIdx].label) + '  ►', w / 2, h - 30);
         gctx.font = '500 9px -apple-system, sans-serif';
         gctx.fillStyle = 'rgba(255,255,255,0.62)';
         gctx.fillText('Центр — начать путь', w / 2, h - 17);
@@ -10283,7 +10336,7 @@ function mount(ctx) {
         gctx.fillText(overCause === 'eye' ? 'ОКО НАШЛО ТЕБЯ' : (overCause === 'nazgul' ? 'НАЗГУЛ ДОГНАЛ ТЕБЯ' : 'КОЛЬЦО УТЕРЯНО В ТЕМНОТЕ'), w / 2, 20);
         gctx.font = '600 10px -apple-system, sans-serif';
         gctx.fillStyle = 'rgba(253,230,138,0.95)';
-        gctx.fillText('Путь: ' + Math.floor(score) + '  •  Волна ' + wave, w / 2, 34);
+        gctx.fillText(T('Путь: ') + Math.floor(score) + '  •  ' + T('Волна ') + wave, w / 2, 34);
         if (newBest) {
           gctx.fillStyle = (Math.floor(now / 260) % 2) ? '#fef08a' : '#f59e0b';
           gctx.fillText('НОВЫЙ РЕКОРД!', w / 2, 47);
@@ -14394,468 +14447,1236 @@ window.addEventListener('online', () => {
 return { bindAudio, endPractice, freshAudio, mountAudioEl, nextTrack, playQueueItem, prevTrack, togglePlay, updateMediaSession };
 });
 
-// ── feat.util.diary  (стабильный DOM + безопасная остановка на iOS)  ← core.runtime, core.state, feat.photos, lib.pure, svc.i18n, svc.statusbar, svc.toast
-Kernel.define('feat.util.diary', ['core.runtime', 'core.state', 'feat.photos', 'lib.pure', 'svc.i18n', 'svc.statusbar', 'svc.toast'], (M) => {
+// ── svc.camera  (изолированный модуль фото/видео камеры с ретро-видоискателем и колесом)  ← svc.i18n, svc.toast
+Kernel.define('svc.camera', ['svc.i18n', 'svc.toast'], (M) => {
+  const { T } = M['svc.i18n'];
+  const { showToast } = M['svc.toast'];
+  let activeStream = null;
+  let activeOverlay = null;
+  let activeRec = null;
+  let activeTimer = null;
+  let activeDone = null;
+
+  const SVG_CLOSE = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  const SVG_FLIP  = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>';
+  const SVG_CAM   = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>';
+  const SVG_REC   = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/></svg>';
+  const SVG_STOP  = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>';
+
+  function isAvailable() {
+    return Boolean(typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  }
+  function isVideoRecAvailable() {
+    return isAvailable() && typeof MediaRecorder !== 'undefined';
+  }
+  function diagnoseUnavailable(isVideo, err) {
+    const isSecure = typeof location === 'undefined' || !location.protocol || location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (!isSecure) return 'HTTPS required';
+    if (!isAvailable()) return 'No mediaDevices.getUserMedia';
+    if (isVideo && typeof MediaRecorder === 'undefined') return 'No MediaRecorder';
+    if (err && err.name) return err.name;
+    return isVideo ? T('Запись видео недоступна') : T('Живой видоискатель недоступен');
+  }
+  function clearActiveTimer() {
+    if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+  }
+  function stopActiveStream() {
+    if (activeStream) {
+      try { activeStream.getTracks().forEach(tr => { try { tr.stop(); } catch (_) {} }); } catch (_) {}
+      activeStream = null;
+    }
+  }
+  function stopActive() {
+    clearActiveTimer();
+    if (activeRec && activeRec.state !== 'inactive') {
+      try { activeRec.onstop = null; activeRec.onerror = null; activeRec.stop(); } catch (_) {}
+    }
+    activeRec = null;
+    stopActiveStream();
+    if (activeOverlay && activeOverlay.parentNode) {
+      try { activeOverlay.parentNode.removeChild(activeOverlay); } catch (_) {}
+    }
+    activeOverlay = null;
+    if (typeof activeDone === 'function') {
+      const done = activeDone;
+      activeDone = null;
+      try { done(null); } catch (_) {}
+    }
+  }
+  function fmtSec(sec) {
+    const s = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(s / 60);
+    return m + ':' + String(s % 60).padStart(2, '0');
+  }
+  function canvasToJpeg(source, srcW, srcH, maxDim, quality) {
+    return new Promise((resolve, reject) => {
+      try {
+        const w0 = Math.max(1, srcW || 1);
+        const h0 = Math.max(1, srcH || 1);
+        const lim = maxDim || 800;
+        const scale = Math.min(1, lim / Math.max(w0, h0));
+        const width = Math.max(1, Math.round(w0 * scale));
+        const height = Math.max(1, Math.round(h0 * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return reject(new Error('No 2D context'));
+        ctx.drawImage(source, 0, 0, width, height);
+        const q = typeof quality === 'number' ? quality : 0.72;
+        if (canvas.toBlob) {
+          canvas.toBlob(blob => {
+            if (!blob) return reject(new Error('toBlob failed'));
+            resolve({ kind: 'photo', blob, mimeType: 'image/jpeg', width, height, createdAt: Date.now() });
+          }, 'image/jpeg', q);
+        } else {
+          const dataUrl = canvas.toDataURL('image/jpeg', q);
+          const bin = atob(dataUrl.split(',')[1] || '');
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          resolve({ kind: 'photo', blob: new Blob([bytes], { type: 'image/jpeg' }), mimeType: 'image/jpeg', width, height, createdAt: Date.now() });
+        }
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+  function compressFile(file, opts) {
+    const o = opts || {};
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        canvasToJpeg(img, img.naturalWidth || img.width, img.naturalHeight || img.height, o.maxDim || 800, o.quality || 0.72)
+          .then(res => { URL.revokeObjectURL(url); resolve(res); })
+          .catch(err => { URL.revokeObjectURL(url); reject(err); });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image load failed')); };
+      img.src = url;
+    });
+  }
+  function openCameraSession(container, mode, opts) {
+    const isVideo = mode === 'video';
+    const o = opts || {};
+    const maxDim = o.maxDim || 800;
+    const quality = typeof o.quality === 'number' ? o.quality : 0.72;
+    const bindControl = typeof o.onBindControl === 'function' ? o.onBindControl : null;
+    stopActive();
+    if (!container) return Promise.resolve(null);
+
+    return new Promise((resolve) => {
+      let facing = o.facingMode || 'environment';
+      let closed = false;
+      let busy = false;
+      let recording = false;
+      let recStart = 0;
+      let recChunks = [];
+      let prefMime = '';
+      let btnIdx = 1; // 0=cancel, 1=action, 2=flip
+
+      const overlay = document.createElement('div');
+      overlay.style.cssText = 'position:absolute;inset:0;z-index:40;background:#05070b;display:flex;flex-direction:column;overflow:hidden;border-radius:inherit;';
+      overlay.innerHTML = `
+        <div style="position:relative;flex:1;min-height:0;background:#05070b;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+          <video data-cam-video autoplay playsinline webkit-playsinline muted disablePictureInPicture style="width:100%;height:100%;object-fit:cover;display:block;"></video>
+          <div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,0) 58%,rgba(0,0,0,0.42) 100%);"></div>
+          <div style="position:absolute;top:10px;left:10px;width:14px;height:14px;border-top:2px solid rgba(255,255,255,0.55);border-left:2px solid rgba(255,255,255,0.55);pointer-events:none;"></div>
+          <div style="position:absolute;top:10px;right:10px;width:14px;height:14px;border-top:2px solid rgba(255,255,255,0.55);border-right:2px solid rgba(255,255,255,0.55);pointer-events:none;"></div>
+          <div style="position:absolute;bottom:10px;left:10px;width:14px;height:14px;border-bottom:2px solid rgba(255,255,255,0.55);border-left:2px solid rgba(255,255,255,0.55);pointer-events:none;"></div>
+          <div style="position:absolute;bottom:10px;right:10px;width:14px;height:14px;border-bottom:2px solid rgba(255,255,255,0.55);border-right:2px solid rgba(255,255,255,0.55);pointer-events:none;"></div>
+          <div data-cam-badge style="display:none;position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:999px;background:rgba(220,38,38,0.92);color:#fff;font-size:10px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:0.04em;align-items:center;gap:4px;"></div>
+          <div data-cam-fallback style="display:none;position:absolute;inset:0;padding:12px;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:#e2e8f0;font-size:11px;background:#0f172a;">
+            <div data-cam-msg style="opacity:0.9;font-weight:600;"></div>
+            <div data-cam-reason style="opacity:0.6;font-size:10px;font-family:monospace;"></div>
+            <button data-cam-file-btn type="button" style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:6px 14px;border-radius:999px;border:1px solid rgba(148,163,184,0.35);background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;touch-action:manipulation;"></button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:rgba(12,17,26,0.96);border-top:1px solid rgba(148,163,184,0.18);">
+          <button data-cam-cancel type="button" aria-label="Close" style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:28px;border-radius:999px;border:1.5px solid rgba(148,163,184,0.28);background:rgba(255,255,255,0.08);color:#e2e8f0;cursor:pointer;touch-action:manipulation;">${SVG_CLOSE}</button>
+          <button data-cam-snap type="button" aria-label="Capture" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:56px;height:28px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(248,113,113,0.55);background:rgba(225,29,72,0.88);color:#fff;font-size:11px;font-weight:600;cursor:pointer;touch-action:manipulation;white-space:nowrap;"></button>
+          <button data-cam-flip type="button" aria-label="Flip" style="display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:28px;border-radius:999px;border:1.5px solid rgba(148,163,184,0.28);background:rgba(255,255,255,0.08);color:#e2e8f0;cursor:pointer;touch-action:manipulation;">${SVG_FLIP}</button>
+        </div>
+        <input data-cam-input type="file" accept="${isVideo ? 'video/*' : 'image/*'}" capture="environment" style="display:none;">
+      `;
+
+      const videoEl = overlay.querySelector('[data-cam-video]');
+      const badgeEl = overlay.querySelector('[data-cam-badge]');
+      const fallbackEl = overlay.querySelector('[data-cam-fallback]');
+      const msgEl = overlay.querySelector('[data-cam-msg]');
+      const reasonEl = overlay.querySelector('[data-cam-reason]');
+      const fileBtn = overlay.querySelector('[data-cam-file-btn]');
+      const cancelBtn = overlay.querySelector('[data-cam-cancel]');
+      const snapBtn = overlay.querySelector('[data-cam-snap]');
+      const flipBtn = overlay.querySelector('[data-cam-flip]');
+      const fileInput = overlay.querySelector('[data-cam-input]');
+
+      fileBtn.innerHTML = SVG_CAM + '<span>' + (o.labelOpen || T('Открыть')) + '</span>';
+
+      const paintButtons = () => {
+        const ring = (i) => btnIdx === i ? '1.5px solid #38bdf8' : '1.5px solid rgba(148,163,184,0.28)';
+        cancelBtn.style.border = ring(0);
+        cancelBtn.style.background = btnIdx === 0 ? 'rgba(56,189,248,0.22)' : 'rgba(255,255,255,0.08)';
+        flipBtn.style.border = ring(2);
+        flipBtn.style.background = btnIdx === 2 ? 'rgba(56,189,248,0.22)' : 'rgba(255,255,255,0.08)';
+        snapBtn.style.border = btnIdx === 1 ? '1.5px solid #38bdf8' : '1.5px solid rgba(255,255,255,0.22)';
+        if (isVideo) {
+          snapBtn.style.background = recording ? '#dc2626' : '#e11d48';
+          snapBtn.innerHTML = (recording ? SVG_STOP : SVG_REC) + '<span>' + (recording ? (o.labelStop || T('Стоп')) : (o.labelRec || T('Запись'))) + '</span>';
+          badgeEl.style.display = recording ? 'inline-flex' : 'none';
+        } else {
+          snapBtn.style.background = btnIdx === 1 ? '#e11d48' : 'rgba(225,29,72,0.82)';
+          snapBtn.innerHTML = SVG_CAM + '<span>' + (o.labelSnap || T('Снять')) + '</span>';
+          badgeEl.style.display = 'none';
+        }
+      };
+
+      const finish = (result) => {
+        if (closed) return;
+        closed = true;
+        activeDone = null;
+        if (bindControl) bindControl(null);
+        clearActiveTimer();
+        if (activeRec && activeRec.state !== 'inactive') {
+          try { activeRec.onstop = null; activeRec.onerror = null; activeRec.stop(); } catch (_) {}
+        }
+        activeRec = null;
+        stopActiveStream();
+        if (overlay.parentNode) {
+          try { overlay.parentNode.removeChild(overlay); } catch (_) {}
+        }
+        if (activeOverlay === overlay) activeOverlay = null;
+        resolve(result || null);
+      };
+
+      activeOverlay = overlay;
+      activeDone = finish;
+
+      const showFallback = (msg, reason) => {
+        if (videoEl) videoEl.style.display = 'none';
+        if (snapBtn) { snapBtn.disabled = true; snapBtn.style.opacity = '0.4'; }
+        if (flipBtn) { flipBtn.disabled = true; flipBtn.style.opacity = '0.4'; }
+        if (fallbackEl) fallbackEl.style.display = 'flex';
+        if (msgEl) msgEl.textContent = msg;
+        if (reasonEl) reasonEl.textContent = reason || '';
+      };
+
+      const startStream = async () => {
+        if (closed || recording) return;
+        stopActiveStream();
+        if (!isAvailable() || (isVideo && !isVideoRecAvailable())) {
+          showFallback(isVideo ? T('Запись видео недоступна') : T('Живой видоискатель недоступен'), diagnoseUnavailable(isVideo, null));
+          return;
+        }
+        try {
+          let stream;
+          if (isVideo) {
+            try {
+              stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: facing }, width: { ideal: 640 }, height: { ideal: 480 } },
+                audio: true
+              });
+            } catch (_) {
+              stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: facing }, width: { ideal: 640 }, height: { ideal: 480 } },
+                audio: false
+              });
+            }
+          } else {
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 960 } },
+              audio: false
+            });
+          }
+          if (closed) {
+            try { stream.getTracks().forEach(tr => tr.stop()); } catch (_) {}
+            return;
+          }
+          activeStream = stream;
+          if (fallbackEl) fallbackEl.style.display = 'none';
+          if (videoEl) {
+            videoEl.setAttribute('playsinline', '');
+            videoEl.setAttribute('webkit-playsinline', '');
+            videoEl.style.display = 'block';
+            videoEl.style.transform = facing === 'user' ? 'scaleX(-1)' : 'none';
+            videoEl.srcObject = stream;
+            if (videoEl.play) videoEl.play().catch(() => {});
+          }
+          if (snapBtn) { snapBtn.disabled = false; snapBtn.style.opacity = '1'; }
+          if (flipBtn) { flipBtn.disabled = false; flipBtn.style.opacity = '1'; }
+          paintButtons();
+        } catch (err) {
+          if (!closed) showFallback(T('Нет доступа к камере'), diagnoseUnavailable(isVideo, err));
+        }
+      };
+
+      const doAction = async () => {
+        if (busy || closed) return;
+        if (fallbackEl && fallbackEl.style.display === 'flex') return; // не уходим скрытно в системную камеру по колесу
+        if (!isVideo) {
+          if (!videoEl || !videoEl.videoWidth) return;
+          busy = true;
+          try {
+            const res = await canvasToJpeg(videoEl, videoEl.videoWidth, videoEl.videoHeight, maxDim, quality);
+            finish(res);
+          } catch (_) {
+            busy = false;
+            showToast('Не удалось сделать снимок');
+          }
+          return;
+        }
+        if (recording) {
+          busy = true;
+          recording = false;
+          clearActiveTimer();
+          paintButtons();
+          try {
+            if (activeRec && activeRec.state !== 'inactive') activeRec.stop();
+            else finish(null);
+          } catch (_) {
+            finish(null);
+          }
+          return;
+        }
+        if (!activeStream || typeof MediaRecorder === 'undefined') return;
+        try {
+          prefMime = ['video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm']
+            .find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+          const rec = prefMime ? new MediaRecorder(activeStream, { mimeType: prefMime }) : new MediaRecorder(activeStream);
+          activeRec = rec;
+          recChunks = [];
+          recStart = Date.now();
+          let doneOnce = false;
+          const finishVideo = () => {
+            if (doneOnce) return;
+            doneOnce = true;
+            clearActiveTimer();
+            const dur = Math.max(1, Math.round((Date.now() - recStart) / 1000));
+            const mime = (rec && rec.mimeType) || prefMime || 'video/mp4';
+            const blob = new Blob(recChunks, { type: mime });
+            if (blob.size > 0) {
+              finish({ kind: 'video', blob, mimeType: mime, duration: dur, createdAt: Date.now() });
+            } else {
+              busy = false;
+              recording = false;
+              paintButtons();
+              showToast('Видео пустое');
+            }
+          };
+          rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) recChunks.push(ev.data); };
+          rec.onstop = finishVideo;
+          rec.onerror = finishVideo;
+          rec.start(400);
+          recording = true;
+          badgeEl.textContent = 'REC 0:00';
+          activeTimer = setInterval(() => {
+            badgeEl.textContent = 'REC ' + fmtSec((Date.now() - recStart) / 1000);
+          }, 250);
+          paintButtons();
+        } catch (_) {
+          recording = false;
+          showToast('Не удалось начать запись видео');
+        }
+      };
+
+      const doFlip = () => {
+        if (recording || closed) return;
+        facing = facing === 'environment' ? 'user' : 'environment';
+        startStream();
+      };
+
+      const handleControl = (ev, val) => {
+        if (closed) return;
+        if (ev === 'wheel') {
+          btnIdx = Math.max(0, Math.min(2, btnIdx + (val > 0 ? 1 : -1)));
+          paintButtons();
+        } else if (ev === 'next' || ev === 'prev') {
+          doFlip();
+        } else if (ev === 'play') {
+          doAction();
+        } else if (ev === 'center') {
+          if (btnIdx === 0) finish(null);
+          else if (btnIdx === 2) doFlip();
+          else doAction();
+        }
+      };
+
+      if (bindControl) bindControl(handleControl);
+
+      cancelBtn.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); finish(null); };
+      flipBtn.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); doFlip(); };
+      snapBtn.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); doAction(); };
+      fileBtn.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); if (fileInput) fileInput.click(); };
+      fileInput.onchange = async () => {
+        const f = fileInput.files && fileInput.files[0];
+        if (!f || closed) return;
+        if (isVideo) {
+          finish({ kind: 'video', blob: f, mimeType: f.type || 'video/mp4', duration: 0, createdAt: Date.now() });
+        } else {
+          try {
+            const res = await compressFile(f, { maxDim, quality });
+            finish(res);
+          } catch (_) {
+            showToast('Не удалось обработать фото');
+          }
+        }
+      };
+
+      paintButtons();
+      container.appendChild(overlay);
+      startStream();
+    });
+  }
+
+  function openViewfinder(container, opts) {
+    return openCameraSession(container, 'photo', opts);
+  }
+  function openVideoRecorder(container, opts) {
+    return openCameraSession(container, 'video', opts);
+  }
+
+  return { isAvailable, isVideoRecAvailable, openViewfinder, openVideoRecorder, compressFile, stopActive };
+});
+
+// ── svc.mic  (изолированный модуль захвата микрофона + VU-метр + транскрипт)  ← core.state, svc.toast
+Kernel.define('svc.mic', ['core.state', 'svc.toast'], (M) => {
+  const { state } = M['core.state'];
+  const { showToast } = M['svc.toast'];
+  let activeRec = null;
+  let activeStream = null;
+  let activeCtx = null;
+  let activeAnalyser = null;
+  let activeData = null;
+  let activeSpeech = null;
+  let activeTimer = null;
+  let activeFallback = null;
+  let recording = false;
+  let stopping = false;
+  let finishFn = null;
+
+  function isAvailable() {
+    return Boolean(typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined');
+  }
+  function isRecording() {
+    return recording;
+  }
+  function isStopping() {
+    return stopping;
+  }
+  function clearTimers() {
+    if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+    if (activeFallback) { clearTimeout(activeFallback); activeFallback = null; }
+  }
+  function cleanupResources() {
+    clearTimers();
+    if (activeSpeech) { try { activeSpeech.onresult = null; activeSpeech.onerror = null; activeSpeech.stop(); } catch (_) {} activeSpeech = null; }
+    if (activeCtx) { try { activeCtx.close(); } catch (_) {} activeCtx = null; activeAnalyser = null; activeData = null; }
+    if (activeStream) { try { activeStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} }); } catch (_) {} activeStream = null; }
+  }
+  function abort() {
+    if (activeRec && activeRec.state !== 'inactive') {
+      try { activeRec.onstop = null; activeRec.onerror = null; activeRec.stop(); } catch (_) {}
+    }
+    activeRec = null;
+    recording = false;
+    stopping = false;
+    finishFn = null;
+    cleanupResources();
+  }
+  function stop() {
+    if (!recording || stopping) return false;
+    recording = false;
+    stopping = true;
+    if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+    if (activeFallback) clearTimeout(activeFallback);
+    activeFallback = setTimeout(() => {
+      if (typeof finishFn === 'function') finishFn();
+    }, 1200);
+    try {
+      if (activeRec && activeRec.state !== 'inactive') {
+        activeRec.stop();
+      } else if (typeof finishFn === 'function') {
+        finishFn();
+      } else {
+        abort();
+      }
+    } catch (_) {
+      if (typeof finishFn === 'function') finishFn();
+      else abort();
+    }
+    return true;
+  }
+  async function start(opts) {
+    const o = opts || {};
+    if (recording || stopping) return false;
+    if (!isAvailable()) {
+      showToast('Диктофон недоступен (нужен HTTPS)');
+      return false;
+    }
+    const isIOS = typeof o.isIOS === 'boolean' ? o.isIOS : (
+      typeof navigator !== 'undefined' && (
+        /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+      )
+    );
+    try {
+      activeStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const prefMime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg']
+        .find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+      const rec = prefMime ? new MediaRecorder(activeStream, { mimeType: prefMime }) : new MediaRecorder(activeStream);
+      activeRec = rec;
+      const chunks = [];
+      let liveTranscript = '';
+      const recStart = Date.now();
+      let stopDone = false;
+
+      const finish = () => {
+        if (stopDone) return;
+        stopDone = true;
+        finishFn = null;
+        if (activeFallback) { clearTimeout(activeFallback); activeFallback = null; }
+        const dur = Math.max(1, Math.round((Date.now() - recStart) / 1000));
+        const mime = (rec && rec.mimeType) || prefMime || 'audio/mp4';
+        const blob = new Blob(chunks, { type: mime });
+        activeRec = null;
+        recording = false;
+        stopping = false;
+        cleanupResources();
+        if (typeof o.onFinish === 'function') {
+          o.onFinish({ blob, mimeType: mime, duration: dur, transcript: liveTranscript.trim(), createdAt: Date.now() });
+        }
+      };
+      finishFn = finish;
+      rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+      rec.onstop = finish;
+      rec.onerror = finish;
+
+      try {
+        const AC = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+        if (AC) {
+          activeCtx = new AC();
+          if (activeCtx.state === 'suspended' && activeCtx.resume) activeCtx.resume().catch(() => {});
+          const srcNode = activeCtx.createMediaStreamSource(activeStream);
+          activeAnalyser = activeCtx.createAnalyser();
+          activeAnalyser.fftSize = 64;
+          activeData = new Uint8Array(activeAnalyser.frequencyBinCount);
+          srcNode.connect(activeAnalyser);
+        }
+      } catch (_) {}
+
+      if (!isIOS) {
+        try {
+          const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
+          if (SR) {
+            activeSpeech = new SR();
+            const sMap = { ru: 'ru-RU', en: 'en-US', de: 'de-DE', es: 'es-ES', he: 'he-IL', ar: 'ar-SA', zh: 'zh-CN' };
+            activeSpeech.lang = sMap[o.lang || state.lang] || 'ru-RU';
+            activeSpeech.continuous = true;
+            activeSpeech.interimResults = true;
+            activeSpeech.onresult = (ev) => {
+              let txt = '';
+              for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript + ' ';
+              liveTranscript = txt.trim();
+            };
+            activeSpeech.onerror = () => {};
+            activeSpeech.start();
+          }
+        } catch (_) {}
+      }
+
+      rec.start(400);
+      recording = true;
+      stopping = false;
+      activeTimer = setInterval(() => {
+        const sec = Math.floor((Date.now() - recStart) / 1000);
+        let vu = 0.25;
+        if (activeAnalyser && activeData) {
+          try {
+            activeAnalyser.getByteFrequencyData(activeData);
+            let sum = 0;
+            for (let i = 0; i < activeData.length; i++) sum += activeData[i];
+            vu = Math.min(1, (sum / activeData.length) / 90);
+          } catch (_) {
+            vu = 0.25;
+          }
+        } else {
+          vu = 0.35 + Math.random() * 0.4;
+        }
+        if (typeof o.onTick === 'function') o.onTick(sec, vu, liveTranscript);
+      }, 150);
+      return true;
+    } catch (err) {
+      abort();
+      if (typeof o.onError === 'function') o.onError(err);
+      showToast('Нет доступа к микрофону');
+      return false;
+    }
+  }
+
+  return { isAvailable, isRecording, isStopping, start, stop, abort };
+});
+
+// ── feat.util.diary  (аудио + видео + фото, монохромные иконки, единая локализация, колесо)  ← core.runtime, core.state, feat.photos, lib.pure, svc.camera, svc.i18n, svc.statusbar, svc.toast
+Kernel.define('feat.util.diary', ['core.runtime', 'core.state', 'feat.photos', 'lib.pure', 'svc.camera', 'svc.i18n', 'svc.mic', 'svc.statusbar', 'svc.toast'], (M) => {
 const { rtPlayback, rtUi } = M['core.runtime'];
 const { state } = M['core.state'];
 const { screenBody } = M['feat.photos'];
 const { escapeHtml, formatTime } = M['lib.pure'];
+const camera = M['svc.camera'];
+const mic = M['svc.mic'];
 const { T } = M['svc.i18n'];
 const { updateStatusBar, utilState } = M['svc.statusbar'];
 const { showToast } = M['svc.toast'];
+
+const SVG = {
+  mic:   '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>',
+  video: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 7-6 5 6 5V7Z"/></svg>',
+  cam:   '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z"/><circle cx="12" cy="13" r="3"/></svg>',
+  stop:  '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>',
+  play:  '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>',
+  pause: '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+  eye:   '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+  down:  '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  trash: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+  close: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>'
+};
+
+const DL = {
+  audio: { ru: 'Аудио', en: 'Audio', de: 'Audio', es: 'Audio', he: 'שמע', ar: 'صوت', zh: '音频', pd: 'Звук' },
+  video: { ru: 'Видео', en: 'Video', de: 'Video', es: 'Vídeo', he: 'וידאו', ar: 'فيديو', zh: '视频', pd: 'Видос' },
+  photo: { ru: 'Фото',  en: 'Photo', de: 'Foto',  es: 'Foto',  he: 'תמונה', ar: 'صورة', zh: '照片', pd: 'Фотка' },
+  stop:  { ru: 'Стоп',  en: 'Stop',  de: 'Stopp', es: 'Parar', he: 'עצור', ar: 'إيقاف', zh: '停止', pd: 'Стопэ' },
+  rec:   { ru: 'Запись',en: 'Rec',   de: 'Aufn.', es: 'Grabar',he: 'הקלט', ar: 'تسجيل', zh: '录制', pd: 'Пейсать' },
+  snap:  { ru: 'Снять', en: 'Shoot', de: 'Foto',  es: 'Capturar',he: 'צלם', ar: 'التقاط', zh: '拍摄', pd: 'Щёлк' },
+  open:  { ru: 'Открыть',en:'Open',  de: 'Öffnen',es: 'Abrir', he: 'פתח', ar: 'فتح', zh: '打开', pd: 'Открыть' },
+  empty: { ru: 'Нет записей', en: 'No recordings yet', de: 'Noch keine Aufnahmen', es: 'Sin grabaciones', he: 'אין הקלטות עדיין', ar: 'لا توجد تسجيلات بعد', zh: '暂无记录', pd: 'Пусто пока' },
+  saved: { ru: 'Сохранено', en: 'Saved', de: 'Gespeichert', es: 'Guardado', he: 'נשמר', ar: 'تم الحفظ', zh: '已保存', pd: 'Сохранил' }
+};
+function L(key) {
+  const row = DL[key];
+  if (!row) return T(key);
+  return row[state.lang] || row.ru;
+}
+
 function openDiary() {
-    const MOODS = ['Спокойно', 'Идея', 'Важно', 'Вечер'];
-    const isIOS = typeof navigator !== 'undefined' && (
-      /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
-      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-    );
-    let moodIdx = 0;
-    let entries = [];
-    let recording = false;
-    let stopping = false;
-    let recStart = 0;
-    let recSec = 0;
-    let recTimer = null;
-    let stopFallbackTimer = null;
-    let finishCurrentRec = null;
-    let mediaRec = null;
-    let mediaStream = null;
-    let chunks = [];
-    let vuLevel = 0;
-    let micCtx = null;
-    let micAnalyser = null;
-    let micData = null;
-    let speechRec = null;
-    let liveTranscript = '';
-    let playingId = null;
-    let playAudio = null;
-    let playUrl = '';
-    let delArmId = null;
-    let selIdx = -1; // -1 = кнопка записи
-    let lastListSig = '';
-    let lastScrolledIdx = -99;
+  const MOODS = ['Спокойно', 'Идея', 'Важно', 'Вечер'];
+  const isIOS = typeof navigator !== 'undefined' && (
+    /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+  let moodIdx = 0;
+  let entries = [];
+  let recording = false;
+  let stopping = false;
+  let recStart = 0;
+  let recSec = 0;
+  let recTimer = null;
+  let stopFallbackTimer = null;
+  let finishCurrentRec = null;
+  let mediaRec = null;
+  let mediaStream = null;
+  let chunks = [];
+  let vuLevel = 0;
+  let micCtx = null;
+  let micAnalyser = null;
+  let micData = null;
+  let speechRec = null;
+  let liveTranscript = '';
+  let playingId = null;
+  let playAudio = null;
+  let playUrl = '';
+  let delArmId = null;
+  let activeCamControl = null;
 
-    // Ссылки на стабильные узлы DOM (не пересоздаются на тиках таймера)
-    let rootEl = null;
-    let moodBtnEl = null;
-    let recBoxEl = null;
-    let recBtnEl = null;
-    let recTimeEl = null;
-    let vuBarEls = [];
-    let liveTextEl = null;
-    let listEl = null;
+  // Плоский список фокуса для колеса:
+  // 0 = Аудио, 1 = Видео, 2 = Фото
+  // Далее для каждой записи i: 3 + i*2 = Запись, 3 + i*2 + 1 = Корзина
+  let focusIdx = 0;
+  let lastListSig = '';
+  let lastScrolledEntry = -1;
 
-    function openDiaryDB() {
-      return new Promise((resolve, reject) => {
-        if (!window.indexedDB) return reject(new Error('No IndexedDB'));
-        const req = indexedDB.open('ipod_diary_db', 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains('entries')) db.createObjectStore('entries', { keyPath: 'id' });
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
+  let rootEl = null;
+  let moodBtnEl = null;
+  let recBtnEl = null;
+  let vidBtnEl = null;
+  let camBtnEl = null;
+  let recTimeEl = null;
+  let vuBarEls = [];
+  let liveTextEl = null;
+  let listEl = null;
+  let mediaViewEl = null;
+  let mediaViewUrl = '';
+  const thumbUrls = new Map();
+
+  function maxFocusIdx() {
+    return 2 + entries.length * 2;
+  }
+  function clampFocus() {
+    focusIdx = Math.max(0, Math.min(maxFocusIdx(), focusIdx));
+  }
+  function revokeThumbUrls() {
+    thumbUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (_) {} });
+    thumbUrls.clear();
+  }
+  function getThumbUrl(item) {
+    if (!item || !item.blob) return '';
+    let u = thumbUrls.get(item.id);
+    if (!u) {
+      u = URL.createObjectURL(item.blob);
+      thumbUrls.set(item.id, u);
     }
-    async function dbLoadAll() {
-      try {
-        const db = await openDiaryDB();
-        return await new Promise(res => {
-          const tx = db.transaction('entries', 'readonly');
-          const req = tx.objectStore('entries').getAll();
-          req.onsuccess = () => res((req.result || []).sort((a, b) => b.createdAt - a.createdAt));
-          req.onerror = () => res([]);
-        });
-      } catch (_) { return []; }
+    return u;
+  }
+  function closeMediaView() {
+    if (mediaViewEl) {
+      const v = mediaViewEl.querySelector && mediaViewEl.querySelector('video');
+      if (v) { try { v.pause(); v.src = ''; } catch (_) {} }
+      if (mediaViewEl.parentNode) {
+        try { mediaViewEl.parentNode.removeChild(mediaViewEl); } catch (_) {}
+      }
+      mediaViewEl = null;
     }
-    async function dbPut(item) {
-      const db = await openDiaryDB();
-      return await new Promise((res, rej) => {
-        const tx = db.transaction('entries', 'readwrite');
-        tx.objectStore('entries').put(item);
-        tx.oncomplete = () => res(true);
-        tx.onerror = () => rej(tx.error);
-      });
+    if (mediaViewUrl) {
+      try { URL.revokeObjectURL(mediaViewUrl); } catch (_) {}
+      mediaViewUrl = '';
     }
-    async function dbDelete(id) {
+  }
+
+  function openDiaryDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+      const req = indexedDB.open('ipod_diary_db', 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('entries')) db.createObjectStore('entries', { keyPath: 'id' });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function dbLoadAll() {
+    try {
       const db = await openDiaryDB();
       return await new Promise(res => {
-        const tx = db.transaction('entries', 'readwrite');
-        tx.objectStore('entries').delete(id);
-        tx.oncomplete = () => res(true);
-        tx.onerror = () => res(false);
+        const tx = db.transaction('entries', 'readonly');
+        const req = tx.objectStore('entries').getAll();
+        req.onsuccess = () => res((req.result || []).sort((a, b) => b.createdAt - a.createdAt));
+        req.onerror = () => res([]);
       });
-    }
-    function stopPlay() {
-      if (playAudio) { try { playAudio.pause(); } catch (_) {} playAudio = null; }
-      if (playUrl) { try { URL.revokeObjectURL(playUrl); } catch (_) {} playUrl = ''; }
-      playingId = null;
-    }
-    function clearTimers() {
-      if (recTimer) { clearInterval(recTimer); recTimer = null; }
-      if (stopFallbackTimer) { clearTimeout(stopFallbackTimer); stopFallbackTimer = null; }
-    }
-    function cleanupMic() {
-      clearTimers();
-      if (speechRec) { try { speechRec.onresult = null; speechRec.onerror = null; speechRec.stop(); } catch (_) {} speechRec = null; }
-      if (micCtx) { try { micCtx.close(); } catch (_) {} micCtx = null; micAnalyser = null; micData = null; }
-      if (mediaStream) { try { mediaStream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} }); } catch (_) {} mediaStream = null; }
-      vuLevel = 0;
-    }
-    utilState.cleanup = () => {
-      if (recording && mediaRec && mediaRec.state !== 'inactive') {
-        try { mediaRec.onstop = null; mediaRec.onerror = null; mediaRec.stop(); } catch (_) {}
-      }
-      recording = false;
-      stopping = false;
-      finishCurrentRec = null;
-      cleanupMic();
-      stopPlay();
-    };
-    function formatDiaryStamp(ts) {
-      const d = new Date(ts);
-      const locMap = { ru: 'ru-RU', en: 'en-US', de: 'de-DE', es: 'es-ES', he: 'he-IL', ar: 'ar-SA' };
-      const loc = locMap[state.lang] || 'ru-RU';
-      try {
-        const dateStr = d.toLocaleDateString(loc, { day: 'numeric', month: 'short' });
-        const timeStr = d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
-        return `${T('Дорогой дневник')} • ${dateStr}, ${timeStr}`;
-      } catch (_) {
-        return `${T('Дорогой дневник')} • ${d.toLocaleTimeString().slice(0, 5)}`;
-      }
-    }
-    function ensureDiaryDom() {
-      if (rootEl && screenBody.contains && screenBody.contains(rootEl)) return;
-      const barsHtml = Array.from({ length: 14 }, () =>
-        `<span class="diary-vu-bar" style="display:inline-block;width:4px;height:4px;border-radius:2px;background:rgba(148,163,184,0.35);transition:height .08s;"></span>`
-      ).join('');
-      screenBody.innerHTML = `
-        <div id="diaryRoot" style="display:flex;flex-direction:column;height:100%;padding:7px 9px;gap:6px;box-sizing:border-box;background:var(--screen-bg, #0f172a);color:var(--screen-fg, #f8fafc);font-size:11.5px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-            <span id="diaryTitle" style="font-weight:700;font-size:12px;">🎙 ${escapeHtml(T('Дорогой дневник'))}</span>
-            <button id="diaryMoodBtn" type="button" style="font-size:10.5px;padding:3px 9px;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:rgba(56,189,248,0.16);color:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;"></button>
-          </div>
-          <div id="diaryRecBox" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:10px;background:rgba(148,163,184,0.12);border:1px solid rgba(148,163,184,0.85);">
-            <button id="diaryRecBtn" type="button" style="font-size:11.5px;font-weight:700;padding:6px 12px;border-radius:999px;border:0;background:#2563eb;color:#fff;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-user-select:none;user-select:none;"></button>
-            <div id="diaryVu" style="display:flex;align-items:flex-end;gap:2px;height:18px;">${barsHtml}</div>
-            <span id="diaryRecTime" style="font-variant-numeric:tabular-nums;font-weight:600;font-size:12px;">0:00</span>
-          </div>
-          <div id="diaryLiveText" style="display:none;font-size:10.5px;opacity:0.85;padding:3px 6px;border-radius:6px;background:rgba(148,163,184,0.1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
-          <div id="diaryList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding-right:2px;"></div>
-        </div>
-      `;
-      rootEl = document.getElementById('diaryRoot');
-      moodBtnEl = document.getElementById('diaryMoodBtn');
-      recBoxEl = document.getElementById('diaryRecBox');
-      recBtnEl = document.getElementById('diaryRecBtn');
-      recTimeEl = document.getElementById('diaryRecTime');
-      vuBarEls = Array.from(screenBody.querySelectorAll('.diary-vu-bar'));
-      liveTextEl = document.getElementById('diaryLiveText');
-      listEl = document.getElementById('diaryList');
-      lastListSig = '';
-      lastScrolledIdx = -99;
+    } catch (_) { return []; }
+  }
+  async function dbPut(item) {
+    const db = await openDiaryDB();
+    return await new Promise((res, rej) => {
+      const tx = db.transaction('entries', 'readwrite');
+      tx.objectStore('entries').put(item);
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => rej(tx.error);
+    });
+  }
+  async function dbDelete(id) {
+    const db = await openDiaryDB();
+    return await new Promise(res => {
+      const tx = db.transaction('entries', 'readwrite');
+      tx.objectStore('entries').delete(id);
+      tx.oncomplete = () => res(true);
+      tx.onerror = () => res(false);
+    });
+  }
+  function stopPlay() {
+    if (playAudio) { try { playAudio.pause(); } catch (_) {} playAudio = null; }
+    if (playUrl) { try { URL.revokeObjectURL(playUrl); } catch (_) {} playUrl = ''; }
+    playingId = null;
+  }
+  utilState.cleanup = () => {
+    activeCamControl = null;
+    recording = false;
+    stopping = false;
+    vuLevel = 0;
+    mic.abort();
+    camera.stopActive();
+    closeMediaView();
+    revokeThumbUrls();
+    stopPlay();
+  };
 
-      if (moodBtnEl) {
-        moodBtnEl.onclick = (e) => {
-          if (e && e.stopPropagation) e.stopPropagation();
-          moodIdx = (moodIdx + 1) % MOODS.length;
-          drawDiary();
-        };
-      }
-      if (recBtnEl) {
-        recBtnEl.onclick = (e) => {
-          if (e && e.stopPropagation) e.stopPropagation();
-          toggleRec();
-        };
-      }
+  function formatDiaryStamp(ts) {
+    const d = new Date(ts);
+    const locMap = { ru: 'ru-RU', en: 'en-US', de: 'de-DE', es: 'es-ES', he: 'he-IL', ar: 'ar-SA', zh: 'zh-CN' };
+    const loc = locMap[state.lang] || 'ru-RU';
+    try {
+      const dateStr = d.toLocaleDateString(loc, { day: 'numeric', month: 'short' });
+      const timeStr = d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+      return `${dateStr}, ${timeStr}`;
+    } catch (_) {
+      return d.toLocaleTimeString().slice(0, 5);
     }
-    function updateRecUi() {
-      if (state.view !== 'utility' || utilState.kind !== 'diary') return;
-      ensureDiaryDom();
-      if (recTimeEl) recTimeEl.textContent = formatTime(recSec);
-      for (let i = 0; i < vuBarEls.length; i++) {
-        const el = vuBarEls[i];
-        const active = recording && (i / 14) < vuLevel;
-        const h = recording ? Math.max(4, Math.round((active ? (0.45 + vuLevel * 0.55) : 0.18) * 18)) : 4;
-        const col = active ? (i > 10 ? '#ef4444' : '#38bdf8') : 'rgba(148,163,184,0.35)';
-        el.style.height = h + 'px';
-        el.style.background = col;
-      }
-      if (liveTextEl) {
-        if (recording && liveTranscript) {
-          liveTextEl.style.display = 'block';
-          liveTextEl.textContent = '«' + liveTranscript + '»';
-        } else {
-          liveTextEl.style.display = 'none';
-          liveTextEl.textContent = '';
-        }
-      }
-    }
-    function drawDiary() {
-      if (state.view !== 'utility' || utilState.kind !== 'diary') return;
-      ensureDiaryDom();
-      const mood = MOODS[moodIdx % MOODS.length];
-      if (moodBtnEl) moodBtnEl.textContent = T(mood);
-      if (recBoxEl) {
-        recBoxEl.style.borderColor = selIdx === -1 ? 'rgba(56,189,248,0.85)' : 'rgba(148,163,184,0.22)';
-      }
-      if (recBtnEl) {
-        recBtnEl.disabled = stopping;
-        recBtnEl.style.opacity = stopping ? '0.7' : '1';
-        if (stopping) {
-          recBtnEl.style.background = '#475569';
-          recBtnEl.textContent = '… ' + T('Стоп');
-        } else if (recording) {
-          recBtnEl.style.background = '#dc2626';
-          recBtnEl.textContent = '⏹ ' + T('Стоп');
-        } else {
-          recBtnEl.style.background = '#2563eb';
-          recBtnEl.textContent = '● ' + T('Запись');
-        }
-      }
-      updateRecUi();
-      if (!listEl) return;
-      const listSig = [
-        state.lang || '',
-        selIdx,
-        playingId || '',
-        delArmId || '',
-        entries.map(e => `${e.id}:${e.duration || 0}:${e.mood || ''}:${(e.transcript || '').length}`).join('|')
-      ].join('::');
-      if (listSig !== lastListSig) {
-        lastListSig = listSig;
-        listEl.innerHTML = entries.length ? entries.map((e, i) => `
-          <div data-idx="${i}" style="display:flex;align-items:center;justify-content:space-between;gap:5px;padding:5px 6px;border-radius:8px;background:${selIdx === i ? 'rgba(56,189,248,0.2)' : 'rgba(148,163,184,0.08)'};border:1px solid ${selIdx === i ? 'rgba(56,189,248,0.7)' : 'transparent'};">
-            <div style="min-width:0;flex:1;">
-              <div style="font-weight:600;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(e.title)}</div>
-              <div style="font-size:10px;opacity:0.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(T(e.mood || 'Спокойно'))} • ${formatTime(e.duration || 0)}${e.transcript ? ' • «' + escapeHtml(e.transcript) + '»' : ''}</div>
-            </div>
-            <div style="display:flex;gap:3px;flex-shrink:0;">
-              <button class="d-play" data-id="${escapeHtml(e.id)}" type="button" style="font-size:11px;padding:3px 6px;border-radius:6px;border:0;background:#1e293b;color:#fff;cursor:pointer;touch-action:manipulation;">${playingId === e.id ? '⏸' : '▶'}</button>
-              <button class="d-exp" data-id="${escapeHtml(e.id)}" type="button" style="font-size:10.5px;padding:3px 5px;border-radius:6px;border:0;background:#334155;color:#fff;cursor:pointer;touch-action:manipulation;">⬇</button>
-              <button class="d-del" data-id="${escapeHtml(e.id)}" type="button" style="font-size:10.5px;padding:3px 5px;border-radius:6px;border:0;background:${delArmId === e.id ? '#dc2626' : '#475569'};color:#fff;cursor:pointer;touch-action:manipulation;">✕</button>
-            </div>
+  }
+
+  function ensureDiaryDom() {
+    if (rootEl && screenBody.contains && screenBody.contains(rootEl)) return;
+    const barsHtml = Array.from({ length: 12 }, () =>
+      `<span class="diary-vu-bar" style="display:inline-block;width:3px;height:3px;border-radius:2px;background:rgba(148,163,184,0.28);transition:height .08s;"></span>`
+    ).join('');
+    screenBody.innerHTML = `
+      <div id="diaryRoot" style="position:relative;display:flex;flex-direction:column;height:100%;padding:7px 9px;gap:6px;box-sizing:border-box;background:var(--screen-bg, #0f172a);color:var(--screen-fg, #f8fafc);font-size:11.5px;overflow:hidden;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <span id="diaryTitle" style="display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:12px;letter-spacing:-0.01em;">${SVG.mic}<span>${escapeHtml(T('Дорогой дневник'))}</span></span>
+          <button id="diaryMoodBtn" type="button" style="font-size:10px;padding:2px 9px;border-radius:999px;border:1px solid rgba(148,163,184,0.3);background:rgba(255,255,255,0.06);color:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;"></button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:5px;padding:6px;border-radius:10px;background:rgba(148,163,184,0.09);border:1px solid rgba(148,163,184,0.16);">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">
+            <button id="diaryRecBtn" type="button" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;border-radius:7px;font-size:10.5px;font-weight:600;border:1.5px solid rgba(148,163,184,0.22);background:rgba(255,255,255,0.07);color:#e2e8f0;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-user-select:none;user-select:none;"></button>
+            <button id="diaryVidBtn" type="button" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;border-radius:7px;font-size:10.5px;font-weight:600;border:1.5px solid rgba(148,163,184,0.22);background:rgba(255,255,255,0.07);color:#e2e8f0;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-user-select:none;user-select:none;"></button>
+            <button id="diaryCamBtn" type="button" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;border-radius:7px;font-size:10.5px;font-weight:600;border:1.5px solid rgba(148,163,184,0.22);background:rgba(255,255,255,0.07);color:#e2e8f0;cursor:pointer;white-space:nowrap;touch-action:manipulation;-webkit-user-select:none;user-select:none;"></button>
           </div>
-        `).join('') : `<div style="opacity:0.7;text-align:center;padding:18px 8px;font-size:11px;">${escapeHtml(T('Нажмите ● Запись, чтобы оставить первую мысль. Всё хранится только на устройстве.'))}</div>`;
-        listEl.querySelectorAll('.d-play').forEach(b => b.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); playEntry(b.dataset.id); });
-        listEl.querySelectorAll('.d-exp').forEach(b => b.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); exportEntry(b.dataset.id); });
-        listEl.querySelectorAll('.d-del').forEach(b => b.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); deleteEntry(b.dataset.id); });
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px;">
+            <div id="diaryVu" style="display:flex;align-items:flex-end;gap:2.5px;height:12px;">${barsHtml}</div>
+            <span id="diaryRecTime" style="font-variant-numeric:tabular-nums;font-weight:600;font-size:10.5px;opacity:0.78;">0:00</span>
+          </div>
+        </div>
+        <div id="diaryLiveText" style="display:none;font-size:10.5px;opacity:0.85;padding:3px 6px;border-radius:6px;background:rgba(148,163,184,0.1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+        <div id="diaryList" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:4px;padding-right:2px;"></div>
+      </div>
+    `;
+    rootEl = document.getElementById('diaryRoot');
+    moodBtnEl = document.getElementById('diaryMoodBtn');
+    recBtnEl = document.getElementById('diaryRecBtn');
+    vidBtnEl = document.getElementById('diaryVidBtn');
+    camBtnEl = document.getElementById('diaryCamBtn');
+    recTimeEl = document.getElementById('diaryRecTime');
+    vuBarEls = Array.from(screenBody.querySelectorAll('.diary-vu-bar'));
+    liveTextEl = document.getElementById('diaryLiveText');
+    listEl = document.getElementById('diaryList');
+    lastListSig = '';
+    lastScrolledEntry = -1;
+
+    if (moodBtnEl) {
+      moodBtnEl.onclick = (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        moodIdx = (moodIdx + 1) % MOODS.length;
+        drawDiary();
+      };
+    }
+    if (recBtnEl) {
+      recBtnEl.onclick = (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        focusIdx = 0;
+        toggleRec();
+      };
+    }
+    if (vidBtnEl) {
+      vidBtnEl.onclick = (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        focusIdx = 1;
+        openCamera('video');
+      };
+    }
+    if (camBtnEl) {
+      camBtnEl.onclick = (e) => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        focusIdx = 2;
+        openCamera('photo');
+      };
+    }
+  }
+
+  function updateRecUi() {
+    if (state.view !== 'utility' || utilState.kind !== 'diary') return;
+    ensureDiaryDom();
+    if (recTimeEl) recTimeEl.textContent = formatTime(recSec);
+    for (let i = 0; i < vuBarEls.length; i++) {
+      const el = vuBarEls[i];
+      const active = recording && (i / vuBarEls.length) < vuLevel;
+      const h = recording ? Math.max(3, Math.round((active ? (0.45 + vuLevel * 0.55) : 0.2) * 12)) : 3;
+      const col = active ? (i > 8 ? '#ef4444' : '#38bdf8') : 'rgba(148,163,184,0.28)';
+      el.style.height = h + 'px';
+      el.style.background = col;
+    }
+    if (liveTextEl) {
+      if (recording && liveTranscript) {
+        liveTextEl.style.display = 'block';
+        liveTextEl.textContent = '«' + liveTranscript + '»';
+      } else {
+        liveTextEl.style.display = 'none';
+        liveTextEl.textContent = '';
       }
-      if (selIdx !== lastScrolledIdx) {
-        lastScrolledIdx = selIdx;
-        const actRow = listEl.querySelector(`[data-idx="${selIdx}"]`);
+    }
+  }
+
+  function stylePill(el, focused, activeRed) {
+    if (!el) return;
+    if (activeRed) {
+      el.style.background = '#dc2626';
+      el.style.borderColor = focused ? '#fecaca' : '#f87171';
+      el.style.color = '#ffffff';
+    } else if (focused) {
+      el.style.background = 'rgba(56,189,248,0.24)';
+      el.style.borderColor = '#38bdf8';
+      el.style.color = '#ffffff';
+    } else {
+      el.style.background = 'rgba(255,255,255,0.07)';
+      el.style.borderColor = 'rgba(148,163,184,0.22)';
+      el.style.color = '#e2e8f0';
+    }
+  }
+
+  function drawDiary() {
+    if (state.view !== 'utility' || utilState.kind !== 'diary') return;
+    ensureDiaryDom();
+    clampFocus();
+    const mood = MOODS[moodIdx % MOODS.length];
+    if (moodBtnEl) moodBtnEl.textContent = T(mood);
+
+    if (recBtnEl) {
+      recBtnEl.disabled = stopping;
+      recBtnEl.style.opacity = stopping ? '0.65' : '1';
+      stylePill(recBtnEl, focusIdx === 0, recording);
+      if (stopping) {
+        recBtnEl.innerHTML = SVG.stop + '<span>…</span>';
+      } else if (recording) {
+        recBtnEl.innerHTML = SVG.stop + '<span>' + escapeHtml(L('stop')) + '</span>';
+      } else {
+        recBtnEl.innerHTML = SVG.mic + '<span>' + escapeHtml(L('audio')) + '</span>';
+      }
+    }
+    if (vidBtnEl) {
+      stylePill(vidBtnEl, focusIdx === 1, false);
+      vidBtnEl.innerHTML = SVG.video + '<span>' + escapeHtml(L('video')) + '</span>';
+    }
+    if (camBtnEl) {
+      stylePill(camBtnEl, focusIdx === 2, false);
+      camBtnEl.innerHTML = SVG.cam + '<span>' + escapeHtml(L('photo')) + '</span>';
+    }
+
+    updateRecUi();
+    if (!listEl) return;
+
+    const listSig = [
+      state.lang || '',
+      focusIdx,
+      playingId || '',
+      delArmId || '',
+      entries.map(e => `${e.id}:${e.kind || 'audio'}:${e.duration || 0}:${e.mood || ''}:${(e.transcript || '').length}`).join('|')
+    ].join('::');
+
+    if (listSig !== lastListSig) {
+      lastListSig = listSig;
+      listEl.innerHTML = entries.length ? entries.map((e, i) => {
+        const entryFocused = focusIdx === (3 + i * 2);
+        const delFocused = focusIdx === (3 + i * 2 + 1);
+        const isPhoto = e.kind === 'photo';
+        const isVideo = e.kind === 'video';
+        const thumbHtml = isPhoto
+          ? `<img src="${escapeHtml(getThumbUrl(e))}" alt="" style="width:28px;height:28px;object-fit:cover;border-radius:6px;flex-shrink:0;background:#0f172a;">`
+          : isVideo
+            ? `<div style="width:28px;height:28px;border-radius:6px;background:rgba(148,163,184,0.16);color:#e2e8f0;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${SVG.video}</div>`
+            : `<div style="width:28px;height:28px;border-radius:6px;background:rgba(148,163,184,0.12);color:#94a3b8;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${SVG.mic}</div>`;
+        const subText = isPhoto
+          ? `${escapeHtml(T(e.mood || 'Спокойно'))} • ${escapeHtml(L('photo'))}`
+          : isVideo
+            ? `${escapeHtml(T(e.mood || 'Спокойно'))} • ${escapeHtml(L('video'))}${e.duration ? ' • ' + formatTime(e.duration) : ''}`
+            : `${escapeHtml(T(e.mood || 'Спокойно'))} • ${formatTime(e.duration || 0)}${e.transcript ? ' • «' + escapeHtml(e.transcript) + '»' : ''}`;
+        const mainIcon = isPhoto ? SVG.eye : (playingId === e.id ? SVG.pause : SVG.play);
+        const rowBg = entryFocused ? 'rgba(56,189,248,0.18)' : delFocused ? 'rgba(239,68,68,0.14)' : 'rgba(148,163,184,0.06)';
+        const rowBorder = entryFocused ? 'rgba(56,189,248,0.75)' : delFocused ? 'rgba(239,68,68,0.65)' : 'rgba(148,163,184,0.1)';
+        const delBg = (delArmId === e.id || delFocused) ? '#dc2626' : 'rgba(255,255,255,0.08)';
+        const delColor = (delArmId === e.id || delFocused) ? '#ffffff' : '#cbd5e1';
+        return `
+        <div data-idx="${i}" style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 6px;border-radius:8px;background:${rowBg};border:1px solid ${rowBorder};">
+          ${thumbHtml}
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:600;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(e.title)}</div>
+            <div style="font-size:9.5px;opacity:0.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${subText}</div>
+          </div>
+          <div style="display:flex;gap:3px;flex-shrink:0;">
+            <button class="d-play" data-id="${escapeHtml(e.id)}" type="button" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;border:1px solid ${entryFocused ? '#38bdf8' : 'rgba(148,163,184,0.18)'};background:rgba(255,255,255,0.08);color:#f1f5f9;cursor:pointer;touch-action:manipulation;">${mainIcon}</button>
+            <button class="d-exp" data-id="${escapeHtml(e.id)}" type="button" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;border:1px solid rgba(148,163,184,0.18);background:rgba(255,255,255,0.06);color:#cbd5e1;cursor:pointer;touch-action:manipulation;">${SVG.down}</button>
+            <button class="d-del" data-id="${escapeHtml(e.id)}" type="button" aria-label="Delete" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;border:1px solid ${delFocused ? '#fca5a5' : 'rgba(148,163,184,0.18)'};background:${delBg};color:${delColor};cursor:pointer;touch-action:manipulation;">${SVG.trash}</button>
+          </div>
+        </div>`;
+      }).join('') : `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:34px 12px;opacity:0.5;text-align:center;">
+          <div style="display:flex;align-items:center;gap:14px;">${SVG.mic}${SVG.video}${SVG.cam}</div>
+          <div style="font-size:11px;font-weight:500;">${escapeHtml(L('empty'))}</div>
+        </div>`;
+
+      listEl.querySelectorAll('.d-play').forEach(b => b.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); playEntry(b.dataset.id); });
+      listEl.querySelectorAll('.d-exp').forEach(b => b.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); exportEntry(b.dataset.id); });
+      listEl.querySelectorAll('.d-del').forEach(b => b.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); deleteEntry(b.dataset.id); });
+    }
+
+    const activeEntry = focusIdx >= 3 ? Math.floor((focusIdx - 3) / 2) : -1;
+    if (activeEntry !== lastScrolledEntry) {
+      lastScrolledEntry = activeEntry;
+      if (activeEntry >= 0) {
+        const actRow = listEl.querySelector(`[data-idx="${activeEntry}"]`);
         if (actRow && actRow.scrollIntoView) actRow.scrollIntoView({ block: 'nearest' });
       }
     }
-    async function toggleRec() {
-      if (stopping) return;
-      if (recording) {
+  }
+
+  async function toggleRec() {
+    if (stopping) return;
+    if (recording) {
+      recording = false;
+      stopping = true;
+      drawDiary();
+      mic.stop();
+      return;
+    }
+    stopPlay();
+    closeMediaView();
+    if (state.playing) { try { rtPlayback.htmlAudio.pause(); state.playing = false; updateStatusBar(); } catch (_) {} }
+    liveTranscript = '';
+    recSec = 0;
+    vuLevel = 0;
+    const moodSnap = MOODS[moodIdx % MOODS.length];
+    const ok = await mic.start({
+      isIOS,
+      lang: state.lang,
+      onTick: (sec, vu, tr) => {
+        recSec = sec;
+        vuLevel = vu;
+        liveTranscript = tr || '';
+        updateRecUi();
+      },
+      onFinish: async (res) => {
         recording = false;
-        stopping = true;
-        if (recTimer) { clearInterval(recTimer); recTimer = null; }
-        drawDiary();
-        if (stopFallbackTimer) clearTimeout(stopFallbackTimer);
-        stopFallbackTimer = setTimeout(() => {
-          if (typeof finishCurrentRec === 'function') finishCurrentRec();
-        }, 1200);
-        try {
-          if (mediaRec && mediaRec.state !== 'inactive') {
-            mediaRec.stop();
-          } else if (typeof finishCurrentRec === 'function') {
-            await finishCurrentRec();
-          } else {
-            cleanupMic();
-            stopping = false;
-            drawDiary();
-          }
-        } catch (_) {
-          if (typeof finishCurrentRec === 'function') await finishCurrentRec();
-          else { cleanupMic(); stopping = false; drawDiary(); }
-        }
-        return;
-      }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
-        showToast('Диктофон недоступен (нужен HTTPS)');
-        return;
-      }
-      stopPlay();
-      if (state.playing) { try { rtPlayback.htmlAudio.pause(); state.playing = false; updateStatusBar(); } catch (_) {} }
-      try {
-        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const prefMime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
-        mediaRec = prefMime ? new MediaRecorder(mediaStream, { mimeType: prefMime }) : new MediaRecorder(mediaStream);
-        chunks = [];
-        liveTranscript = '';
-        recStart = Date.now();
-        recSec = 0;
-        const moodSnap = MOODS[moodIdx % MOODS.length];
-        let stopDone = false;
-        const finishRec = async () => {
-          if (stopDone) return;
-          stopDone = true;
-          finishCurrentRec = null;
-          if (stopFallbackTimer) { clearTimeout(stopFallbackTimer); stopFallbackTimer = null; }
-          const dur = Math.max(1, Math.round((Date.now() - recStart) / 1000));
-          const mime = (mediaRec && mediaRec.mimeType) || prefMime || 'audio/mp4';
-          const blob = new Blob(chunks, { type: mime });
-          recording = false;
-          stopping = false;
-          cleanupMic();
-          if (blob.size > 0) {
-            const item = {
-              id: 'd_' + Date.now(),
-              createdAt: Date.now(),
-              title: formatDiaryStamp(Date.now()),
-              duration: dur,
-              mood: moodSnap,
-              transcript: liveTranscript.trim(),
-              mimeType: mime,
-              blob
-            };
-            try {
-              await dbPut(item);
-              entries.unshift(item);
-              showToast('Запись сохранена');
-            } catch (_) {
-              showToast('Не удалось сохранить');
-            }
-          }
-          if (state.view === 'utility' && utilState.kind === 'diary') drawDiary();
-        };
-        finishCurrentRec = finishRec;
-        mediaRec.ondataavailable = ev => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
-        mediaRec.onstop = () => { finishRec(); };
-        mediaRec.onerror = () => { finishRec(); };
-        try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) {
-            micCtx = new AC();
-            if (micCtx.state === 'suspended' && micCtx.resume) micCtx.resume().catch(() => {});
-            const srcNode = micCtx.createMediaStreamSource(mediaStream);
-            micAnalyser = micCtx.createAnalyser();
-            micAnalyser.fftSize = 64;
-            micData = new Uint8Array(micAnalyser.frequencyBinCount);
-            srcNode.connect(micAnalyser);
-          }
-        } catch (_) {}
-        // На iOS Safari параллельный SpeechRecognition конфликтует с MediaRecorder и может вешать аудиосессию
-        if (!isIOS) {
+        stopping = false;
+        vuLevel = 0;
+        if (res && res.blob && res.blob.size > 0) {
+          const item = {
+            id: 'd_' + res.createdAt,
+            kind: 'audio',
+            createdAt: res.createdAt,
+            title: formatDiaryStamp(res.createdAt),
+            duration: res.duration,
+            mood: moodSnap,
+            transcript: res.transcript || '',
+            mimeType: res.mimeType,
+            blob: res.blob
+          };
           try {
-            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (SR) {
-              speechRec = new SR();
-              const sMap = { ru: 'ru-RU', en: 'en-US', de: 'de-DE', es: 'es-ES', he: 'he-IL', ar: 'ar-SA' };
-              speechRec.lang = sMap[state.lang] || 'ru-RU';
-              speechRec.continuous = true;
-              speechRec.interimResults = true;
-              speechRec.onresult = ev => {
-                let txt = '';
-                for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript + ' ';
-                liveTranscript = txt.trim();
-              };
-              speechRec.onerror = () => {};
-              speechRec.start();
-            }
-          } catch (_) {}
-        }
-        mediaRec.start(400);
-        recording = true;
-        stopping = false;
-        recTimer = setInterval(() => {
-          recSec = Math.floor((Date.now() - recStart) / 1000);
-          if (micAnalyser && micData) {
-            try {
-              micAnalyser.getByteFrequencyData(micData);
-              let sum = 0;
-              for (let i = 0; i < micData.length; i++) sum += micData[i];
-              vuLevel = Math.min(1, (sum / micData.length) / 90);
-            } catch (_) {
-              vuLevel = 0.25;
-            }
-          } else {
-            vuLevel = 0.35 + Math.random() * 0.4;
+            await dbPut(item);
+            entries.unshift(item);
+            showToast(L('saved'));
+          } catch (_) {
+            showToast('Не удалось сохранить');
           }
-          updateRecUi();
-        }, 150);
-        drawDiary();
-      } catch (_) {
+        }
+        if (state.view === 'utility' && utilState.kind === 'diary') drawDiary();
+      },
+      onError: () => {
         recording = false;
         stopping = false;
-        finishCurrentRec = null;
-        cleanupMic();
+        vuLevel = 0;
         drawDiary();
-        showToast('Нет доступа к микрофону');
       }
-    }
-    function playEntry(id) {
-      if (recording || stopping) return;
-      const item = entries.find(x => x.id === id);
-      if (!item || !item.blob) return;
-      if (playingId === id && playAudio) {
-        stopPlay();
-        drawDiary();
-        return;
-      }
-      stopPlay();
-      if (state.playing) { try { rtPlayback.htmlAudio.pause(); state.playing = false; updateStatusBar(); } catch (_) {} }
-      playUrl = URL.createObjectURL(item.blob);
-      playAudio = new Audio(playUrl);
-      playingId = id;
-      playAudio.onended = () => { stopPlay(); drawDiary(); };
-      playAudio.onerror = () => { stopPlay(); showToast('Ошибка воспроизведения'); drawDiary(); };
-      playAudio.play().catch(() => { stopPlay(); drawDiary(); });
-      drawDiary();
-    }
-    function exportEntry(id) {
-      const item = entries.find(x => x.id === id);
-      if (!item || !item.blob) return;
-      const ext = (item.mimeType || '').includes('mp4') ? 'm4a' : (item.mimeType || '').includes('ogg') ? 'ogg' : 'webm';
-      const u = URL.createObjectURL(item.blob);
-      const a = document.createElement('a');
-      a.href = u;
-      a.download = `dear-diary-${new Date(item.createdAt).toISOString().slice(0, 16).replace(/[:T]/g, '-')}.${ext}`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(u), 2000);
-    }
-    async function deleteEntry(id) {
-      if (delArmId !== id) {
-        delArmId = id;
-        showToast('Нажмите ещё раз для удаления');
-        drawDiary();
-        setTimeout(() => { if (delArmId === id) { delArmId = null; drawDiary(); } }, 3000);
-        return;
-      }
-      delArmId = null;
-      if (playingId === id) stopPlay();
-      await dbDelete(id);
-      entries = entries.filter(x => x.id !== id);
-      if (selIdx >= entries.length) selIdx = entries.length - 1;
-      showToast('Запись удалена');
-      drawDiary();
-    }
-    rtUi.gameInputHandler = (ev, val) => {
-      if (ev === 'wheel') {
-        if (!entries.length) { selIdx = -1; return; }
-        selIdx = Math.max(-1, Math.min(entries.length - 1, selIdx + (val > 0 ? 1 : -1)));
-        drawDiary();
-      } else if (ev === 'next' || ev === 'prev') {
-        moodIdx = (moodIdx + (ev === 'next' ? 1 : MOODS.length - 1)) % MOODS.length;
-        drawDiary();
-      } else if (ev === 'center') {
-        if (selIdx === -1 || recording) toggleRec();
-        else if (entries[selIdx]) playEntry(entries[selIdx].id);
-      } else if (ev === 'play') {
-        if (recording) toggleRec();
-        else if (entries[Math.max(0, selIdx)]) playEntry(entries[Math.max(0, selIdx)].id);
-      }
-    };
-    drawDiary();
-    dbLoadAll().then(list => {
-      entries = list;
-      if (state.view === 'utility' && utilState.kind === 'diary') drawDiary();
     });
+    if (ok) {
+      recording = true;
+      stopping = false;
+      drawDiary();
+    }
+  }
+
+  async function openCamera(mode) {
+    if (recording || stopping) return;
+    stopPlay();
+    closeMediaView();
+    if (state.playing) { try { rtPlayback.htmlAudio.pause(); state.playing = false; updateStatusBar(); } catch (_) {} }
+    ensureDiaryDom();
+    if (!rootEl) return;
+    const moodSnap = MOODS[moodIdx % MOODS.length];
+    const opts = {
+      maxDim: 800,
+      quality: 0.72,
+      labelRec: L('rec'),
+      labelStop: L('stop'),
+      labelSnap: L('snap'),
+      labelOpen: L('open'),
+      onBindControl: (fn) => { activeCamControl = fn; }
+    };
+    const shot = mode === 'video'
+      ? await camera.openVideoRecorder(rootEl, opts)
+      : await camera.openViewfinder(rootEl, opts);
+    activeCamControl = null;
+    if (!shot || !shot.blob) return;
+    const isVideo = shot.kind === 'video';
+    const item = {
+      id: (isVideo ? 'v_' : 'p_') + shot.createdAt,
+      kind: isVideo ? 'video' : 'photo',
+      createdAt: shot.createdAt,
+      title: formatDiaryStamp(shot.createdAt),
+      mood: moodSnap,
+      duration: shot.duration || 0,
+      mimeType: shot.mimeType || (isVideo ? 'video/mp4' : 'image/jpeg'),
+      width: shot.width || 0,
+      height: shot.height || 0,
+      blob: shot.blob
+    };
+    try {
+      await dbPut(item);
+      entries.unshift(item);
+      showToast(L('saved'));
+    } catch (_) {
+      showToast('Не удалось сохранить');
+    }
+    if (state.view === 'utility' && utilState.kind === 'diary') drawDiary();
+  }
+
+  function viewMedia(item) {
+    if (!rootEl || !item || !item.blob) return;
+    stopPlay();
+    closeMediaView();
+    const isVideo = item.kind === 'video';
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:absolute;inset:0;z-index:35;background:#000;display:flex;flex-direction:column;border-radius:inherit;overflow:hidden;';
+    let srcUrl = '';
+    if (isVideo) {
+      mediaViewUrl = URL.createObjectURL(item.blob);
+      srcUrl = mediaViewUrl;
+    } else {
+      srcUrl = getThumbUrl(item);
+    }
+    wrap.innerHTML = `
+      <div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;overflow:hidden;">
+        ${isVideo
+          ? `<video src="${escapeHtml(srcUrl)}" controls autoplay playsinline webkit-playsinline disablePictureInPicture style="width:100%;height:100%;object-fit:contain;background:#000;"></video>`
+          : `<img src="${escapeHtml(srcUrl)}" alt="" style="max-width:100%;max-height:100%;object-fit:contain;">`}
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:rgba(12,17,26,0.95);color:#f8fafc;font-size:10.5px;">
+        <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(item.title)}</span>
+        <button data-mv-close type="button" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:999px;border:1px solid rgba(148,163,184,0.28);background:rgba(255,255,255,0.1);color:#fff;cursor:pointer;touch-action:manipulation;">${SVG.close}</button>
+      </div>
+    `;
+    const btn = wrap.querySelector('[data-mv-close]');
+    if (btn) btn.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); closeMediaView(); };
+    if (!isVideo) {
+      wrap.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); closeMediaView(); };
+    }
+    mediaViewEl = wrap;
+    rootEl.appendChild(wrap);
+  }
+
+  function playEntry(id) {
+    if (recording || stopping) return;
+    const item = entries.find(x => x.id === id);
+    if (!item || !item.blob) return;
+    if (item.kind === 'photo' || item.kind === 'video') { viewMedia(item); return; }
+    if (playingId === id && playAudio) {
+      stopPlay();
+      drawDiary();
+      return;
+    }
+    stopPlay();
+    closeMediaView();
+    if (state.playing) { try { rtPlayback.htmlAudio.pause(); state.playing = false; updateStatusBar(); } catch (_) {} }
+    playUrl = URL.createObjectURL(item.blob);
+    playAudio = new Audio(playUrl);
+    playingId = id;
+    playAudio.onended = () => { stopPlay(); drawDiary(); };
+    playAudio.onerror = () => { stopPlay(); showToast('Ошибка воспроизведения'); drawDiary(); };
+    playAudio.play().catch(() => { stopPlay(); drawDiary(); });
+    drawDiary();
+  }
+
+  function exportEntry(id) {
+    const item = entries.find(x => x.id === id);
+    if (!item || !item.blob) return;
+    let ext = 'webm';
+    if (item.kind === 'photo') ext = 'jpg';
+    else if (item.kind === 'video') ext = (item.mimeType || '').includes('mp4') ? 'mp4' : 'webm';
+    else ext = (item.mimeType || '').includes('mp4') ? 'm4a' : (item.mimeType || '').includes('ogg') ? 'ogg' : 'webm';
+    const u = URL.createObjectURL(item.blob);
+    const a = document.createElement('a');
+    a.href = u;
+    a.download = `dear-diary-${new Date(item.createdAt).toISOString().slice(0, 16).replace(/[:T]/g, '-')}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 2000);
+  }
+
+  async function deleteEntry(id) {
+    if (delArmId !== id) {
+      delArmId = id;
+      showToast('Нажмите ещё раз для удаления');
+      drawDiary();
+      setTimeout(() => { if (delArmId === id) { delArmId = null; drawDiary(); } }, 3000);
+      return;
+    }
+    delArmId = null;
+    if (playingId === id) stopPlay();
+    if (thumbUrls.has(id)) { try { URL.revokeObjectURL(thumbUrls.get(id)); } catch (_) {} thumbUrls.delete(id); }
+    await dbDelete(id);
+    entries = entries.filter(x => x.id !== id);
+    clampFocus();
+    showToast('Запись удалена');
+    drawDiary();
+  }
+
+  rtUi.gameInputHandler = (ev, val) => {
+    if (activeCamControl) {
+      activeCamControl(ev, val);
+      return true;
+    }
+    if (mediaViewEl) {
+      const v = mediaViewEl.querySelector && mediaViewEl.querySelector('video');
+      if (ev === 'center' || ev === 'play') {
+        if (v) {
+          if (v.paused) v.play().catch(() => {});
+          else v.pause();
+        } else {
+          closeMediaView();
+        }
+        return true;
+      }
+      return true;
+    }
+    if (ev === 'wheel') {
+      const dir = val > 0 ? 1 : -1;
+      focusIdx = Math.max(0, Math.min(maxFocusIdx(), focusIdx + dir));
+      drawDiary();
+      return true;
+    }
+    if (ev === 'next' || ev === 'prev') {
+      moodIdx = (moodIdx + (ev === 'next' ? 1 : MOODS.length - 1)) % MOODS.length;
+      drawDiary();
+      return true;
+    }
+    if (ev === 'center') {
+      if (recording) { toggleRec(); return true; }
+      if (focusIdx === 0) { toggleRec(); return true; }
+      if (focusIdx === 1) { openCamera('video'); return true; }
+      if (focusIdx === 2) { openCamera('photo'); return true; }
+      const entryIdx = Math.floor((focusIdx - 3) / 2);
+      const isTrash = (focusIdx - 3) % 2 === 1;
+      const item = entries[entryIdx];
+      if (item) {
+        if (isTrash) deleteEntry(item.id);
+        else playEntry(item.id);
+      }
+      return true;
+    }
+    if (ev === 'play') {
+      if (recording) { toggleRec(); return true; }
+      if (focusIdx >= 3) {
+        const entryIdx = Math.floor((focusIdx - 3) / 2);
+        if (entries[entryIdx]) playEntry(entries[entryIdx].id);
+      } else {
+        toggleRec();
+      }
+      return true;
+    }
+    return false;
+  };
+
+  drawDiary();
+  dbLoadAll().then(list => {
+    entries = list;
+    clampFocus();
+    if (state.view === 'utility' && utilState.kind === 'diary') drawDiary();
+  });
 }
 return { openDiary };
 });
@@ -16910,47 +17731,75 @@ function startGame(id) {
   );
   g.init(cw, ch, gctx, canvas);
 }
+function readSafeInsets() {
+  try {
+    let probe = document.getElementById('__safeInsetProbe');
+    if (!probe && document.body && document.createElement) {
+      probe = document.createElement('div');
+      probe.id = '__safeInsetProbe';
+      probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);';
+      document.body.appendChild(probe);
+    }
+    if (!probe || typeof getComputedStyle !== 'function') return { top: 0, bottom: 0 };
+    const pcs = getComputedStyle(probe);
+    return { top: parseFloat(pcs.paddingTop) || 0, bottom: parseFloat(pcs.paddingBottom) || 0 };
+  } catch (_) {
+    return { top: 0, bottom: 0 };
+  }
+}
 function updateIpodScale() {
   try {
     const vw = window.innerWidth || 360;
     const vh = window.innerHeight || 582;
-    const cs = document.body && typeof getComputedStyle === 'function' ? getComputedStyle(document.body) : null;
-    const bodyPadX = cs ? ((parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0)) : 0;
-    const bodyPadY = cs ? ((parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)) : 0;
-    const padX = Math.max(vw < 500 ? 6 : 16, bodyPadX);
-    const padY = Math.max(vh < 700 ? 8 : 18, bodyPadY);
     const isOrig = typeof state !== 'undefined' && state.ipodSize === 'original';
+    const isEdge = !isOrig && vw < 600;
+    if (document.body && document.body.classList) {
+      document.body.classList.toggle('ipod-edge', isEdge);
+    }
     let ipodH = 582;
     let screenPct = 39.5;
     let wheelPct = 57;
     let wheelShift = 0;
     if (isOrig) {
+      const cs = document.body && typeof getComputedStyle === 'function' ? getComputedStyle(document.body) : null;
+      const bodyPadX = cs ? ((parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0)) : 0;
+      const bodyPadY = cs ? ((parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)) : 0;
+      const padX = Math.max(vw < 500 ? 6 : 16, bodyPadX);
+      const padY = Math.max(vh < 700 ? 8 : 18, bodyPadY);
       const fit = Math.min((vw - padX) / 360, (vh - padY) / 582);
       ipodScale = Math.max(0.5, Math.min(1, fit));
+    } else if (isEdge) {
+      // Edge-to-edge: корпус тянется на 100% ширины и высоты экрана (под Dynamic Island и Home Indicator).
+      // Внутренние безопасные отступы применяются через CSS-переменные внутри .ipod.
+      const baseFullH = 669;
+      const scaleW = Math.max(0.5, vw / 360);
+      ipodScale = scaleW;
+      const safe = readSafeInsets();
+      const padTopInner = 10 + safe.top / scaleW;
+      const padBotInner = 10 + safe.bottom / scaleW;
+      ipodH = Math.ceil(vh / scaleW);
+      const innerH = Math.max(420, ipodH - padTopInner - padBotInner);
+      const extra = Math.max(0, innerH - 627);
+      const screenH = 300 + extra * 0.382;
+      const wheelH = 308 + extra * 0.618;
+      screenPct = +((screenH / innerH) * 100).toFixed(2);
+      wheelPct = +((wheelH / innerH) * 100).toFixed(2);
+      const wheelSize = 318 * 0.764;
+      const slack = Math.max(0, wheelH - wheelSize);
+      const t = Math.min(1, extra / 71);
+      wheelShift = Math.round(slack * 0.236 * t);
     } else {
+      const cs = document.body && typeof getComputedStyle === 'function' ? getComputedStyle(document.body) : null;
+      const bodyPadX = cs ? ((parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0)) : 0;
+      const bodyPadY = cs ? ((parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)) : 0;
+      const padX = Math.max(16, bodyPadX);
+      const padY = Math.max(vh < 700 ? 8 : 18, bodyPadY);
       const baseFullH = 669; // 582 + 87px (screen bezel 213px -> 300px = 318 * (1 - φ⁻⁶))
-      const scaleW = Math.max(0.5, (vw - padX) / 360);
-      const availH = (vh - padY) / scaleW;
-      if (availH > baseFullH && vw < 600) {
-        ipodH = Math.round(Math.min(availH, 740));
-        ipodScale = scaleW;
-        const extra = ipodH - baseFullH;
-        const innerH = ipodH - 42;
-        const screenH = 300 + extra * 0.382;
-        const wheelH = 308 + extra * 0.618;
-        screenPct = +((screenH / innerH) * 100).toFixed(2);
-        wheelPct = +((wheelH / innerH) * 100).toFixed(2);
-        const wheelSize = 318 * 0.764;
-        const slack = Math.max(0, wheelH - wheelSize);
-        const t = Math.min(1, extra / 71);
-        wheelShift = Math.round(slack * 0.236 * t);
-      } else {
-        ipodH = baseFullH;
-        screenPct = 47.85;
-        wheelPct = 49.12;
-        const fit = Math.min((vw - padX) / 360, (vh - padY) / ipodH);
-        ipodScale = Math.max(0.5, fit);
-      }
+      ipodH = baseFullH;
+      screenPct = 47.85;
+      wheelPct = 49.12;
+      const fit = Math.min((vw - padX) / 360, (vh - padY) / ipodH);
+      ipodScale = Math.max(0.5, fit);
     }
     const root = document.documentElement;
     if (root && root.style) {
@@ -18242,7 +19091,7 @@ MENU_REGISTRY['language'] = {
   title: 'Язык',
   items: () => {
     return LANGS.map(([code, name]) => ({
-      label: name, icon: LANG_FLAGS[code] || ICONS.globe, meta: state.lang === code ? '✓' : '',
+      label: name, icon: (code === 'en' && state.theme === 'lotr_ring' ? LANG_FLAGS.en_uk : LANG_FLAGS[code]) || ICONS.globe, meta: state.lang === code ? '✓' : '',
       action: () => { state.lang = code; saveState(); hooks.render(); }
     }));
   }
@@ -22770,34 +23619,34 @@ Kernel.define('data.case-art', [], (M) => {
 const CASE_ART = {
 lotr_ring: `<svg viewBox="0 0 320 530" preserveAspectRatio="none">
   <defs>
-    <radialGradient id="lotr_glow" cx="50%" cy="72%" r="48%">
-      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="#b45309" stop-opacity="0.08"/>
+    <radialGradient id="lotr_glow" cx="50%" cy="72%" r="32%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.18"/>
+      <stop offset="55%" stop-color="#92400e" stop-opacity="0.05"/>
       <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="lotr_gold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.58"/>
-      <stop offset="50%" stop-color="#d97706" stop-opacity="0.42"/>
-      <stop offset="100%" stop-color="#78350f" stop-opacity="0.58"/>
+      <stop offset="0%" stop-color="#a1a1aa" stop-opacity="0.26"/>
+      <stop offset="50%" stop-color="#52525b" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#27272a" stop-opacity="0.26"/>
     </linearGradient>
     <!-- Circular path around the Click Wheel (center 160, 382) for Elvish Ring Script -->
     <path id="lotrWheelRingPath" d="M 160,318 A 64,64 0 1,1 159.9,318 Z"/>
-    <path id="lotrLeftEdgePath" d="M 16,450 L 16,255"/>
-    <path id="lotrRightEdgePath" d="M 304,255 L 304,450"/>
+    <path id="lotrLeftEdgePath" d="M 16,464 L 16,246"/>
+    <path id="lotrRightEdgePath" d="M 304,246 L 304,464"/>
   </defs>
   <rect width="320" height="530" fill="url(#lotr_glow)"/>
   <rect x="8" y="8" width="304" height="514" rx="22" fill="none" stroke="url(#lotr_gold)" stroke-width="1.1"/>
-  <path d="M22 36 Q22 20 38 20 M298 36 Q298 20 282 20 M22 494 Q22 510 38 510 M298 494 Q298 510 282 510" fill="none" stroke="#fbbf24" stroke-width="1.3" opacity="0.5"/>
+  <path d="M22 36 Q22 20 38 20 M298 36 Q298 20 282 20 M22 494 Q22 510 38 510 M298 494 Q298 510 282 510" fill="none" stroke="#71717a" stroke-width="1.1" opacity="0.42"/>
   <!-- Elvish Tengwar-styled calligraphic ring script along the Click Wheel -->
   <text class="lotr-ring-script" fill="#fef3c7" font-size="8.2" font-family="Georgia, 'Times New Roman', serif" font-style="italic" letter-spacing="2.2" opacity="0.72">
     <textPath href="#lotrWheelRingPath" startOffset="2%">Ash nazg durbatulûk • ash nazg gimbatul • ash nazg thrakatulûk • agh burzum-ishi krimpatul •</textPath>
   </text>
   <!-- Running Elvish script engravings on left & right case margins -->
-  <text class="lotr-case-elvish" fill="#f59e0b" font-size="7.5" font-family="Georgia, serif" font-style="italic" letter-spacing="2.8" opacity="0.45">
-    <textPath href="#lotrLeftEdgePath" startOffset="5%">Elen síla lúmenn' omentielvo</textPath>
+  <text class="lotr-case-elvish" fill="#cbd5e1" font-size="7.5" font-family="Georgia, serif" font-style="italic" letter-spacing="2.2" opacity="0.34">
+    <textPath href="#lotrLeftEdgePath" startOffset="2%">Elen síla lúmenn' omentielvo</textPath>
   </text>
-  <text class="lotr-case-elvish" fill="#f59e0b" font-size="7.5" font-family="Georgia, serif" font-style="italic" letter-spacing="2.8" opacity="0.45">
-    <textPath href="#lotrRightEdgePath" startOffset="5%">Pedo mellon a minno • Galadriel</textPath>
+  <text class="lotr-case-elvish" fill="#cbd5e1" font-size="7.5" font-family="Georgia, serif" font-style="italic" letter-spacing="2.2" opacity="0.34">
+    <textPath href="#lotrRightEdgePath" startOffset="2%">Pedo mellon a minno • Galadriel</textPath>
   </text>
 </svg>`,
   powermac_g5: `<svg viewBox="0 0 320 530" preserveAspectRatio="none">

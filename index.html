@@ -1072,6 +1072,49 @@ body.fs-open .screen-body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.cf-wrap.cf-portrait .cf-card {
+  width: 66px;
+  height: 96px;
+}
+.cf-stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  background: linear-gradient(155deg, #1e293b 0%, #0f172a 100%);
+}
+.cf-stub-badge {
+  font-size: 7px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #93c5fd;
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  border-radius: 3px;
+  padding: 1px 4px;
+}
+.cf-stub-title {
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1.22;
+  color: #f1f5f9;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+.cf-face img.cf-cover-img {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.cf-face img.cf-cover-img.is-loaded {
+  opacity: 1;
+}
 .cf-artist {
   font-size: 9.5px;
   color: #9ca3af;
@@ -3329,6 +3372,8 @@ const state = {
   cfIndex: 0,
   cfFlipped: false,
   cfMode: 'music',
+  cfTitle: '',
+  cfAspect: 'square',
   activeGame: 'bricks',
   scores: {},
   gyroWanted: false,
@@ -5733,7 +5778,7 @@ function updateStatusBar() {
   } else if (state.view === 'videoPlayer') statusTitle.textContent = T(state.currentVideo ? state.currentVideo.title : 'Видео');
   else if (state.view === 'trailer') statusTitle.textContent = T('Трейлеры');
   else if (state.view === 'visualizer') statusTitle.textContent = T(['Осциллограф', 'Спектр', 'Винил'][state.vizMode] || 'Визуал');
-  else if (state.view === 'coverflow') statusTitle.textContent = T(state.cfMode === 'vinyl' ? 'Cover Flow • Винил' : 'Cover Flow');
+  else if (state.view === 'coverflow') statusTitle.textContent = T(state.cfTitle || (state.cfMode === 'vinyl' ? 'Cover Flow • Винил' : 'Cover Flow'));
   else if (state.view === 'codecs') statusTitle.textContent = T('Кодеки');
   else if (state.view === 'pin') statusTitle.textContent = T('Код доступа');
   else if (state.view === 'comic') statusTitle.textContent = T(state.currentComic ? state.currentComic.title : 'Комикс');
@@ -13039,11 +13084,15 @@ async function fetchNasaVideos(query, page, mode, seenIds) {
           || urls.find(u => /\.mp4$/i.test(u));
         if (!mp4) return;
         seenIds.add(vidId);
+        const lnk = Array.isArray(it && it.links)
+          ? (it.links.find(l => l && l.href && (l.rel === 'preview' || l.render === 'image')) || it.links[0])
+          : null;
         out.push({
           id: vidId,
           title: meta.title || meta.nasa_id,
           creator: meta.center ? `NASA ${meta.center}` : 'NASA',
           url: normalizeNasaUrl(mp4),
+          coverUrl: (lnk && lnk.href) ? normalizeNasaUrl(lnk.href) : '',
           fromCache: false
         });
       } catch (e) {}
@@ -13053,7 +13102,7 @@ async function fetchNasaVideos(query, page, mode, seenIds) {
 }
 async function fetchWikiVideos(query, page, mode, seenIds) {
   const offset = Math.max(0, (page - 1) * 16);
-  const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=18&gsroffset=${offset}&gsrsearch=${encodeURIComponent('filetype:video ' + query)}&prop=imageinfo&iiprop=url|mime|size&format=json&origin=*`;
+  const url = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=18&gsroffset=${offset}&gsrsearch=${encodeURIComponent('filetype:video ' + query)}&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=400&format=json&origin=*`;
   const r = await fetch(url, { signal: makeTimeoutSignal(10000) });
   if (!r.ok) return [];
   const j = await r.json();
@@ -13073,6 +13122,7 @@ async function fetchWikiVideos(query, page, mode, seenIds) {
       title: cleanTitle || ('Clip #' + p.pageid),
       creator: 'Wikimedia Commons',
       url: info.url,
+      coverUrl: info.thumburl || '',
       fromCache: false
     });
   }
@@ -13277,9 +13327,11 @@ async function loadArchiveVideo(mode = 'cartoons', nextPage = false) {
         seenIds.add(vidId);
         videos.push({
           id: vidId,
+          identifier: doc.identifier,
           title: doc.title || doc.identifier,
           creator: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || 'Internet Archive'),
           url: 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/' + String(vidFile.name || '').split('/').map(encodeURIComponent).join('/'),
+          coverUrl: 'https://archive.org/services/img/' + encodeURIComponent(doc.identifier),
           fromCache: false
         });
         seenRobotMark(doc.identifier);
@@ -13413,7 +13465,15 @@ async function loadComics(mode) {
           const isComicCol = col.some(c => /^(webcomicuniverse|comics_inbox|goldenagecomics|fourcolorcomics|comics)$/i.test(c));
           if (!hasComicFile && !isComicCol) return null;
         }
-        return { id: 'cm-' + doc.identifier, identifier: doc.identifier, title: doc.title || doc.identifier, creator: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || ''), pages };
+        return {
+          id: 'cm-' + doc.identifier,
+          identifier: doc.identifier,
+          title: doc.title || doc.identifier,
+          creator: Array.isArray(doc.creator) ? doc.creator[0] : (doc.creator || ''),
+          pages,
+          coverUrl: 'https://archive.org/services/img/' + encodeURIComponent(doc.identifier),
+          coverFallback: 'https://archive.org/download/' + encodeURIComponent(doc.identifier) + '/page/n0_w400.jpg'
+        };
       } catch (e) { return null; }
     }));
     return out.filter(Boolean);
@@ -15362,7 +15422,14 @@ function toggleFavVideo(v) {
     state.favs.videos.splice(idx, 1);
     showToast('Фильм удалён из ★');
   } else {
-    state.favs.videos.unshift({ id: v.id || ('fv-' + Date.now()), title: v.title || 'Видео', creator: v.creator || '', url: v.url });
+    state.favs.videos.unshift({
+      id: v.id || ('fv-' + Date.now()),
+      title: v.title || 'Видео',
+      creator: v.creator || '',
+      url: v.url,
+      identifier: v.identifier || '',
+      coverUrl: v.coverUrl || ''
+    });
     showToast('★ Фильм в Избранном');
   }
   saveFavs();
@@ -15639,9 +15706,13 @@ const { currentTrack, playButtonClick } = M['svc.audio-fx'];
 const { enrichTrackInfo, genCover, resolveTrackCover } = M['svc.enrich'];
 const { getAudioCtx } = M['svc.haptics'];
 const { checkHoldGuard } = M['ui.wheel-input'];
+function cfIsCustomItem(item) {
+  return !!(item && (item.isCoverItem || typeof item.onOpen === 'function'));
+}
 function cfBuild(list) {
+  const aspect = state.cfAspect === 'portrait' ? 'portrait' : 'square';
   const wrap = document.createElement('div');
-  wrap.className = 'cf-wrap';
+  wrap.className = 'cf-wrap' + (aspect === 'portrait' ? ' cf-portrait' : '');
   const stage = document.createElement('div');
   stage.className = 'cf-stage';
   const cap = document.createElement('div');
@@ -15656,25 +15727,71 @@ function cfBuild(list) {
   wrap.appendChild(cap);
   screenBody.innerHTML = '';
   screenBody.appendChild(wrap);
-  rtUi.cfDom = { list, wrap, stage, titleEl, artistEl, cards: new Map() };
+  rtUi.cfDom = { list, aspect, wrap, stage, titleEl, artistEl, cards: new Map() };
 }
 function cfMakeCard(tr, idx) {
+  const isCustom = cfIsCustomItem(tr);
   const card = document.createElement('div');
   card.className = 'cf-card';
   const front = document.createElement('div');
   front.className = 'cf-face';
-  const gen = genCover(tr);
-  if (gen) front.style.backgroundImage = 'url(' + gen + ')';
-  else front.style.background = tr.color || 'linear-gradient(135deg, #1d4ed8, #0f172a)';
-  resolveTrackCover(tr, front);
+  if (isCustom) {
+    front.style.padding = '0';
+    const stub = document.createElement('div');
+    stub.className = 'cf-stub';
+    const badgeText = tr.badge || '';
+    if (badgeText) {
+      const bEl = document.createElement('span');
+      bEl.className = 'cf-stub-badge';
+      bEl.textContent = badgeText;
+      stub.appendChild(bEl);
+    }
+    const tEl = document.createElement('div');
+    tEl.className = 'cf-stub-title';
+    tEl.textContent = tr.title || '';
+    stub.appendChild(tEl);
+    front.appendChild(stub);
+    if (tr.coverUrl) {
+      const img = document.createElement('img');
+      img.className = 'cf-cover-img';
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.referrerPolicy = 'no-referrer';
+      let triedFallback = false;
+      img.addEventListener('load', () => { img.classList.add('is-loaded'); });
+      img.addEventListener('error', () => {
+        if (!triedFallback && tr.coverFallback && img.src !== tr.coverFallback) {
+          triedFallback = true;
+          img.src = tr.coverFallback;
+        } else {
+          img.remove();
+        }
+      });
+      img.src = tr.coverUrl;
+      front.appendChild(img);
+    }
+  } else {
+    const gen = genCover(tr);
+    if (gen) front.style.backgroundImage = 'url(' + gen + ')';
+    else front.style.background = tr.color || 'linear-gradient(135deg, #1d4ed8, #0f172a)';
+    resolveTrackCover(tr, front);
+  }
   const back = document.createElement('div');
   back.className = 'cf-face cf-back';
-  back.innerHTML = `
-    <strong>${escapeHtml(tr.title)}</strong>
-    <span>${escapeHtml(tr.artist || 'iPod')}</span>
-    <span>${escapeHtml(tr.codec || 'Audio')}</span>
-    <span class="cf-status"></span>
-  `;
+  back.innerHTML = isCustom
+    ? `
+      <strong>${escapeHtml(tr.title || '')}</strong>
+      ${tr.subtitle ? `<span>${escapeHtml(tr.subtitle)}</span>` : ''}
+      ${tr.badge ? `<span class="cf-back-meta">${escapeHtml(tr.badge)}</span>` : ''}
+      <span class="cf-status"></span>
+    `
+    : `
+      <strong>${escapeHtml(tr.title)}</strong>
+      <span>${escapeHtml(tr.artist || 'iPod')}</span>
+      <span>${escapeHtml(tr.codec || 'Audio')}</span>
+      <span class="cf-status"></span>
+    `;
   card._back = back;
   const reflect = document.createElement('div');
   reflect.className = 'cf-reflect';
@@ -15700,6 +15817,8 @@ function cfUpdate() {
   const d = rtUi.cfDom;
   if (!d) return;
   const list = d.list;
+  const isPortrait = d.aspect === 'portrait';
+  const step = isPortrait ? 46 : 54;
   const playingId = currentTrack().id;
   list.forEach((tr, idx) => {
     const diff = idx - state.cfIndex;
@@ -15713,7 +15832,7 @@ function cfUpdate() {
       d.cards.set(idx, card);
     }
     if (!card.parentNode) d.stage.appendChild(card);
-    const tx = diff * 54 + (diff === 0 ? 0 : (diff > 0 ? 18 : -18));
+    const tx = diff * step + (diff === 0 ? 0 : (diff > 0 ? 18 : -18));
     const tz = diff === 0 ? 30 : -Math.abs(diff) * 28;
     const ry = diff === 0 ? (state.cfFlipped ? 180 : 0) : (diff > 0 ? -52 : 52);
     const sc = diff === 0 ? 1.06 : Math.max(0.72, 0.9 - Math.abs(diff) * 0.08);
@@ -15721,17 +15840,26 @@ function cfUpdate() {
     card.style.opacity = Math.abs(diff) > 3 ? '0.35' : '1';
     card.style.transform = `translateX(${tx}px) translateZ(${tz}px) rotateY(${ry}deg) scale(${sc})`;
     if (diff === 0) {
-      card._status.textContent = (state.playing && playingId === tr.id) ? '▶ Играет сейчас' : 'Нажмите ▶ / Центр';
+      if (cfIsCustomItem(tr)) {
+        card._status.textContent = 'Нажмите Центр — открыть';
+      } else {
+        card._status.textContent = (state.playing && playingId === tr.id) ? '▶ Играет сейчас' : 'Нажмите ▶ / Центр';
+      }
     }
   });
   const cur = list[state.cfIndex] || list[0];
   d.titleEl.textContent = cur.title || '';
-  d.artistEl.textContent = cur.artist || '';
+  d.artistEl.textContent = cur.subtitle || cur.artist || '';
 }
 function activateCoverFlowCenter() {
   const list = state.cfList || [];
   const tr = list[state.cfIndex];
   if (!tr) return;
+  if (typeof tr.onOpen === 'function') {
+    state.cfFlipped = false;
+    tr.onOpen();
+    return;
+  }
   if (state.playing && currentTrack().id === tr.id) {
     state.cfFlipped = !state.cfFlipped;
     hooks.render();
@@ -15745,7 +15873,108 @@ function activateCoverFlowCenter() {
     hooks.render();
   }
 }
-return { cfBuild, cfUpdate, activateCoverFlowCenter };
+function openMediaCoverFlow(mode, title, items, opts = {}) {
+  if (!Array.isArray(items) || !items.length) return;
+  const startIdx = opts.startIdx || 0;
+  state.cfMode = mode || 'media';
+  state.cfTitle = title || 'Cover Flow';
+  state.cfAspect = opts.aspect || ((mode === 'photo' || mode === 'music' || mode === 'vinyl') ? 'square' : 'portrait');
+  state.cfFlipped = false;
+  state.cfList = items;
+  state.cfIndex = Math.max(0, Math.min(startIdx, items.length - 1));
+  rtUi.cfDom = null;
+  hooks.openView('coverflow');
+}
+function openVideoCoverFlow(list, title, startIdx = 0) {
+  const items = (list || []).map((v, idx) => ({
+    id: v.id || ('v-' + idx),
+    isCoverItem: true,
+    title: v.title || 'Видео',
+    subtitle: v.creator || '',
+    badge: 'MP4',
+    coverUrl: v.coverUrl || (v.identifier ? ('https://archive.org/services/img/' + encodeURIComponent(v.identifier)) : ''),
+    coverFallback: '',
+    onOpen: () => hooks.startVideoPlayer(v, list, idx)
+  }));
+  openMediaCoverFlow('video', title || 'Видео • Cover Flow', items, { aspect: 'portrait', startIdx });
+}
+function openBookCoverFlow(list, title, startIdx = 0) {
+  const items = (list || []).map((c, idx) => {
+    const ident = c.identifier || '';
+    return {
+      id: c.id || ('cm-' + idx),
+      isCoverItem: true,
+      title: c.title || 'Книга',
+      subtitle: c.creator || '',
+      badge: c.pages ? (c.pages + ' стр.') : 'КНИГА',
+      coverUrl: c.coverUrl || (ident ? ('https://archive.org/services/img/' + encodeURIComponent(ident)) : ''),
+      coverFallback: c.coverFallback || (ident ? ('https://archive.org/download/' + encodeURIComponent(ident) + '/page/n0_w400.jpg') : ''),
+      onOpen: () => hooks.startComicReader(c)
+    };
+  });
+  openMediaCoverFlow('book', title || 'Книги • Cover Flow', items, { aspect: 'portrait', startIdx });
+}
+function openTrailerCoverFlow(list, title, openFn, startIdx = 0) {
+  const items = (list || []).map((tr, idx) => ({
+    id: tr.id || ('tr-' + idx),
+    isCoverItem: true,
+    title: tr.title || 'Трейлер',
+    subtitle: tr.year ? String(tr.year) : (tr.studio || ''),
+    badge: (tr.urls && tr.urls.length) ? 'HD' : 'ТРЕЙЛЕР',
+    coverUrl: tr.poster || tr.coverUrl || '',
+    coverFallback: '',
+    onOpen: () => openFn(list, idx)
+  }));
+  openMediaCoverFlow('trailer', title || 'Трейлеры • Cover Flow', items, { aspect: 'portrait', startIdx });
+}
+function openDocCoverFlow(list, title, openUrlFn, startIdx = 0) {
+  const items = (list || []).map((doc, idx) => ({
+    id: doc.id || ('doc-' + idx),
+    isCoverItem: true,
+    title: doc.title || 'Документ',
+    subtitle: doc.subtitle || '',
+    badge: doc.meta || 'ДОК',
+    coverUrl: doc.coverUrl || '',
+    coverFallback: doc.coverFallback || '',
+    onOpen: () => openUrlFn(doc.url)
+  }));
+  openMediaCoverFlow('doc', title || 'Документы • Cover Flow', items, { aspect: 'portrait', startIdx });
+}
+function openPhotoCoverFlow(list, title, startIdx = 0) {
+  const items = (list || []).map((p, idx) => ({
+    id: p.id || ('ph-' + idx),
+    isCoverItem: true,
+    title: p.t || p.title || ('Фото #' + (idx + 1)),
+    subtitle: p.c || p.subtitle || '',
+    badge: 'ФОТО',
+    coverUrl: p.thumb || p.u || p.coverUrl || '',
+    coverFallback: (p.thumb && p.u && p.thumb !== p.u) ? p.u : '',
+    onOpen: () => {
+      state.photoList = list;
+      state.photoIdx = idx;
+      state.photoCap = true;
+      hooks.openView('photo');
+    }
+  }));
+  openMediaCoverFlow('photo', title || 'Фото • Cover Flow', items, { aspect: 'square', startIdx });
+}
+hooks.openMediaCoverFlow = openMediaCoverFlow;
+hooks.openVideoCoverFlow = openVideoCoverFlow;
+hooks.openBookCoverFlow = openBookCoverFlow;
+hooks.openTrailerCoverFlow = openTrailerCoverFlow;
+hooks.openDocCoverFlow = openDocCoverFlow;
+hooks.openPhotoCoverFlow = openPhotoCoverFlow;
+return {
+  cfBuild,
+  cfUpdate,
+  activateCoverFlowCenter,
+  openMediaCoverFlow,
+  openVideoCoverFlow,
+  openBookCoverFlow,
+  openTrailerCoverFlow,
+  openDocCoverFlow,
+  openPhotoCoverFlow
+};
 });
 
 // ── ui.gyro  (261 строк)  ← core.hooks, core.runtime, core.sensors, core.state, feat.photos, games, lib.pure, svc.audio-fx, svc.haptics, svc.persist, svc.toast, svc.statusbar
@@ -16050,12 +16279,23 @@ function getMenuItems(menuId) {
     if (stt === 'loading') return [{ label: IA_COMICS[id].loading }];
     if (stt === 'idle' && !(state['cm_' + id + 'List'] || []).length) { setTimeout(() => hooks.loadComics(id), 0); return [{ label: IA_COMICS[id].loading }]; }
     if (stt === 'error') return [{ label: 'Не нашлось. Повторить', action: () => hooks.loadComics(id) }];
-    return state['cm_' + id + 'List'].map(c => ({
+    const cmList = state['cm_' + id + 'List'] || [];
+    const items = cmList.map(c => ({
       label: c.title,
       icon: ICONS.book,
       meta: c.pages + ' стр.',
       action: () => hooks.startComicReader(c)
     }));
+    if (cmList.length) {
+      items.unshift({
+        label: 'Обложки (Cover Flow)',
+        icon: ICONS.coverflow || ICONS.book,
+        meta: String(cmList.length),
+        arrow: true,
+        action: () => hooks.openBookCoverFlow(cmList, IA_COMICS[id].menu)
+      });
+    }
+    return items;
   }
   if (menuId.startsWith('v_') && IA_VIDEO[menuId.slice(2)]) {
     const id = menuId.slice(2);
@@ -16072,6 +16312,13 @@ function getMenuItems(menuId) {
       action: () => hooks.startVideoPlayer(v, vList, idx)
     }));
     if (items.length) {
+      items.unshift({
+        label: 'Обложки (Cover Flow)',
+        icon: ICONS.coverflow || ICONS.video,
+        meta: String(vList.length),
+        arrow: true,
+        action: () => hooks.openVideoCoverFlow(vList, IA_VIDEO[id].menu)
+      });
       items.push({
         label: 'Загрузить ещё...',
         icon: ICONS.plus,
@@ -16307,6 +16554,8 @@ const phItems = ids => ids.filter(id => PHOTO_CATS[id]).map(id => ({
 }));
 function openCoverFlow(mode = 'music') {
   state.cfMode = mode;
+  state.cfTitle = '';
+  state.cfAspect = 'square';
   state.cfFlipped = false;
   rtUi.cfDom = null;
   if (mode === 'vinyl') {
@@ -17101,7 +17350,7 @@ async function osLoad(src, force = false) {
         const fmts = b.formats || {};
         const url = fmts['text/html; charset=utf-8'] || fmts['text/html'] || fmts['text/plain; charset=utf-8'] || fmts['text/plain'] || ('https://www.gutenberg.org/ebooks/' + b.id);
         const author = Array.isArray(b.authors) && b.authors.length ? b.authors.map(a => a.name).slice(0, 2).join(', ') : 'Project Gutenberg';
-        return { id: 'gd-' + (b.id || i), title: b.title || ('Book #' + b.id), subtitle: author, meta: 'Gutenberg', url };
+        return { id: 'gd-' + (b.id || i), title: b.title || ('Book #' + b.id), subtitle: author, meta: 'Gutenberg', url, coverUrl: fmts['image/jpeg'] || '' };
       });
       osSetReady(key, items);
     } else if (src === 'openlibrary') {
@@ -17112,7 +17361,7 @@ async function osLoad(src, force = false) {
         const author = Array.isArray(d.author_name) && d.author_name.length ? d.author_name.slice(0, 2).join(', ') : 'Open Library';
         const yr = d.first_publish_year ? String(d.first_publish_year) : 'Book';
         const url = d.key ? ('https://openlibrary.org' + d.key) : ('https://openlibrary.org/search?q=' + q);
-        return { id: 'ol-' + (d.key || i), title: d.title || 'Untitled', subtitle: author, meta: yr, url };
+        return { id: 'ol-' + (d.key || i), title: d.title || 'Untitled', subtitle: author, meta: yr, url, coverUrl: d.cover_i ? ('https://covers.openlibrary.org/b/id/' + d.cover_i + '-M.jpg') : '' };
       });
       osSetReady(key, items);
     } else if (src === 'openverse_audio') {
@@ -17223,7 +17472,8 @@ async function osLoad(src, force = false) {
         title: (Array.isArray(r.title) ? r.title[0] : r.title) || 'LOC Item',
         subtitle: r.date || 'Library of Congress',
         meta: 'LOC',
-        url: r.url || r.id || ('https://www.loc.gov/search/?q=' + q)
+        url: r.url || r.id || ('https://www.loc.gov/search/?q=' + q),
+        coverUrl: (Array.isArray(r.image_url) && r.image_url[0]) ? String(r.image_url[0]).replace(/^http:/i, 'https:') : ''
       }));
       osSetReady(key, items);
     }
@@ -17267,6 +17517,13 @@ function osRenderDocList(src, menuLabel, fallbackUrl) {
   } else if (!list.length) {
     items.push({ label: 'Нажмите «Обновить» для загрузки', icon: ICONS.info, action: () => { osLoad(src, true); if (typeof hooks.render === 'function') hooks.render(); } });
   } else {
+    items.push({
+      label: 'Обложки (Cover Flow)',
+      icon: ICONS.coverflow || ICONS.book,
+      meta: String(list.length),
+      arrow: true,
+      action: () => hooks.openDocCoverFlow(list, menuLabel, osOpenExternal)
+    });
     list.forEach(it => items.push({ label: it.title, icon: ICONS.book, meta: it.meta || '', arrow: true, action: () => osOpenExternal(it.url) }));
   }
   return items;
@@ -18154,12 +18411,22 @@ const { startVisualizer } = M['ui.visualizer'];
     title,
     items: () => {
       const list = getList();
-      return list.map((item, idx) => ({
+      const items = list.map((item, idx) => ({
         label: item.title,
         icon: ICONS.video,
         meta: (item.urls && item.urls.length) ? 'HD' : (item.year ? String(item.year) : ''),
         action: () => openTrailerDigest(list, idx)
       }));
+      if (list.length) {
+        items.unshift({
+          label: 'Обложки (Cover Flow)',
+          icon: ICONS.coverflow || ICONS.video,
+          meta: String(list.length),
+          arrow: true,
+          action: () => hooks.openTrailerCoverFlow(list, title, openTrailerDigest)
+        });
+      }
+      return items;
     }
   };
 });
@@ -18183,10 +18450,18 @@ MENU_REGISTRY['fav_comics'] = {
   title: 'Избранное ★',
   items: () => {
     if (!state.favs.comics.length) return [{ label: 'Пока пусто' }, { label: 'Удерживайте Центр в комиксе' }];
-    const items = state.favs.comics.map(c => ({
+    const favComics = state.favs.comics.slice();
+    const items = favComics.map(c => ({
       label: c.title, icon: ICONS.star, meta: '★',
       action: () => hooks.startComicReader(c)
     }));
+    items.unshift({
+      label: 'Обложки (Cover Flow)',
+      icon: ICONS.coverflow || ICONS.book,
+      meta: String(favComics.length),
+      arrow: true,
+      action: () => hooks.openBookCoverFlow(favComics, 'Избранное • Книги')
+    });
     items.push({ label: 'Очистить избранное', icon: ICONS.settings, action: () => { state.favs.comics = []; saveFavs(); showToast('Избранное очищено'); hooks.render(); } });
     return items;
   }
@@ -18207,11 +18482,19 @@ MENU_REGISTRY['fav_photos'] = {
   title: 'Избранное ★',
   items: () => {
     if (!state.favs.photos.length) return [{ label: 'Пока пусто' }, { label: 'Удерживайте Центр на фото' }];
-    const items = state.favs.photos.map((p, idx) => ({
+    const favPhotos = state.favs.photos.slice();
+    const items = favPhotos.map((p, idx) => ({
       label: p.t || ('Фото #' + (idx + 1)),
       icon: ICONS.photo,
-      action: () => { state.photoList = state.favs.photos; state.photoIdx = idx; state.photoCap = true; hooks.openView('photo'); }
+      action: () => { state.photoList = favPhotos; state.photoIdx = idx; state.photoCap = true; hooks.openView('photo'); }
     }));
+    items.unshift({
+      label: 'Обложки (Cover Flow)',
+      icon: ICONS.coverflow || ICONS.photo,
+      meta: String(favPhotos.length),
+      arrow: true,
+      action: () => hooks.openPhotoCoverFlow(favPhotos, 'Избранное • Фото')
+    });
     items.push({ label: 'Очистить избранное', icon: ICONS.settings, action: () => { state.favs.photos = []; saveFavs(); showToast('Избранное очищено'); hooks.render(); } });
     return items;
   }
@@ -18254,12 +18537,23 @@ MENU_REGISTRY['tr_topmovies'] = {
   items: () => {
     if (state.tr_topmoviesStatus === 'loading') return [{ label: 'Загрузка...' }];
     if (state.tr_topmoviesStatus === 'error') return [{ label: 'Повторить поиск', action: () => loadAppleTopTrailers(true) }];
-    return state.tr_topmoviesList.map((item, idx) => ({
+    const list = state.tr_topmoviesList || [];
+    const items = list.map((item, idx) => ({
       label: item.title,
       icon: ICONS.video,
       meta: 'HD',
-      action: () => openTrailerDigest(state.tr_topmoviesList, idx)
+      action: () => openTrailerDigest(list, idx)
     }));
+    if (list.length) {
+      items.unshift({
+        label: 'Обложки (Cover Flow)',
+        icon: ICONS.coverflow || ICONS.video,
+        meta: String(list.length),
+        arrow: true,
+        action: () => hooks.openTrailerCoverFlow(list, 'Топ-25 Apple', openTrailerDigest)
+      });
+    }
+    return items;
   }
 };
 MENU_REGISTRY['tr_archive'] = {
@@ -18267,12 +18561,23 @@ MENU_REGISTRY['tr_archive'] = {
   items: () => {
     if (state.tr_archiveStatus === 'loading') return [{ label: 'Загрузка...' }];
     if (state.tr_archiveStatus === 'error') return [{ label: 'Повторить поиск', action: () => loadArchiveTrailers() }];
-    return state.tr_archiveList.map((item, idx) => ({
+    const list = state.tr_archiveList || [];
+    const items = list.map((item, idx) => ({
       label: item.title,
       icon: ICONS.video,
       meta: 'MP4',
-      action: () => openTrailerDigest(state.tr_archiveList, idx)
+      action: () => openTrailerDigest(list, idx)
     }));
+    if (list.length) {
+      items.unshift({
+        label: 'Обложки (Cover Flow)',
+        icon: ICONS.coverflow || ICONS.video,
+        meta: String(list.length),
+        arrow: true,
+        action: () => hooks.openTrailerCoverFlow(list, 'Архив трейлеров', openTrailerDigest)
+      });
+    }
+    return items;
   }
 };
 const VIDEO_FOLDERS = [
@@ -18314,6 +18619,13 @@ MENU_REGISTRY['fav_videos'] = {
       label: v.title, icon: ICONS.star, meta: 'MP4',
       action: () => hooks.startVideoPlayer(v, favList, idx)
     }));
+    items.unshift({
+      label: 'Обложки (Cover Flow)',
+      icon: ICONS.coverflow || ICONS.video,
+      meta: String(favList.length),
+      arrow: true,
+      action: () => hooks.openVideoCoverFlow(favList, 'Избранное • Видео')
+    });
     items.push({ label: 'Очистить избранное', icon: ICONS.settings, action: () => { state.favs.videos = []; saveFavs(); showToast('Избранное очищено'); hooks.render(); } });
     return items;
   }
@@ -18453,7 +18765,15 @@ function toggleFavComic(c) {
     state.favs.comics.splice(idx, 1);
     showToast('Комикс удалён из ★');
   } else {
-    state.favs.comics.unshift({ id: c.id, identifier: c.identifier || c.id, title: c.title || 'Комикс', creator: c.creator || '' });
+    state.favs.comics.unshift({
+      id: c.id,
+      identifier: c.identifier || c.id,
+      title: c.title || 'Комикс',
+      creator: c.creator || '',
+      pages: c.pages || 0,
+      coverUrl: c.coverUrl || '',
+      coverFallback: c.coverFallback || ''
+    });
     showToast('★ Комикс в Избранном');
   }
   saveFavs();
@@ -18951,7 +19271,8 @@ function renderBase() {
       screenBody.innerHTML = '<div class="info-box"><div class="info-row"><span>Нет обложек</span><strong>Пусто</strong></div></div>';
       return;
     }
-    if (!rtUi.cfDom || !rtUi.cfDom.wrap.isConnected || rtUi.cfDom.list !== list) cfBuild(list);
+    const wantAspect = state.cfAspect === 'portrait' ? 'portrait' : 'square';
+    if (!rtUi.cfDom || !rtUi.cfDom.wrap.isConnected || rtUi.cfDom.list !== list || rtUi.cfDom.aspect !== wantAspect) cfBuild(list);
     cfUpdate();
   } else if (state.view === 'photo') {
     renderPhoto();

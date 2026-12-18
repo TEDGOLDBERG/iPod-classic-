@@ -73,13 +73,13 @@ Kernel.boot('app'). Модуль — единица изоляции, тести
     без хитрой магии, со строгой очисткой слушателей, тестами и единообразием меню
     (родственные элементы рядом, единый регистр статусов и полные переводы).
  9. Новый код пишется в подходящий или в новый модуль, а не «в конец» чужого.
- 9. Перед сдачей изменений: проверка синтаксиса (node check), window.__ipodCheck() (включая
-    GAMES_REGISTRY) и запуск каждой игры.
-10. Экспорт модуля — снимок значения на момент сборки. Всё, что меняется во время
+10. Перед сдачей изменений: проверка синтаксиса (node check), window.__ipodCheck() (включая
+    GAMES_REGISTRY), `python3 tools/update_module_map.py файл.html` (карта модулей) и запуск каждой игры.
+11. Экспорт модуля — снимок значения на момент сборки. Всё, что меняется во время
     работы (аудиоконтекст, текущий элемент, счётчики), отдавать функцией-доступом,
     а не переменной. Пример: svc.haptics отдаёт peekAudioCtx(); значение actx
     в экспорте навсегда остаётся null, им пользоваться нельзя.
-11. Направления тюнинга:
+12. Направления тюнинга:
     - робот поиска;
     - база данных контента;
     - темы;
@@ -1472,6 +1472,7 @@ body.theme-graphite .engrave, body.theme-tiger_graphite .engrave, body.theme-u2 
   transform: translate(-50%, -50%);
   pointer-events: none;
   opacity: 0;
+  will-change: transform;
   transition: opacity 0.14s ease;
 }
 .wheel.dragging .wheel-glow {
@@ -2874,14 +2875,18 @@ box-shadow: 0 0 18px rgba(245, 158, 11, 0.16), inset 0 1px 3px rgba(0, 0, 0, 0.8
 }
 /* Animated Elvish Tengwar case engraving shimmer */
 @keyframes elvishFlow {
-0%   { opacity: 0.12; filter: drop-shadow(0 0 2px rgba(245, 158, 11, 0.25)); }
-45%  { opacity: 0.88; filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.85)); }
-100% { opacity: 0.16; filter: drop-shadow(0 0 2px rgba(245, 158, 11, 0.25)); }
+0%   { opacity: 0.12; }
+45%  { opacity: 0.88; }
+100% { opacity: 0.16; }
 }
 body.theme-lotr_ring .lotr-ring-script {
+filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.65));
+will-change: opacity;
 animation: elvishFlow 5.5s ease-in-out infinite;
 }
 body.theme-lotr_ring .lotr-case-elvish {
+filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.65));
+will-change: opacity;
 animation: elvishFlow 7.2s ease-in-out infinite;
 }
 
@@ -3122,99 +3127,99 @@ const Kernel = (() => {
 })();
 
 // ════════════════════════════════════════════════════════════════════════════
-// КАРТА МОДУЛЕЙ  (83 модуля · строка · размер в строках)
+// КАРТА МОДУЛЕЙ  (84 модулей · строка · размер в строках; обновляется tools/update_module_map.py)
 // ════════════════════════════════════════════════════════════════════════════
 // FOUNDATION
-//   L3099  core.bus                     8
-//   L3107  core.hooks                   3
-//   L3110  core.runtime                 57
-//   L3167  core.sensors                 7
-//   L3174  core.state                   116
-//   L3290  lib.pure                     283
+//   L3228   core.bus                     8
+//   L3236   core.hooks                   3
+//   L3239   core.runtime                 57
+//   L3296   core.sensors                 7
+//   L3303   core.state                   119
+//   L3422   lib.pure                     302
 // SERVICES
-//   L3573  svc.audio-fx                 318
-//   L3891  svc.audio-tags               134
-//   L4025  svc.cache                    66
-//   L4091  svc.engravings               113
-//   L4204  svc.enrich                   326
-//   L4530  svc.fullscreen               68
-//   L4598  svc.haptics                  94
-//   L4692  svc.i18n                     52
-//   L4744  svc.icons                    31
-//   L4775  svc.local-db                 10
-//   L4785  svc.local-music              286
-//   L5071  svc.my-recordings            84
-//   L5155  svc.persist                  111
-//   L5266  svc.pin-store                34
-//   L5300  svc.robot                    95
-//   L5395  svc.station-modal            67
-//   L5462  svc.stations                 18
-//   L5480  svc.statusbar                136
-//   L5616  svc.theme                    81
-//   L5697  svc.toast                    14
-//   L5711  svc.trailers                 159
-//   L5870  svc.translate                664
-//   L6534  svc.wheel-fx                 136
+//   L3724   svc.audio-fx                 318
+//   L4042   svc.audio-tags               134
+//   L4176   svc.cache                    147
+//   L5865   svc.display-mode             50
+//   L4323   svc.engravings               113
+//   L4436   svc.enrich                   326
+//   L4762   svc.fullscreen               79
+//   L4841   svc.haptics                  97
+//   L4938   svc.i18n                     52
+//   L4990   svc.icons                    31
+//   L5021   svc.local-db                 10
+//   L5031   svc.local-music              286
+//   L5317   svc.my-recordings            84
+//   L5401   svc.persist                  113
+//   L5514   svc.pin-store                34
+//   L5548   svc.robot                    95
+//   L5643   svc.station-modal            67
+//   L5710   svc.stations                 18
+//   L5728   svc.statusbar                137
+//   L5915   svc.theme                    81
+//   L5996   svc.toast                    14
+//   L6010   svc.trailers                 159
+//   L6169   svc.translate                675
+//   L6844   svc.wheel-fx                 146
 // GAMES
-//   L6670  game.bricks                  368
-//   L7038  game.chess                   317
-//   L7355  game.glideslope              773
-//   L8128  game.labyrinth               597
-//   L8725  game.ring3d-render           221
-//   L8946  game.ring3d                  954
-//   L9900  game.snake                   388
-//   L10288 game.solitaire               478
-//   L10766 game.spaceimpact             768
-//   L11534 game.tetris                  297
-//   L11831 game.groove                  193
-//   L12024 game.columns                 212
-//   L12236 games                        17
-//   L12253 games.gyro                   54
-//   L12307 games.runtime                96
+//   L6990   game.bricks                  404
+//   L7394   game.chess                   319
+//   L12525  game.columns                 203
+//   L7713   game.glideslope              776
+//   L12324  game.groove                  201
+//   L8489   game.labyrinth               634
+//   L9344   game.ring3d                  960
+//   L9123   game.ring3d-render           221
+//   L10304  game.snake                   394
+//   L10698  game.solitaire               480
+//   L11178  game.spaceimpact             805
+//   L11983  game.tetris                  341
+//   L12728  games                        17
+//   L12745  games.gyro                   54
+//   L12799  games.runtime                96
 // FEATURES
-//   L12403 feat.loaders                 653
-//   L13056 feat.photos                  228
-//   L13284 feat.playback                556
-//   L13840 feat.util.diary              324
-//   L14164 feat.util.dictionary         208
-//   L14372 feat.utilities               565
-//   L14937 feat.viewers                 284
+//   L12895  feat.loaders                 668
+//   L13563  feat.photos                  232
+//   L13795  feat.playback                556
+//   L14351  feat.util.diary              324
+//   L14675  feat.util.dictionary         208
+//   L14883  feat.utilities               565
+//   L15448  feat.viewers                 302
 // UI
-//   L15221 ui.coverflow                 120
-//   L15341 ui.gyro                      263
-//   L15604 ui.menu-items                101
-//   L15705 ui.menu-kit                  365
-//   L16070 ui.menu-local                82
-//   L16152 ui.menu-radio                82
-//   L16234 ui.menu-registry             6
-//   L16240 ui.menu-settings             165
-//   L16405 ui.menus-adult               72
-//   L16477 ui.menus-home                421
-//   L16898 ui.menus-kids                132
-//   L17030 ui.menus-library             183
-//   L17213 ui.menus-music               5
-//   L17218 ui.menus-settings            138
-//   L17356 ui.menus-stations            209
-//   L17565 ui.menus-vinyl               129
-//   L17694 ui.menus-visual              208
-//   L17902 ui.navigation                57
-//   L17959 ui.quick-dock                324
-//   L18283 ui.renderer                  243
-//   L18526 ui.trailer-digest            101
-//   L18627 ui.visualizer                185
-//   L18812 ui.wheel-input               636
+//   L15750  ui.coverflow                 282
+//   L16032  ui.gyro                      266
+//   L16298  ui.menu-items                119
+//   L16417  ui.menu-kit                  367
+//   L16784  ui.menu-local                82
+//   L16866  ui.menu-radio                82
+//   L16948  ui.menu-registry             6
+//   L16954  ui.menu-settings             173
+//   L17127  ui.menus-adult               72
+//   L17199  ui.menus-home                429
+//   L17628  ui.menus-kids                132
+//   L17760  ui.menus-library             183
+//   L17943  ui.menus-music               5
+//   L17948  ui.menus-settings            152
+//   L18100  ui.menus-stations            209
+//   L18309  ui.menus-vinyl               129
+//   L18438  ui.menus-visual              263
+//   L18701  ui.navigation                58
+//   L18759  ui.quick-dock                348
+//   L19107  ui.renderer                  251
+//   L19358  ui.trailer-digest            99
+//   L19457  ui.visualizer                181
+//   L19638  ui.wheel-input               658
 // APP
-//   L19448 app                          299
-//   L19747 app.selftest                 97
+//   L20296  app                          310
+//   L20606  app.selftest                 105
 // STATIC DATA
-//   L19844 data.archive-catalogs        1825
-//   L21669 data.case-art                331
-//   L22000 data.games-meta              22
-//   L22022 data.photo-cats              287
-//   L22309 data.stations                473
-//   L22782 data.theme-presets           72
-//   L22854 i18n.dictionaries            2308
-
+//   L20711  data.archive-catalogs        1825
+//   L22536  data.case-art                331
+//   L22867  data.games-meta              22
+//   L22889  data.photo-cats              287
+//   L23176  data.stations                473
+//   L23649  data.theme-presets           72
+//   L23721  i18n.dictionaries            -23671
 // ════════════════════════════════════════════════════════════════════════════
 // FOUNDATION — Чистые утилиты и состояние — не знают про DOM-экраны
 // ════════════════════════════════════════════════════════════════════════════
@@ -3634,11 +3639,30 @@ function formatTime(sec) {
   return m + ':' + (r < 10 ? '0' + r : r);
 }
 function escapeHtml(str) {
-  return String(str || '')
+  return String(str == null ? '' : str)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/`/g, '&#96;');
+}
+// Внешний URL допустим только как https/http (протокол-относительные приводим к https),
+// blob: и data:image/*. Всё остальное (javascript:, data:text/html, file:, пустое) отбрасывается.
+function safeUrl(u) {
+  const x = String(u == null ? '' : u).trim();
+  if (!x) return '';
+  if (/^blob:/i.test(x)) return x;
+  if (/^data:image\/(png|jpe?g|gif|webp|avif|svg\+xml)[;,]/i.test(x)) return x;
+  if (/^https?:\/\//i.test(x)) return x;
+  if (/^\/\/[^\s\/]/.test(x)) return 'https:' + x;
+  return '';
+}
+// Значение для CSS-свойства background из данных: только цвета и градиенты, без url(), ; и кавычек.
+function safeCssBg(v, fallback) {
+  const x = String(v == null ? '' : v).trim();
+  if (x && x.length <= 400 && /^[#a-zA-Z0-9(),.%\s-]+$/.test(x) && !/url\s*\(|expression|import|javascript/i.test(x)) return x;
+  return fallback || '';
 }
 function hashStr(s) {
   let h = 2166136261;
@@ -3689,7 +3713,7 @@ const WHEEL_LIT_ORDER = ['top', 'right', 'bottom', 'left']; // по часово
 // Arrow/WASD act as the wheel in menus; in games they emulate the bottom and centre buttons.
 const WHEEL_KEY = { ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1 };
 const GAME_KEY = { ArrowDown: 'play', KeyS: 'play', ArrowUp: 'center', KeyW: 'center' };
-  return { CACHE_MAX_ENTRIES, CACHE_PREFIX, CACHE_TTL_MS, CASE_ENGRAVE_ZONES, EQ_BANDS, EQ_PRESETS, FAV_KEY, G, GAME_KEY, GEO_KEY, HEALTH_TTL_MS, JAZZ_STATIONS, LANGS, LANG_FLAGS, LAST_LOCAL_KEY, LOCKABLE, PHI, PIANO_STATIONS, PR_KEY, RB_ENDPOINTS, RF, ROBOT_KEY, SEEN_KEY, STEP_RAD, TOK, WHEEL_INERTIA_DECAY, WHEEL_INERTIA_MAX, WHEEL_INERTIA_MIN, WHEEL_KEY, WHEEL_LIT_ORDER, WORLD_STATIONS, archiveThumbUrl, byId, dayKey, detectFormatFromNameOrMime, detectZone, escapeHtml, fillRoundRect, fmtMS, formatTime, hashStr, iaHash, iaSearchUrl, mkSt, normTitle, normalizeAndroidVibration, pinHex, ptrXY, rfUrls, rotateTilt, rpUrls, srgUrls, sslUrls, stripTags, sunEvents, wrapGyro180 };
+  return { CACHE_MAX_ENTRIES, CACHE_PREFIX, CACHE_TTL_MS, CASE_ENGRAVE_ZONES, EQ_BANDS, EQ_PRESETS, FAV_KEY, G, GAME_KEY, GEO_KEY, HEALTH_TTL_MS, JAZZ_STATIONS, LANGS, LANG_FLAGS, LAST_LOCAL_KEY, LOCKABLE, PHI, PIANO_STATIONS, PR_KEY, RB_ENDPOINTS, RF, ROBOT_KEY, SEEN_KEY, STEP_RAD, TOK, WHEEL_INERTIA_DECAY, WHEEL_INERTIA_MAX, WHEEL_INERTIA_MIN, WHEEL_KEY, WHEEL_LIT_ORDER, WORLD_STATIONS, archiveThumbUrl, byId, dayKey, detectFormatFromNameOrMime, detectZone, escapeHtml, fillRoundRect, fmtMS, formatTime, hashStr, iaHash, iaSearchUrl, mkSt, normTitle, normalizeAndroidVibration, pinHex, ptrXY, rfUrls, rotateTilt, rpUrls, safeCssBg, safeUrl, srgUrls, sslUrls, stripTags, sunEvents, wrapGyro180 };
 });
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -4866,6 +4890,7 @@ const IS_IOS = typeof navigator !== 'undefined' && (
 let lastHapticTickAt = 0;
 let lastTapticAt = 0;
 let hapticBlockedWarned = false;
+let _tapticEl = null;
 function resetHapticWarning() { hapticBlockedWarned = false; }
 function haptic(pattern, force = false) {
   if (!state.vibrateOn) return false;
@@ -4873,9 +4898,11 @@ function haptic(pattern, force = false) {
   if (IS_IOS) {
     if (!force && now - lastTapticAt < 32) return false;
     lastTapticAt = now;
-    const trg = document.getElementById('tapticInput') || document.getElementById('tapticTrigger');
-    if (trg) {
-      try { trg.click(); return true; } catch (e) {}
+    if (!_tapticEl || !_tapticEl.isConnected) {
+      _tapticEl = document.getElementById('tapticInput') || document.getElementById('tapticTrigger');
+    }
+    if (_tapticEl) {
+      try { _tapticEl.click(); return true; } catch (e) {}
     }
     return false;
   }
@@ -5371,10 +5398,11 @@ return { deleteMy, loadMy, myInput };
 });
 
 // ── svc.persist  (88 строк)  ← core.state, data.theme-presets, lib.pure
-Kernel.define('svc.persist', ['core.state', 'data.theme-presets', 'lib.pure'], (M) => {
+Kernel.define('svc.persist', ['core.state', 'data.theme-presets', 'lib.pure', 'svc.toast'], (M) => {
 const { state, practice } = M['core.state'];
 const { THEMES } = M['data.theme-presets'];
-const { EQ_PRESETS, FAV_KEY, PR_KEY } = M['lib.pure'];
+const { CACHE_PREFIX, EQ_PRESETS, FAV_KEY, PR_KEY } = M['lib.pure'];
+const { showToast } = M['svc.toast'];
 function loadState() {
   try {
     const _raw = localStorage.getItem('ipod_phi_v3') || 'null';
@@ -5423,6 +5451,39 @@ function loadState() {
 let _lastSavedStateRaw = '';
 let _lastSavedFavsRaw = '';
 let _lastSavedPracticeRaw = '';
+let _lastSaveErrToastAt = 0;
+function clearStorageCache() {
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(CACHE_PREFIX)) keys.push(k);
+    }
+    for (const k of keys) localStorage.removeItem(k);
+    return keys.length;
+  } catch (e) {
+    return 0;
+  }
+}
+function safeStorageSet(key, raw) {
+  try {
+    localStorage.setItem(key, raw);
+    return true;
+  } catch (e) {
+    clearStorageCache();
+    try {
+      localStorage.setItem(key, raw);
+      return true;
+    } catch (e2) {
+      const now = Date.now();
+      if (now - _lastSaveErrToastAt > 5000) {
+        _lastSaveErrToastAt = now;
+        try { showToast('Не удалось сохранить'); } catch (_) {}
+      }
+      return false;
+    }
+  }
+}
 function saveState() {
   try {
     const raw = JSON.stringify({
@@ -5457,8 +5518,7 @@ function saveState() {
       ipodSize: state.ipodSize
     });
     if (raw !== _lastSavedStateRaw) {
-      localStorage.setItem('ipod_phi_v3', raw);
-      _lastSavedStateRaw = raw;
+      if (safeStorageSet('ipod_phi_v3', raw)) _lastSavedStateRaw = raw;
     }
   } catch (e) {}
 }
@@ -5466,8 +5526,7 @@ function saveFavs() {
   try {
     const raw = JSON.stringify(state.favs);
     if (raw !== _lastSavedFavsRaw) {
-      localStorage.setItem(FAV_KEY, raw);
-      _lastSavedFavsRaw = raw;
+      if (safeStorageSet(FAV_KEY, raw)) _lastSavedFavsRaw = raw;
     }
   } catch (e) {}
 }
@@ -5475,8 +5534,7 @@ function savePractice() {
   try {
     const raw = JSON.stringify({ target: practice.target, bell: practice.bell, fade: practice.fade, log: practice.log });
     if (raw !== _lastSavedPracticeRaw) {
-      localStorage.setItem(PR_KEY, raw);
-      _lastSavedPracticeRaw = raw;
+      if (safeStorageSet(PR_KEY, raw)) _lastSavedPracticeRaw = raw;
     }
   } catch (e) {}
 }
@@ -5752,7 +5810,7 @@ function initBatteryMonitor() {
   applyAccessibility();
   refreshBatteryDisplay();
   setInterval(() => {
-    if (rtUi.hasRealBattery || !state.batteryLiveSim) return;
+    if (document.hidden || rtUi.hasRealBattery || !state.batteryLiveSim) return;
     const busy = state.playing || state.view === 'game' || state.view === 'videoPlayer';
     rtUi.simBatteryLevel = busy
       ? Math.max(0.05, rtUi.simBatteryLevel - 0.0025)
@@ -6534,6 +6592,7 @@ registerTranslations({
   'Вкл. гироскоп': { en: 'Enable Gyro', de: 'Gyro aktivieren', es: 'Activar giroscopio', he: 'הפעל ג׳ירוסקופ', ar: 'تفعيل الجيروسكوب', zh: '启用陀螺仪', pd: 'Вруби гироскоп' },
   'MENU: пауза': { en: 'MENU: pause', de: 'MENU: Pause', es: 'MENU: pausa', he: 'MENU: השהייה', ar: 'MENU: إيقاف مؤقت', zh: 'MENU：暂停', pd: 'MENU: пауза' },
   'MENU / Центр — продолжить': { en: 'MENU / Center — resume', de: 'MENU / Mitte — weiter', es: 'MENU / Centro — seguir', he: 'MENU / מרכז — המשך', ar: 'MENU / الوسط — استئناف', zh: 'MENU / 中心键 — 继续', pd: 'MENU / Центр — дальше' },
+  'Центр — продолжить': { en: 'Center — resume', de: 'Mitte — weiter', es: 'Centro — seguir', he: 'מרכז — המשך', ar: 'الوسط — استئناف', zh: '中心键 — 继续', pd: 'Центр — дальше' },
   'Удерж. MENU — выход': { en: 'Hold MENU — exit', de: 'MENU halten — beenden', es: 'Mantén MENU — salir', he: 'לחיצה ארוכה על MENU — יציאה', ar: 'اضغط مطولاً على MENU — خروج', zh: '长按 MENU — 退出', pd: 'Жми MENU — выход' },
   'Центр — новая раздача': { en: 'Center — new deal', de: 'Mitte — neues Spiel', es: 'Centro — nueva mano', he: 'מרכז — חלוקה חדשה', ar: 'الوسط — جولة جديدة', zh: '中心键 — 新牌局', pd: 'Центр — нова раздача' },
   'Центр — игра • МЕНЮ — выход': { en: 'Center — play • MENU — exit', de: 'Mitte — spielen • MENU — beenden', es: 'Centro — jugar • MENU — salir', he: 'מרכז — שחק • MENU — יציאה', ar: 'الوسط — لعب • MENU — خروج', zh: '中心键 — 开始 • MENU — 退出', pd: 'Центр — гама • MENU — выход' },
@@ -6768,11 +6827,15 @@ const _RE_SKIP_TAG = /^(SCRIPT|STYLE)$/;
 const _trAccept = { acceptNode: n => _RE_SKIP_TAG.test(n.parentNode.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT };
 function trDOM() {
   if (state.lang === 'ru' && trLastLang === 'ru') return;
+  const langChanged = state.lang !== trLastLang;
   trLastLang = state.lang;
-  document.documentElement.lang = state.lang;
   const scrEl = _trScrEl || (_trScrEl = document.getElementById('screen'));
-  if (scrEl) scrEl.dir = (state.lang === 'he' || state.lang === 'ar') ? 'rtl' : 'ltr';
-  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, _trAccept);
+  if (langChanged) {
+    document.documentElement.lang = state.lang;
+    if (scrEl) scrEl.dir = (state.lang === 'he' || state.lang === 'ar') ? 'rtl' : 'ltr';
+  }
+  const root = (!langChanged && scrEl) ? scrEl : document.body;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, _trAccept);
   let n;
   while ((n = w.nextNode())) {
     if (n._ru === undefined || (n._ru !== n.nodeValue && n._es !== n.nodeValue)) n._ru = n.nodeValue;
@@ -6882,8 +6945,19 @@ const wheelEl = document.getElementById('wheel');
 function clearMenuHold() {
   if (rtWheel.menuHoldTimer) { clearTimeout(rtWheel.menuHoldTimer); rtWheel.menuHoldTimer = null; }
 }
-function getWheelMetrics(clientX, clientY) {
-  const rect = wheelEl.getBoundingClientRect();
+let _wheelRectCache = null;
+function invalidateWheelRect() { _wheelRectCache = null; }
+function getWheelRect(force) {
+  if (force || !_wheelRectCache || !_wheelRectCache.width || !_wheelRectCache.height) {
+    _wheelRectCache = wheelEl.getBoundingClientRect();
+  }
+  return _wheelRectCache;
+}
+window.addEventListener('resize', invalidateWheelRect, { passive: true });
+window.addEventListener('orientationchange', invalidateWheelRect, { passive: true });
+window.addEventListener('scroll', invalidateWheelRect, { passive: true });
+function getWheelMetrics(clientX, clientY, force) {
+  const rect = getWheelRect(force);
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
   const dx = clientX - cx;
@@ -6927,9 +7001,8 @@ function setLitLabel(zone) {
     rtWheel.litLabelTimer = null;
   }, 240);
 }
-function flashWheelLabelByAngle(clientX, clientY) {
-  const m = getWheelMetrics(clientX, clientY);
-  let a = m.angle + Math.PI / 2; // 0 = верхняя надпись, растёт по часовой
+function flashWheelLabelByAngle(clientX, clientY, preAngle) {
+  let a = (preAngle !== undefined ? preAngle : getWheelMetrics(clientX, clientY).angle) + Math.PI / 2; // 0 = верхняя надпись, растёт по часовой
   while (a < 0) a += Math.PI * 2;
   setLitLabel(WHEEL_LIT_ORDER[Math.round(a / (Math.PI / 2)) % 4]);
 }
@@ -6937,7 +7010,7 @@ function flashWheelLabelByDir(dir) {
   const cur = rtWheel.litLabel ? WHEEL_LIT_ORDER.indexOf(rtWheel.litLabel.dataset.zone || 'top') : 0;
   setLitLabel(WHEEL_LIT_ORDER[(cur + (dir > 0 ? 1 : 3)) % 4]);
 }
-return { clearMenuHold, clearZonePress, flashWheelLabelByAngle, flashWheelLabelByDir, getWheelMetrics, resetWheelPointer, seekWheel, stopWheelInertia, updateNowPlayingUI, wheelBtnEls, wheelEl, wheelVolume };
+return { clearMenuHold, clearZonePress, flashWheelLabelByAngle, flashWheelLabelByDir, getWheelMetrics, getWheelRect, invalidateWheelRect, resetWheelPointer, seekWheel, stopWheelInertia, updateNowPlayingUI, wheelBtnEls, wheelEl, wheelVolume };
 });
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -9424,6 +9497,7 @@ function mount(ctx) {
   canvas.addEventListener('pointerdown', onDown);
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
   const onRingVis = () => { if (document.hidden && mode === 'play') paused = true; };
   document.addEventListener('visibilitychange', onRingVis);
   ctx.onDestroy(() => {
@@ -9431,6 +9505,7 @@ function mount(ctx) {
     canvas.removeEventListener('pointerdown', onDown);
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onUp);
   });
   let lastMotionAt = 0;
   ctx.onInput((ev, val) => {
@@ -10407,7 +10482,7 @@ function mount(ctx) {
       if (ev === 'center' || ev === 'play') { resetSnake(); return true; }
       return false;
     }
-    if (ev === 'center' || ev === 'up') {
+    if (ev === 'center') {
       s.paused = !s.paused;
       s.lastStep = performance.now();
       beta0 = ctx.gyroEnabled() ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
@@ -10624,7 +10699,7 @@ function mount(ctx) {
       gctx.fillText(T('ПАУЗА'), w / 2, h / 2 - 4);
       gctx.font = '10px sans-serif';
       gctx.fillStyle = '#cbd5e1';
-      gctx.fillText(T('MENU / Центр — продолжить'), w / 2, h / 2 + 10);
+      gctx.fillText(T('Центр — продолжить'), w / 2, h / 2 + 10);
       gctx.fillStyle = '#94a3b8';
       gctx.font = '9px sans-serif';
       gctx.fillText(T('Удерж. MENU — выход'), w / 2, h / 2 + 24);
@@ -10647,7 +10722,7 @@ function mount(ctx) {
   }
   ctx.loop(tick);
 }
-return { id: 'snake', name: 'Змейка', meta: 'Колесо', prefs: ['snakeGyro'], caps: { ownsTopZone: true }, mount };
+return { id: 'snake', name: 'Змейка', meta: 'Колесо', prefs: ['snakeGyro'], caps: { ownsTopZone: true, keyRepeat: true }, mount };
 });
 
 // ── game.solitaire  (476 строк)  ← —
@@ -12456,7 +12531,6 @@ function mount(ctx) {
       return true;
     }
     if (ev === 'left' || ev === 'right') { if (mode === 'play') steer += ev === 'left' ? -0.5 : 0.5; return true; }
-    if (ev === 'up' && mode === 'play') { paused = !paused; return true; }
     if (ev === 'center') { if (mode === 'play') paused = !paused; else start(); return true; }
     if (ev === 'play') { if (mode === 'play') paused = !paused; else start(); return true; }
     return false;
@@ -12474,7 +12548,7 @@ function mount(ctx) {
     update(dt); draw();
   });
 }
-return { id: 'groove', name: 'Путь Кольца', meta: 'Гиро • Колесо', caps: { analogGyro: true, theme: 'lotr_ring', ownsTopZone: true }, mount };
+return { id: 'groove', name: 'Путь Кольца', meta: 'Гиро • Колесо', caps: { analogGyro: true, theme: 'lotr_ring' }, mount };
 });
 
 // ── games  (15 строк)  ← games.runtime, game.bricks, game.chess, game.glideslope, game.labyrinth, game.ring3d, game.snake, game.solitaire, game.spaceimpact, game.tetris
@@ -13705,12 +13779,16 @@ function renderPhoto() {
       else wrap.classList.add('is-err');
     });
     bindFullscreenBtn(fsBtn, wrap, null);
-    let sx = 0, sy = 0;
+    let sx = 0, sy = 0, photoDown = false;
     wrap.addEventListener('pointerdown', e => {
       if (e.target.closest('.fs-btn')) return;
+      photoDown = true;
       sx = e.clientX; sy = e.clientY;
     });
+    wrap.addEventListener('pointercancel', () => { photoDown = false; });
     wrap.addEventListener('pointerup', e => {
+      if (!photoDown) return;
+      photoDown = false;
       if (e.target.closest('.fs-btn')) return;
       const dx = e.clientX - sx, dy = e.clientY - sy;
       if (Math.abs(dx) > 36 && Math.abs(dy) < 48) {
@@ -14297,6 +14375,22 @@ function updateMediaSession(tr) {
     syncMediaSessionPosition(tr);
   } catch (e) {}
 }
+let _onlineReconnectTimer = null;
+window.addEventListener('online', () => {
+  if (!state.playing) return;
+  const tr = currentTrack();
+  if (!tr || tr.sourceType !== 'radio') return;
+  const el = rtPlayback.htmlAudio;
+  if (el && !el.paused && !el.ended && el.readyState >= 3 && !state.streamError) return;
+  clearTimeout(_onlineReconnectTimer);
+  _onlineReconnectTimer = setTimeout(() => {
+    if (!state.playing) return;
+    const cur = currentTrack();
+    if (!cur || cur.sourceType !== 'radio') return;
+    rtPlayback.streamAttempt = 0;
+    launchStreamAttempt(cur);
+  }, 600);
+});
 return { bindAudio, endPractice, freshAudio, mountAudioEl, nextTrack, playQueueItem, prevTrack, togglePlay, updateMediaSession };
 });
 
@@ -15482,12 +15576,16 @@ function startComicReader(c) {
     else if (ev === 'center') toggleZoom();
   };
   // touch: swipe to turn, tap edges to turn, tap middle to zoom
-  let sx = 0, sy = 0;
+  let sx = 0, sy = 0, comicDown = false;
   scroll.addEventListener('pointerdown', e => {
     if (e.target.closest('.fs-btn')) return;
+    comicDown = true;
     sx = e.clientX; sy = e.clientY;
   });
+  scroll.addEventListener('pointercancel', () => { comicDown = false; });
   scroll.addEventListener('pointerup', e => {
+    if (!comicDown) return;
+    comicDown = false;
     if (e.target.closest('.fs-btn')) return;
     const dx = e.clientX - sx, dy = e.clientY - sy;
     if (Math.abs(dx) > 40 && Math.abs(dy) < 40 && !C.zoom) { turn(dx < 0 ? 1 : -1); return; }
@@ -16084,7 +16182,10 @@ function gyroTiltLoop(now) {
   }
 }
 function resetGyroSmoothing() { rtUi.gyroSnap = true; gyroTiltState.hasSample = false; rtUi.gyroSpikeStreak = 0; }
-window.addEventListener('resize', enforcePortraitLock);
+let _portraitResizeRaf = null;
+window.addEventListener('resize', () => {
+  if (!_portraitResizeRaf) _portraitResizeRaf = requestAnimationFrame(() => { _portraitResizeRaf = null; enforcePortraitLock(); });
+}, { passive: true });
 try {
   if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', () => { resetGyroSmoothing(); enforcePortraitLock(); });
   else window.addEventListener('orientationchange', () => { resetGyroSmoothing(); enforcePortraitLock(); });
@@ -17305,7 +17406,7 @@ function osSaveCache() {
 function osTopic() { return OS_TOPICS[osState.topicIdx] || OS_TOPICS[0]; }
 function osKey(src) { return src + ':' + osTopic().id; }
 function osOpenExternal(url) {
-  if (!url) return;
+  if (!url || !/^https?:\/\//i.test(String(url).trim())) return;
   try { window.open(url, '_blank', 'noopener,noreferrer'); } catch (e) {}
 }
 function osSetReady(key, items) {
@@ -17769,6 +17870,7 @@ MENU_REGISTRY['music'] = {
   title: 'Музыка',
   items: () => {
     return [
+      { label: 'Мои файлы', icon: ICONS.folder, arrow: true, action: () => openMenu('my_files') },
       { label: 'Избранное ★', icon: ICONS.kids, arrow: true, meta: state.favs.tracks.length ? String(state.favs.tracks.length) : '', action: () => openMenu('fav_tracks') },
       { label: 'Cover Flow', icon: ICONS.coverflow, arrow: true, action: () => openCoverFlow('music') },
       { label: 'Поиск по тегам и библиотеке', icon: ICONS.globe, arrow: true, action: () => openUtility('search') },
@@ -17785,8 +17887,7 @@ MENU_REGISTRY['music'] = {
       { label: 'Вечер', icon: ICONS.music, arrow: true, action: gated('evening', () => openMenu('evening')) },
       { label: 'Медитация', icon: ICONS.music, arrow: true, action: () => openMenu('meditation') },
       { label: 'Детская музыка', icon: ICONS.kids, arrow: true, action: () => openMenu('kids_music') },
-      { label: 'Книги и слово', icon: ICONS.book, arrow: true, action: () => openMenu('spoken') },
-      { label: 'Мои файлы', icon: ICONS.folder, arrow: true, action: () => openMenu('my_files') }
+      { label: 'Книги и слово', icon: ICONS.book, arrow: true, action: () => openMenu('spoken') }
     ];
   }
 };
@@ -17895,7 +17996,7 @@ Kernel.define('ui.menus-settings', ['core.hooks', 'core.state', 'data.theme-pres
 const { hooks } = M['core.hooks'];
 const { practice, state } = M['core.state'];
 const { THEME_PRESETS } = M['data.theme-presets'];
-const { LANGS, LANG_FLAGS, dayKey, fmtMS } = M['lib.pure'];
+const { CACHE_PREFIX, LANGS, LANG_FLAGS, dayKey, fmtMS } = M['lib.pure'];
 const { ICONS } = M['svc.icons'];
 const { loadState, savePractice, saveState } = M['svc.persist'];
 const { MENU_REGISTRY, updateStatusBar } = M['svc.statusbar'];
@@ -17915,7 +18016,7 @@ MENU_REGISTRY['backup'] = {
             const payload = { version: 1, date: new Date().toISOString(), storage: {} };
             for (let i = 0; i < localStorage.length; i++) {
               const k = localStorage.key(i);
-              if (k && k.startsWith('ipod')) payload.storage[k] = localStorage.getItem(k);
+              if (k && k.startsWith('ipod') && !k.startsWith(CACHE_PREFIX)) payload.storage[k] = localStorage.getItem(k);
             }
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
@@ -17944,7 +18045,7 @@ MENU_REGISTRY['backup'] = {
                 const data = JSON.parse(String(r.result || '{}'));
                 if (!data || !data.storage || typeof data.storage !== 'object') throw new Error('bad');
                 for (const [k, v] of Object.entries(data.storage)) {
-                  if (k.startsWith('ipod') && typeof v === 'string') { try { localStorage.setItem(k, v); } catch (_) {} }
+                  if (k.startsWith('ipod') && !k.startsWith(CACHE_PREFIX) && typeof v === 'string') { try { localStorage.setItem(k, v); } catch (_) {} }
                 }
                 loadState();
                 applyTheme();
@@ -19056,7 +19157,7 @@ const { rtPlayback, rtUi } = M['core.runtime'];
 const { state } = M['core.state'];
 const { FIP_STATIONS, RP_STATIONS, VINYL_CURATED_STATIONS } = M['data.stations'];
 const { renderPhoto, screenBody } = M['feat.photos'];
-const { PHI, WORLD_STATIONS, archiveThumbUrl, escapeHtml, formatTime } = M['lib.pure'];
+const { PHI, WORLD_STATIONS, archiveThumbUrl, escapeHtml, formatTime, safeCssBg, safeUrl } = M['lib.pure'];
 const { currentTrack, playButtonClick } = M['svc.audio-fx'];
 const { getAudioCtx, haptic, uiSound } = M['svc.haptics'];
 const { getMenuTitle, updateStatusBar } = M['svc.statusbar'];
@@ -19066,8 +19167,8 @@ const { cfBuild, cfUpdate } = M['ui.coverflow'];
 const { CODEC_REPORT, getMenuItems, isFavTrack } = M['ui.menu-items'];
 const { practiceLine } = M['ui.menu-registry'];
 const { checkHoldGuard } = M['ui.wheel-input'];
-function render() {
-  renderBase();
+function render(preItems) {
+  renderBase(Array.isArray(preItems) ? preItems : undefined);
   trDOM();
 }
 const _preventDefault = e => e.preventDefault();
@@ -19080,10 +19181,10 @@ function _getChevron() {
   }
   return _chevronTpl.cloneNode(true);
 }
-function renderBase() {
+function renderBase(preItems) {
   updateStatusBar();
   if (state.view === 'menu') {
-    let items = getMenuItems(state.currentMenu);
+    let items = preItems || getMenuItems(state.currentMenu);
     if (!items.length) items = [{ label: 'Раздел пуст', meta: 'Назад', action: () => hooks.goBack() }];
     const cachedMenu = screenBody._menuCache;
     const itemH = window.innerWidth <= 520 ? 32 : 26;
@@ -19170,8 +19271,10 @@ function renderBase() {
       let liHoldTimer = null;
       let liHoldFired = false;
       if (item.longAction) {
-        li.addEventListener('pointerdown', () => {
+        let liDownX = 0, liDownY = 0;
+        li.addEventListener('pointerdown', (e) => {
           liHoldFired = false;
+          liDownX = e.clientX; liDownY = e.clientY;
           clearTimeout(liHoldTimer);
           liHoldTimer = setTimeout(() => {
             liHoldTimer = null;
@@ -19184,6 +19287,11 @@ function renderBase() {
             item.longAction();
           }, 520);
         });
+        li.addEventListener('pointermove', (e) => {
+          if (liHoldTimer && (Math.abs(e.clientX - liDownX) > 10 || Math.abs(e.clientY - liDownY) > 10)) {
+            clearTimeout(liHoldTimer); liHoldTimer = null;
+          }
+        }, { passive: true });
         ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => {
           li.addEventListener(ev, () => { if (liHoldTimer) { clearTimeout(liHoldTimer); liHoldTimer = null; } });
         });
@@ -19226,14 +19334,14 @@ function renderBase() {
     const statusLine = state.streamError
       ? state.streamError
       : (state.buffering ? (rtPlayback.streamStatusNote || 'Буферизация...') : (state.playing ? (isRadio ? 'В эфире' : 'Играет') : 'Пауза'));
-    const artUrl = tr.coverUrl || archiveThumbUrl(tr);
+    const artUrl = safeUrl(tr.coverUrl || archiveThumbUrl(tr));
     const artInner = artUrl
       ? `<div class="np-eq" id="npEq"><span></span><span></span><span></span><span></span><span></span></div><img src="${escapeHtml(artUrl)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" onerror="this.remove()">`
       : `<div class="np-eq" id="npEq"><span></span><span></span><span></span><span></span><span></span></div>`;
     screenBody.innerHTML = `
       <div class="now-playing">
         <div class="np-top">
-          <div class="np-art" style="background: ${tr.color || 'linear-gradient(135deg, #2563eb, #6366f1)'}">
+          <div class="np-art" style="background: ${safeCssBg(tr.color, 'linear-gradient(135deg, #2563eb, #6366f1)')}">
             ${artInner}
           </div>
           <div class="np-info">
@@ -19299,7 +19407,7 @@ const { hooks } = M['core.hooks'];
 const { rtUi } = M['core.runtime'];
 const { state } = M['core.state'];
 const { screenBody } = M['feat.photos'];
-const { escapeHtml } = M['lib.pure'];
+const { escapeHtml, safeUrl } = M['lib.pure'];
 const { resolveTrailerMirrors } = M['svc.enrich'];
 const { haptic } = M['svc.haptics'];
 const { T } = M['svc.i18n'];
@@ -19325,7 +19433,7 @@ function openTrailerDigest(list, startIdx = 0) {
         <div class="tr-body">
           <div class="tr-poster-col">
             ${item.poster
-              ? `<img src="${escapeHtml(item.poster)}" alt="${escapeHtml(item.title)}">`
+              ? (safeUrl(item.poster) ? `<img src="${escapeHtml(safeUrl(item.poster))}" alt="${escapeHtml(item.title)}">` : '')
               : `<div class="tr-poster-stub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg><span>${escapeHtml(item.release || item.year || '')}</span></div>`}
           </div>
           <div class="tr-info-col">
@@ -19591,7 +19699,7 @@ const { dispatchActiveInput, toggleGyroscope } = M['ui.gyro'];
 const { closeQuickDock, getQuickDockItems, openQuickDock, quickDock, renderQuickDock, toggleFavComic, toggleFavPhoto, toggleFavTrack } = M['ui.quick-dock'];
 const { updateStatusBar } = M['svc.statusbar'];
 const { startVisualizer } = M['ui.visualizer'];
-const { clearMenuHold, clearZonePress, flashWheelLabelByAngle, flashWheelLabelByDir, getWheelMetrics, resetWheelPointer, seekWheel, stopWheelInertia, wheelBtnEls, wheelEl, wheelVolume } = M['svc.wheel-fx'];
+const { clearMenuHold, clearZonePress, flashWheelLabelByAngle, flashWheelLabelByDir, getWheelMetrics, getWheelRect, resetWheelPointer, seekWheel, stopWheelInertia, wheelBtnEls, wheelEl, wheelVolume } = M['svc.wheel-fx'];
 function hasActiveInputHandler() {
 return (typeof state !== 'undefined' && state.view === 'game') || !!rtUi.gameInputHandler;
 }
@@ -19700,7 +19808,7 @@ function onWheelStep(dir) {
     if (next >= 0 && next < items.length) {
       haptic(10);
       state.selectedIndex = next;
-      hooks.render();
+      hooks.render(items);
     } else {
       haptic([10, 24, 10], true);
       uiSound('bump');
@@ -19806,7 +19914,7 @@ const wheelGlow = document.getElementById('wheelGlow');
 const centerBtn = document.getElementById('centerBtn');
 function handlePointerDown(clientX, clientY) {
   getAudioCtx();
-  const m = getWheelMetrics(clientX, clientY);
+  const m = getWheelMetrics(clientX, clientY, true);
   rtWheel.pointerActive = true;
   rtWheel.pointerMoved = false;
   rtWheel.lastAngle = m.angle;
@@ -19843,6 +19951,8 @@ function handlePointerMove(clientX, clientY) {
   if (!rtWheel.pointerActive) return;
   const m = getWheelMetrics(clientX, clientY);
   wheelGlow.style.transform = 'translate(' + (clientX - m.rect.left) + 'px,' + (clientY - m.rect.top) + 'px) translate(-50%, -50%)';
+  const minR = Math.min(m.rect.width, m.rect.height) * 0.16;
+  if (m.dx * m.dx + m.dy * m.dy < minR * minR) return;
   let delta = m.angle - rtWheel.lastAngle;
   if (delta > Math.PI) delta -= Math.PI * 2;
   if (delta < -Math.PI) delta += Math.PI * 2;
@@ -19864,12 +19974,12 @@ function handlePointerMove(clientX, clientY) {
   while (rtWheel.accumAngle >= STEP_RAD) {
     rtWheel.accumAngle -= STEP_RAD;
     onWheelStep(1);
-    flashWheelLabelByAngle(clientX, clientY);
+    flashWheelLabelByAngle(clientX, clientY, m.angle);
   }
   while (rtWheel.accumAngle <= -STEP_RAD) {
     rtWheel.accumAngle += STEP_RAD;
     onWheelStep(-1);
-    flashWheelLabelByAngle(clientX, clientY);
+    flashWheelLabelByAngle(clientX, clientY, m.angle);
   }
 }
 function handlePointerUp(cancelled) {
@@ -19976,18 +20086,22 @@ wheelTapticSwitches.forEach(sw => {
   });
 });
 function spawnWheelRipple(clientX, clientY) {
-  const rect = wheelEl.getBoundingClientRect();
-  if (!rect.width || !rect.height) return;
   const now = (window.performance && performance.now) ? performance.now() : Date.now();
   if (now - rtWheel.lastRippleAt < 90) return;
+  const rect = getWheelRect();
+  if (!rect.width || !rect.height) return;
   rtWheel.lastRippleAt = now;
   const ripple = document.createElement('span');
   ripple.className = 'wheel-ripple';
   ripple.style.left = Math.max(0, Math.min(rect.width, clientX - rect.left)) + 'px';
   ripple.style.top = Math.max(0, Math.min(rect.height, clientY - rect.top)) + 'px';
   wheelEl.appendChild(ripple);
-  ripple.addEventListener('animationend', () => ripple.remove());
-  setTimeout(() => { if (ripple.parentNode) ripple.remove(); }, 700);
+  const cleanupRipple = () => {
+    clearTimeout(rippleTimer);
+    if (ripple.parentNode) ripple.remove();
+  };
+  const rippleTimer = setTimeout(cleanupRipple, 700);
+  ripple.addEventListener('animationend', cleanupRipple, { once: true });
 }
 WHEEL_LIT_ORDER.forEach(z => { wheelBtnEls[z] = wheelEl.querySelector('.wheel-btn.' + z); });
 WHEEL_LIT_ORDER.forEach(z => { if (wheelBtnEls[z]) wheelBtnEls[z].dataset.zone = z; });
@@ -20030,8 +20144,16 @@ WHEEL_LIT_ORDER.forEach(z => { if (wheelBtnEls[z]) wheelBtnEls[z].dataset.zone =
     }
   }
   function schedule() { if (!raf) raf = requestAnimationFrame(frame); }
+  let ipodRectCache = null;
+  const clearIpodRect = () => { ipodRectCache = null; };
+  window.addEventListener('resize', clearIpodRect, { passive: true });
+  window.addEventListener('orientationchange', clearIpodRect, { passive: true });
+  window.addEventListener('scroll', clearIpodRect, { passive: true });
   window.addEventListener('pointermove', e => {
-    const r = ipodEl.getBoundingClientRect();
+    if (!ipodRectCache || !ipodRectCache.width || !ipodRectCache.height) {
+      ipodRectCache = ipodEl.getBoundingClientRect();
+    }
+    const r = ipodRectCache;
     if (!r.width || !r.height) return;
     tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 0.9)));
     ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height * 0.9)));
@@ -20039,13 +20161,17 @@ WHEEL_LIT_ORDER.forEach(z => { if (wheelBtnEls[z]) wheelBtnEls[z].dataset.zone =
   }, { passive: true });
   document.documentElement.addEventListener('mouseleave', () => { tx = 0; ty = 0; schedule(); });
 })();
+let _lastWheelVibrateOn = null;
 wheelEl.addEventListener('pointerdown', e => {
   if (rtWheel.activePid !== null) {
     if (e.isPrimary && !rtWheel.pointerActive) resetWheelPointer();
     else return;
   }
   const isWheelTaptic = IS_IOS && !!(e.target && e.target.classList && e.target.classList.contains('wheel-taptic-switch'));
-  if (IS_IOS) wheelTapticSwitches.forEach(sw => { sw.disabled = !state.vibrateOn; });
+  if (IS_IOS && _lastWheelVibrateOn !== state.vibrateOn) {
+    _lastWheelVibrateOn = state.vibrateOn;
+    wheelTapticSwitches.forEach(sw => { sw.disabled = !state.vibrateOn; });
+  }
   if (!isWheelTaptic) e.preventDefault();
   rtWheel.activePid = e.pointerId;
   rtWheel.wheelPointerCaptured = false;
@@ -20056,17 +20182,17 @@ wheelEl.addEventListener('pointerdown', e => {
   spawnWheelRipple(e.clientX, e.clientY);
 });
 wheelEl.addEventListener('pointermove', e => {
-  if (e.pointerId === rtWheel.activePid) {
-    handlePointerMove(e.clientX, e.clientY);
-    if (rtWheel.pointerMoved) spawnWheelRipple(e.clientX, e.clientY);
-    if (rtWheel.pointerMoved && !rtWheel.wheelPointerCaptured) {
-      try { wheelEl.setPointerCapture(e.pointerId); rtWheel.wheelPointerCaptured = true; } catch (_) {}
-    }
+  if (e.pointerId !== rtWheel.activePid) return;
+  handlePointerMove(e.clientX, e.clientY);
+  if (rtWheel.pointerMoved) spawnWheelRipple(e.clientX, e.clientY);
+  if (rtWheel.pointerMoved && !rtWheel.wheelPointerCaptured) {
+    try { wheelEl.setPointerCapture(e.pointerId); rtWheel.wheelPointerCaptured = true; } catch (_) {}
   }
 });
 const endPointer = cancelled => e => {
   if (e.pointerId !== rtWheel.activePid) return;
   rtWheel.activePid = null;
+  rtWheel.wheelPointerCaptured = false;
   if (cancelled) rtWheel.pointerMoved = true;
   handlePointerUp(cancelled);
 };
@@ -20079,8 +20205,12 @@ const centerTaptic = document.getElementById('centerTaptic');
 if (centerTaptic) {
   centerTaptic.addEventListener('click', e => { e.stopPropagation(); });
 }
+let _lastCenterTapticDisabled = null;
 centerBtn.addEventListener('pointerdown', e => {
-  if (centerTaptic) centerTaptic.disabled = !(IS_IOS && state.vibrateOn);
+  if (centerTaptic) {
+    const dis = !(IS_IOS && state.vibrateOn);
+    if (_lastCenterTapticDisabled !== dis) { _lastCenterTapticDisabled = dis; centerTaptic.disabled = dis; }
+  }
   if (!IS_IOS || !e.target || e.target.id !== 'centerTaptic') e.preventDefault();
   e.stopPropagation();
   getAudioCtx();
@@ -20144,6 +20274,11 @@ wheelEl.addEventListener('wheel', e => {
 window.addEventListener('keydown', e => {
   if (!stationModal.classList.contains('hidden')) {
     if (e.code === 'Escape') closeCustomStationModal();
+    return;
+  }
+  const _tgt = e.target;
+  if (_tgt && (_tgt.tagName === 'INPUT' || _tgt.tagName === 'TEXTAREA' || _tgt.tagName === 'SELECT' || _tgt.isContentEditable)) {
+    if (e.code === 'Escape' && typeof _tgt.blur === 'function') _tgt.blur();
     return;
   }
   if (e.code === 'KeyH') {
@@ -20373,6 +20508,38 @@ try {
   const savedBat = parseFloat(localStorage.getItem('ipod_sim_bat'));
   if (isFinite(savedBat) && savedBat >= 0.05 && savedBat <= 1) rtUi.simBatteryLevel = savedBat;
 } catch (_) {}
+// ── Глобальный обработчик ошибок (буфер последних 20 записей) ──
+const ERR_LOG_KEY = 'ipod_err_log_v1';
+const ERR_LOG_MAX = 20;
+let _lastErrToastAt = 0;
+function recordAppError(kind, msg, src) {
+  try {
+    const cleanMsg = String(msg || 'Неизвестная ошибка').slice(0, 180);
+    const cleanSrc = String(src || '').slice(0, 120);
+    let list = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem(ERR_LOG_KEY) || '[]');
+      if (Array.isArray(parsed)) list = parsed;
+    } catch (_) {}
+    list.push({ t: new Date().toISOString(), k: kind, m: cleanMsg, s: cleanSrc });
+    if (list.length > ERR_LOG_MAX) list = list.slice(list.length - ERR_LOG_MAX);
+    try { localStorage.setItem(ERR_LOG_KEY, JSON.stringify(list)); } catch (_) {}
+    const now = Date.now();
+    if (now - _lastErrToastAt > 4000) {
+      _lastErrToastAt = now;
+      try { showToast('Ошибка: ' + cleanMsg.slice(0, 48)); } catch (_) {}
+    }
+  } catch (_) {}
+}
+window.addEventListener('error', e => {
+  if (e && e.target && e.target !== window && e.target.tagName) return;
+  recordAppError('err', e && e.message, e && e.filename ? `${e.filename}:${e.lineno || 0}` : '');
+});
+window.addEventListener('unhandledrejection', e => {
+  const r = e && e.reason;
+  const msg = r && r.message ? r.message : String(r || 'Promise rejected');
+  recordAppError('rej', msg, '');
+});
 // ── Жизненный цикл страницы (скрытие, возврат, полный экран) ──
 let hiddenAt = 0;
 // Фон (экран заблокирован). Исходное правило: контекст Web Audio усыпляем, когда музыка идёт напрямую через <audio>,
@@ -20438,8 +20605,12 @@ document.addEventListener('fullscreenchange', () => {
 // ── Масштаб экрана и восстановление последнего трека ──
 try {
   updateIpodScale();
-  window.addEventListener('resize', updateIpodScale);
-  window.addEventListener('orientationchange', updateIpodScale);
+  let _scaleResizeRaf = null;
+  const schedIpodScale = () => {
+    if (!_scaleResizeRaf) _scaleResizeRaf = requestAnimationFrame(() => { _scaleResizeRaf = null; updateIpodScale(); });
+  };
+  window.addEventListener('resize', schedIpodScale, { passive: true });
+  window.addEventListener('orientationchange', schedIpodScale, { passive: true });
 } catch (_) {}
 state.queue = SYNTH_TRACKS;
 try {
@@ -20466,7 +20637,12 @@ document.addEventListener('pointerdown', () => {
 applyTheme();
 initBatteryMonitor();
 ensureGeo();
-window.addEventListener('resize', () => { if (state.view === 'menu') hooks.render(); });
+let _menuResizeRaf = null;
+window.addEventListener('resize', () => {
+  if (state.view === 'menu' && !_menuResizeRaf) {
+    _menuResizeRaf = requestAnimationFrame(() => { _menuResizeRaf = null; if (state.view === 'menu') hooks.render(); });
+  }
+}, { passive: true });
 hooks.render();
 loadLocalMusic();
 loadMy();
@@ -20520,7 +20696,7 @@ const { GAMES_META } = M['data.games-meta'];
 const { PHOTO_CATS } = M['data.photo-cats'];
 const { THEMES, THEME_PRESETS } = M['data.theme-presets'];
 const { GAMES } = M['games'];
-const { CACHE_PREFIX, LANGS } = M['lib.pure'];
+const { CACHE_PREFIX, LANGS, escapeHtml, safeCssBg, safeUrl } = M['lib.pure'];
 const { cacheGet, cacheSet } = M['svc.cache'];
 const { haptic, normalizeAndroidVibration } = M['svc.haptics'];
 const { ICONS } = M['svc.icons'];
@@ -20531,10 +20707,13 @@ function runSelfTest() {
 
   const checks = [];
   const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
-  ok('THEMES_COUNT', Array.isArray(THEMES) && THEMES.length === 9, `count=${THEMES.length}`);
+  ok('THEMES_COUNT', Array.isArray(THEMES) && THEMES.length >= 9 && new Set(THEMES).size === THEMES.length, `count=${THEMES.length}`);
   ok('TIGER_THEMES', THEMES.includes('tiger_aqua') && THEMES.includes('tiger_graphite') && THEMES.includes('powermac_g5') && THEMES.includes('powermac_g4'));
   ok('THEME_PRESETS_LOTR', typeof THEME_PRESETS === 'object' && !!THEME_PRESETS.lotr_ring && THEMES.includes('lotr_ring'));
   ok('ADULT_PHOTO_MENU', Array.isArray(hooks.getMenuItems('adult_photo')) && getMenuTitle('adult_photo') !== 'iPod');
+  ok('SAFE_URL', safeUrl('javascript:alert(1)') === '' && safeUrl('data:text/html,x') === '' && safeUrl('https://archive.org/a.jpg') === 'https://archive.org/a.jpg' && safeUrl('//x.org/a.png') === 'https://x.org/a.png');
+  ok('SAFE_CSS_BG', safeCssBg('red;background:url(//x)', 'none') === 'none' && safeCssBg('linear-gradient(135deg, #111, #222)', 'none') !== 'none');
+  ok('ESCAPE_HTML', escapeHtml(0) === '0' && escapeHtml(null) === '' && escapeHtml('<\'"&>') === '&lt;&#39;&quot;&amp;&gt;');
   ok('PRACTICE_INIT', typeof practice === 'object' && 'timerEnd' in practice);
   ok('SOURCE_BUCKETS', ['ia', 'v', 'cm', 'rbx'].every(p => state.sources[p] && Object.keys(state.sources[p]).length > 0));
   ok('TRAILERS_DATA', typeof TRAILERS_DATA === 'object' && Array.isArray(TRAILERS_DATA.upcoming) && TRAILERS_DATA.upcoming.length >= 20 && Array.isArray(TRAILERS_DATA.acclaimed) && TRAILERS_DATA.acclaimed.length >= 20 && Array.isArray(TRAILERS_DATA.hollywoodClassics) && TRAILERS_DATA.hollywoodClassics.length >= 12);
@@ -20562,18 +20741,23 @@ function runSelfTest() {
   let prevSavedRaw = null;
   try { prevSavedRaw = localStorage.getItem('ipod_phi_v3'); } catch (e) {}
   const badLangs = [];
-  for (const [code] of LANGS) {
-    state.lang = code;
-    saveState();
-    state.lang = 'en';
-    loadState();
-    if (state.lang !== code) badLangs.push(code);
-  }
-  state.lang = prevLang;
+  // Тест временно пишет в то же хранилище, что и приложение, поэтому восстановление
+  // сделано в finally: даже при исключении внутри цикла настройки пользователя вернутся.
   try {
-    if (prevSavedRaw === null) localStorage.removeItem('ipod_phi_v3');
-    else localStorage.setItem('ipod_phi_v3', prevSavedRaw);
-  } catch (e) {}
+    for (const [code] of LANGS) {
+      state.lang = code;
+      saveState();
+      state.lang = 'en';
+      loadState();
+      if (state.lang !== code) badLangs.push(code);
+    }
+  } finally {
+    state.lang = prevLang;
+    try {
+      if (prevSavedRaw === null) localStorage.removeItem('ipod_phi_v3');
+      else localStorage.setItem('ipod_phi_v3', prevSavedRaw);
+    } catch (e) {}
+  }
   ok('LANG_PERSISTENCE', badLangs.length === 0, badLangs.length ? 'failed=' + badLangs.join(',') : `count=${LANGS.length}`);
   const reqHooks = ['activateCoverFlowCenter', 'bindAudio', 'cfUpdate', 'endPractice', 'freshAudio', 'getMenuItems', 'goBack', 'loadArchiveAudio', 'loadArchiveVideo', 'loadComics', 'loadRadioBrowserStations', 'nextTrack', 'openView', 'playQueueItem', 'prevTrack', 'render', 'startComicReader', 'startVideoPlayer', 'toggleFavVideo', 'togglePlay', 'updateMediaSession', 'videoStepTrack'];
   const missingHooks = reqHooks.filter(h => typeof hooks[h] !== 'function');

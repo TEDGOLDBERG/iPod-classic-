@@ -282,7 +282,7 @@ body::after {
    масштабом (--ipod-scale). Chromium/Safari; в Firefox мягкий фолбэк — чуть
    более плотная контактная тень (см. @supports ниже). Зеркало статично по своей
    природе и потому дружит с prefers-reduced-motion. */
-.ipod {
+body:not(.fs-open) .ipod {
   -webkit-box-reflect: below 2px linear-gradient(to bottom,
     rgba(0, 0, 0, 0) 80%,
     rgba(0, 0, 0, 0.13) 94%,
@@ -800,6 +800,11 @@ body.fs-open .screen-bezel {
 }
 body.fs-open .screen {
   filter: none !important;
+  overflow: visible !important;
+}
+body.fs-open .screen-body {
+  contain: none !important;
+  overflow: visible !important;
 }
 /* ===== 01.9 Трейлеры (дайджест) ===== */
 .tr-digest {
@@ -959,6 +964,16 @@ body.fs-open .screen {
 }
 .photo-wrap.fs-expanded .photo-cap b {
   font-size: 14px;
+}
+.comic-wrap.fs-expanded .comic-hud {
+  left: calc(12px + env(safe-area-inset-left));
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: calc(10px + env(safe-area-inset-bottom));
+}
+.video-wrap.fs-expanded .video-hud {
+  left: calc(12px + env(safe-area-inset-left));
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: calc(10px + env(safe-area-inset-bottom));
 }
 /* ===== 01.10 Cover Flow ===== */
 .cf-wrap {
@@ -1560,7 +1575,7 @@ body:not(.ios-taptic) .center-taptic-switch {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 50;
+  z-index: 10050;
   padding: 16px;
 }
 .modal-backdrop.hidden {
@@ -4602,11 +4617,22 @@ function exitFullscreenIfAny() {
   if (document.fullscreenElement && document.exitFullscreen) {
     document.exitFullscreen().catch(() => {});
   }
+  const hadFs = !!(rtUi.fsTargetEl || document.body.classList.contains('fs-open'));
   if (rtUi.fsTargetEl) rtUi.fsTargetEl.classList.remove('fs-expanded');
   document.body.classList.remove('fs-open');
   if (rtUi.fsBtnEl) rtUi.fsBtnEl.innerHTML = ICONS.fsExpand;
   rtUi.fsTargetEl = null;
   rtUi.fsBtnEl = null;
+  if (hadFs) enforcePortraitLock();
+}
+function bindFullscreenBtn(btn, el, videoEl = null, onResize = null) {
+  if (!btn || !el) return;
+  btn.addEventListener('pointerdown', (e) => e.stopPropagation());
+  btn.addEventListener('pointerup', (e) => e.stopPropagation());
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleContainerFullscreen(el, btn, videoEl, onResize);
+  });
 }
 function toggleContainerFullscreen(el, btn, videoEl = null, onResize = null) {
   haptic(14, true);
@@ -4657,7 +4683,7 @@ function pulseVideoHud(keepOpen = false) {
     }, 3200);
   }
 }
-return { exitFullscreenIfAny, pulseVideoHud, toggleContainerFullscreen };
+return { bindFullscreenBtn, exitFullscreenIfAny, pulseVideoHud, toggleContainerFullscreen };
 });
 
 // ── svc.haptics  (92 строк)  ← core.state, data.theme-presets, lib.pure, svc.toast, svc.theme
@@ -13358,7 +13384,7 @@ const { haptic, uiSound } = M['svc.haptics'];
 const { T } = M['svc.i18n'];
 const { ICONS } = M['svc.icons'];
 const { showToast } = M['svc.toast'];
-const { toggleContainerFullscreen } = M['svc.fullscreen'];
+const { bindFullscreenBtn } = M['svc.fullscreen'];
 function isFavPhoto(p) {
   return !!(p && p.u && state.favs.photos.some(x => x.u === p.u));
 }
@@ -13535,8 +13561,7 @@ function renderPhoto() {
       else if (img.src.includes('/full/1200,/')) img.src = img.src.replace('/full/1200,/', '/full/843,/');
       else wrap.classList.add('is-err');
     });
-    fsBtn.addEventListener('pointerup', e => e.stopPropagation());
-    fsBtn.addEventListener('click', e => { e.stopPropagation(); toggleContainerFullscreen(wrap, fsBtn, null); });
+    bindFullscreenBtn(fsBtn, wrap, null);
     let sx = 0, sy = 0;
     wrap.addEventListener('pointerdown', e => {
       if (e.target.closest('.fs-btn')) return;
@@ -15242,7 +15267,7 @@ const { getAudioCtx, haptic } = M['svc.haptics'];
 const { T } = M['svc.i18n'];
 const { ICONS } = M['svc.icons'];
 const { showToast } = M['svc.toast'];
-const { toggleContainerFullscreen } = M['svc.fullscreen'];
+const { bindFullscreenBtn } = M['svc.fullscreen'];
 const { saveFavs } = M['svc.persist'];
 const { updateStatusBar } = M['svc.statusbar'];
 const { pulseVideoHud } = M['svc.fullscreen'];
@@ -15297,8 +15322,12 @@ function startComicReader(c) {
   };
   // touch: swipe to turn, tap edges to turn, tap middle to zoom
   let sx = 0, sy = 0;
-  scroll.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+  scroll.addEventListener('pointerdown', e => {
+    if (e.target.closest('.fs-btn')) return;
+    sx = e.clientX; sy = e.clientY;
+  });
   scroll.addEventListener('pointerup', e => {
+    if (e.target.closest('.fs-btn')) return;
     const dx = e.clientX - sx, dy = e.clientY - sy;
     if (Math.abs(dx) > 40 && Math.abs(dy) < 40 && !C.zoom) { turn(dx < 0 ? 1 : -1); return; }
     if (Math.abs(dx) < 8 && Math.abs(dy) < 8) {
@@ -15306,10 +15335,7 @@ function startComicReader(c) {
       if (x < 0.3) turn(-1); else if (x > 0.7) turn(1); else toggleZoom();
     }
   });
-  if (fsBtn) {
-    fsBtn.addEventListener('pointerup', e => e.stopPropagation());
-    fsBtn.addEventListener('click', e => { e.stopPropagation(); toggleContainerFullscreen(wrap, fsBtn, null); });
-  }
+  bindFullscreenBtn(fsBtn, wrap, null);
   show();
 }
 function videoStepTrack(step) {
@@ -15364,12 +15390,7 @@ function startVideoPlayer(videoObj, list = null, idx = 0) {
   const statusTxt = document.getElementById('videoStatusText');
   const retryBtn = document.getElementById('videoRetryBtn');
   const favBtn = document.getElementById('videoFavBtn');
-  if (fsBtn && wrapEl) {
-    fsBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleContainerFullscreen(wrapEl, fsBtn, rtVideo.activeVideoEl);
-    });
-  }
+  bindFullscreenBtn(fsBtn, wrapEl, rtVideo.activeVideoEl);
   if (favBtn) {
     favBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -16010,7 +16031,7 @@ const { bellUrl } = M['feat.utilities'];
 const { GAMES, stopGameLoop } = M['games'];
 const { EQ_PRESETS, fmtMS } = M['lib.pure'];
 const { applyEqPreset, canUseEqForUrl, connectMediaToEq, currentTrack, doFade, getTrackUrls, isSameOriginOrLocalUrl, mediaEqMap, prepareMediaElementForEq, restoreVolume, sessionWorkingMirrors } = M['svc.audio-fx'];
-const { toggleContainerFullscreen } = M['svc.fullscreen'];
+const { bindFullscreenBtn } = M['svc.fullscreen'];
 const { getAudioCtx, haptic, uiSound } = M['svc.haptics'];
 const { T } = M['svc.i18n'];
 const { ICONS } = M['svc.icons'];
@@ -16295,12 +16316,12 @@ function startGame(id) {
   canvas.width = Math.round(cw * dpr);
   canvas.height = Math.round(ch * dpr);
   gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (fsBtn && wrap) {
-    fsBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleContainerFullscreen(wrap, fsBtn);
-    });
-  }
+  bindFullscreenBtn(
+    fsBtn,
+    wrap,
+    null,
+    typeof g.onResize === 'function' ? () => g.onResize(wrap.clientWidth, wrap.clientHeight) : null
+  );
   g.init(cw, ch, gctx, canvas);
 }
 function updateIpodScale() {
@@ -18235,6 +18256,7 @@ function openView(viewName) {
     if (state.view === 'visualizer') stopVisualizer();
     if (state.view === 'videoPlayer') stopVideoPlayer();
     if (state.view === 'pin' || state.view === 'comic' || state.view === 'trailer') rtUi.gameInputHandler = null;
+    exitFullscreenIfAny();
   }
   if (viewName === 'photo' || viewName === 'coverflow') {
     gyroScroll.baseGamma = null;
@@ -18867,7 +18889,7 @@ const { resolveTrailerMirrors } = M['svc.enrich'];
 const { haptic } = M['svc.haptics'];
 const { T } = M['svc.i18n'];
 const { ICONS } = M['svc.icons'];
-const { toggleContainerFullscreen } = M['svc.fullscreen'];
+const { bindFullscreenBtn } = M['svc.fullscreen'];
 const { showToast } = M['svc.toast'];
 function openTrailerDigest(list, startIdx = 0) {
   if (!Array.isArray(list) || !list.length) return;
@@ -18907,9 +18929,7 @@ function openTrailerDigest(list, startIdx = 0) {
     `;
     const fsBtn = document.getElementById('trFsBtn');
     const wrapEl = document.getElementById('trDigestWrap');
-    if (fsBtn && wrapEl) {
-      fsBtn.addEventListener('click', () => toggleContainerFullscreen(wrapEl, fsBtn));
-    }
+    bindFullscreenBtn(fsBtn, wrapEl, null);
     const playBtn = document.getElementById('trPlayBtn');
     if (playBtn) playBtn.addEventListener('click', () => { haptic(16, true); launchCurrent(); });
     if (autoResolvePoster && !item.poster && !item._posterChecked) {
@@ -18966,7 +18986,7 @@ const { currentTrack } = M['svc.audio-fx'];
 const { T } = M['svc.i18n'];
 const { ICONS } = M['svc.icons'];
 const { saveState } = M['svc.persist'];
-const { toggleContainerFullscreen } = M['svc.fullscreen'];
+const { bindFullscreenBtn } = M['svc.fullscreen'];
 let vizRaf = null;
 let vizAngle = 0;
 function startVisualizer(mode = 0) {
@@ -18997,11 +19017,7 @@ function startVisualizer(mode = 0) {
     vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { cw, ch };
   }
-  if (vizFsBtn && vizWrap) {
-    vizFsBtn.addEventListener('click', () => {
-      toggleContainerFullscreen(vizWrap, vizFsBtn, null, syncVizSize);
-    });
-  }
+  bindFullscreenBtn(vizFsBtn, vizWrap, null, syncVizSize);
   let { cw: w, ch: h } = syncVizSize();
   let sizeDirty = false;
   const markDirty = () => { sizeDirty = true; };

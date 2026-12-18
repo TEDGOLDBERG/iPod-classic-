@@ -69,7 +69,10 @@ Kernel.boot('app'). Модуль — единица изоляции, тести
     capsOf(id). Проверок вида activeGame === '<id>' вне модуля игры быть не должно.
  7. Новая игра = новый Kernel.define('game.<id>', …) + её id в ORDER и 'game.<id>'
     в зависимостях реестра games. Больше нигде ничего править не нужно.
- 8. Новый код пишется в подходящий или в новый модуль, а не «в конец» чужого.
+ 8. Принцип качества: лучше делать топорно и прямолинейно, но на 100% качественно —
+    без хитрой магии, со строгой очисткой слушателей, тестами и единообразием меню
+    (родственные элементы рядом, единый регистр статусов и полные переводы).
+ 9. Новый код пишется в подходящий или в новый модуль, а не «в конец» чужого.
  9. Перед сдачей изменений: проверка синтаксиса (node check), window.__ipodCheck() (включая
     GAMES_REGISTRY) и запуск каждой игры.
 10. Экспорт модуля — снимок значения на момент сборки. Всё, что меняется во время
@@ -2285,9 +2288,7 @@ body.theme-u2.screen-night .menu-item.active {
   color: #ffffff;
 }
 body.screen-evening .np-artist,
-body.screen-evening .np-time,
-body.screen-night .np-artist,
-body.screen-night .np-time {
+body.screen-night .np-artist {
   color: #94a3b8;
 }
 body.screen-evening .info-row,
@@ -2428,8 +2429,7 @@ body.os-tiger-graphite .menu-item.active {
   border: 1px solid rgba(255, 255, 255, 0.38);
 }
 /* ===== Lord of the Rings OS Styles (Кольцо и Лориэн) ===== */
-body.os-lotr-ring .screen,
-body.os-lotr-lorien .screen {
+body.os-lotr-ring .screen {
   font-family: var(--font-serif);
 }
 body.os-lotr-ring .screen {
@@ -2832,11 +2832,11 @@ body, .screen {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
-.status-title, .cf-caption, .np-title {
+.status-title, .cf-caption {
   font-family: var(--font-display);
   letter-spacing: -0.012em;
 }
-.np-time, .np-times, .battery-pct, .sw-time, .status-right, .status-clock {
+.np-times, .battery-pct, .sw-time, .status-right {
   font-variant-numeric: tabular-nums;
 }
 .menu-item {
@@ -2853,10 +2853,71 @@ body, .screen {
   border-color: rgba(96, 165, 250, 0.78) !important;
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
 }
-body.ui-lotr_ring .status-title,
-body.ui-lotr_ring .np-title {
+body.os-lotr-ring .status-title {
   font-family: var(--font-serif);
   letter-spacing: 0.01em;
+}
+
+/* ===== Режимы дисплея (displayMode: svc.display-mode) ===== */
+.screen-mode-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: inherit;
+  transition: opacity 0.2s ease;
+}
+.screen[data-display-mode="classic_lcd"] {
+  filter: grayscale(1) sepia(0.22) hue-rotate(46deg) contrast(1.12) brightness(0.95);
+  box-shadow:
+    inset 0 2px 6px rgba(15, 23, 18, 0.34),
+    inset 0 0 12px rgba(20, 32, 22, 0.22);
+}
+.screen[data-display-mode="classic_lcd"] > .screen-mode-fx {
+  opacity: 1;
+  background:
+    repeating-linear-gradient(0deg, rgba(16, 28, 18, 0.08) 0 1px, transparent 1px 2px),
+    repeating-linear-gradient(90deg, rgba(16, 28, 18, 0.06) 0 1px, transparent 1px 2px),
+    radial-gradient(ellipse at 50% 48%, transparent 56%, rgba(16, 28, 18, 0.22) 100%);
+}
+.screen[data-display-mode="amber_crt"] {
+  filter: grayscale(1) sepia(1) hue-rotate(-8deg) saturate(2.35) contrast(1.16) brightness(0.90);
+  box-shadow:
+    inset 0 0 16px rgba(255, 166, 0, 0.20),
+    inset 0 0 28px rgba(0, 0, 0, 0.48);
+}
+.screen[data-display-mode="amber_crt"] > .screen-mode-fx {
+  opacity: 1;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 50%, rgba(255, 190, 60, 0.06) 0%, transparent 52%, rgba(24, 12, 0, 0.46) 100%);
+}
+.screen[data-display-mode="green_phosphor"] {
+  filter: grayscale(1) sepia(1) hue-rotate(68deg) saturate(2.2) contrast(1.16) brightness(0.91);
+  box-shadow:
+    inset 0 0 16px rgba(74, 222, 128, 0.18),
+    inset 0 0 28px rgba(0, 0, 0, 0.46);
+}
+.screen[data-display-mode="green_phosphor"] > .screen-mode-fx {
+  opacity: 1;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 18, 6, 0.20) 0 1px, transparent 1px 2px),
+    repeating-linear-gradient(90deg, rgba(0, 18, 6, 0.10) 0 1px, transparent 1px 2px),
+    radial-gradient(ellipse at 50% 50%, rgba(120, 255, 160, 0.05) 0%, transparent 54%, rgba(0, 14, 4, 0.44) 100%);
+}
+.screen[data-display-mode="paper_bw"] {
+  filter: grayscale(1) contrast(1.06) brightness(0.98);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.18);
+}
+.screen[data-display-mode="paper_bw"] > .screen-mode-fx {
+  opacity: 1;
+  background-image:
+    radial-gradient(rgba(0, 0, 0, 0.065) 0.6px, transparent 0.6px),
+    radial-gradient(rgba(255, 255, 255, 0.08) 0.6px, transparent 0.6px),
+    radial-gradient(ellipse at 50% 50%, transparent 62%, rgba(0, 0, 0, 0.14) 100%);
+  background-size: 3px 3px, 4px 4px, 100% 100%;
+  background-position: 0 0, 1.5px 1.5px, 0 0;
 }
 </style>
 </head>
@@ -3002,98 +3063,98 @@ const Kernel = (() => {
 })();
 
 // ════════════════════════════════════════════════════════════════════════════
-// КАРТА МОДУЛЕЙ  (83 модулей · строка · размер в строках)
+// КАРТА МОДУЛЕЙ  (83 модуля · строка · размер в строках)
 // ════════════════════════════════════════════════════════════════════════════
 // FOUNDATION
-//   L3065  core.bus                     8
-//   L3073  core.hooks                   3
-//   L3076  core.runtime                 57
-//   L3133  core.sensors                 7
-//   L3140  core.state                   116
-//   L3256  lib.pure                     283
+//   L3099  core.bus                     8
+//   L3107  core.hooks                   3
+//   L3110  core.runtime                 57
+//   L3167  core.sensors                 7
+//   L3174  core.state                   116
+//   L3290  lib.pure                     283
 // SERVICES
-//   L3539  svc.audio-fx                 318
-//   L3857  svc.audio-tags               134
-//   L3991  svc.cache                    62
-//   L4053  svc.engravings               113
-//   L4166  svc.enrich                   326
-//   L4492  svc.fullscreen               68
-//   L4560  svc.haptics                  94
-//   L4654  svc.i18n                     26
-//   L4680  svc.icons                    31
-//   L4711  svc.local-db                 10
-//   L4721  svc.local-music              286
-//   L5007  svc.my-recordings            84
-//   L5091  svc.persist                  90
-//   L5181  svc.pin-store                34
-//   L5215  svc.robot                    89
-//   L5304  svc.station-modal            67
-//   L5371  svc.stations                 18
-//   L5389  svc.statusbar                136
-//   L5525  svc.theme                    81
-//   L5606  svc.toast                    14
-//   L5620  svc.trailers                 159
-//   L5779  svc.translate                275
-//   L6054  svc.wheel-fx                 136
+//   L3573  svc.audio-fx                 318
+//   L3891  svc.audio-tags               134
+//   L4025  svc.cache                    66
+//   L4091  svc.engravings               113
+//   L4204  svc.enrich                   326
+//   L4530  svc.fullscreen               68
+//   L4598  svc.haptics                  94
+//   L4692  svc.i18n                     52
+//   L4744  svc.icons                    31
+//   L4775  svc.local-db                 10
+//   L4785  svc.local-music              286
+//   L5071  svc.my-recordings            84
+//   L5155  svc.persist                  111
+//   L5266  svc.pin-store                34
+//   L5300  svc.robot                    95
+//   L5395  svc.station-modal            67
+//   L5462  svc.stations                 18
+//   L5480  svc.statusbar                136
+//   L5616  svc.theme                    81
+//   L5697  svc.toast                    14
+//   L5711  svc.trailers                 159
+//   L5870  svc.translate                664
+//   L6534  svc.wheel-fx                 136
 // GAMES
-//   L6190  game.bricks                  368
-//   L6558  game.chess                   317
-//   L6875  game.glideslope              773
-//   L7648  game.labyrinth               597
-//   L8245  game.ring3d-render           199
-//   L8444  game.ring3d                  954
-//   L9398  game.snake                   388
-//   L9786  game.solitaire               478
-//   L10264 game.spaceimpact             768
-//   L11032 game.tetris                  297
-//   L11329 game.groove                  193
-//   L11522 game.columns                 158
-//   L11680 games                        17
-//   L11697 games.gyro                   52
-//   L11749 games.runtime                96
+//   L6670  game.bricks                  368
+//   L7038  game.chess                   317
+//   L7355  game.glideslope              773
+//   L8128  game.labyrinth               597
+//   L8725  game.ring3d-render           221
+//   L8946  game.ring3d                  954
+//   L9900  game.snake                   388
+//   L10288 game.solitaire               478
+//   L10766 game.spaceimpact             768
+//   L11534 game.tetris                  297
+//   L11831 game.groove                  193
+//   L12024 game.columns                 212
+//   L12236 games                        17
+//   L12253 games.gyro                   54
+//   L12307 games.runtime                96
 // FEATURES
-//   L11845 feat.loaders                 589
-//   L12434 feat.photos                  228
-//   L12662 feat.playback                556
-//   L13218 feat.util.diary              324
-//   L13542 feat.util.dictionary         204
-//   L13746 feat.utilities               470
-//   L14216 feat.viewers                 284
+//   L12403 feat.loaders                 653
+//   L13056 feat.photos                  228
+//   L13284 feat.playback                556
+//   L13840 feat.util.diary              324
+//   L14164 feat.util.dictionary         208
+//   L14372 feat.utilities               565
+//   L14937 feat.viewers                 284
 // UI
-//   L14500 ui.coverflow                 120
-//   L14620 ui.gyro                      263
-//   L14883 ui.menu-items                101
-//   L14984 ui.menu-kit                  365
-//   L15349 ui.menu-local                82
-//   L15431 ui.menu-radio                82
-//   L15513 ui.menu-registry             6
-//   L15519 ui.menu-settings             165
-//   L15684 ui.menus-adult               72
-//   L15756 ui.menus-home                111
-//   L15867 ui.menus-kids                132
-//   L15999 ui.menus-library             181
-//   L16180 ui.menus-music               5
-//   L16185 ui.menus-settings            138
-//   L16323 ui.menus-stations            209
-//   L16532 ui.menus-vinyl               129
-//   L16661 ui.menus-visual              205
-//   L16866 ui.navigation                57
-//   L16923 ui.quick-dock                324
-//   L17247 ui.renderer                  233
-//   L17480 ui.trailer-digest            101
-//   L17581 ui.visualizer                142
-//   L17723 ui.wheel-input               636
+//   L15221 ui.coverflow                 120
+//   L15341 ui.gyro                      263
+//   L15604 ui.menu-items                101
+//   L15705 ui.menu-kit                  365
+//   L16070 ui.menu-local                82
+//   L16152 ui.menu-radio                82
+//   L16234 ui.menu-registry             6
+//   L16240 ui.menu-settings             165
+//   L16405 ui.menus-adult               72
+//   L16477 ui.menus-home                421
+//   L16898 ui.menus-kids                132
+//   L17030 ui.menus-library             183
+//   L17213 ui.menus-music               5
+//   L17218 ui.menus-settings            138
+//   L17356 ui.menus-stations            209
+//   L17565 ui.menus-vinyl               129
+//   L17694 ui.menus-visual              208
+//   L17902 ui.navigation                57
+//   L17959 ui.quick-dock                324
+//   L18283 ui.renderer                  243
+//   L18526 ui.trailer-digest            101
+//   L18627 ui.visualizer                185
+//   L18812 ui.wheel-input               636
 // APP
-//   L18359 app                          299
-//   L18658 app.selftest                 97
+//   L19448 app                          299
+//   L19747 app.selftest                 97
 // STATIC DATA
-//   L18755 data.archive-catalogs        1633
-//   L20388 data.case-art                332
-//   L20720 data.games-meta              22
-//   L20742 data.photo-cats              307
-//   L21049 data.stations                473
-//   L21522 data.theme-presets           72
-//   L21594 i18n.dictionaries            2308
+//   L19844 data.archive-catalogs        1825
+//   L21669 data.case-art                331
+//   L22000 data.games-meta              22
+//   L22022 data.photo-cats              287
+//   L22309 data.stations                473
+//   L22782 data.theme-presets           72
+//   L22854 i18n.dictionaries            2308
 
 // ════════════════════════════════════════════════════════════════════════════
 // FOUNDATION — Чистые утилиты и состояние — не знают про DOM-экраны
@@ -3191,6 +3252,7 @@ const state = {
   tetrisGyro: true,
   snakeGyro: true,
   screenMode: 'auto',
+  displayMode: 'color',
   colorblindMode: false,
   batteryLiveSim: false,
   batteryShowPct: true,
@@ -3287,7 +3349,7 @@ function detectLang() {
   const videoSlice = makeSlice('v');
   const audioSlice = makeSlice('ia');
   const comicsSlice = makeSlice('cm');
-  return { practice, state, makeSlice, videoSlice, audioSlice, comicsSlice };
+  return { practice, state, videoSlice, audioSlice, comicsSlice };
 });
 
 // ── lib.pure  (277 строк)  ← —
@@ -4201,7 +4263,7 @@ setTimeout(() => {
 }, 2400);
 }
   bus.on('case:engrave', (reason) => triggerCaseEngraving(reason));
-  return { scheduleAmbientEngraving, startAmbientEngravings, syncCaseEngravings, triggerCaseEngraving };
+  return { startAmbientEngravings, syncCaseEngravings, triggerCaseEngraving };
 });
 
 // ── svc.enrich  (299 строк)  ← core.state, lib.pure, svc.cache
@@ -4689,7 +4751,7 @@ function haptic(pattern, force = false) {
   }
 }
 const peekAudioCtx = () => actx; // живая ссылка: `actx` в экспорте остаётся значением на момент сборки модуля (null)
-return { IS_IOS, actx, getAudioCtx, haptic, normalizeAndroidVibration, peekAudioCtx, resetHapticWarning, uiMood, uiSound };
+return { IS_IOS, getAudioCtx, haptic, normalizeAndroidVibration, peekAudioCtx, resetHapticWarning, uiMood, uiSound };
 });
 
 // ── svc.i18n  (24 строк)  ← core.state, i18n.dictionaries, lib.pure
@@ -5178,6 +5240,7 @@ function loadState() {
       if (typeof saved.tetrisGyro === 'boolean') state.tetrisGyro = saved.tetrisGyro;
       if (typeof saved.snakeGyro === 'boolean') state.snakeGyro = saved.snakeGyro;
       if (saved.screenMode === 'auto' || saved.screenMode === 'light' || saved.screenMode === 'dark') state.screenMode = saved.screenMode;
+      if (['color', 'classic_lcd', 'amber_crt', 'green_phosphor', 'paper_bw'].includes(saved.displayMode)) state.displayMode = saved.displayMode;
     if (['auto', 'classic', 'tiger_aqua', 'tiger_graphite'].includes(saved.uiStyle)) state.uiStyle = saved.uiStyle;
       if (typeof saved.vizMode === 'number' && Number.isFinite(saved.vizMode)) state.vizMode = Math.abs(Math.floor(saved.vizMode)) % 3;
       if (typeof saved.eqPreset === 'string' && EQ_PRESETS[saved.eqPreset]) state.eqPreset = saved.eqPreset;
@@ -5222,6 +5285,7 @@ function saveState() {
       tetrisGyro: state.tetrisGyro,
       snakeGyro: state.snakeGyro,
       screenMode: state.screenMode,
+      displayMode: state.displayMode,
     uiStyle: state.uiStyle,
       shuffle: state.shuffle,
       repeat: state.repeat,
@@ -5392,7 +5456,7 @@ function seenRobotStats() {
   const s = seenRobotGet();
   return { epoch: mediaRobot.epoch, seenCount: Object.keys(s.ids || {}).length, ts: mediaRobot.ts };
 }
-return { filterUnseenDocs, mediaRobot, robotPageFor, saveRobot, seenRobotMark, seenRobotReset, seenRobotStats, smartPageFor };
+return { filterUnseenDocs, mediaRobot, robotPageFor, saveRobot, seenRobotMark, seenRobotReset, smartPageFor };
 });
 
 // ── svc.station-modal  (65 строк)  ← core.hooks, core.runtime, core.state, lib.pure, svc.haptics, svc.i18n, svc.persist, svc.toast
@@ -5617,6 +5681,57 @@ return { MENU_REGISTRY, applyAccessibility, enforcePortraitLock, getMenuTitle, i
 });
 
 // ── svc.theme  (71 строк)  ← core.bus, core.state, data.case-art, data.theme-presets, lib.pure
+// ── svc.display-mode  ← core.state
+Kernel.define('svc.display-mode', ['core.state'], (M) => {
+  const { state } = M['core.state'];
+  const DISPLAY_MODES = [
+    { id: 'color',          label: 'Цвет' },
+    { id: 'classic_lcd',    label: 'iPod LCD' },
+    { id: 'amber_crt',      label: 'Янтарный CRT' },
+    { id: 'green_phosphor', label: 'Люминофор' },
+    { id: 'paper_bw',       label: 'Ч/Б бумага' }
+  ];
+  const MODE_MAP = Object.create(null);
+  for (const m of DISPLAY_MODES) MODE_MAP[m.id] = m;
+
+  function normalizeDisplayMode(id) {
+    return (typeof id === 'string' && MODE_MAP[id]) ? id : 'color';
+  }
+  function getDisplayModeLabel(id) {
+    const m = MODE_MAP[normalizeDisplayMode(id !== undefined ? id : state.displayMode)];
+    return m ? m.label : 'Цвет';
+  }
+  function ensureOverlay(screenEl) {
+    if (!screenEl || typeof document === 'undefined' || !document.createElement) return null;
+    let fx = screenEl.querySelector ? screenEl.querySelector('.screen-mode-fx') : null;
+    if (!fx) {
+      fx = document.createElement('div');
+      fx.className = 'screen-mode-fx';
+      fx.setAttribute('aria-hidden', 'true');
+      screenEl.appendChild(fx);
+    }
+    return fx;
+  }
+  function applyDisplayMode(id) {
+    const mode = normalizeDisplayMode(id !== undefined ? id : state.displayMode);
+    state.displayMode = mode;
+    if (typeof document === 'undefined') return mode;
+    const screenEl = (document.querySelector && document.querySelector('.screen')) || null;
+    if (!screenEl) return mode;
+    ensureOverlay(screenEl);
+    if (mode === 'color') screenEl.removeAttribute('data-display-mode');
+    else screenEl.setAttribute('data-display-mode', mode);
+    return mode;
+  }
+  function cycleDisplayMode() {
+    const cur = normalizeDisplayMode(state.displayMode);
+    const idx = DISPLAY_MODES.findIndex(m => m.id === cur);
+    const next = DISPLAY_MODES[(idx + 1) % DISPLAY_MODES.length].id;
+    return applyDisplayMode(next);
+  }
+  return { DISPLAY_MODES, normalizeDisplayMode, getDisplayModeLabel, applyDisplayMode, cycleDisplayMode };
+});
+
 Kernel.define('svc.theme', ['core.bus', 'core.state', 'data.case-art', 'data.theme-presets', 'lib.pure'], (M) => {
   const { state } = M['core.state'];
   const { CASE_ART } = M['data.case-art'];
@@ -6229,7 +6344,13 @@ registerTranslations({
   'Ищу видео на Wikimedia Commons...': { en: 'Searching Wikimedia Commons...', de: 'Suche auf Wikimedia Commons...', es: 'Buscando en Wikimedia Commons...', he: 'מחפש ב-Wikimedia Commons...', ar: 'جاري البحث في ويكيميديا...', zh: '正在搜索维基共享资源视频...', pd: 'Ищю видосы на Вики...' },
   'Ищу документальное видео на Wikimedia...': { en: 'Searching Wikimedia documentaries...', de: 'Suche Wikimedia-Dokus...', es: 'Buscando documentales en Wikimedia...', he: 'מחפש סרטים תיעודיים ב-Wikimedia...', ar: 'جاري البحث عن وثائقيات ويكيميديا...', zh: '正在搜索维基纪录片...', pd: 'Ищю доку на Вики...' },
   'Открытые архивы: NASA и Wikimedia': { en: 'Open Archives: NASA & Wikimedia', de: 'Offene Archive: NASA & Wikimedia', es: 'Archivos abiertos: NASA y Wikimedia', he: 'ארכיונים פתוחים: NASA ו-Wikimedia', ar: 'الأرشيفات المفتوحة: ناسا وويكيميديا', zh: '开放档案：NASA 与维基', pd: 'Архивы: NASA и Вики' },
-  'Тема': { en: 'Topic', de: 'Thema', es: 'Tema', he: 'נושא', ar: 'الموضوع', zh: '主题', pd: 'Тема' },
+  'Тема': { en: 'Theme', de: 'Thema', es: 'Tema', he: 'ערכת נושא', ar: 'السمة', zh: '主题', pd: 'Тема' },
+  'Цвет': { en: 'Color', de: 'Farbe', es: 'Color', he: 'צבע', ar: 'لون', zh: '彩色', pd: 'Цвет' },
+  'iPod LCD': { en: 'iPod LCD', de: 'iPod LCD', es: 'iPod LCD', he: 'iPod LCD', ar: 'iPod LCD', zh: 'iPod LCD', pd: 'iPod LCD' },
+  'Янтарный CRT': { en: 'Amber CRT', de: 'Bernstein CRT', es: 'CRT Ámbar', he: 'CRT ענבר', ar: 'CRT كهرماني', zh: '琥珀 CRT', pd: 'Янтарный CRT' },
+  'Люминофор': { en: 'Phosphor', de: 'Phosphor', es: 'Fósforo', he: 'זרחן', ar: 'فوسفور', zh: '荧光绿', pd: 'Люминофор' },
+  'Ч/Б бумага': { en: 'Paper B/W', de: 'Papier S/W', es: 'Papel B/N', he: 'נייר ש/ל', ar: 'ورق أبيض/أسود', zh: '纸感黑白', pd: 'Ч/Б бумага' },
+  ' тр.': { en: ' tr.', de: ' Tr.', es: ' tr.', he: ' שירים', ar: ' مسار', zh: ' 首', pd: ' тр.' },
   'Тема: ': { en: 'Topic: ', de: 'Thema: ', es: 'Tema: ', he: 'נושא: ', ar: 'الموضوع: ', zh: '主题：', pd: 'Тема: ' },
   'Обновить': { en: 'Refresh', de: 'Aktualisieren', es: 'Actualizar', he: 'רענן', ar: 'تحديث', zh: '刷新', pd: 'Обнавить' },
   'Повторить': { en: 'Retry', de: 'Erneut versuchen', es: 'Reintentar', he: 'נסה שוב', ar: 'إعادة المحاولة', zh: '重试', pd: 'Ищё раз' },
@@ -6715,8 +6836,23 @@ function mount(ctx) {
     armorFlash: 0,
     score: 0,
     lives: 3,
+    paused: false,
     over: false
   };
+  function togglePause() {
+    if (g.over) return;
+    g.paused = !g.paused;
+    playGameTone(g.paused ? 330 : 520, 0.06, 'sine', 0.05);
+    haptic(8);
+  }
+  if (canvas) {
+    const onTap = () => togglePause();
+    canvas.addEventListener('pointerdown', onTap);
+    ctx.onDestroy(() => canvas.removeEventListener('pointerdown', onTap));
+  }
+  const onVis = () => { if (document.hidden && !g.over && !g.paused) togglePause(); };
+  document.addEventListener('visibilitychange', onVis);
+  ctx.onDestroy(() => document.removeEventListener('visibilitychange', onVis));
   function playPadDing() {
     playGameTone(987.77, 0.085, 'sine', 0.065);
     playGameTone(1479.98, 0.065, 'sine', 0.028);
@@ -6760,6 +6896,11 @@ function mount(ctx) {
   let gyroPvx = 0;
   let gamma0 = (ctx.gyroEnabled() && gyroTiltState.hasSample) ? gyroScroll.gamma : null;
   ctx.onInput((ev, val) => {
+    if (ev === 'up' && !g.over) { togglePause(); return true; }
+    if (g.paused && !g.over) {
+      if (ev === 'center' || ev === 'play') togglePause();
+      return;
+    }
     if (ev === 'wheel' && !g.over) {
       g.px = Math.max(4, Math.min(g.w - g.pw - 4, g.px + val * 18));
     } else if ((ev === 'prev' || ev === 'next') && !g.over) {
@@ -6777,13 +6918,14 @@ function mount(ctx) {
       g.fireTimer = 0;
       g.pw = g.basePw;
       g.speed = 2.85;
+      g.paused = false;
       g.over = false;
       g.px = w / 2 - g.pw / 2;
       resetBall(1);
     }
   });
   function tick() {
-    if (!g.over) {
+    if (!g.over && !g.paused) {
       if (g.wideTimer > 0) {
         g.wideTimer--;
         if (g.wideTimer === 0) g.pw = g.basePw;
@@ -7020,6 +7162,21 @@ function mount(ctx) {
     gctx.fillText(T('Очки: ') + g.score + ' ★' + brBest, 8, g.h - 4);
     gctx.fillStyle = '#f87171';
     gctx.fillText('♥'.repeat(Math.max(0, g.lives)), g.w - 36, g.h - 4);
+    if (g.paused && !g.over) {
+      gctx.fillStyle = 'rgba(13, 22, 36, 0.82)';
+      gctx.fillRect(0, 0, g.w, g.h);
+      gctx.fillStyle = '#ffffff';
+      gctx.textAlign = 'center';
+      gctx.font = 'bold 14px sans-serif';
+      gctx.fillText(T('ПАУЗА'), g.w / 2, g.h / 2 - 8);
+      gctx.fillStyle = '#cbd5e1';
+      gctx.font = '10px sans-serif';
+      gctx.fillText(T('MENU / Центр — продолжить'), g.w / 2, g.h / 2 + 10);
+      gctx.fillStyle = '#94a3b8';
+      gctx.font = '9px sans-serif';
+      gctx.fillText(T('Удерж. MENU — выход'), g.w / 2, g.h / 2 + 24);
+      gctx.textAlign = 'start';
+    }
     if (g.over) {
       gctx.fillStyle = 'rgba(13, 22, 36, 0.84)';
       gctx.fillRect(0, 0, g.w, g.h);
@@ -7035,7 +7192,7 @@ function mount(ctx) {
   }
   ctx.loop(tick);
 }
-return { id: 'bricks', name: 'Кирпичики', meta: 'Колесо', mount };
+return { id: 'bricks', name: 'Кирпичики', meta: 'Колесо', caps: { ownsTopZone: true }, mount };
 });
 
 // ── game.chess  (315 строк)  ← —
@@ -7336,7 +7493,7 @@ function mount(ctx) {
     }
   };
   if (canvas) {
-    canvas.addEventListener('pointerdown', e => {
+    const onChessTap = e => {
       if (checkHoldGuard() || mode !== 'menu') return;
       getAudioCtx();
       const r = canvas.getBoundingClientRect();
@@ -7347,7 +7504,9 @@ function mount(ctx) {
         idx = Math.floor((py - y0) / rh);
         H('center');
       }
-    });
+    };
+    canvas.addEventListener('pointerdown', onChessTap);
+    ctx.onDestroy(() => canvas.removeEventListener('pointerdown', onChessTap));
   }
   ctx.onInput(H);
   S = start(); showMenu();
@@ -7575,7 +7734,10 @@ function mount(ctx) {
       playGameTone(340, 0.04, 'sine', 0.03);
     }
   });
+  const onGlideVis = () => { if (document.hidden && phase !== 'landed' && phase !== 'gameover') paused = true; };
+  document.addEventListener('visibilitychange', onGlideVis);
   ctx.onDestroy(() => {
+    document.removeEventListener('visibilitychange', onGlideVis);
     particles = [];
   });
   const dt = 1 / 60;
@@ -8162,7 +8324,22 @@ function mount(ctx) {
   let level = 1;
   let score = 0;
   let lives = 3;
+  let paused = false;
   let over = false;
+  function togglePause() {
+    if (over) return;
+    paused = !paused;
+    playGameTone(paused ? 330 : 520, 0.06, 'sine', 0.05);
+    haptic(8);
+  }
+  if (canvas) {
+    const onTap = () => togglePause();
+    canvas.addEventListener('pointerdown', onTap);
+    ctx.onDestroy(() => canvas.removeEventListener('pointerdown', onTap));
+  }
+  const onVis = () => { if (document.hidden && !over && !paused) togglePause(); };
+  document.addEventListener('visibilitychange', onVis);
+  ctx.onDestroy(() => document.removeEventListener('visibilitychange', onVis));
   // Gyroscope-only board tilt model with deadzone and smooth 120Hz filtering
   let gyroB0 = null, gyroG0 = 0;
   let tiltX = 0, tiltY = 0;
@@ -8329,10 +8506,15 @@ function mount(ctx) {
   ctx.onInput((ev, val) => {
     if (over) {
       if (ev === 'center' || ev === 'shake') {
-        level = 1; score = 0; lives = 3; over = false; fallAnim = null;
+        level = 1; score = 0; lives = 3; paused = false; over = false; fallAnim = null;
         recalibrateGyro();
         buildLevel();
       }
+      return;
+    }
+    if (ev === 'up') { togglePause(); return true; }
+    if (paused) {
+      if (ev === 'center' || ev === 'play') togglePause();
       return;
     }
     if (fallAnim) return;
@@ -8532,13 +8714,15 @@ function mount(ctx) {
   function tick(now) {
     const frameDt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
     lastT = now;
-    accum += frameDt;
-    if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - frameDt);
-    if (levelBanner > 0) levelBanner = Math.max(0, levelBanner - frameDt);
-    const nowMs = Date.now();
-    while (accum >= FIXED_DT) {
-      if (levelBanner <= 0) stepPhysics(FIXED_DT, nowMs);
-      accum -= FIXED_DT;
+    if (!paused) {
+      accum += frameDt;
+      if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - frameDt);
+      if (levelBanner > 0) levelBanner = Math.max(0, levelBanner - frameDt);
+      const nowMs = Date.now();
+      while (accum >= FIXED_DT) {
+        if (levelBanner <= 0) stepPhysics(FIXED_DT, nowMs);
+        accum -= FIXED_DT;
+      }
     }
     const sf = SURFACES[surfIdx];
     const bm = BALLS[ballIdx];
@@ -8704,6 +8888,21 @@ function mount(ctx) {
     gctx.textAlign = 'right';
     gctx.fillText(T('Шар: ') + T(bm.name), w - 12, h - 6);
     gctx.textAlign = 'left';
+    if (paused && !over) {
+      gctx.fillStyle = 'rgba(7, 10, 16, 0.78)';
+      gctx.fillRect(0, 0, w, h);
+      gctx.fillStyle = '#ffffff';
+      gctx.font = 'bold 14px sans-serif';
+      gctx.textAlign = 'center';
+      gctx.fillText(T('ПАУЗА'), w / 2, h / 2 - 8);
+      gctx.fillStyle = '#cbd5e1';
+      gctx.font = '10px sans-serif';
+      gctx.fillText(T('MENU / Центр — продолжить'), w / 2, h / 2 + 10);
+      gctx.fillStyle = '#94a3b8';
+      gctx.font = '9px sans-serif';
+      gctx.fillText(T('Удерж. MENU — выход'), w / 2, h / 2 + 24);
+      gctx.textAlign = 'left';
+    }
     if (over) {
       gctx.fillStyle = 'rgba(7,10,16,0.78)';
       gctx.fillRect(0, 0, w, h);
@@ -8722,7 +8921,7 @@ function mount(ctx) {
   }
   ctx.rawLoop(tick);
 }
-return { id: 'labyrinth', name: 'Лабиринт', meta: 'Гироскоп', caps: { analogGyro: true, keyRepeat: true }, mount };
+return { id: 'labyrinth', name: 'Лабиринт', meta: 'Гироскоп', caps: { analogGyro: true, keyRepeat: true, ownsTopZone: true }, mount };
 });
 
 // ── game.ring3d-render  (197 строк)  ← —
@@ -9072,7 +9271,10 @@ function mount(ctx) {
   canvas.addEventListener('pointerdown', onDown);
   window.addEventListener('pointermove', onMove);
   window.addEventListener('pointerup', onUp);
+  const onRingVis = () => { if (document.hidden && mode === 'play') paused = true; };
+  document.addEventListener('visibilitychange', onRingVis);
   ctx.onDestroy(() => {
+    document.removeEventListener('visibilitychange', onRingVis);
     canvas.removeEventListener('pointerdown', onDown);
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('pointerup', onUp);
@@ -9107,6 +9309,7 @@ function mount(ctx) {
       else if (mode === 'cast' && castAnim < 0) { castAnim = 0; castFromX = player.x; playRingChime(392, 0.2, 0.05); }
       return true;
     }
+    if (ev === 'up' && mode === 'play') { paused = !paused; playRingChime(paused ? 330 : 494, 0.12, 0.04); return true; }
     if (ev === 'play') {
       if (mode === 'play') { paused = !paused; playRingChime(paused ? 330 : 494, 0.12, 0.04); return true; }
       return false;
@@ -9719,7 +9922,7 @@ function mount(ctx) {
         gctx.fillText('ПРИВАЛ', w / 2, h / 2 - 4);
         gctx.font = '500 9px -apple-system, sans-serif';
         gctx.fillStyle = 'rgba(255,255,255,0.6)';
-        gctx.fillText('▶ — дальше в путь', w / 2, h / 2 + 10);
+        gctx.fillText('MENU / ▶ — дальше в путь', w / 2, h / 2 + 10);
       }
       // Кинематографичные вспышки
       if (flash > 0) {
@@ -9897,7 +10100,7 @@ function mount(ctx) {
   }
   ctx.loop(tick);
 }
-return { id: 'ring3d', name: 'Кольцо', meta: 'Побег из Мордора', storage: ['ipod_ring_best_v2'], caps: { analogGyro: true, motion: true }, mount };
+return { id: 'ring3d', name: 'Кольцо', meta: 'Побег из Мордора', storage: ['ipod_ring_best_v2'], caps: { analogGyro: true, motion: true, ownsTopZone: true }, mount };
 });
 
 // ── game.snake  (386 строк)  ← core.sensors, lib.pure
@@ -10006,6 +10209,9 @@ function mount(ctx) {
     if (s.turnQueue.length < 2) s.turnQueue.push(next);
   }
   placeFood();
+  const onSnakeVis = () => { if (document.hidden && !s.over && !s.paused) s.paused = true; };
+  document.addEventListener('visibilitychange', onSnakeVis);
+  ctx.onDestroy(() => document.removeEventListener('visibilitychange', onSnakeVis));
   let swipeStart = null;
   if (canvas) {
     const onDown = e => {
@@ -10048,7 +10254,7 @@ function mount(ctx) {
       if (ev === 'center' || ev === 'play') { resetSnake(); return true; }
       return false;
     }
-    if (ev === 'center') {
+    if (ev === 'center' || ev === 'up') {
       s.paused = !s.paused;
       s.lastStep = performance.now();
       beta0 = ctx.gyroEnabled() ? Math.max(15, Math.min(55, gyroScroll.beta)) : 35;
@@ -10264,8 +10470,11 @@ function mount(ctx) {
       gctx.font = 'bold 14px sans-serif';
       gctx.fillText(T('ПАУЗА'), w / 2, h / 2 - 4);
       gctx.font = '10px sans-serif';
-      gctx.fillStyle = '#93c5fd';
-      gctx.fillText(T('Центр — игра • МЕНЮ — выход'), w / 2, h / 2 + 13);
+      gctx.fillStyle = '#cbd5e1';
+      gctx.fillText(T('MENU / Центр — продолжить'), w / 2, h / 2 + 10);
+      gctx.fillStyle = '#94a3b8';
+      gctx.font = '9px sans-serif';
+      gctx.fillText(T('Удерж. MENU — выход'), w / 2, h / 2 + 24);
       gctx.textAlign = 'start';
     }
     if (s.over) {
@@ -10466,7 +10675,7 @@ function mount(ctx) {
       else autoFound(ORDER[S.cur]);
     }
   });
-  canvas.addEventListener('pointerdown', e => {
+  const onSolTap = e => {
     if (checkHoldGuard()) return;
     getAudioCtx();
     const r = canvas.getBoundingClientRect();
@@ -10494,7 +10703,9 @@ function mount(ctx) {
       S.ci = found;
       activate();
     }
-  });
+  };
+  canvas.addEventListener('pointerdown', onSolTap);
+  ctx.onDestroy(() => canvas.removeEventListener('pointerdown', onSolTap));
   // ---------- vector drawing helpers ----------
   function rr(x, y, w2, h2, r) {
     gctx.beginPath();
@@ -10794,8 +11005,23 @@ function mount(ctx) {
   let comboTimer = 0;
   let wingmanTimer = 0;
   let wingmanCd = 0;
+  let paused = false;
   let over = false;
   let bannerTimer = 1.6;
+  function togglePause() {
+    if (over) return;
+    paused = !paused;
+    playGameTone(paused ? 330 : 520, 0.06, 'sine', 0.05);
+    haptic(8);
+  }
+  if (canvas) {
+    const onTap = () => togglePause();
+    canvas.addEventListener('pointerdown', onTap);
+    ctx.onDestroy(() => canvas.removeEventListener('pointerdown', onTap));
+  }
+  const onVis = () => { if (document.hidden && !over && !paused) togglePause(); };
+  document.addEventListener('visibilitychange', onVis);
+  ctx.onDestroy(() => document.removeEventListener('visibilitychange', onVis));
   let boss = null;
   let shield = false;
   let shakeTimer = 0;
@@ -10967,7 +11193,7 @@ function mount(ctx) {
     score = 0; lives = 3; rockets = 2; wave = 1;
     killsInWave = 0; waveTarget = 12; maxWeaponTier = 0; weaponIdx = 0;
     combo = 0; comboTimer = 0; wingmanTimer = 0; wingmanCd = 0;
-    over = false; bannerTimer = 1.6; boss = null; shield = false; shakeTimer = 0; warpTimer = 0;
+    paused = false; over = false; bannerTimer = 1.6; boss = null; shield = false; shakeTimer = 0; warpTimer = 0;
     ship.x = w * 0.5; ship.y = h - 28; ship.vx = 0; ship.vy = 0;
     ship.bank = 0; ship.inv = 1.5; ship.fireCd = 0; ship.dashCd = 0; ship.dashTimer = 0;
     bullets = []; enemyBullets = []; enemies = []; powerups = []; particles = []; popups = []; shockwaves = []; afterimages = [];
@@ -10977,6 +11203,11 @@ function mount(ctx) {
   ctx.onInput((ev, val) => {
     if (over) {
       if (ev === 'center' || ev === 'play' || ev === 'shake') resetGame();
+      return;
+    }
+    if (ev === 'up') { togglePause(); return true; }
+    if (paused) {
+      if (ev === 'center' || ev === 'play') togglePause();
       return;
     }
     if (ev === 'center') {
@@ -11307,10 +11538,12 @@ function mount(ctx) {
   function tick(now) {
     const frameDt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
     lastT = now;
-    accum += frameDt;
-    while (accum >= FIXED_DT) {
-      stepPhysics(FIXED_DT);
-      accum -= FIXED_DT;
+    if (!paused) {
+      accum += frameDt;
+      while (accum >= FIXED_DT) {
+        stepPhysics(FIXED_DT);
+        accum -= FIXED_DT;
+      }
     }
     const bg = gctx.createLinearGradient(0, 0, 0, h);
     bg.addColorStop(0, '#040712');
@@ -11514,6 +11747,21 @@ function mount(ctx) {
       gctx.fillText(boss ? T('БОСС!') : (T('ВОЛНА ') + wave), w / 2, h / 2 - 4);
       gctx.textAlign = 'left';
     }
+    if (paused && !over) {
+      gctx.fillStyle = 'rgba(5, 8, 20, 0.8)';
+      gctx.fillRect(0, 0, w, h);
+      gctx.fillStyle = '#ffffff';
+      gctx.font = 'bold 14px sans-serif';
+      gctx.textAlign = 'center';
+      gctx.fillText(T('ПАУЗА'), w / 2, h / 2 - 8);
+      gctx.fillStyle = '#cbd5e1';
+      gctx.font = '10px sans-serif';
+      gctx.fillText(T('MENU / Центр — продолжить'), w / 2, h / 2 + 10);
+      gctx.fillStyle = '#94a3b8';
+      gctx.font = '9px sans-serif';
+      gctx.fillText(T('Удерж. MENU — выход'), w / 2, h / 2 + 24);
+      gctx.textAlign = 'left';
+    }
     if (over) {
       gctx.fillStyle = 'rgba(5,8,20,0.8)';
       gctx.fillRect(0, 0, w, h);
@@ -11531,7 +11779,7 @@ function mount(ctx) {
   }
   ctx.rawLoop(tick);
 }
-return { id: 'spaceimpact', name: 'Space Impact', meta: '90-е • Гиро/Колесо', caps: { analogGyro: true }, mount };
+return { id: 'spaceimpact', name: 'Space Impact', meta: '90-е • Гиро/Колесо', caps: { analogGyro: true, ownsTopZone: true }, mount };
 });
 
 // ── game.tetris  (295 строк)  ← lib.pure
@@ -11571,11 +11819,26 @@ function mount(ctx) {
     score: 0,
     lines: 0,
     over: false,
+    paused: false,
     lastDrop: performance.now(),
+    dropRemain: 520,
     interval: 520,
     sparks: [],
     clearBanner: null
   };
+  function togglePause() {
+    if (t.over) return;
+    t.paused = !t.paused;
+    const now = performance.now();
+    if (t.paused) {
+      t.dropRemain = Math.max(0, t.interval - (now - t.lastDrop));
+      playGameTone(330, 0.06, 'sine', 0.05);
+    } else {
+      t.lastDrop = now - (t.interval - t.dropRemain);
+      playGameTone(520, 0.06, 'sine', 0.05);
+    }
+    haptic(8);
+  }
   function spawnPiece() {
     const s = t.next;
     t.next = SHAPES[Math.floor(Math.random() * SHAPES.length)];
@@ -11651,11 +11914,16 @@ function mount(ctx) {
       const tx = ptrXY(canvas, e).x;
       if (tx >= ox + boardW) {
         toggleGyro();
+      } else {
+        togglePause();
       }
     };
     canvas.addEventListener('pointerdown', onTap);
     ctx.onDestroy(() => canvas.removeEventListener('pointerdown', onTap));
   }
+  const onVis = () => { if (document.hidden && !t.over && !t.paused) togglePause(); };
+  document.addEventListener('visibilitychange', onVis);
+  ctx.onDestroy(() => document.removeEventListener('visibilitychange', onVis));
   function stepDown() {
     if (t.over) return;
     if (!collides(t.cur.m, t.px, t.py + 1)) {
@@ -11672,12 +11940,20 @@ function mount(ctx) {
     t.sparks = [];
     t.clearBanner = null;
     t.over = false;
+    t.paused = false;
+    t.dropRemain = 520;
+    t.lastDrop = performance.now();
     spawnPiece();
   }
   spawnPiece();
   ctx.onInput((ev, val) => {
     if (t.over) {
       if (ev === 'center') resetTetris();
+      return;
+    }
+    if (ev === 'up') { togglePause(); return true; }
+    if (t.paused) {
+      if (ev === 'center' || ev === 'play') togglePause();
       return;
     }
     if (ev === 'wheel' || ev === 'prev' || ev === 'next') {
@@ -11707,7 +11983,7 @@ function mount(ctx) {
     }
   });
   function tick(now) {
-    if (!t.over && now - t.lastDrop >= t.interval) {
+    if (!t.over && !t.paused && now - t.lastDrop >= t.interval) {
       t.lastDrop = now;
       stepDown();
     }
@@ -11811,8 +12087,24 @@ function mount(ctx) {
     }
     gctx.fillStyle = '#64748b';
     gctx.font = '8.5px sans-serif';
+    gctx.fillText(T('MENU: пауза'), infoX, oy + boardH - 25);
     gctx.fillText(T('Центр: пов.'), infoX, oy + boardH - 14);
     gctx.fillText(T('⏯: сброс'), infoX, oy + boardH - 3);
+    if (t.paused && !t.over) {
+      gctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+      gctx.fillRect(0, 0, w, h);
+      gctx.fillStyle = '#ffffff';
+      gctx.textAlign = 'center';
+      gctx.font = 'bold 14px sans-serif';
+      gctx.fillText(T('ПАУЗА'), w / 2, h / 2 - 8);
+      gctx.fillStyle = '#cbd5e1';
+      gctx.font = '10px sans-serif';
+      gctx.fillText(T('MENU / Центр — продолжить'), w / 2, h / 2 + 10);
+      gctx.fillStyle = '#94a3b8';
+      gctx.font = '9px sans-serif';
+      gctx.fillText(T('Удерж. MENU — выход'), w / 2, h / 2 + 24);
+      gctx.textAlign = 'start';
+    }
     if (t.over) {
       gctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
       gctx.fillRect(0, 0, w, h);
@@ -11828,7 +12120,7 @@ function mount(ctx) {
   }
   ctx.loop(tick);
 }
-return { id: 'tetris', name: 'Тетрис', meta: 'Колесо', prefs: ['tetrisGyro'], caps: { gyroStepPref: 'tetrisGyro' }, mount };
+return { id: 'tetris', name: 'Тетрис', meta: 'Колесо', prefs: ['tetrisGyro'], caps: { gyroStepPref: 'tetrisGyro', ownsTopZone: true }, mount };
 });
 
 // ── game.groove  ← game.ring3d-render, games.gyro
@@ -11992,7 +12284,7 @@ function mount(ctx) {
       g.textAlign = 'center';
       if (hintT > 0) { g.fillStyle = 'rgba(226,232,240,' + Math.min(1, hintT).toFixed(2) + ')'; g.fillText(T(ctx.gyroEnabled() ? 'Наклон — руль, колесо — скорость' : 'Колесо — руль'), w / 2, 28); }
       cal.drawLevel(g, w / 2, 10, 6);
-      if (paused) { g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(0, 0, w, h); g.fillStyle = '#fde68a'; g.font = '15px serif'; g.fillText(T('Пауза'), w / 2, h / 2); }
+      if (paused) { g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(0, 0, w, h); g.fillStyle = '#fde68a'; g.font = '15px serif'; g.fillText(T('ПАУЗА'), w / 2, h / 2); }
     } else {
       g.fillStyle = 'rgba(5,3,14,0.5)'; g.fillRect(0, 0, w, h); g.textAlign = 'center';
       g.fillStyle = '#fcd34d'; g.font = 'bold 16px Palatino, Georgia, serif';
@@ -12011,16 +12303,25 @@ function mount(ctx) {
       return true;
     }
     if (ev === 'left' || ev === 'right') { if (mode === 'play') steer += ev === 'left' ? -0.5 : 0.5; return true; }
+    if (ev === 'up' && mode === 'play') { paused = !paused; return true; }
     if (ev === 'center') { if (mode === 'play') paused = !paused; else start(); return true; }
     if (ev === 'play') { if (mode === 'play') paused = !paused; else start(); return true; }
     return false;
   });
+  if (ctx.canvas) {
+    const onGrooveTap = () => { if (mode === 'play') paused = !paused; };
+    ctx.canvas.addEventListener('pointerdown', onGrooveTap);
+    ctx.onDestroy(() => ctx.canvas.removeEventListener('pointerdown', onGrooveTap));
+  }
+  const onGrooveVis = () => { if (document.hidden && mode === 'play') paused = true; };
+  document.addEventListener('visibilitychange', onGrooveVis);
+  ctx.onDestroy(() => document.removeEventListener('visibilitychange', onGrooveVis));
   ctx.rawLoop(now => {
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now; time += dt;
     update(dt); draw();
   });
 }
-return { id: 'groove', name: 'Путь Кольца', meta: 'Гиро • Колесо', caps: { analogGyro: true, theme: 'lotr_ring' }, mount };
+return { id: 'groove', name: 'Путь Кольца', meta: 'Гиро • Колесо', caps: { analogGyro: true, theme: 'lotr_ring', ownsTopZone: true }, mount };
 });
 
 // ── games  (15 строк)  ← games.runtime, game.bricks, game.chess, game.glideslope, game.labyrinth, game.ring3d, game.snake, game.solitaire, game.spaceimpact, game.tetris
@@ -12036,7 +12337,8 @@ function mount(ctx) {
   const ox = Math.floor((w - bw - 70) / 2), oy = Math.floor((h - bh) / 2);
   // Фигурки различаются формой; цвета (палитра для дальтоников) только помогают
   const COLORS = ['#F0E442', '#3A8DDE', '#D55E00', '#FFFFFF', '#CC79A7'];
-  let mono = ctx.store.read(MONO_KEY) === '1';
+  // Сбрасываем случайно сохранённый ч/б флаг на iPad: элементы всегда цветные
+  try { ctx.store.remove(MONO_KEY); } catch (_) {}
   let board, cur, next, px, py, score, gems, over, paused, last, flash, flashUntil, flashRemain, chain, comboText, comboUntil, comboRemain;
   const rnd = () => Math.floor(Math.random() * COLORS.length);
   const trio = () => [rnd(), rnd(), rnd()];
@@ -12092,11 +12394,7 @@ function mount(ctx) {
     resolve();
   }
   function step() { if (fits(px, py + 1)) py++; else lock(); }
-  function toggleMono() {
-    mono = !mono;
-    ctx.store.write(MONO_KEY, mono ? '1' : '0');
-    click(1.1); haptic(8);
-  }
+  // Элементы в «Колоннах» всегда отображаются в цвете (без скрытого ч/б режима)
   function togglePause() {
     if (over) return;
     paused = !paused;
@@ -12117,7 +12415,7 @@ function mount(ctx) {
   function gem(v, x, y, s) {
     const cx = x + s / 2, cy = y + s / 2, R = s * 0.42;
     const poly = pts => { g.beginPath(); pts.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](cx + a * R, cy + b * R)); g.closePath(); g.fill(); };
-    g.fillStyle = mono ? '#e5e7eb' : COLORS[v];
+    g.fillStyle = COLORS[v];
     if (v === 0) { g.beginPath(); g.arc(cx, cy, R * 0.9, 0, Math.PI * 2); g.fill(); }
     else if (v === 1) g.fillRect(cx - R * 0.8, cy - R * 0.8, R * 1.6, R * 1.6);
     else if (v === 2) poly([[0, -1], [1, 0.8], [-1, 0.8]]);
@@ -12131,11 +12429,7 @@ function mount(ctx) {
     }
   }
   if (canvas) {
-    const onTap = e => {
-      const rect = canvas.getBoundingClientRect();
-      if ((e.clientX - rect.left) / rect.width > (ox + bw) / w) toggleMono();
-      else togglePause();
-    };
+    const onTap = () => togglePause();
     canvas.addEventListener('pointerdown', onTap);
     ctx.onDestroy(() => canvas.removeEventListener('pointerdown', onTap));
   }
@@ -12143,7 +12437,6 @@ function mount(ctx) {
   document.addEventListener('visibilitychange', onVis);
   ctx.onDestroy(() => document.removeEventListener('visibilitychange', onVis));
   ctx.onInput((ev, val) => {
-    if (ev === 'shake') { toggleMono(); return; }
     if (over) { if (ev === 'center') reset(); return; }
     if (ev === 'up') { togglePause(); return true; }
     if (paused) {
@@ -12206,8 +12499,7 @@ function mount(ctx) {
     g.fillText(T('УР. ') + level(), ix, oy + 45);
     next.forEach((v, i) => gem(v, ix, oy + 62 + i * cell, cell));
     g.fillStyle = '#d1d5db'; g.font = '8.5px sans-serif';
-    g.fillText(T('MENU: пауза'), ix, oy + bh - 36);
-    g.fillText(T(mono ? 'Тап: цвет' : 'Тап: ч/б'), ix, oy + bh - 25);
+    g.fillText(T('MENU: пауза'), ix, oy + bh - 25);
     g.fillText(T('Центр: смена'), ix, oy + bh - 14);
     g.fillText(T('⏯: сброс'), ix, oy + bh - 3);
     if (paused && !over) {
@@ -12396,7 +12688,7 @@ Kernel.define('games.runtime', ['core.state'], (M) => {
     });
     return def.mount(ctx);
   }
-  return { init, slot, frame60, onGameCleanup, stopGameLoop, dispatchGameInput, mount };
+  return { init, stopGameLoop, dispatchGameInput, mount };
 });
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -14419,6 +14711,7 @@ let utilTimer = null;
 function stopUtility() {
   if (utilState.raf) { cancelAnimationFrame(utilState.raf); utilState.raf = 0; }
   if (utilState.timer) { clearInterval(utilState.timer); utilState.timer = 0; }
+  if (utilTimer) { clearInterval(utilTimer); utilTimer = null; }
   if (typeof utilState.cleanup === 'function') { try { utilState.cleanup(); } catch (_) {} utilState.cleanup = null; }
   rtUi.gameInputHandler = null;
   utilState.kind = '';
@@ -15926,7 +16219,7 @@ function startPin(mode, then) {
       <div class="pin-wrap">
         <div class="pin-title">${mode === 'set' ? 'Новый код' : 'Введите код'}</div>
         <div class="pin-row">${P.d.map((n, i) => `<div class="pin-box ${i === P.pos ? 'cur' : ''} ${i < P.pos ? 'done' : ''}">${i < P.pos ? '•' : n}</div>`).join('')}</div>
-        <div class="pin-hint">Колесо — цифра • Центр — далее • ⏮ — назад${(document.body.classList.contains('theme-lotr_ring') || document.body.classList.contains('theme-lotr_lorien') || document.body.classList.contains('os-lotr-ring') || document.body.classList.contains('os-lotr-lorien')) ? ' • Mellon' : ''}</div>
+        <div class="pin-hint">Колесо — цифра • Центр — далее • ⏮ — назад${(document.body.classList.contains('theme-lotr_ring') || document.body.classList.contains('os-lotr-ring')) ? ' • Mellon' : ''}</div>
       </div>`;
   };
   const finish = async () => {
@@ -16240,7 +16533,7 @@ return { cycleEqPreset, needCode, openedLocks, practiceLine, stopGame, updateIpo
 });
 
 // ── ui.menu-settings  (163 строк)  ← core.hooks, core.runtime, core.state, lib.pure, svc.audio-fx, svc.engravings, svc.haptics, svc.i18n, svc.icons, svc.local-db, svc.persist, svc.statusbar, svc.theme, svc.toast, ui.gyro
-Kernel.define('ui.menu-settings', ['core.hooks', 'core.runtime', 'core.state', 'lib.pure', 'svc.audio-fx', 'svc.engravings', 'svc.haptics', 'svc.i18n', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.statusbar', 'svc.theme', 'svc.toast', 'ui.gyro'], (M) => {
+Kernel.define('ui.menu-settings', ['core.hooks', 'core.runtime', 'core.state', 'lib.pure', 'svc.audio-fx', 'svc.display-mode', 'svc.engravings', 'svc.haptics', 'svc.i18n', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.statusbar', 'svc.theme', 'svc.toast', 'ui.gyro'], (M) => {
 const { hooks } = M['core.hooks'];
 const { rtPlayback } = M['core.runtime'];
 const { state } = M['core.state'];
@@ -16254,6 +16547,7 @@ const { openMenu } = M['svc.local-db'];
 const { saveState } = M['svc.persist'];
 const { MENU_REGISTRY, applyAccessibility, refreshBatteryDisplay, updateStatusBar } = M['svc.statusbar'];
 const { getThemeLabel } = M['svc.theme'];
+const { getDisplayModeLabel } = M['svc.display-mode'];
 const { showToast } = M['svc.toast'];
 const { toggleGyroscope } = M['ui.gyro'];
 function registerSettingsMenu({ cycleEqPreset, gated, needCode, startPin, updateIpodScale }) {
@@ -16263,15 +16557,31 @@ MENU_REGISTRY['settings'] = {
     const themeMeta = getThemeLabel(state.theme);
     const repeatNames = { off: 'Выкл', all: 'Все', one: 'Один' };
     return [
+      // ── Экран и внешний вид ──
       {
-        label: 'Гироскоп',
-        icon: ICONS.gyro,
-        meta: state.gyroEnabled ? 'Вкл' : (state.gyroPending ? 'Тап' : 'Выкл'),
-        action: () => { state.gyroPending = false; toggleGyroscope(); }
+        label: 'Тема',
+        arrow: true,
+        meta: themeMeta,
+        action: () => openMenu('theme')
+      },
+      {
+        label: 'Экран',
+        arrow: true,
+        meta: T(getDisplayModeLabel(state.displayMode)),
+        action: () => openMenu('display_mode')
+      },
+      {
+        label: 'Подсветка экрана',
+        meta: state.backlight ? 'Вкл' : 'Выкл',
+        action: () => { state.backlight = !state.backlight; saveState(); hooks.render(); }
+      },
+      {
+        label: 'Режим для дальтоников',
+        meta: state.colorblindMode ? 'Вкл' : 'Выкл',
+        action: () => { state.colorblindMode = !state.colorblindMode; applyAccessibility(); saveState(); hooks.render(); }
       },
       {
         label: 'Размер',
-        icon: ICONS.fsExpand,
         meta: state.ipodSize === 'original' ? 'Оригинал' : 'Полный экран',
         action: () => {
           state.ipodSize = state.ipodSize === 'original' ? 'full' : 'original';
@@ -16282,8 +16592,19 @@ MENU_REGISTRY['settings'] = {
         }
       },
       {
+        label: 'Штрихи корпуса',
+        meta: state.caseEngravings ? 'Вкл' : 'Выкл',
+        action: () => {
+          state.caseEngravings = !state.caseEngravings;
+          saveState();
+          if (typeof syncCaseEngravings === 'function') syncCaseEngravings(true);
+          showToast(T('Штрихи корпуса') + ': ' + T(state.caseEngravings ? 'Вкл' : 'Выкл'));
+          hooks.render();
+        }
+      },
+      // ── Звук и отклик ──
+      {
         label: 'Эквалайзер',
-        icon: ICONS.viz,
         meta: (EQ_PRESETS[state.eqPreset] || EQ_PRESETS.off).label,
         action: () => {
           cycleEqPreset();
@@ -16292,7 +16613,6 @@ MENU_REGISTRY['settings'] = {
       },
       {
         label: 'Треск винила',
-        icon: ICONS.vinyl,
         meta: state.vinylCrackle ? 'Вкл' : 'Выкл',
         action: () => {
           state.vinylCrackle = !state.vinylCrackle;
@@ -16303,17 +16623,21 @@ MENU_REGISTRY['settings'] = {
         }
       },
       {
-        label: 'Штрихи корпуса',
-        icon: ICONS.star,
-        meta: state.caseEngravings ? 'Вкл' : 'Выкл',
-        action: () => {
-          state.caseEngravings = !state.caseEngravings;
-          saveState();
-          if (typeof syncCaseEngravings === 'function') syncCaseEngravings(true);
-          showToast(T('Штрихи корпуса') + ': ' + T(state.caseEngravings ? 'Вкл' : 'Выкл'));
-          hooks.render();
-        }
+        label: 'Щелчки колеса',
+        meta: state.clickSound ? 'Вкл' : 'Выкл',
+        action: () => { state.clickSound = !state.clickSound; saveState(); hooks.render(); }
       },
+      {
+        label: 'Звук диска HDD',
+        meta: state.hddSound ? 'Вкл' : 'Выкл',
+        action: () => { state.hddSound = !state.hddSound; if (state.hddSound) playHddSpinUp(); saveState(); hooks.render(); }
+      },
+      {
+        label: 'Вибрация',
+        meta: state.vibrateOn ? 'Вкл' : 'Выкл',
+        action: () => { state.vibrateOn = !state.vibrateOn; resetHapticWarning(); if (state.vibrateOn) haptic(15, true); saveState(); hooks.render(); }
+      },
+      // ── Воспроизведение ──
       {
         label: 'Повтор',
         meta: repeatNames[state.repeat],
@@ -16341,31 +16665,13 @@ MENU_REGISTRY['settings'] = {
           hooks.render();
         }
       },
+      // ── Датчики ──
       {
-        label: 'Щелчки колеса',
-        meta: state.clickSound ? 'Вкл' : 'Выкл',
-        action: () => { state.clickSound = !state.clickSound; saveState(); hooks.render(); }
+        label: 'Гироскоп',
+        meta: state.gyroEnabled ? 'Вкл' : (state.gyroPending ? 'Тап' : 'Выкл'),
+        action: () => { state.gyroPending = false; toggleGyroscope(); }
       },
-      {
-        label: 'Звук диска HDD',
-        meta: state.hddSound ? 'Вкл' : 'Выкл',
-        action: () => { state.hddSound = !state.hddSound; if (state.hddSound) playHddSpinUp(); saveState(); hooks.render(); }
-      },
-      {
-        label: 'Вибрация',
-        meta: state.vibrateOn ? 'Вкл' : 'Выкл',
-        action: () => { state.vibrateOn = !state.vibrateOn; resetHapticWarning(); if (state.vibrateOn) haptic(15, true); saveState(); hooks.render(); }
-      },
-      {
-        label: 'Подсветка экрана',
-        meta: state.backlight ? 'Вкл' : 'Выкл',
-        action: () => { state.backlight = !state.backlight; saveState(); hooks.render(); }
-      },
-      {
-        label: 'Режим для дальтоников',
-        meta: state.colorblindMode ? 'Вкл' : 'Выкл',
-        action: () => { state.colorblindMode = !state.colorblindMode; applyAccessibility(); saveState(); hooks.render(); }
-      },
+      // ── Батарея ──
       {
         label: 'Процент заряда',
         meta: state.batteryShowPct ? 'Вкл' : 'Выкл',
@@ -16376,19 +16682,14 @@ MENU_REGISTRY['settings'] = {
         meta: state.batteryLiveSim ? 'Живая' : 'Авто (84%)',
         action: () => { state.batteryLiveSim = !state.batteryLiveSim; refreshBatteryDisplay(); saveState(); hooks.render(); }
       },
-      {
-        label: 'Тема',
-        arrow: true,
-        meta: themeMeta,
-        action: () => openMenu('theme')
-      },
+      // ── Система ──
       {
         label: 'Резервная копия',
         arrow: true,
         action: () => openMenu('backup')
       },
       {
-        label: 'Код доступа', icon: ICONS.lock, arrow: true, meta: state.lockOn ? 'вкл' : 'выкл',
+        label: 'Код доступа', arrow: true, meta: state.lockOn ? 'Вкл' : 'Выкл',
         action: () => needCode() ? startPin('unlock', () => openMenu('lock')) : openMenu('lock'),
         longAction: gated('fashion', () => openMenu('adult_hub'))
       },
@@ -17218,7 +17519,7 @@ return {};
 });
 
 // ── ui.menus-settings  (136 строк)  ← core.hooks, core.state, data.theme-presets, lib.pure, svc.icons, svc.persist, svc.statusbar, svc.theme, svc.toast, ui.menu-kit, ui.menu-settings
-Kernel.define('ui.menus-settings', ['core.hooks', 'core.state', 'data.theme-presets', 'lib.pure', 'svc.icons', 'svc.persist', 'svc.statusbar', 'svc.theme', 'svc.toast', 'ui.menu-kit', 'ui.menu-settings'], (M) => {
+Kernel.define('ui.menus-settings', ['core.hooks', 'core.state', 'data.theme-presets', 'lib.pure', 'svc.display-mode', 'svc.icons', 'svc.persist', 'svc.statusbar', 'svc.theme', 'svc.toast', 'ui.menu-kit', 'ui.menu-settings'], (M) => {
 const { hooks } = M['core.hooks'];
 const { practice, state } = M['core.state'];
 const { THEME_PRESETS } = M['data.theme-presets'];
@@ -17227,6 +17528,7 @@ const { ICONS } = M['svc.icons'];
 const { loadState, savePractice, saveState } = M['svc.persist'];
 const { MENU_REGISTRY, updateStatusBar } = M['svc.statusbar'];
 const { applyTheme } = M['svc.theme'];
+const { DISPLAY_MODES, applyDisplayMode } = M['svc.display-mode'];
 const { showToast } = M['svc.toast'];
 const { cycleEqPreset, gated, needCode, startPin, startTimer, updateIpodScale } = M['ui.menu-kit'];
 const { registerSettingsMenu } = M['ui.menu-settings'];
@@ -17274,6 +17576,7 @@ MENU_REGISTRY['backup'] = {
                 }
                 loadState();
                 applyTheme();
+                applyDisplayMode();
                 updateStatusBar();
                 hooks.render();
                 showToast('Настройки восстановлены');
@@ -17307,6 +17610,18 @@ MENU_REGISTRY['theme'] = {
       }
     }));
   }
+};
+MENU_REGISTRY['display_mode'] = {
+  title: 'Экран',
+  items: () => DISPLAY_MODES.map(({ id, label }) => ({
+    label,
+    meta: state.displayMode === id ? '✓' : '',
+    action: () => {
+      applyDisplayMode(id);
+      saveState();
+      hooks.render();
+    }
+  }))
 };
 MENU_REGISTRY['language'] = {
   title: 'Язык',
@@ -17376,7 +17691,7 @@ MENU_REGISTRY['my_files'] = {
       {
         label: 'Локальная папка',
         icon: ICONS.folder,
-        meta: state.localTracks.length ? state.localTracks.length + ' тр.' : '›',
+        meta: state.localTracks.length ? state.localTracks.length + T(' тр.') : '›',
         action: () => openMenu('local')
       },
       { label: 'Встроенный синтез', icon: ICONS.music, arrow: true, action: () => openMenu('synth') },
@@ -17959,7 +18274,7 @@ return { openView, goBack };
 });
 
 // ── ui.quick-dock  (322 строк)  ← core.hooks, core.runtime, core.sensors, core.state, data.archive-catalogs, data.theme-presets, feat.utilities, lib.pure, svc.audio-fx, svc.i18n, svc.local-db, svc.persist, svc.robot, svc.stations, svc.toast, svc.engravings, ui.gyro, ui.menu-registry, svc.statusbar, svc.theme, ui.visualizer
-Kernel.define('ui.quick-dock', ['core.hooks', 'core.runtime', 'core.sensors', 'core.state', 'data.archive-catalogs', 'data.theme-presets', 'feat.utilities', 'lib.pure', 'svc.audio-fx', 'svc.i18n', 'svc.local-db', 'svc.persist', 'svc.robot', 'svc.stations', 'svc.toast', 'svc.engravings', 'ui.gyro', 'ui.menu-registry', 'svc.statusbar', 'svc.theme', 'ui.visualizer'], (M) => {
+Kernel.define('ui.quick-dock', ['core.hooks', 'core.runtime', 'core.sensors', 'core.state', 'data.archive-catalogs', 'data.theme-presets', 'feat.utilities', 'lib.pure', 'svc.audio-fx', 'svc.display-mode', 'svc.i18n', 'svc.local-db', 'svc.persist', 'svc.robot', 'svc.stations', 'svc.toast', 'svc.engravings', 'ui.gyro', 'ui.menu-registry', 'svc.statusbar', 'svc.theme', 'ui.visualizer'], (M) => {
 const { hooks } = M['core.hooks'];
 const { rtVideo } = M['core.runtime'];
 const { gyroScroll } = M['core.sensors'];
@@ -17981,6 +18296,7 @@ const { cycleEqPreset, stopGame } = M['ui.menu-registry'];
 const { saveFavs } = M['svc.persist'];
 const { screenEl, updateStatusBar } = M['svc.statusbar'];
 const { applyTheme, getThemeLabel } = M['svc.theme'];
+const { cycleDisplayMode, getDisplayModeLabel } = M['svc.display-mode'];
 const { stopVisualizer } = M['ui.visualizer'];
 function toggleFavTrack(tr) {
   if (!tr || !tr.id) return;
@@ -18077,9 +18393,10 @@ function getQuickDockItems() {
     ? Math.max(1, Math.ceil((state.sleepEndsAt - Date.now()) / 60000)) + ' м'
     : 'Выкл';
   return [
+    // ── Навигация и быстрые действия ──
     {
       label: 'Моя музыка',
-      meta: state.localTracks.length ? state.localTracks.length + ' тр.' : '›',
+      meta: state.localTracks.length ? state.localTracks.length + T(' тр.') : '›',
       action: () => {
         closeQuickDock();
         if (state.view === 'game') stopGame();
@@ -18089,6 +18406,73 @@ function getQuickDockItems() {
         openMenu('local');
       }
     },
+    {
+      label: 'В избранное',
+      meta: '★',
+      action: () => {
+        if (state.view === 'photo' && state.photoList[state.photoIdx]) toggleFavPhoto(state.photoList[state.photoIdx]);
+        else if (state.view === 'videoPlayer' && state.currentVideo) hooks.toggleFavVideo(state.currentVideo);
+        else if (state.view === 'comic' && state.currentComic) toggleFavComic(state.currentComic);
+        else if (state.queue.length) toggleFavTrack(currentTrack());
+        else showToast('Ничего не играет');
+      }
+    },
+    // ── Экран и внешний вид ──
+    {
+      label: 'Тема',
+      meta: state.theme === 'auto' ? 'Авто' : getThemeLabel(state.theme),
+      action: () => {
+        const order = THEMES;
+        const cur = order.includes(state.theme) ? order.indexOf(state.theme) : 0;
+        state.theme = order[(cur + 1) % order.length];
+        applyTheme(false); saveState();
+      }
+    },
+    {
+      label: 'Экран',
+      meta: T(getDisplayModeLabel(state.displayMode)),
+      action: () => {
+        const next = cycleDisplayMode();
+        saveState();
+        showToast(T('Экран') + ': ' + T(getDisplayModeLabel(next)));
+        if (quickDock.open) renderQuickDock();
+      }
+    },
+    {
+      label: 'Подсветка',
+      meta: state.backlight ? 'Вкл' : 'Выкл',
+      action: () => {
+        state.backlight = !state.backlight;
+        saveState(); updateStatusBar();
+      }
+    },
+    {
+      label: 'Штрихи корпуса',
+      meta: state.caseEngravings ? 'Вкл' : 'Выкл',
+      action: () => {
+        state.caseEngravings = !state.caseEngravings;
+        saveState();
+        if (typeof syncCaseEngravings === 'function') syncCaseEngravings(true);
+        if (quickDock.open) renderQuickDock();
+      }
+    },
+    // ── Звук ──
+    {
+      label: 'Эквалайзер',
+      meta: (EQ_PRESETS[state.eqPreset] || EQ_PRESETS.off).label,
+      action: () => {
+        cycleEqPreset();
+      }
+    },
+    {
+      label: 'Треск пластинки',
+      meta: state.vinylCrackle ? 'Вкл' : 'Выкл',
+      action: () => {
+        state.vinylCrackle = !state.vinylCrackle;
+        syncVinylCrackle(); saveState(); updateStatusBar();
+      }
+    },
+    // ── Датчики ──
     {
       label: 'Гироскоп',
       meta: state.gyroEnabled ? 'Вкл' : (state.gyroPending ? 'Тап' : 'Выкл'),
@@ -18106,60 +18490,7 @@ function getQuickDockItems() {
         showToast('Горизонт откалиброван');
       }
     },
-    {
-      label: 'Эквалайзер',
-      meta: (EQ_PRESETS[state.eqPreset] || EQ_PRESETS.off).label,
-      action: () => {
-        cycleEqPreset();
-      }
-    },
-    {
-      label: 'Треск пластинки',
-      meta: state.vinylCrackle ? 'Вкл' : 'Выкл',
-      action: () => {
-        state.vinylCrackle = !state.vinylCrackle;
-        syncVinylCrackle(); saveState(); updateStatusBar();
-      }
-    },
-    {
-      label: 'Штрихи корпуса',
-      meta: state.caseEngravings ? 'Вкл' : 'Выкл',
-      action: () => {
-        state.caseEngravings = !state.caseEngravings;
-        saveState();
-        if (typeof syncCaseEngravings === 'function') syncCaseEngravings(true);
-        if (quickDock.open) renderQuickDock();
-      }
-    },
-    {
-      label: 'В избранное',
-      meta: '★',
-      action: () => {
-        if (state.view === 'photo' && state.photoList[state.photoIdx]) toggleFavPhoto(state.photoList[state.photoIdx]);
-        else if (state.view === 'videoPlayer' && state.currentVideo) hooks.toggleFavVideo(state.currentVideo);
-        else if (state.view === 'comic' && state.currentComic) toggleFavComic(state.currentComic);
-        else if (state.queue.length) toggleFavTrack(currentTrack());
-        else showToast('Ничего не играет');
-      }
-    },
-    {
-      label: 'Тема',
-      meta: state.theme === 'auto' ? 'Авто' : getThemeLabel(state.theme),
-      action: () => {
-        const order = THEMES;
-        const cur = order.includes(state.theme) ? order.indexOf(state.theme) : 0;
-        state.theme = order[(cur + 1) % order.length];
-        applyTheme(false); saveState();
-      }
-    },
-    {
-      label: 'Подсветка',
-      meta: state.backlight ? 'Вкл' : 'Выкл',
-      action: () => {
-        state.backlight = !state.backlight;
-        saveState(); updateStatusBar();
-      }
-    },
+    // ── Система ──
     {
       label: 'Таймер сна',
       meta: sleepLeft,
@@ -18522,7 +18853,7 @@ function renderBase() {
     `;
   }
 }
-return { render, renderBase };
+return { render };
 });
 
 // ── ui.trailer-digest  (99 строк)  ← core.hooks, core.runtime, core.state, feat.photos, lib.pure, svc.enrich, svc.haptics, svc.i18n, svc.icons, svc.toast, svc.fullscreen
@@ -19448,7 +19779,7 @@ return { checkHoldGuard };
 // ════════════════════════════════════════════════════════════════════════════
 
 // ── app  (308 строк)  ← feat.loaders, feat.playback, feat.viewers, ui.menu-registry, ui.quick-dock, svc.local-db, svc.statusbar, core.hooks, core.runtime, svc.icons, svc.cache, svc.robot, svc.i18n, svc.toast, svc.haptics, svc.persist, core.state, data.archive-catalogs, app.selftest, data.stations, i18n.dictionaries, lib.pure, svc.engravings, svc.theme, ui.menu-items, ui.coverflow, ui.renderer, ui.navigation
-Kernel.define('app', ['feat.loaders', 'feat.playback', 'feat.viewers', 'ui.menu-registry', 'ui.quick-dock', 'svc.local-db', 'svc.statusbar', 'core.hooks', 'core.runtime', 'svc.icons', 'svc.cache', 'svc.robot', 'svc.i18n', 'svc.toast', 'svc.haptics', 'svc.persist', 'core.state', 'data.archive-catalogs', 'app.selftest', 'data.stations', 'i18n.dictionaries', 'lib.pure', 'svc.engravings', 'svc.theme', 'ui.menu-items', 'ui.coverflow', 'ui.renderer', 'ui.navigation'], (M) => {
+Kernel.define('app', ['feat.loaders', 'feat.playback', 'feat.viewers', 'ui.menu-registry', 'ui.quick-dock', 'svc.local-db', 'svc.statusbar', 'core.hooks', 'core.runtime', 'svc.icons', 'svc.cache', 'svc.robot', 'svc.i18n', 'svc.toast', 'svc.haptics', 'svc.persist', 'core.state', 'data.archive-catalogs', 'app.selftest', 'data.stations', 'i18n.dictionaries', 'lib.pure', 'svc.display-mode', 'svc.engravings', 'svc.theme', 'ui.menu-items', 'ui.coverflow', 'ui.renderer', 'ui.navigation'], (M) => {
 const { loadArchiveAudio, loadArchiveVideo, loadComics, loadRadioBrowserStations } = M['feat.loaders'];
 const { bindAudio, endPractice, freshAudio, mountAudioEl, nextTrack, playQueueItem, prevTrack, togglePlay, updateMediaSession } = M['feat.playback'];
 const { startComicReader, startVideoPlayer, toggleFavVideo, videoStepTrack } = M['feat.viewers'];
@@ -19735,8 +20066,10 @@ document.addEventListener('touchend', e => {
 document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 // ── Запуск ──
 window.__ipodCheck = runSelfTest;
+const { applyDisplayMode } = M['svc.display-mode'];
 function bootApp() {
 applyTheme(false);
+applyDisplayMode();
 startAmbientEngravings();
 }
 if (document.readyState === 'loading') {
@@ -21793,13 +22126,12 @@ lotr_ring: `<svg viewBox="0 0 320 530" preserveAspectRatio="none">
 };
 const CASE_SKETCHES = {
   tengwar_strip: {
-    viewBox: '0 0 64 48',
-    paths: [
-      { d: 'M6 26 C10 14, 14 14, 16 26 C17 31, 20 18, 24 18 C27 18, 27 32, 31 24 C34 16, 38 16, 40 26 C42 32, 46 18, 50 22 C53 25, 56 16, 59 24', len: 110, dur: 1.5 },
-      { d: 'M12 12 C13 10, 15 10, 16 12 M26 11 C27 9, 29 9, 30 11 M42 12 C43 10, 45 10, 46 12', len: 30, dur: 0.9, cls: 'guide' },
-      { d: 'M10 34 C22 36, 42 36, 54 34', len: 50, dur: 1.0, cls: 'guide' }
-    ],
-    label: 'TENGWAR'
+    caption: 'TENGWAR',
+    svg: `<svg viewBox="0 0 64 48" aria-hidden="true">
+      <path class="draw-stroke" d="M6 26 C10 14, 14 14, 16 26 C17 31, 20 18, 24 18 C27 18, 27 32, 31 24 C34 16, 38 16, 40 26 C42 32, 46 18, 50 22 C53 25, 56 16, 59 24"/>
+      <path class="guide" d="M12 12 C13 10, 15 10, 16 12 M26 11 C27 9, 29 9, 30 11 M42 12 C43 10, 45 10, 46 12"/>
+      <path class="guide" d="M10 34 C22 36, 42 36, 54 34"/>
+    </svg>`
   },
   ipod: {
     caption: 'PAT. D478,925',
@@ -22123,26 +22455,6 @@ const PHOTO_CATS = {
   pinup: {
     menu: 'Винтажный гламур и будуар', lock: 'fashion',
     sources: [{ src: 'met', q: 'corset', dep: 8 }, { src: 'aic', q: 'boudoir' }, { src: 'cle', q: 'reclining' }, { src: 'wiki', q: 'Vintage pin-up fashion illustration' }]
-  },
-  vs: {
-    menu: "Victoria's Secret: показы", lock: 'fashion',
-    sources: [
-      { src: 'wiki', q: "Victoria's Secret Fashion Show" },
-      { src: 'wiki', q: "Victoria's Secret model runway" },
-      { src: 'wiki', q: 'lingerie fashion show runway' }
-    ]
-  },
-  runway: {
-    menu: 'Недели моды и подиум', lock: 'fashion',
-    sources: [
-      { src: 'wiki', q: 'fashion week runway model' },
-      { src: 'wiki', q: 'haute couture paris fashion week' },
-      { src: 'aic', q: 'fashion dress' }
-    ]
-  },
-  couture: {
-    menu: 'Костюм и высокая мода', lock: 'fashion',
-    sources: [{ src: 'met', q: 'dress', dep: 8 }, { src: 'aic', q: 'costume fashion' }, { src: 'cle', q: 'fashion' }]
   },
   glamour90s: {
     menu: 'Гламур и подиум 90–2000-х', lock: 'fashion',

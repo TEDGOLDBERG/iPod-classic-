@@ -2088,7 +2088,7 @@ body.screen-evening .calc-btn {
     padding: 21px;
   }
   .menu-item {
-    height: 32px;
+    height: 30px;
     padding: 0 9px 0 6px;
     gap: 7px;
     font-size: 15px;
@@ -17780,8 +17780,8 @@ function updateIpodScale() {
       ipodH = Math.ceil(vh / scaleW);
       const innerH = Math.max(420, ipodH - padTopInner - padBotInner);
       const extra = Math.max(0, innerH - 627);
-      const screenH = 300 + extra * 0.382;
-      const wheelH = 308 + extra * 0.618;
+      const screenH = 344 + extra * 0.45;
+      const wheelH = Math.max(264, innerH - screenH - 19);
       screenPct = +((screenH / innerH) * 100).toFixed(2);
       wheelPct = +((wheelH / innerH) * 100).toFixed(2);
       const wheelSize = 318 * 0.764;
@@ -17794,10 +17794,10 @@ function updateIpodScale() {
       const bodyPadY = cs ? ((parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0)) : 0;
       const padX = Math.max(16, bodyPadX);
       const padY = Math.max(vh < 700 ? 8 : 18, bodyPadY);
-      const baseFullH = 669; // 582 + 87px (screen bezel 213px -> 300px = 318 * (1 - φ⁻⁶))
+      const baseFullH = 706; // Taller screen so all 10 root menu items fit without scrolling
       ipodH = baseFullH;
-      screenPct = 47.85;
-      wheelPct = 49.12;
+      screenPct = 50.8;
+      wheelPct = 46.2;
       const fit = Math.min((vw - padX) / 360, (vh - padY) / ipodH);
       ipodScale = Math.max(0.5, fit);
     }
@@ -18255,8 +18255,8 @@ MENU_REGISTRY['root'] = {
       { label: 'Игры', icon: ICONS.game, arrow: true, action: () => openMenu('games') },
       { label: 'Утилиты', icon: ICONS.settings, arrow: true, action: () => openMenu('utilities') },
       { label: 'Настройки', icon: ICONS.settings, arrow: true, action: () => openMenu('settings') },
-      { label: 'О плеере', icon: ICONS.info, arrow: true, action: () => hooks.openView('about') },
-      { label: 'Язык', icon: ICONS.globe, arrow: true, action: () => openMenu('language') }
+      { label: 'Язык', icon: ICONS.globe, arrow: true, action: () => openMenu('language') },
+      { label: 'О плеере', icon: ICONS.info, arrow: true, action: () => hooks.openView('about') }
     ];
     if (state.queue.length) items.unshift({ label: 'Сейчас играет', icon: ICONS.play, arrow: true, action: () => hooks.openView('nowPlaying') });
     return items;
@@ -20179,7 +20179,7 @@ function renderBase(preItems) {
     let items = preItems || getMenuItems(state.currentMenu);
     if (!items.length) items = [{ label: 'Раздел пуст', meta: 'Назад', action: () => hooks.goBack() }];
     const cachedMenu = screenBody._menuCache;
-    const itemH = window.innerWidth <= 520 ? 32 : 26;
+    const itemH = window.innerWidth <= 520 ? 30 : 26;
     const sameLayout = cachedMenu &&
       cachedMenu.menu === state.currentMenu &&
       cachedMenu.itemH === itemH &&

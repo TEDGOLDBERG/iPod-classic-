@@ -3135,6 +3135,11 @@ body.os-lotr-ring .status-title {
   background-size: 3px 3px, 4px 4px, 100% 100%;
   background-position: 0 0, 1.5px 1.5px, 0 0;
 }
+/* Видимый фокус для клавиатурной навигации (колесо рисует свой фокус; мышь/тач кольцо не вызывают) */
+.ipod :focus-visible, button:focus-visible, [tabindex]:focus-visible, .modal-input:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
 </style>
 </head>
 <body class="theme-classic">
@@ -4329,6 +4334,7 @@ return { parseId3Basic, parseMp4Basic, revokeTrackListUrls };
 // ── svc.cache  (54 строк)  ← lib.pure
 Kernel.define('svc.cache', ['lib.pure'], (M) => {
 const { CACHE_MAX_ENTRIES, CACHE_PREFIX, CACHE_TTL_MS } = M['lib.pure'];
+const _luMem = new Map();
 function pruneCache(maxKeep = CACHE_MAX_ENTRIES) {
   try {
     const now = Date.now();
@@ -4337,11 +4343,20 @@ function pruneCache(maxKeep = CACHE_MAX_ENTRIES) {
       const k = localStorage.key(i);
       if (!k || !k.startsWith(CACHE_PREFIX)) continue;
       try {
-        const obj = JSON.parse(localStorage.getItem(k) || 'null');
-        if (!obj || typeof obj.ts !== 'number' || now - obj.ts > CACHE_TTL_MS) {
+        const raw = localStorage.getItem(k) || '';
+        // Формат записи {"ts":..,"lu":..,"data":..}: берём ts/lu из заголовка, не парся тело целиком
+        const m = /^\{"ts":(\d+),"lu":(\d+)/.exec(raw.slice(0, 64));
+        let ts, lu;
+        if (m) { ts = +m[1]; lu = +m[2]; }
+        else {
+          const obj = JSON.parse(raw || 'null');
+          if (obj && typeof obj.ts === 'number') { ts = obj.ts; lu = typeof obj.lu === 'number' ? obj.lu : obj.ts; }
+        }
+        if (typeof ts !== 'number' || now - ts > CACHE_TTL_MS) {
           localStorage.removeItem(k);
         } else {
-          entries.push({ k, lu: typeof obj.lu === 'number' ? obj.lu : obj.ts });
+          const mem = _luMem.get(k);
+          entries.push({ k, lu: mem && mem > lu ? mem : lu });
         }
       } catch (err) {
         localStorage.removeItem(k);
@@ -4350,7 +4365,7 @@ function pruneCache(maxKeep = CACHE_MAX_ENTRIES) {
     if (entries.length > maxKeep) {
       entries.sort((a, b) => a.lu - b.lu);
       const toRemove = entries.length - maxKeep;
-      for (let i = 0; i < toRemove; i++) localStorage.removeItem(entries[i].k);
+      for (let i = 0; i < toRemove; i++) { localStorage.removeItem(entries[i].k); _luMem.delete(entries[i].k); }
     }
   } catch (e) {}
 }
@@ -4366,9 +4381,7 @@ function cacheGet(key) {
       localStorage.removeItem(CACHE_PREFIX + key);
       return null;
     }
-    if (!obj.lu || now - obj.lu > 60000) {
-      try { obj.lu = now; localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(obj)); } catch (_) {}
-    }
+    _luMem.set(CACHE_PREFIX + key, now); // «последнее использование» держим в памяти: чтение не пишет в localStorage
     return obj.data;
   } catch (e) { return null; }
 }
@@ -5366,9 +5379,18 @@ async function handlePickedFiles(fileList, target = 'main') {
       if (added > 0) showToast(`Добавлено: ${added}` + (skipped ? ` (пропущено ${skipped})` : ''));
       else showToast('Все треки уже в памяти');
     } catch (err) {
-      revokeTrackListUrls(state.localTracks);
-      state.localTracks = tracks;
-      showToast('Загружено (без сохранения): ' + tracks.length);
+      // Часть файлов могла уже попасть в БД: перечитываем библиотеку, а не подменяем её новой пачкой.
+      let reloaded = false;
+      try { await loadLocalMusic(); reloaded = state.localStatus === 'ready'; } catch (_) {}
+      if (reloaded) {
+        revokeTrackListUrls(tracks);
+        showToast('Сохранено не всё: проверьте свободное место');
+      } else {
+        // URL, которыми владеет localUrls, не трогаем
+        revokeTrackListUrls(state.localTracks.filter(t => !localUrls.has(t.dbId)));
+        state.localTracks = tracks;
+        showToast('Загружено (без сохранения): ' + tracks.length);
+      }
     }
     if (state.currentMenu === 'local') hooks.render();
     else openMenu('local');
@@ -5376,20 +5398,29 @@ async function handlePickedFiles(fileList, target = 'main') {
 }
 // ===== Локальная музыка: автосохранение в IndexedDB (ipod_local_music) =====
 const localUrls = new Map();
+let _localDbP = null;
 function localDb() {
-  return new Promise((res, rej) => {
+  if (_localDbP) return _localDbP;
+  _localDbP = new Promise((res, rej) => {
     const r = indexedDB.open('ipod_local_music', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('tracks', { keyPath: 'id', autoIncrement: true });
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
+    r.onsuccess = () => {
+      const db = r.result;
+      db.onversionchange = () => { try { db.close(); } catch (_) {} _localDbP = null; };
+      db.onclose = () => { _localDbP = null; };
+      res(db);
+    };
+    r.onerror = () => { _localDbP = null; rej(r.error); };
+    r.onblocked = () => { _localDbP = null; };
   });
+  return _localDbP;
 }
 async function localTx(mode, fn) {
   const db = await localDb();
   return new Promise((res, rej) => {
     const tx = db.transaction('tracks', mode), q = fn(tx.objectStore('tracks'));
     tx.oncomplete = () => res(q && q.result);
-    tx.onerror = tx.onabort = () => rej(tx.error);
+    tx.onerror = tx.onabort = () => rej(tx.error || new Error('IndexedDB transaction aborted'));
   });
 }
 const localAll = () => localTx('readonly', s => s.getAll());
@@ -5573,20 +5604,29 @@ const { SYNTH_TRACKS } = M['data.stations'];
 // ===== Мои записи: личные файлы в памяти браузера (IndexedDB), в репозиторий и в страницу не попадают =====
 const myInput = document.getElementById('myInput');
 const myUrls = new Map();
+let _myDbP = null;
 function myDb() {
-  return new Promise((res, rej) => {
+  if (_myDbP) return _myDbP;
+  _myDbP = new Promise((res, rej) => {
     const r = indexedDB.open('ipod_my', 1);
     r.onupgradeneeded = () => r.result.createObjectStore('files', { keyPath: 'id', autoIncrement: true });
-    r.onsuccess = () => res(r.result);
-    r.onerror = () => rej(r.error);
+    r.onsuccess = () => {
+      const db = r.result;
+      db.onversionchange = () => { try { db.close(); } catch (_) {} _myDbP = null; };
+      db.onclose = () => { _myDbP = null; };
+      res(db);
+    };
+    r.onerror = () => { _myDbP = null; rej(r.error); };
+    r.onblocked = () => { _myDbP = null; };
   });
+  return _myDbP;
 }
 async function myTx(mode, fn) {
   const db = await myDb();
   return new Promise((res, rej) => {
     const tx = db.transaction('files', mode), q = fn(tx.objectStore('files'));
     tx.oncomplete = () => res(q && q.result);
-    tx.onerror = tx.onabort = () => rej(tx.error);
+    tx.onerror = tx.onabort = () => rej(tx.error || new Error('IndexedDB transaction aborted'));
   });
 }
 const myAll = () => myTx('readonly', s => s.getAll());
@@ -5715,11 +5755,27 @@ function clearStorageCache() {
     return 0;
   }
 }
+function trimStorageCache() {
+  try {
+    const items = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(CACHE_PREFIX)) continue;
+      const m = /^\{"ts":(\d+)/.exec((localStorage.getItem(k) || '').slice(0, 32));
+      items.push({ k, ts: m ? +m[1] : 0 });
+    }
+    items.sort((a, b) => a.ts - b.ts);
+    const n = Math.ceil(items.length / 2);
+    for (let i = 0; i < n; i++) localStorage.removeItem(items[i].k);
+    return n;
+  } catch (e) { return 0; }
+}
 function safeStorageSet(key, raw) {
   try {
     localStorage.setItem(key, raw);
     return true;
   } catch (e) {
+    try { if (trimStorageCache() > 0) { localStorage.setItem(key, raw); return true; } } catch (_) {}
     clearStorageCache();
     try {
       localStorage.setItem(key, raw);
@@ -6464,6 +6520,25 @@ registerTranslations({
   "Элитный звук (FLAC)": {"he": "צליל איכותי (FLAC)", "ar": "صوت فاخر (FLAC)", "zh": "无损音质 (FLAC)", "es": "Sonido de élite (FLAC)"},
   "Топ-25 Apple": {"he": "טופ 25 Apple", "ar": "أفضل 25 Apple", "zh": "Apple 前25名", "es": "Top-25 Apple"},
   "Архив трейлеров": {"he": "ארכיון טריילרים", "ar": "أرشيف الإعلانات", "zh": "预告片档案", "es": "Archivo de tráilers"},
+  "Презентация первого iPhone (2007)": {"en": "First iPhone Keynote (2007)", "de": "Erste iPhone-Keynote (2007)", "es": "Keynote del primer iPhone (2007)", "he": "השקת ה-iPhone הראשון (2007)", "ar": "عرض iPhone الأول (2007)", "zh": "初代 iPhone 发布会 (2007)"},
+  "Ищу презентацию первого iPhone...": {"en": "Finding the first iPhone keynote...", "de": "Suche erste iPhone-Keynote...", "es": "Buscando la keynote del primer iPhone...", "he": "מחפש את השקת ה-iPhone הראשון...", "ar": "أبحث عن عرض iPhone الأول...", "zh": "正在查找初代 iPhone 发布会..."},
+  "Презентации Apple и Джобса": {"en": "Apple & Jobs Keynotes", "de": "Apple & Jobs Keynotes", "es": "Keynotes de Apple y Jobs", "he": "מצגות Apple וג׳ובס", "ar": "عروض Apple وجوبز", "zh": "Apple 与乔布斯发布会"},
+  "Ищу презентации Apple...": {"en": "Finding Apple keynotes...", "de": "Suche Apple-Keynotes...", "es": "Buscando keynotes de Apple...", "he": "מחפש מצגות Apple...", "ar": "أبحث عن عروض Apple...", "zh": "正在查找 Apple 发布会..."},
+  "Интервью и речи Стива Джобса": {"en": "Steve Jobs Interviews & Talks", "de": "Steve Jobs Interviews & Reden", "es": "Entrevistas y charlas de Steve Jobs", "he": "ראיונות ונאומים של סטיב ג׳ובס", "ar": "مقابلات وخطابات ستيف جوبز", "zh": "史蒂夫·乔布斯访谈与演讲"},
+  "Ищу интервью Стива Джобса...": {"en": "Finding Steve Jobs interviews...", "de": "Suche Steve Jobs Interviews...", "es": "Buscando entrevistas de Steve Jobs...", "he": "מחפש ראיונות של סטיב ג׳ובס...", "ar": "أبحث عن مقابلات ستيف جوبز...", "zh": "正在查找乔布斯访谈..."},
+  "История Apple и реклама": {"en": "Apple History & Classic Ads", "de": "Apple-Geschichte & Werbung", "es": "Historia de Apple y anuncios", "he": "היסטוריית Apple ופרסומות", "ar": "تاريخ Apple والإعلانات", "zh": "Apple 历史与经典广告"},
+  "Ищу документалки об Apple...": {"en": "Finding Apple documentaries...", "de": "Suche Apple-Dokumentationen...", "es": "Buscando documentales de Apple...", "he": "מחפש דוקו על Apple...", "ar": "أبحث عن وثائقيات Apple...", "zh": "正在查找 Apple 纪录片..."},
+  "Речи и интервью: Стив Джобс": {"en": "Audio: Steve Jobs Talks", "de": "Audio: Steve Jobs Reden", "es": "Audio: charlas de Steve Jobs", "he": "שמע: נאומים של סטיב ג׳ובס", "ar": "صوت: خطابات ستيف جوبز", "zh": "音频：乔布斯演讲与访谈"},
+  "Ищу речи Стива Джобса...": {"en": "Finding Steve Jobs audio...", "de": "Suche Steve Jobs Audio...", "es": "Buscando audio de Steve Jobs...", "he": "מחפש הקלטות של סטיב ג׳ובס...", "ar": "أبحث عن تسجيلات ستيف جوبز...", "zh": "正在查找乔布斯音频..."},
+  "Аудиоистория Apple и Кремниевой долины": {"en": "Apple & Silicon Valley Audio", "de": "Apple & Silicon Valley Audio", "es": "Historia de Apple en audio", "he": "אודיו: היסטוריית Apple", "ar": "تاريخ Apple الصوتي", "zh": "Apple 与硅谷音频历史"},
+  "Ищу аудиоисторию Apple...": {"en": "Finding Apple audio history...", "de": "Suche Apple-Audiogeschichte...", "es": "Buscando historia de Apple en audio...", "he": "מחפש היסטוריה קולית של Apple...", "ar": "أبحث عن تاريخ Apple الصوتي...", "zh": "正在查找 Apple 音频历史..."},
+  "Книги об Apple и Стиве Джобсе": {"en": "Books on Steve Jobs & Apple", "de": "Bücher über Steve Jobs & Apple", "es": "Libros sobre Steve Jobs y Apple", "he": "ספרים על סטיב ג׳ובס ו-Apple", "ar": "كتب عن ستيف جوبز وApple", "zh": "乔布斯与 Apple 书籍"},
+  "Ищу книги об Apple...": {"en": "Finding Apple books...", "de": "Suche Apple-Bücher...", "es": "Buscando libros de Apple...", "he": "מחפש ספרים על Apple...", "ar": "أبحث عن كتب Apple...", "zh": "正在查找 Apple 书籍..."},
+  "Документы, буклеты и Macworld": {"en": "Manuals, Brochures & Macworld", "de": "Handbücher, Prospekte & Macworld", "es": "Manuales, folletos y Macworld", "he": "מדריכים, חוברות ו-Macworld", "ar": "أدلة وكتيبات وMacworld", "zh": "手册、宣传册与 Macworld"},
+  "Ищу документы и буклеты Apple...": {"en": "Finding Apple manuals & docs...", "de": "Suche Apple-Handbücher...", "es": "Buscando manuales de Apple...", "he": "מחפש מסמכים של Apple...", "ar": "أبحث عن مستندات Apple...", "zh": "正在查找 Apple 手册与文档..."},
+  "Письма и архивные бумаги Apple": {"en": "Letters & Archive Papers", "de": "Briefe & Archivpapiere", "es": "Cartas y archivos de Apple", "he": "מכתבים וארכיון Apple", "ar": "رسائل وأرشيف Apple", "zh": "Apple 信件与档案文件"},
+  "Ищу письма и архивы Apple...": {"en": "Finding Apple letters & archives...", "de": "Suche Apple-Briefe & Archive...", "es": "Buscando cartas y archivos de Apple...", "he": "מחפש מכתבים וארכיון Apple...", "ar": "أبحث عن رسائل وأرشيف Apple...", "zh": "正在查找 Apple 信件与档案..."},
+  "Фото: история Apple и Mac": {"en": "Photos: Apple & Mac History", "de": "Fotos: Apple & Mac Geschichte", "es": "Fotos: historia de Apple y Mac", "he": "תמונות: היסטוריית Apple ו-Mac", "ar": "صور: تاريخ Apple وMac", "zh": "图片：Apple 与 Mac 历史"},
   "Поиск зеркала...": {"he": "מחפש מראה...", "ar": "جاري البحث عن مرآة...", "zh": "正在查找镜像...", "es": "Buscando espejo..."},
   "зерк.": {"he": "מראה", "ar": "مرآة", "zh": "镜像", "es": "esp."},
   "Центр — найти и включить": {"he": "מרכז — חפש והפעל", "ar": "الوسط — ابحث وشغّل", "zh": "中心键 — 查找并播放", "es": "Centro — buscar y reproducir"},
@@ -15517,17 +15592,26 @@ function openDiary() {
     }
   }
 
+  let diaryDbP = null;
   function openDiaryDB() {
-    return new Promise((resolve, reject) => {
-      if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+    if (diaryDbP) return diaryDbP;
+    diaryDbP = new Promise((resolve, reject) => {
+      if (!window.indexedDB) { diaryDbP = null; return reject(new Error('No IndexedDB')); }
       const req = indexedDB.open('ipod_diary_db', 1);
       req.onupgradeneeded = () => {
         const db = req.result;
         if (!db.objectStoreNames.contains('entries')) db.createObjectStore('entries', { keyPath: 'id' });
       };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
+      req.onsuccess = () => {
+        const db = req.result;
+        db.onversionchange = () => { try { db.close(); } catch (_) {} diaryDbP = null; };
+        db.onclose = () => { diaryDbP = null; };
+        resolve(db);
+      };
+      req.onerror = () => { diaryDbP = null; reject(req.error); };
+      req.onblocked = () => { diaryDbP = null; };
     });
+    return diaryDbP;
   }
   async function dbLoadAll() {
     try {
@@ -18644,6 +18728,17 @@ MENU_REGISTRY['root'] = {
       { label: 'Язык', icon: ICONS.globe, arrow: true, action: () => openMenu('language') },
       { label: 'О плеере', icon: ICONS.info, arrow: true, action: () => hooks.openView('about') }
     ];
+    const activeTheme = state.theme === 'auto' ? autoThemeName() : state.theme;
+    if (activeTheme === 'powermac_g4' || activeTheme === 'powermac_g5') {
+      const insertAt = Math.min(4, items.length);
+      items.splice(insertAt, 0, {
+        label: 'Steve Jobs & Apple',
+        icon: ICONS.star,
+        arrow: true,
+        meta: activeTheme === 'powermac_g4' ? 'G4' : 'G5',
+        action: () => openMenu('apple_media')
+      });
+    }
     if (state.queue.length) items.unshift({ label: 'Сейчас играет', icon: ICONS.play, arrow: true, action: () => hooks.openView('nowPlaying') });
     return items;
   }
@@ -18658,6 +18753,21 @@ MENU_REGISTRY['lotr_media'] = {
       iaItem('lotr_silmarillion', ICONS.book),
       rbItem('lotr_fantasy_radio'),
       vItem('lotr_film_archive')
+    ];
+  }
+};
+MENU_REGISTRY['apple_media'] = {
+  title: 'Steve Jobs & Apple',
+  items: () => {
+    return [
+      vItem('apple_iphone_2007'),
+      vItem('apple_keynotes'),
+      vItem('apple_interviews'),
+      vItem('apple_history_docs'),
+      iaItem('apple_speeches', ICONS.radio),
+      iaItem('apple_history_audio', ICONS.music),
+      ...['apple_books', 'apple_manuals_docs', 'apple_letters_docs'].map(cmItem),
+      ...phItems(['apple_history_photo'])
     ];
   }
 };
@@ -20205,7 +20315,7 @@ const { toggleGyroscope } = M['ui.gyro'];
 const { cycleEqPreset, stopGame } = M['ui.menu-registry'];
 const { saveFavs } = M['svc.persist'];
 const { screenEl, updateStatusBar } = M['svc.statusbar'];
-const { applyTheme, getThemeLabel } = M['svc.theme'];
+const { applyTheme, autoThemeName, getThemeLabel } = M['svc.theme'];
 const { cycleDisplayMode, getDisplayModeLabel } = M['svc.display-mode'];
 const { stopVisualizer } = M['ui.visualizer'];
 function toggleFavTrack(tr) {
@@ -20298,6 +20408,10 @@ async function mediaRobotRun(force = false) {
         hooks.loadArchiveVideo('features').catch(() => {});
         hooks.loadArchiveVideo('auteur').catch(() => {});
         hooks.loadArchiveAudio('kids').catch(() => {});
+        const activeTheme = state.theme === 'auto' ? autoThemeName() : state.theme;
+        if (activeTheme === 'powermac_g4' || activeTheme === 'powermac_g5') {
+          hooks.loadArchiveVideo('apple_iphone_2007').catch(() => {});
+        }
       }
     }
   } finally {
@@ -22541,10 +22655,10 @@ function runSelfTest() {
   ok('LOCAL_MUSIC_PERSISTENCE', typeof loadLocalMusic === 'function' && typeof deleteLocalTrack === 'function' && typeof clearLocalMusic === 'function' && typeof parseMp4Basic === 'function' && typeof saveLastLocalPosition === 'function');
   const menuIdsOk = ['root', 'adult_hub', 'adult_video', 'adult_photo', 'adult_mags', 'my_files', 'local', 'local_artists', 'local_del', 'my', 'settings'].every(id => Array.isArray(hooks.getMenuItems(id)));
   ok('MENU_RENDER_CHECK', menuIdsOk);
-  const robotMirrorsOk = ['fashion', 'burlesque', 'midnight', 'arthouse18', 'noir', 'ru_cinema', 'ru_ballet_video', 'ru_anim', 'ru_chronicle', 'hw_golden', 'hw_noir_western', 'hw_scifi_cult', 'hw_bts', 'adult_cinema', 'adult_runway', 'adult_club', 'nude_art_film', 'nude_modern', 'nude_figure_video', 'adult_sexploitation', 'adult_euro_erotica', 'adult_dance_show', 'adult_thriller_18', 'adult_stag_films', 'adult_golden_age', 'adult_vhs_80s', 'adult_hardcore', 'adult_softcore_night', 'adult_naturist_retro', 'adult_striptease_loops', 'adult_fetish_kink', 'adult_queer_cinema', 'adult_animation', 'adult_music_clips', 'adult_sex_docs', 'westerns', 'martial_arts', 'horror80', 'cc_cinema'].every(k => IA_VIDEO[k] && IA_VIDEO[k].fallbackQ) &&
-    ['pulp_mag', 'vintage_mag', 'pinup_art', 'mag_modern_18', 'ru_books', 'ru_art_books', 'ru_history_docs', 'adult_vintage_erotica', 'adult_mens_mags', 'adult_sleaze_paperbacks', 'adult_kamasutra_east', 'adult_sex_education', 'adult_mags_modern', 'adult_comix_underground', 'adult_erotic_poetry', 'dict_ru', 'dict_en', 'dict_he', 'dict_ar', 'dict_es', 'dict_de'].every(k => IA_COMICS[k] && IA_COMICS[k].fallbackQ) &&
-    ['ru_vinyl78', 'ru_classical', 'ru_audiobooks', 'adult_audio_classics', 'adult_audio_stories', 'adult_audio_asmr', 'adult_audio_risque78', 'adult_audio_party', 'adult_audio_lounge'].every(k => IA_AUDIO[k] && IA_AUDIO[k].fallbackQ) &&
-    ['nude', 'venus', 'pinup', 'glamour90s', 'artnude90s', 'glamour10s', 'artnude10s', 'nude_photo_classic', 'nude_boudoir', 'nude_bodyscape', 'nude_nature', 'masters_fine_nude', 'masters_glamour', 'masters_magnum', 'ru_paintings', 'ru_avantgarde', 'ru_ballet', 'ru_history_photo'].every(k => PHOTO_CATS[k] && PHOTO_CATS[k].sources && PHOTO_CATS[k].sources.length >= 3);
+  const robotMirrorsOk = ['fashion', 'burlesque', 'midnight', 'arthouse18', 'noir', 'ru_cinema', 'ru_ballet_video', 'ru_anim', 'ru_chronicle', 'hw_golden', 'hw_noir_western', 'hw_scifi_cult', 'hw_bts', 'adult_cinema', 'adult_runway', 'adult_club', 'nude_art_film', 'nude_modern', 'nude_figure_video', 'adult_sexploitation', 'adult_euro_erotica', 'adult_dance_show', 'adult_thriller_18', 'adult_stag_films', 'adult_golden_age', 'adult_vhs_80s', 'adult_hardcore', 'adult_softcore_night', 'adult_naturist_retro', 'adult_striptease_loops', 'adult_fetish_kink', 'adult_queer_cinema', 'adult_animation', 'adult_music_clips', 'adult_sex_docs', 'westerns', 'martial_arts', 'horror80', 'cc_cinema', 'apple_iphone_2007', 'apple_keynotes', 'apple_interviews', 'apple_history_docs'].every(k => IA_VIDEO[k] && IA_VIDEO[k].fallbackQ) &&
+    ['pulp_mag', 'vintage_mag', 'pinup_art', 'mag_modern_18', 'ru_books', 'ru_art_books', 'ru_history_docs', 'adult_vintage_erotica', 'adult_mens_mags', 'adult_sleaze_paperbacks', 'adult_kamasutra_east', 'adult_sex_education', 'adult_mags_modern', 'adult_comix_underground', 'adult_erotic_poetry', 'dict_ru', 'dict_en', 'dict_he', 'dict_ar', 'dict_es', 'dict_de', 'apple_books', 'apple_manuals_docs', 'apple_letters_docs'].every(k => IA_COMICS[k] && IA_COMICS[k].fallbackQ) &&
+    ['ru_vinyl78', 'ru_classical', 'ru_audiobooks', 'adult_audio_classics', 'adult_audio_stories', 'adult_audio_asmr', 'adult_audio_risque78', 'adult_audio_party', 'adult_audio_lounge', 'apple_speeches', 'apple_history_audio'].every(k => IA_AUDIO[k] && IA_AUDIO[k].fallbackQ) &&
+    ['nude', 'venus', 'pinup', 'glamour90s', 'artnude90s', 'glamour10s', 'artnude10s', 'nude_photo_classic', 'nude_boudoir', 'nude_bodyscape', 'nude_nature', 'masters_fine_nude', 'masters_glamour', 'masters_magnum', 'ru_paintings', 'ru_avantgarde', 'ru_ballet', 'ru_history_photo', 'apple_history_photo'].every(k => PHOTO_CATS[k] && PHOTO_CATS[k].sources && PHOTO_CATS[k].sources.length >= 3);
   ok('ARCHIVE_ROBOT_MIRRORS', robotMirrorsOk);
   ok('GAMES_REGISTRY', Array.isArray(GAMES) && GAMES.length > 0 && new Set(GAMES.map(g => g.id)).size === GAMES.length && GAMES.every(g => g.id && g.name && typeof g.init === 'function' && g.caps), `count=${GAMES.length}`);
   ok('BATTERY_ACCESSIBILITY', !!document.getElementById('batteryWrap') && !!document.getElementById('batteryPct') && !!document.getElementById('batteryFill') && 'colorblindMode' in state && 'batteryShowPct' in state);
@@ -22930,6 +23044,18 @@ const IA_AUDIO = makeLazyCatalog(() => ({
     q: 'mediatype:audio AND ("gregorian chant" OR plainsong OR "sacred choral" OR "monastic chant" OR polyphony OR "sacred music") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:78rpm)',
     fallbackQ: 'mediatype:audio AND (gregorian OR chant OR plainsong)',
     sort: true, color: 'linear-gradient(135deg, #7f1d1d, #1e293b)', badge: 'PD'
+  },
+  apple_speeches: {
+    menu: 'Речи и интервью: Стив Джобс', loading: 'Ищу речи Стива Джобса...',
+    q: 'mediatype:audio AND ("Steve Jobs" AND (Stanford OR keynote OR Macworld OR interview OR speech OR commencement OR NeXT))',
+    fallbackQ: 'mediatype:audio AND ("Steve Jobs" OR "Apple Computer")',
+    sort: true, color: 'linear-gradient(135deg, #4b5563, #111827)', badge: 'JOBS'
+  },
+  apple_history_audio: {
+    menu: 'Аудиоистория Apple и Кремниевой долины', loading: 'Ищу аудиоисторию Apple...',
+    q: 'mediatype:audio AND (("Apple Computer" OR "Macintosh" OR "Power Mac" OR "Steve Wozniak" OR "iPod") AND (history OR documentary OR podcast OR lecture OR interview))',
+    fallbackQ: 'mediatype:audio AND ("Macintosh" OR "Apple II" OR "Silicon Valley" OR "Steve Wozniak")',
+    sort: true, color: 'linear-gradient(135deg, #334155, #0f172a)', badge: 'MAC'
   }
 }));
 const TRAILERS_DATA = makeLazyCatalog(() => ({
@@ -24019,6 +24145,31 @@ const IA_VIDEO = makeLazyCatalog(() => ({
     q: 'nature wildlife astronomy timelapse',
     fallbackQ: 'mediatype:movies AND (nature OR wildlife OR astronomy)' + MP4_FMT,
     sort: true, rows: 16, metas: 16
+  },
+  apple_iphone_2007: {
+    menu: 'Презентация первого iPhone (2007)', loading: 'Ищу презентацию первого iPhone...',
+    q: 'mediatype:movies AND ("Steve Jobs" AND iPhone AND (2007 OR Macworld OR keynote))' + MP4_FMT,
+    fallbackQ: 'mediatype:movies AND (iPhone AND ("Steve Jobs" OR Macworld OR keynote OR 2007))' + MP4_FMT,
+    strictMatch: true,
+    sort: true, color: 'linear-gradient(135deg, #1f2937, #000000)', badge: '2007'
+  },
+  apple_keynotes: {
+    menu: 'Презентации Apple и Джобса', loading: 'Ищу презентации Apple...',
+    q: 'mediatype:movies AND ("Steve Jobs" OR "Macworld") AND (keynote OR presentation OR Macintosh OR iPod OR "Power Mac" OR MacBook OR iPad OR NeXT)' + MP4_FMT,
+    fallbackQ: 'mediatype:movies AND ("Steve Jobs" OR "Apple Keynote" OR "Macworld")' + MP4_FMT,
+    sort: true, color: 'linear-gradient(135deg, #374151, #0f172a)', badge: 'KEY'
+  },
+  apple_interviews: {
+    menu: 'Интервью и речи Стива Джобса', loading: 'Ищу интервью Стива Джобса...',
+    q: 'mediatype:movies AND "Steve Jobs" AND (interview OR Stanford OR "Lost Interview" OR "All Things Digital" OR D8 OR speech OR "Triumph of the Nerds")' + MP4_FMT,
+    fallbackQ: 'mediatype:movies AND ("Steve Jobs" AND (interview OR speech OR talk))' + MP4_FMT,
+    sort: true, color: 'linear-gradient(135deg, #475569, #111827)', badge: 'INT'
+  },
+  apple_history_docs: {
+    menu: 'История Apple и реклама', loading: 'Ищу документалки об Apple...',
+    q: 'mediatype:movies AND ("Apple Computer" OR "Macintosh" OR "Power Mac G4" OR "Power Mac G5" OR "Think Different" OR "1984 Apple") AND (documentary OR commercial OR history OR ad OR vintage)' + MP4_FMT,
+    fallbackQ: 'mediatype:movies AND ("Apple Computer" OR "Macintosh" OR "Apple commercial" OR "iPod")' + MP4_FMT,
+    sort: true, color: 'linear-gradient(135deg, #64748b, #1e293b)', badge: 'MAC'
   }
 }));
 const IA_COMICS = makeLazyCatalog(() => ({
@@ -24303,6 +24454,24 @@ const IA_COMICS = makeLazyCatalog(() => ({
     q: 'mediatype:texts' + IA_OPEN + ' AND ("gil elvgren" OR "alberto vargas" OR "vargas girl" OR "earl moran" OR "george petty" OR "petty girl" OR "pin-up art")' + ADULT_EXCL,
     fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("pin-up" OR pinup) AND (art OR album OR calendar)' + ADULT_EXCL,
     minPages: 6, requireComicFile: false
+  },
+  apple_books: {
+    menu: 'Книги об Apple и Стиве Джобсе', loading: 'Ищу книги об Apple...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND ("Steve Jobs" OR "Apple Computer" OR "Inside Macintosh" OR "Revolution in the Valley") AND (book OR biography OR history OR Macintosh OR Wozniak)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("Steve Jobs" OR "Apple Computer" OR "Macintosh")',
+    minPages: 6, requireComicFile: false
+  },
+  apple_manuals_docs: {
+    menu: 'Документы, буклеты и Macworld', loading: 'Ищу документы и буклеты Apple...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND ("Apple Computer" OR "Power Mac" OR "PowerMac" OR "Macintosh" OR "iPod" OR "Macworld" OR "Byte Magazine") AND (manual OR brochure OR guide OR catalog OR specification OR magazine)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND ("Macworld" OR "Macintosh manual" OR "Power Mac" OR "Apple brochure")',
+    minPages: 2, requireComicFile: false
+  },
+  apple_letters_docs: {
+    menu: 'Письма и архивные бумаги Apple', loading: 'Ищу письма и архивы Apple...',
+    q: 'mediatype:texts' + IA_OPEN + ' AND ("Steve Jobs" OR "Apple Computer" OR "NeXT Computer") AND (letter OR memo OR newsletter OR press OR transcript OR interview OR correspondence OR archive)',
+    fallbackQ: 'mediatype:texts' + IA_OPEN + ' AND (("Apple Computer" OR "Steve Jobs" OR "Macintosh" OR "NeXT Computer") AND (letter OR memo OR newsletter OR transcript OR archive))',
+    minPages: 2, requireComicFile: false
   }
 }));
 const RB_TAGS = makeLazyCatalog(() => ({
@@ -25062,6 +25231,14 @@ const PHOTO_CATS = {
     sources: [
       { src: 'openverse', q: 'contemporary art installation gallery' },
       { src: 'openverse', q: 'modern abstract painting artwork' }
+    ]
+  },
+  apple_history_photo: {
+    menu: 'Фото: история Apple и Mac',
+    sources: [
+      { src: 'wiki', q: 'Steve Jobs Apple Macintosh Power Mac G4 G5 iPod' },
+      { src: 'openverse', q: 'vintage apple macintosh computer power mac ipod' },
+      { src: 'loc', q: 'Apple computer Macintosh Silicon Valley' }
     ]
   }
 };

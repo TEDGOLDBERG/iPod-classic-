@@ -26789,8 +26789,8 @@ let _npFracCtx = null;
 let _npFracImg = null;
 let _npGrainCanvas = null;
 let _npScanCanvas = null;
-const _FRAC_W = 88;
-const _FRAC_H = 56;
+const _FRAC_W = 132;
+const _FRAC_H = 84;
 const _GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 function getNpSynthLabel() {
 const idx = ((state.npAnimMode | 0) % 4 + 4) % 4;
@@ -26960,21 +26960,26 @@ if (!_npFracCtx) return;
 _npFracImg = _npFracCtx.createImageData(_FRAC_W, _FRAC_H);
 }
 const data = _npFracImg.data;
-const cx = -0.745 + Math.cos(p * 0.41) * 0.085;
-const cy = 0.186 + Math.sin(p * 0.33) * 0.075;
-const zoom = 1.45 + Math.sin(p * 0.22) * 0.14;
+// Множество Жюлиа с «дышащей» константой: тонкие нити вместо плоской заливки.
+const cx = -0.7269 + Math.cos(p * 0.37) * 0.032;
+const cy = 0.1889 + Math.sin(p * 0.29) * 0.032;
+const zoom = 1.3 + Math.sin(p * 0.2) * 0.1;
+const rot = p * 0.06;
+const rc = Math.cos(rot), rs = Math.sin(rot);
 const aspect = w / Math.max(1, h);
-const maxIter = 20;
-const alphaMax = pal.dark ? 116 : 68;
+const maxIter = 40;
+const alphaMax = pal.dark ? 150 : 96;
+const TAU = Math.PI * 2;
 let idx = 0;
 for (let y = 0; y < _FRAC_H; y++) {
-const zi0 = (y / _FRAC_H - 0.5) * 2.2 / zoom;
+const py = (y / _FRAC_H - 0.5) * 2.2 / zoom;
 for (let x = 0; x < _FRAC_W; x++) {
-let zr = (x / _FRAC_W - 0.5) * 2.2 * aspect / zoom;
-let zi = zi0;
+const px = (x / _FRAC_W - 0.5) * 2.2 * aspect / zoom;
+let zr = px * rc - py * rs;
+let zi = px * rs + py * rc;
 let iter = 0;
 let z2 = zr * zr + zi * zi;
-while (z2 <= 4 && iter < maxIter) {
+while (z2 <= 256 && iter < maxIter) {
 const tmp = zr * zr - zi * zi + cx;
 zi = 2 * zr * zi + cy;
 zr = tmp;
@@ -26982,17 +26987,21 @@ z2 = zr * zr + zi * zi;
 iter++;
 }
 if (iter === maxIter) {
+// внутренность: почти прозрачная, чтобы не перекрывать текст
 data[idx] = pal.r2;
 data[idx + 1] = pal.g2;
 data[idx + 2] = pal.b2;
-data[idx + 3] = Math.floor(alphaMax * 0.46);
+data[idx + 3] = Math.floor(alphaMax * 0.12);
 } else {
-const smooth = iter + 1 - Math.log(Math.log(Math.max(2, z2)) * 0.5) / Math.LN2;
+const smooth = iter + 1 - Math.log(Math.log(z2) * 0.5) / Math.LN2;
 const mu = Math.max(0, Math.min(1, smooth / maxIter));
-const glow = Math.pow(mu, 0.82);
-data[idx] = (pal.r + (pal.r2 - pal.r) * mu) | 0;
-data[idx + 1] = (pal.g + (pal.g2 - pal.g) * mu) | 0;
-data[idx + 2] = (pal.b + (pal.b2 - pal.b) * mu) | 0;
+// цвет циклически перетекает между двумя тонами палитры
+const k = 0.5 + 0.5 * Math.sin(smooth * 0.55 - p * 0.5 + TAU * 0.1);
+// яркость концентрируется у границы множества, дальше плавно гаснет
+const glow = Math.pow(mu, 1.9);
+data[idx] = (pal.r + (pal.r2 - pal.r) * k) | 0;
+data[idx + 1] = (pal.g + (pal.g2 - pal.g) * k) | 0;
+data[idx + 2] = (pal.b + (pal.b2 - pal.b) * k) | 0;
 data[idx + 3] = Math.floor(alphaMax * glow);
 }
 idx += 4;

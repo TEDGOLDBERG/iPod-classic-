@@ -16435,7 +16435,11 @@ return { top: 0, bottom: 0 };
 function updateIpodScale() {
 try {
 const vw = window.innerWidth || 360;
-const vh = window.innerHeight || 582;
+// На iOS (экран «Домой», режим под строкой состояния) innerHeight бывает на высоту верхней
+// безопасной зоны меньше реальной видимой области — внизу оставалась чёрная полоса.
+// Берём максимум из доступных оценок высоты, как и CSS (100dvh).
+const vv = window.visualViewport;
+const vh = Math.max(window.innerHeight || 0, (document.documentElement && document.documentElement.clientHeight) || 0, (vv && vv.height) || 0) || 582;
 const isOrig = typeof state !== 'undefined' && state.ipodSize === 'original';
 const isEdge = !isOrig && vw < 600;
 if (document.body && document.body.classList) {

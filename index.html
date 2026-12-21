@@ -6167,7 +6167,7 @@ nasa: { menu: 'NASA: космос', loading: 'Загрузка архива NASA
 ephemeral: { menu: 'Эфемерное кино и архив', loading: 'Загрузка архива кино...', q: 'mediatype:movies AND collection:ephemeral_films AND format:"MPEG4"', fallbackQ: 'mediatype:movies AND collection:prelinger AND format:"MPEG4"', sort: true },
 scifi: { menu: 'Фантастика и ужасы', loading: 'Загрузка фантастики...', q: 'mediatype:movies AND collection:SciFi_Horror', sort: true, fallbackQ: 'mediatype:movies AND ("sci-fi" OR "science fiction" OR horror) AND format:"MPEG4"' },
 fashion: { menu: 'Мода и 18+ ретро', loading: 'Ищу показы и ретро 18+...', q: 'mediatype:movies AND ("fashion show" OR lingerie OR swimsuit OR burlesque OR "pin-up" OR striptease OR glamour OR "exploitation")' + MP4_FMT + ADULT_EXCL, fallbackQ: 'mediatype:movies AND (fashion OR glamour OR runway OR swimsuit)' + MP4_FMT + ADULT_EXCL, sort: true, rows: 28, metas: 24 },
-burlesque: { menu: 'Бурлеск и пин-ап 18+', loading: 'Ищу бурлеск и пин-ап...', q: 'mediatype:movies AND (burlesque OR "pin-up" OR "pin up" OR showgirl OR glamour OR striptease) AND format:"MPEG4"' + ADULT_EXCL, fallbackQ: 'mediatype:movies AND (cabaret OR vaudeville OR showgirl OR "pin-up") AND format:"MPEG4"', sort: true, rows: 28, metas: 24 },
+burlesque: { menu: 'Бурлеск и пин-ап 18+', loading: 'Ищу бурлеск и пин-ап...', q: 'mediatype:movies AND (burlesque OR "pin-up" OR "pin up" OR showgirl OR glamour OR striptease OR boudoir OR "burlesque revue") AND format:"MPEG4"' + ADULT_EXCL, fallbackQ: 'mediatype:movies AND (cabaret OR vaudeville OR showgirl OR "pin-up") AND format:"MPEG4"' + ADULT_EXCL, sort: true, rows: 28, metas: 24 },
 midnight: { menu: 'Полуночное кино (18+)', loading: 'Ищу полуночное кино...', q: 'mediatype:movies AND (exploitation OR grindhouse OR "b-movie" OR giallo OR cult OR "drive-in")' + MP4_FMT + ADULT_EXCL, fallbackQ: 'mediatype:movies AND (collection:SciFi_Horror OR thriller OR horror)' + MP4_FMT + ADULT_EXCL, sort: true, rows: 28, metas: 24 },
 arthouse18: { menu: 'Артхаус и авангард 18+', loading: 'Ищу артхаус 18+...', q: 'mediatype:movies AND (avant-garde OR surrealist OR erotica OR "french cinema" OR "experimental film")' + MP4_FMT + ADULT_EXCL, fallbackQ: 'mediatype:movies AND (experimental OR surreal OR "avant garde")' + MP4_FMT + ADULT_EXCL, sort: true, rows: 28, metas: 24 },
 cats: { menu: 'Котики', loading: 'Ищу видео с котиками...', q: 'mediatype:movies AND ("felix the cat" OR "krazy kat" OR kitten OR kittens OR "cat video") AND (licenseurl:*publicdomain* OR licenseurl:*creativecommons* OR collection:classic_cartoons)', sort: true, fallbackQ: 'mediatype:movies AND (cat OR cats OR kitten)' },
@@ -6264,7 +6264,7 @@ sort: true, rows: 28, metas: 24
 },
 nude_art_film: {
 menu: 'Арт-ню в кино (18+)', loading: 'Ищу арт-ню в кино...',
-q: 'mediatype:movies AND (nudity OR nude OR "artistic nude" OR "figure study") AND (art OR cinema OR avant-garde OR experimental OR "french cinema")' + MP4_FMT + ADULT_EXCL,
+q: 'mediatype:movies AND (nudity OR nude OR "artistic nude" OR "figure study" OR "art nude" OR "nude photography" OR "artistic nudity") AND (art OR cinema OR avant-garde OR experimental OR "french cinema")' + MP4_FMT + ADULT_EXCL,
 fallbackQ: 'mediatype:movies AND (nude OR nudity OR erotica OR "art house")' + MP4_FMT + ADULT_EXCL,
 sort: true, rows: 28, metas: 24
 },
@@ -6319,7 +6319,7 @@ sort: true, rows: 28, metas: 24
 },
 adult_euro_erotica: {
 menu: 'Европейская эротика (18+)', loading: 'Ищу европейскую эротику...',
-q: 'mediatype:movies AND (emmanuelle OR "erotic film" OR "erotic comedy" OR eurotica OR "softcore")' + MP4_FMT + ADULT_EXCL,
+q: 'mediatype:movies AND (emmanuelle OR "erotic film" OR "erotic comedy" OR eurotica OR "softcore" OR "softcore erotica" OR "erotic cinema" OR "adult film" OR "adult cinema")' + MP4_FMT + ADULT_EXCL,
 fallbackQ: 'mediatype:movies AND (erotica OR "erotic drama" OR "italian erotic" OR "french erotic")' + MP4_FMT + ADULT_EXCL,
 matchRe: /\b(erotic|erotica|emmanuelle|softcore|eurotica|seduction|sensual|tinto\s+brass|radley\s+metzger)\b/i,
 excludeRe: /\b(podcast|lecture|review|reaction|gameplay|trailer\s+only|punk|metal|sermon)\b/i,
@@ -6342,45 +6342,15 @@ yearRange: [1978, 2020],
 strictMatch: true,
 sort: true, rows: 28, metas: 24
 },
-adult_stag_films: {
-menu: 'Стэг-фильмы и 8-мм лупы (18+)', loading: 'Ищу ретро-стэг и лупы...',
-q: 'mediatype:movies AND year:[1915 TO 1979] AND ("stag film" OR "stag reel" OR "8mm loop" OR "peep show" OR "smoker film" OR "blue movie" OR kinsey)' + MP4_FMT + ADULT_EXCL,
-fallbackQ: 'mediatype:movies AND year:[1915 TO 1980] AND (erotic OR striptease OR burlesque)' + MP4_FMT + ADULT_EXCL,
-matchRe: /\b(stag|8mm|16mm|loop|peep\s*show|smoker|blue\s+movie|erotic|striptease|burlesque|kinsey)\b/i,
-excludeRe: /\b(podcast|review|reaction|gameplay|sermon|lecture|news\s+report)\b/i,
-yearRange: [1915, 1980],
-strictMatch: true,
-sort: true, rows: 28, metas: 24
-},
-adult_golden_age: {
-menu: 'Золотой век 70-х: взрослое кино (18+)', loading: 'Ищу взрослое кино 70-х...',
-q: 'mediatype:movies AND year:[1969 TO 1985] AND ("adult film" OR "adult feature" OR "x-rated" OR "adults only" OR sexploitation)' + MP4_FMT + ADULT_EXCL,
-fallbackQ: 'mediatype:movies AND year:[1969 TO 1985] AND (sexploitation OR "adult picture" OR "midnight movie")' + MP4_FMT + ADULT_EXCL,
-matchRe: /\b(adult\s+film|adult\s+feature|x-rated|adults\s+only|sexploitation|exploitation|erotic|grindhouse|70s|197\d)\b/i,
-excludeRe: /\b(punk|hardcore\s+band|skate|gaming|podcast|sermon|lecture|news\s+report)\b/i,
-yearRange: [1968, 1986],
-strictMatch: true,
-sort: true, rows: 28, metas: 24
-},
 adult_vhs_80s: {
 menu: 'VHS-эра 80-х (18+)', loading: 'Ищу взрослые VHS 80-х...',
-q: 'mediatype:movies AND year:[1980 TO 1989] AND ("adult video" OR "x-rated" OR "erotic video" OR "softcore" OR sexploitation)' + MP4_FMT + ADULT_EXCL,
-fallbackQ: 'mediatype:movies AND year:[1980 TO 1989] AND ("erotic" OR "adults only" OR "exploitation")' + MP4_FMT + ADULT_EXCL,
-matchRe: /\b(adult\s+video|adult\s+film|x-rated|erotic|softcore|sexploitation|adults\s+only|exploitation)\b/i,
+q: 'mediatype:movies AND year:[1980 TO 1989] AND ("erotic video" OR "softcore" OR sexploitation)' + MP4_FMT + ADULT_EXCL,
+fallbackQ: 'mediatype:movies AND year:[1980 TO 1989] AND ("erotic" OR "exploitation")' + MP4_FMT + ADULT_EXCL,
+matchRe: /\b(erotic|softcore|sexploitation|exploitation)\b/i,
 excludeRe: /\b(commercials|cartoons|wrestling|arcade|nes|nintendo|punk|metal|sermon|news\s+broadcast)\b/i,
 yearRange: [1979, 1991],
 strictMatch: true,
 sort: true, rows: 28, metas: 24
-},
-adult_hardcore: {
-menu: 'Хардкор: 1990–2020-е (18+)', loading: 'Ищу возбуждающее видео 1990–2020-х...',
-q: 'mediatype:movies AND year:[1990 TO 2026] AND ("adult film" OR "adult video" OR "x-rated" OR "adults only" OR "erotic film" OR "erotic thriller" OR softcore OR sensual OR seduction OR lingerie OR boudoir OR "nude" OR "late night")' + MP4_FMT + ' AND NOT (punk OR metal OR concert OR skate OR gaming OR podcast OR sermon OR lecture OR news OR trash OR tomb OR horror OR gore OR cult OR parody OR kong OR compilation)' + ADULT_EXCL,
-fallbackQ: 'mediatype:movies AND year:[1990 TO 2026] AND (erotic OR erotica OR sensual OR "erotic drama" OR "adult cinema" OR burlesque OR striptease OR "lingerie")' + MP4_FMT + ' AND NOT (trash OR tomb OR horror OR gore OR cult OR parody OR kong OR compilation)' + ADULT_EXCL,
-matchRe: /\b(adult\s+film|adult\s+video|adult\s+cinema|x-rated|adults\s+only|erotic|erotica|softcore|sensual|seduction|seductive|lingerie|boudoir|nude|nudes|striptease|burlesque|late\s+night)\b/i,
-excludeRe: /\b(punk|metal|guitar|drum|concert|live\s+set|skate|skateboarding|minecraft|gameplay|podcast|sermon|lecture|anti[-\s]porn|addiction|recovery|bible|church|news\s+report|tomb\s+of\s+trash|trash|kinky\s+kong|southland|horror|gore|splatter|slasher|cult|parody|compilation)\b/i,
-yearRange: [1990, 2026],
-strictMatch: true, matchTitleSubjOnly: true,
-sort: true, rows: 40, metas: 32
 },
 adult_softcore_night: {
 menu: 'Софткор и ночной эфир (18+)', loading: 'Ищу софткор и ночной эфир...',
@@ -6394,19 +6364,10 @@ sort: true, rows: 28, metas: 24
 },
 adult_striptease_loops: {
 menu: 'Стриптиз, пин-ап и лупы (18+)', loading: 'Ищу стриптиз и пин-ап ролики...',
-q: 'mediatype:movies AND (striptease OR "strip tease" OR "pin-up" OR "girlie film" OR "exotic dancer" OR "table dance" OR "lap dance")' + MP4_FMT + ADULT_EXCL,
+q: 'mediatype:movies AND (striptease OR "strip tease" OR "pin-up" OR "girlie film" OR "exotic dancer")' + MP4_FMT + ADULT_EXCL,
 fallbackQ: 'mediatype:movies AND (striptease OR burlesque OR "exotic dancer")' + MP4_FMT + ADULT_EXCL,
 matchRe: /\b(striptease|strip\s*tease|pin-?up|girlie|exotic\s+danc|burlesque|showgirl|stripper)\b/i,
 excludeRe: /\b(podcast|review|reaction|gameplay|sermon|lecture|news\s+report)\b/i,
-strictMatch: true,
-sort: true, rows: 28, metas: 24
-},
-adult_fetish_kink: {
-menu: 'Фетиш и BDSM-арт (18+)', loading: 'Ищу фетиш-арт...',
-q: 'mediatype:movies AND (fetish OR bdsm OR bondage OR dominatrix OR "fetish fashion" OR "bettie page")' + MP4_FMT + ADULT_EXCL,
-fallbackQ: 'mediatype:movies AND (fetish OR bondage OR "pin-up")' + MP4_FMT + ADULT_EXCL,
-matchRe: /\b(fetish|bdsm|bondage|kink|dominatrix|bettie\s+page|pin-?up|latex|corset)\b/i,
-excludeRe: /\b(leathercraft|leatherwork|wallet|shoes\s+repair|belt\s+making|podcast|diy|tutorial)\b/i,
 strictMatch: true,
 sort: true, rows: 28, metas: 24
 },
@@ -6427,7 +6388,7 @@ sort: true, rows: 28, metas: 24
 },
 adult_music_clips: {
 menu: 'Чувственные клипы 90–2020-х (18+)', loading: 'Ищу клипы...',
-q: 'mediatype:movies AND year:[1990 TO 2026] AND ("music video" AND (sensual OR erotic OR sexy OR "uncensored" OR "banned"))' + MP4_FMT + ADULT_EXCL,
+q: 'mediatype:movies AND year:[1990 TO 2026] AND ("music video" AND (sensual OR erotic OR sexy))' + MP4_FMT + ADULT_EXCL,
 fallbackQ: 'mediatype:movies AND ("music video" AND (sensual OR erotic OR sexy))' + MP4_FMT + ADULT_EXCL,
 sort: true, rows: 28, metas: 24
 },
@@ -6492,9 +6453,9 @@ sort: true, rows: 28, metas: 24
 },
 adult_grindhouse_trailers: {
 menu: 'Трейлеры грайндхауса и drive-in (18+)', loading: 'Ищу трейлеры грайндхауса...',
-q: 'mediatype:movies AND year:[1955 TO 1989] AND (trailer AND (grindhouse OR exploitation OR sexploitation OR "drive-in" OR "adults only" OR "x-rated"))' + MP4_FMT + ADULT_EXCL,
+q: 'mediatype:movies AND year:[1955 TO 1989] AND (trailer AND (grindhouse OR exploitation OR sexploitation OR "drive-in"))' + MP4_FMT + ADULT_EXCL,
 fallbackQ: 'mediatype:movies AND (grindhouse OR sexploitation OR "drive-in") AND trailer' + MP4_FMT + ADULT_EXCL,
-matchRe: /\b(trailer|grindhouse|exploitation|sexploitation|drive-?in|adults\s+only|x-?rated|preview|reel)\b/i,
+matchRe: /\b(trailer|grindhouse|exploitation|sexploitation|drive-?in|preview|reel)\b/i,
 excludeRe: /\b(podcast|reaction|gameplay|sermon|lecture|minecraft|fortnite|marvel)\b/i,
 yearRange: [1954, 1992],
 strictMatch: true,
@@ -6502,7 +6463,7 @@ sort: true, rows: 28, metas: 24
 },
 adult_adult_collections: {
 menu: 'Ретро-архивы и сборники 18+', loading: 'Ищу ретро-сборники 18+...',
-q: 'mediatype:movies AND year:[1920 TO 1989] AND (collection:ephemera OR collection:prelinger OR collection:feature_films) AND (burlesque OR striptease OR glamour OR "pin-up" OR exploitation OR "adult")' + MP4_FMT + ADULT_EXCL,
+q: 'mediatype:movies AND year:[1920 TO 1989] AND (collection:ephemera OR collection:prelinger OR collection:feature_films) AND (burlesque OR striptease OR glamour OR "pin-up" OR exploitation OR "adult" OR sexploitation OR "vintage erotica")' + MP4_FMT + ADULT_EXCL,
 fallbackQ: 'mediatype:movies AND (anthology OR compilation OR reel) AND (burlesque OR glamour OR striptease OR sexploitation)' + MP4_FMT + ADULT_EXCL,
 matchRe: /\b(burlesque|striptease|glamour|pin-?up|exploitation|sexploitation|erotic|stag|anthology|compilation|reel)\b/i,
 excludeRe: /\b(podcast|review|reaction|gameplay|sermon|lecture|news\s+report)\b/i,
@@ -7699,6 +7660,14 @@ sources: [
 ]
 }
 };
+// Резервные источники. В 18+ только художественные музеи; общие фотоархивы — только в обычные разделы.
+for (const c of Object.values(PHOTO_CATS)) {
+if (!Array.isArray(c.sources) || !c.sources.length) continue;
+const q = c.sources.find(x => x.q);
+if (!q) continue;
+if (/18\+/.test(c.menu)) c.sources.push({ src: 'vam', q: 'nude' }, { src: 'smk', q: 'nude' });
+else if (!c.lock && c.sources.some(x => x.src === 'loc')) c.sources.push({ src: 'finna', q: q.q }, { src: 'jps', q: q.q }, { src: 'dnz', q: q.q });
+}
 return { PHOTO_CATS };
 });
 Kernel.define('data.stations', ['lib.pure'], (M) => {
@@ -12871,8 +12840,8 @@ if (await probe(u, kind, o) === true) return u;
 return null;
 }
 // ---------- политика 18+ ----------
-const ADULT_STRONG_RE = /(?:^|[^a-z0-9])(?:18\+|nsfw|erotic\w*|erotica|sex|sexy|sexual\w*|sexploitation|nude|nudes|nudity|naked|topless|striptease|stripper|fetish|bondage|porn\w*|softcore|adults?[- ]only|xxx)(?![a-z0-9])/i;
-const ADULT_SOFT_RE = /(?:^|[^a-z0-9])(?:burlesque|pin-?up|lingerie|boudoir|glamou?r|bikini|swimsuit|seduct\w*|kama sutra|playboy|penthouse|nudist)(?![a-z0-9])/i;
+const ADULT_STRONG_RE = /(?:^|[^a-z0-9])(?:18\+|nsfw|erotic\w*|erotica|sex|sexy|sexual\w*|sexploitation|nude|nudes|nudity|naked|topless|striptease|stripper|fetish|bondage|porn\w*|softcore|adults?[- ]only|adult (?:film|movie|cinema)s?|xxx)(?![a-z0-9])/i;
+const ADULT_SOFT_RE = /(?:^|[^a-z0-9])(?:burlesque|pin-?up|lingerie|boudoir|glamou?r|bikini|swimsuit|seduct\w*|kama sutra|playboy|penthouse|nudist|figure stud(?:y|ies)|pre-?code|risqu(?:e|é))(?![a-z0-9])/i;
 const MINOR_RE = /(?:^|[^a-z0-9])(?:child|children|kid|kids|minor|minors|under-?age|teen|teens|teenage|teenager|schoolgirl|schoolboy|preteen|pre-teen|loli\w*|shota|jailbait|cp)(?![a-z0-9])/i;
 function textOf(it) {
 return [it.title, it.t, it.artist, it.a, it.creator, it.identifier, it.subject, it.desc, it.name, it.tags].filter(Boolean).map(x => Array.isArray(x) ? x.join(' ') : String(x)).join(' ');
@@ -14084,7 +14053,6 @@ registerTranslations({
 'Русское и голливудское кино': { en: 'Russian & Hollywood cinema', de: 'Russisches & Hollywood-Kino', es: 'Cine ruso y de Hollywood' },
 'Сцена, ТВ, мульты и ролики': { en: 'Stage, TV, cartoons & clips', de: 'Bühne, TV, Cartoons & Clips', es: 'Escena, TV, dibujos y clips' },
 'Арт-ню: фото, живопись, эстетика': { en: 'Art Nude: Photo, Painting, Aesthetics', de: 'Kunst-Akt: Foto, Malerei, Ästhetik', es: 'Arte desnudo: foto, pintura, estética' },
-'Хардкор: 1990–2020-е (18+)': { en: 'Hardcore: 1990s–2020s (18+)', de: 'Hardcore: 1990er–2020er (18+)', es: 'Hardcore: 1990–2020 (+18)', he: 'הארדקור: 1990–2020 (18+)', ar: 'هارد كور: 1990–2020 (18+)', zh: '硬核：1990–2020年代 (18+)' },
 'Ищу кино 18+ 1990–2010-х...': { en: 'Searching 18+ cinema 1990s–2010s...', de: 'Suche 18+ Kino 1990er–2010er...', es: 'Buscando cine +18 1990–2010...', he: 'מחפש קולנוע 18+ משנות ה-90–2010...', ar: 'جارٍ البحث عن سينما 18+ من التسعينيات–2010...', zh: '正在搜索1990–2010年代18+电影...' },
 'Ищу подиум 90–2010-х...': { en: 'Searching runway 90s–2010s...', de: 'Suche Laufsteg 90er–2010er...', es: 'Buscando pasarela 90–2010...', he: 'מחפש מסלולי אופנה 90–2010...', ar: 'جارٍ البحث عن عروض الأزياء 90–2010...', zh: '正在搜索90–2010年代T台...' },
 'Ищу ночную сцену 90–2010-х...': { en: 'Searching nightlife 90s–2010s...', de: 'Suche Nachtleben 90er–2010er...', es: 'Buscando vida nocturna 90–2010...', he: 'מחפש חיי לילה 90–2010...', ar: 'جارٍ البحث عن الحياة الليلية 90–2010...', zh: '正在搜索90–2010年代夜场...' },
@@ -14219,10 +14187,6 @@ registerTranslations({
 'Ищу клубы и шоу...': { en: 'Searching clubs & shows...', de: 'Suche Clubs & Shows...', es: 'Buscando clubes y shows...', he: 'מחפש מועדונים ושואוז...', ar: 'جارٍ البحث عن النوادي والعروض...', zh: '正在搜索夜店与表演...' },
 'Эротический триллер 18+': { en: 'Erotic thriller 18+', de: 'Erotikthriller 18+', es: 'Thriller erótico +18', he: 'מותחן אירוטי 18+', ar: 'إثارة إيروتيكية 18+', zh: '情色惊悚片 18+' },
 'Ищу эротические триллеры...': { en: 'Searching erotic thrillers...', de: 'Suche Erotikthriller...', es: 'Buscando thrillers eróticos...', he: 'מחפש מותחנים אירוטיים...', ar: 'جارٍ البحث عن أفلام الإثارة الإيروتيكية...', zh: '正在搜索情色惊悚片...' },
-'Стэг-фильмы и 8-мм лупы (18+)': { en: 'Stag films & 8mm loops (18+)', de: 'Stag-Filme & 8-mm-Loops (18+)', es: 'Películas stag y loops de 8 mm (+18)', he: 'סרטי סטאג ולופים 8 מ״מ (18+)', ar: 'أفلام ستاغ ولوبات 8 مم (18+)', zh: 'Stag影片与8毫米循环片 (18+)' },
-'Ищу ретро-стэг и лупы...': { en: 'Searching retro stag & loops...', de: 'Suche Retro-Stag & Loops...', es: 'Buscando stag retro y loops...', he: 'מחפש סטאג רטרו ולופים...', ar: 'جارٍ البحث عن ستاغ قديم ولوبات...', zh: '正在搜索复古Stag与循环片...' },
-'Золотой век 70-х: взрослое кино (18+)': { en: 'Golden age of the 70s: adult film (18+)', de: 'Goldenes Zeitalter der 70er: Erwachsenenfilm (18+)', es: 'Edad de oro de los 70: cine adulto (+18)', he: 'תור הזהב של שנות ה-70: קולנוע למבוגרים (18+)', ar: 'العصر الذهبي للسبعينيات: سينما الكبار (18+)', zh: '70年代黄金时代：成人电影 (18+)' },
-'Ищу взрослое кино 70-х...': { en: 'Searching 70s adult film...', de: 'Suche Erwachsenenfilm der 70er...', es: 'Buscando cine adulto de los 70...', he: 'מחפש קולנוע למבוגרים משנות ה-70...', ar: 'جارٍ البحث عن سينما الكبار في السبعينيات...', zh: '正在搜索70年代成人电影...' },
 'VHS-эра 80-х (18+)': { en: '80s VHS era (18+)', de: 'VHS-Ära der 80er (18+)', es: 'Era VHS de los 80 (+18)', he: 'עידן ה-VHS של שנות ה-80 (18+)', ar: 'عصر VHS في الثمانينيات (18+)', zh: '80年代录像带时代 (18+)' },
 'Ищу взрослые VHS 80-х...': { en: 'Searching 80s adult VHS...', de: 'Suche Erwachsenen-VHS der 80er...', es: 'Buscando VHS adultos de los 80...', he: 'מחפש VHS למבוגרים משנות ה-80...', ar: 'جارٍ البحث عن VHS للكبار من الثمانينيات...', zh: '正在搜索80年代成人录像带...' },
 'Софткор и ночной эфир (18+)': { en: 'Softcore & late-night TV (18+)', de: 'Softcore & Nachtprogramm (18+)', es: 'Softcore y TV nocturna (+18)', he: 'סופטקור ושידורי לילה (18+)', ar: 'سوفت كور وبث ليلي (18+)', zh: '软核与深夜节目 (18+)' },
@@ -14231,8 +14195,6 @@ registerTranslations({
 'Ищу нудистское ретро...': { en: 'Searching retro nudist films...', de: 'Suche Retro-FKK-Filme...', es: 'Buscando cine nudista retro...', he: 'מחפש רטרו נודיסטי...', ar: 'جارٍ البحث عن أفلام العراة القديمة...', zh: '正在搜索复古裸体主义影片...' },
 'Стриптиз, пин-ап и лупы (18+)': { en: 'Striptease, pin-up & loops (18+)', de: 'Striptease, Pin-up & Loops (18+)', es: 'Striptease, pin-up y loops (+18)', he: 'סטריפטיז, פין-אפ ולופים (18+)', ar: 'تعرٍّ وبين أب ولوبات (18+)', zh: '脱衣舞、海报女郎与循环片 (18+)' },
 'Ищу стриптиз и пин-ап ролики...': { en: 'Searching striptease & pin-up clips...', de: 'Suche Striptease- & Pin-up-Clips...', es: 'Buscando clips de striptease y pin-up...', he: 'מחפש סרטוני סטריפטיז ופין-אפ...', ar: 'جارٍ البحث عن مقاطع التعري والبين أب...', zh: '正在搜索脱衣舞与海报女郎短片...' },
-'Фетиш и BDSM-арт (18+)': { en: 'Fetish & BDSM art (18+)', de: 'Fetisch & BDSM-Kunst (18+)', es: 'Fetiche y arte BDSM (+18)', he: 'פטיש ואמנות BDSM (18+)', ar: 'فتيش وفن BDSM (18+)', zh: '恋物与BDSM艺术 (18+)' },
-'Ищу фетиш-арт...': { en: 'Searching fetish art...', de: 'Suche Fetisch-Kunst...', es: 'Buscando arte fetichista...', he: 'מחפש אמנות פטיש...', ar: 'جارٍ البحث عن فن الفتيش...', zh: '正在搜索恋物艺术...' },
 'Квир-кино: классика и новое (18+)': { en: 'Queer cinema: classic & new (18+)', de: 'Queer-Kino: Klassiker & Neues (18+)', es: 'Cine queer: clásico y nuevo (+18)', he: 'קולנוע קווירי: קלאסיקה וחדש (18+)', ar: 'السينما الكويرية: كلاسيكية وحديثة (18+)', zh: '酷儿电影：经典与新作 (18+)' },
 'Ищу квир-кино...': { en: 'Searching queer cinema...', de: 'Suche Queer-Kino...', es: 'Buscando cine queer...', he: 'מחפש קולנוע קווירי...', ar: 'جارٍ البحث عن السينما الكويرية...', zh: '正在搜索酷儿电影...' },
 'Взрослая анимация (18+)': { en: 'Adult animation (18+)', de: 'Animation für Erwachsene (18+)', es: 'Animación para adultos (+18)', he: 'אנימציה למבוגרים (18+)', ar: 'رسوم متحركة للكبار (18+)', zh: '成人动画 (18+)' },
@@ -21278,6 +21240,29 @@ u: img.replace(/^http:\/\//i, 'https://')
 };
 }).filter(Boolean);
 }
+if (s.src === 'vam') {
+const r = await phJson('https://api.vam.ac.uk/v2/objects/search?q=' + enc + '&images_exist=1&page_size=30', 'V&A');
+return ((r && r.records) || []).filter(x => x._images && x._images._iiif_image_base_url).map(x => ({
+t: x._primaryTitle || x.objectType || 'V&A', a: (x._primaryMaker && x._primaryMaker.name) || 'V&A Museum',
+u: x._images._iiif_image_base_url + 'full/!1200,1200/0/default.jpg' }));
+}
+if (s.src === 'smk') {
+const r = await phJson('https://api.smk.dk/api/v1/art/search/?keys=' + enc + '&filters=%5Bhas_image%3Atrue%5D,%5Bpublic_domain%3Atrue%5D&rows=30', 'SMK');
+return ((r && r.items) || []).filter(x => x.image_thumbnail).map(x => ({
+t: (x.titles && x.titles[0] && x.titles[0].title) || 'SMK', a: (x.artist && x.artist[0]) || 'SMK, Copenhagen', u: x.image_thumbnail }));
+}
+if (s.src === 'finna') {
+const r = await phJson('https://api.finna.fi/v1/search?lookfor=' + enc + '&filter%5B%5D=online_boolean%3A%221%22&filter%5B%5D=format%3A%220%2FImage%2F%22&limit=30&field%5B%5D=title&field%5B%5D=images', 'Finna');
+return ((r && r.records) || []).filter(x => x.images && x.images[0]).map(x => ({ t: x.title || 'Finna', a: 'Finna, Finland', u: 'https://api.finna.fi' + x.images[0] }));
+}
+if (s.src === 'jps') {
+const r = await phJson('https://jpsearch.go.jp/api/item/search/jps-cross?keyword=' + enc + '&size=30', 'Japan Search');
+return ((r && r.list) || []).map(x => x.common || {}).filter(c => c.thumbnailUrl && [].concat(c.thumbnailUrl)[0]).map(c => ({ t: c.title || 'Japan Search', a: 'Japan Search', u: [].concat(c.thumbnailUrl)[0] }));
+}
+if (s.src === 'dnz') {
+const r = await phJson('https://api.digitalnz.org/records.json?text=' + enc + '&and%5Bcategory%5D%5B%5D=Images&per_page=30', 'DigitalNZ');
+return ((r && r.search && r.search.results) || []).map(x => ({ t: x.title || 'DigitalNZ', a: 'DigitalNZ', u: x.large_thumbnail_url || x.thumbnail_url })).filter(x => x.u);
+}
 return [];
 }
 async function loadPhotoList(id) {
@@ -21294,7 +21279,9 @@ seen.add(item.u);
 merged.push(item);
 }
 }
-return links.vet(merged, 'photo', { adult: links.isAdultDef(c) });
+const adult = links.isAdultDef(c);
+const YOUNG_RE = /\b(boys?|infants?|bab(y|ies)|youths?|little|young girls?|putt[oi]|cupids?|cherubs?)\b/i;
+return links.vet(adult ? merged.filter(x => !YOUNG_RE.test(x.t + ' ' + x.a)) : merged, 'photo', { adult });
 }
 async function openPhotoCategory(id) {
 let list = PH_MEM[id];
@@ -26096,7 +26083,7 @@ return ['nude_art_film', 'nude_modern', 'nude_figure_video', 'arthouse18', 'midn
 };
 MENUS['adult_video_x'] = {
 title: 'Взрослое кино: ретро и наши дни (18+)',
-items: () => ['adult_video_precode_risque', 'adult_stag_films', 'adult_vintage_glamour', 'adult_sexploitation', 'adult_golden_age', 'adult_french_erotica', 'adult_italian_sexy_comedy', 'adult_pink_cinema', 'adult_giallo_erotic', 'adult_vhs_80s', 'adult_grindhouse_trailers', 'adult_cinema', 'adult_thriller_18', 'adult_softcore_night', 'adult_hardcore', 'adult_striptease_loops', 'adult_fetish_kink', 'adult_queer_cinema', 'adult_animation', 'adult_music_clips', 'adult_sex_docs', 'adult_adult_collections'].map(vItem)
+items: () => ['adult_video_precode_risque', 'adult_vintage_glamour', 'adult_sexploitation', 'adult_french_erotica', 'adult_italian_sexy_comedy', 'adult_pink_cinema', 'adult_giallo_erotic', 'adult_vhs_80s', 'adult_grindhouse_trailers', 'adult_cinema', 'adult_thriller_18', 'adult_softcore_night', 'adult_striptease_loops', 'adult_queer_cinema', 'adult_animation', 'adult_music_clips', 'adult_sex_docs', 'adult_adult_collections'].map(vItem)
 };
 MENUS['adult_audio'] = {
 title: 'Аудио 18+',
@@ -30043,7 +30030,7 @@ ok('HAPTIC_PLATFORM_API', typeof haptic === 'function' && typeof normalizeAndroi
 ok('LOCAL_MUSIC_PERSISTENCE', typeof loadLocalMusic === 'function' && typeof deleteLocalTrack === 'function' && typeof clearLocalMusic === 'function' && typeof parseMp4Basic === 'function' && typeof saveLastLocalPosition === 'function');
 const menuIdsOk = ['root', 'adult_hub', 'adult_video', 'adult_photo', 'adult_mags', 'my_files', 'local', 'local_artists', 'local_del', 'my', 'settings'].every(id => Array.isArray(hooks.getMenuItems(id)));
 ok('MENU_RENDER_CHECK', menuIdsOk);
-const robotMirrorsOk = ['fashion', 'burlesque', 'midnight', 'arthouse18', 'noir', 'ru_cinema', 'ru_ballet_video', 'ru_anim', 'ru_chronicle', 'hw_golden', 'hw_noir_western', 'hw_scifi_cult', 'hw_bts', 'adult_cinema', 'adult_runway', 'adult_club', 'nude_art_film', 'nude_modern', 'nude_figure_video', 'adult_sexploitation', 'adult_euro_erotica', 'adult_dance_show', 'adult_thriller_18', 'adult_stag_films', 'adult_golden_age', 'adult_vhs_80s', 'adult_hardcore', 'adult_softcore_night', 'adult_striptease_loops', 'adult_fetish_kink', 'adult_queer_cinema', 'adult_animation', 'adult_music_clips', 'adult_sex_docs', 'westerns', 'martial_arts', 'horror80', 'cc_cinema', 'apple_keynotes', 'apple_interviews', 'apple_history_docs'].every(k => IA_VIDEO[k] && IA_VIDEO[k].fallbackQ) &&
+const robotMirrorsOk = ['fashion', 'burlesque', 'midnight', 'arthouse18', 'noir', 'ru_cinema', 'ru_ballet_video', 'ru_anim', 'ru_chronicle', 'hw_golden', 'hw_noir_western', 'hw_scifi_cult', 'hw_bts', 'adult_cinema', 'adult_runway', 'adult_club', 'nude_art_film', 'nude_modern', 'nude_figure_video', 'adult_sexploitation', 'adult_euro_erotica', 'adult_dance_show', 'adult_thriller_18', 'adult_vhs_80s', 'adult_softcore_night', 'adult_striptease_loops', 'adult_queer_cinema', 'adult_animation', 'adult_music_clips', 'adult_sex_docs', 'westerns', 'martial_arts', 'horror80', 'cc_cinema', 'apple_keynotes', 'apple_interviews', 'apple_history_docs'].every(k => IA_VIDEO[k] && IA_VIDEO[k].fallbackQ) &&
 ['pulp_mag', 'vintage_mag', 'pinup_art', 'mag_modern_18', 'ru_books', 'ru_art_books', 'ru_history_docs', 'adult_vintage_erotica', 'adult_mens_mags', 'adult_sleaze_paperbacks', 'adult_kamasutra_east', 'adult_sex_education', 'adult_mags_modern', 'adult_comix_underground', 'adult_erotic_poetry', 'dict_ru', 'dict_en', 'dict_he', 'dict_ar', 'dict_es', 'dict_de', 'apple_books', 'apple_manuals_docs', 'apple_letters_docs'].every(k => IA_COMICS[k] && IA_COMICS[k].fallbackQ) &&
 ['ru_vinyl78', 'ru_classical', 'ru_audiobooks', 'adult_audio_classics', 'adult_audio_stories', 'adult_audio_asmr', 'adult_audio_risque78', 'adult_audio_party', 'adult_audio_lounge', 'apple_speeches', 'apple_history_audio'].every(k => IA_AUDIO[k] && IA_AUDIO[k].fallbackQ) &&
 ['nude', 'venus', 'pinup', 'glamour90s', 'artnude90s', 'glamour10s', 'artnude10s', 'nude_photo_classic', 'nude_boudoir', 'nude_bodyscape', 'nude_nature', 'masters_fine_nude', 'masters_glamour', 'masters_magnum', 'ru_paintings', 'ru_avantgarde', 'ru_ballet', 'ru_history_photo', 'apple_history_photo'].every(k => PHOTO_CATS[k] && PHOTO_CATS[k].sources && PHOTO_CATS[k].sources.length >= 3);

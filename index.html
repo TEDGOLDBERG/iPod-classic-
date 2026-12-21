@@ -93,6 +93,15 @@ Kernel.boot('app'). Модуль — единица изоляции, тести
     - интерфейсы;
     - шрифты;
     - игры.
+13. Ссылки на медиа (радио, музыка, видео, фото, 18+) — только через svc.media-links.
+    Загрузчик пропускает готовый список через links.vet(список, вид, { adult }); плеер, видео и
+    просмотр картинок берут адреса через links.orderUrls / links.nextImageUrl, сообщают о сбое
+    links.report(url) и успехе links.confirm(url), а когда зеркала кончились — просят замену
+    links.replace(элемент, вид). Свой источник замены = links.registerReplacer(id, { match, find }).
+    Здоровье ссылок хранится в localStorage (ipod_links_v1) с растущим сроком «карантина».
+    Откровенное не попадает в обычные разделы, слова про несовершеннолетних режутся везде.
+    Новых fetch HEAD / ручных лестниц зеркал / проверок 18+ вне этого модуля быть не должно.
+    Тесты: `node --test tests/media-links.test.js`.
 =====================================================================
 -->
 <!--
@@ -303,6 +312,80 @@ return api[root];
 return Object.freeze({ define, boot, meta: () => lastMeta });
 })();
 // ======== ЧИСТЫЕ УТИЛИТЫ (lib) ========
+// ======== ДИАГНОСТИКА (lib.diag) ========
+// Единственный владелец кольцевого лога, проверки ссылок и обработчиков глобальных ошибок.
+// Остальные модули берут diag из зависимостей, а не из общей области видимости.
+Kernel.define('lib.diag', [], () => {
+// Кольцевой лог в памяти, 100 событий. Никуда не отправляется.
+const DIAG = [];
+function diag(mod, e) {
+const msg = e && e.name ? e.name + ': ' + e.message : String(e);
+const last = DIAG[DIAG.length - 1];
+if (last && last.mod === mod && last.full === msg) { last.t = new Date().toTimeString().slice(0, 8); return; }
+DIAG.push({ full: msg, t: new Date().toTimeString().slice(0, 8), mod, msg: msg.replace(/(https?:\/\/[^\s?#]+)[?#]\S*/g, '$1').slice(0, 200) });
+if (DIAG.length > 100) DIAG.shift();
+}
+const LINKS = { running: false, done: 0, total: 0, report: [] };
+async function checkLinks(onStep) {
+if (LINKS.running) return;
+const src = [...document.scripts].map(x => x.textContent).join('\n');
+const urls = [...new Set(src.match(/https:\/\/[^\s'"`<>\\)]+/g) || [])]
+.filter(u => !u.includes('${') && !/[=\/?&]$/.test(u)).map(u => u.replace(/[.,;]+$/, '')).filter(u => /^https:\/\/[\w-]+\./.test(u));
+Object.assign(LINKS, { running: true, done: 0, total: urls.length, report: [] });
+const ask = async (url, mode) => {
+const ac = new AbortController();
+const timer = setTimeout(() => ac.abort(), 10000);
+try { return await fetch(url, { mode, signal: ac.signal, cache: 'no-store' }); }
+finally { clearTimeout(timer); ac.abort(); } // тело не скачиваем
+};
+let next = 0;
+let alive = 0;
+const worker = async () => {
+while (next < urls.length) {
+const url = urls[next++];
+try {
+const r = await ask(url, 'cors');
+if (r.ok) alive++; else LINKS.report.push(`HTTP ${r.status} ${url}`);
+} catch (e) {
+// без CORS статус не виден: известно только, отвечает ли сервер
+try { await ask(url, 'no-cors'); alive++; }
+catch (e2) { LINKS.report.push(`нет ответа ${url}`); }
+}
+LINKS.done++;
+onStep();
+}
+};
+await Promise.all(Array.from({ length: 6 }, worker));
+LINKS.report.sort();
+LINKS.report.unshift(`Ссылки: проверено ${urls.length}, отвечают ${alive}, проблем ${urls.length - alive}`);
+LINKS.running = false;
+onStep();
+}
+function copyDiagLog(diagToast) {
+const text = window.__ipodLog() || 'Лог пуст';
+const done = ok => diagToast(ok ? 'Лог скопирован' : 'Не удалось скопировать');
+const fallback = () => {
+const ta = document.createElement('textarea');
+ta.value = text; ta.readOnly = true; ta.style.cssText = 'position:fixed;opacity:0';
+document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+let ok = false;
+try { ok = document.execCommand('copy'); } catch (e) { diag('diag.copy', e); }
+ta.remove(); done(ok);
+};
+if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => done(true), fallback);
+else fallback();
+}
+window.__ipodLog = () => {
+const lines = DIAG.map(x => `${x.t} ${x.mod} ${x.msg}`);
+try {
+JSON.parse(localStorage.getItem('ipod_err_log_v1') || '[]').forEach(x => lines.push(`сохранено ${x.t} ${x.k} ${x.m}`.replace(/(https?:\/\/[^\s?#]+)[?#]\S*/g, '$1')));
+} catch (e) { /* намеренно: сохранённого журнала может не быть */ }
+return lines.concat(LINKS.report).join('\n');
+};
+window.addEventListener('error', ev => diag('window', ev.error || ev.message));
+window.addEventListener('unhandledrejection', ev => diag('promise', ev.reason));
+return { DIAG, LINKS, checkLinks, copyDiagLog, diag };
+});
 Kernel.define('lib.pure', [], (M) => {
 const GEO_KEY = 'ipod_geo';
 function sunEvents(lat, lon, ms) {
@@ -409,6 +492,8 @@ const srgUrls = ch => [
 `https://stream.srg-ssr.ch/m/${ch}/aacp_64`
 ];
 const sslUrls = ch => [
+`https://stream.sunshine-live.de/${ch}/mp3-192/stream.sunshine-live.de/`,
+`https://stream.sunshine-live.de/${ch}/mp3-128/stream.sunshine-live.de/`,
 `https://stream.sunshine-live.de/${ch}/mp3-192`,
 `https://stream.sunshine-live.de/${ch}/mp3-128`,
 `https://stream.sunshine-live.de/${ch}/aac-64`
@@ -841,6 +926,7 @@ NASA: космос|NASA: space|NASA: Weltraum
 Фантастика и ужасы|Sci-fi and horror|Science-Fiction und Horror
 Мрачные документалки|Grim documentaries|Düstere Dokus
 Видео недоступно|Video unavailable|Video nicht verfügbar
+Ищу замену...|Looking for a replacement...|Suche nach Ersatz...|Buscando un reemplazo...
 Загрузка фильмов...|Loading films...|Lade Filme...
 Загрузка немого кино...|Loading silent films...|Lade Stummfilme...
 Загрузка ТВ-архива...|Loading TV archive...|Lade TV-Archiv...
@@ -5031,7 +5117,7 @@ const { CLASSICAL_STATIONS, ELECTRO_CURATED_STATIONS, FIP_STATIONS, JAZZ_STATION
 const { byId } = M['lib.pure'];
 const MP4_FMT = ' AND format:"MPEG4"';
 const IA_OPEN = ' AND NOT access-restricted-item:true AND NOT collection:inlibrary';
-const ADULT_EXCL = ' AND NOT (spam OR test OR sample OR amateur OR homemade OR webcam OR "home video" OR teen OR teens OR underage OR minor OR child OR children OR kid OR kids OR schoolgirl OR loli OR lolita OR jailbait)';
+const ADULT_EXCL = ' AND NOT (spam OR test OR sample OR amateur OR homemade OR webcam OR "home video" OR teen OR teens OR underage OR minor OR child OR children OR kid OR kids OR schoolgirl OR loli OR lolita OR jailbait OR nudist OR nudists OR naturist OR naturism OR nudism OR family OR families)';
 const IA_AUDIO = makeLazyCatalog(() => ({
 lotr_audiobook: {
 menu: 'Аудиокниги: ВК и Хоббит',
@@ -6178,7 +6264,7 @@ sort: true, rows: 28, metas: 24
 },
 nude_art_film: {
 menu: 'Арт-ню в кино (18+)', loading: 'Ищу арт-ню в кино...',
-q: 'mediatype:movies AND (nudity OR nude OR "artistic nude" OR "figure study" OR naturism) AND (art OR cinema OR avant-garde OR experimental OR "french cinema")' + MP4_FMT + ADULT_EXCL,
+q: 'mediatype:movies AND (nudity OR nude OR "artistic nude" OR "figure study") AND (art OR cinema OR avant-garde OR experimental OR "french cinema")' + MP4_FMT + ADULT_EXCL,
 fallbackQ: 'mediatype:movies AND (nude OR nudity OR erotica OR "art house")' + MP4_FMT + ADULT_EXCL,
 sort: true, rows: 28, metas: 24
 },
@@ -6287,14 +6373,14 @@ strictMatch: true,
 sort: true, rows: 28, metas: 24
 },
 adult_hardcore: {
-menu: 'Хардкор: 1990–2020-е (18+)', loading: 'Ищу взрослое видео 1990–2020-х...',
-q: 'mediatype:movies AND year:[1990 TO 2026] AND ("adult film" OR "adult video" OR "x-rated" OR "adults only" OR "erotic film")' + MP4_FMT + ' AND NOT (punk OR metal OR band OR concert OR music OR skate OR gaming OR podcast OR sermon OR lecture OR news OR documentary)' + ADULT_EXCL,
-fallbackQ: 'mediatype:movies AND year:[1990 TO 2026] AND ("erotic drama" OR "softcore" OR "adult cinema")' + MP4_FMT + ADULT_EXCL,
-matchRe: /\b(adult\s+film|adult\s+video|adult\s+cinema|x-rated|adults\s+only|erotic|erotica|softcore)\b/i,
-excludeRe: /\b(punk|metal|guitar|drum|concert|live\s+set|skate|skateboarding|minecraft|gameplay|podcast|sermon|lecture|anti[-\s]porn|addiction|recovery|bible|church|news\s+report)\b/i,
+menu: 'Хардкор: 1990–2020-е (18+)', loading: 'Ищу возбуждающее видео 1990–2020-х...',
+q: 'mediatype:movies AND year:[1990 TO 2026] AND ("adult film" OR "adult video" OR "x-rated" OR "adults only" OR "erotic film" OR "erotic thriller" OR softcore OR sensual OR seduction OR lingerie OR boudoir OR "nude" OR "late night")' + MP4_FMT + ' AND NOT (punk OR metal OR concert OR skate OR gaming OR podcast OR sermon OR lecture OR news OR trash OR tomb OR horror OR gore OR cult OR parody OR kong OR compilation)' + ADULT_EXCL,
+fallbackQ: 'mediatype:movies AND year:[1990 TO 2026] AND (erotic OR erotica OR sensual OR "erotic drama" OR "adult cinema" OR burlesque OR striptease OR "lingerie")' + MP4_FMT + ' AND NOT (trash OR tomb OR horror OR gore OR cult OR parody OR kong OR compilation)' + ADULT_EXCL,
+matchRe: /\b(adult\s+film|adult\s+video|adult\s+cinema|x-rated|adults\s+only|erotic|erotica|softcore|sensual|seduction|seductive|lingerie|boudoir|nude|nudes|striptease|burlesque|late\s+night)\b/i,
+excludeRe: /\b(punk|metal|guitar|drum|concert|live\s+set|skate|skateboarding|minecraft|gameplay|podcast|sermon|lecture|anti[-\s]porn|addiction|recovery|bible|church|news\s+report|tomb\s+of\s+trash|trash|kinky\s+kong|southland|horror|gore|splatter|slasher|cult|parody|compilation)\b/i,
 yearRange: [1990, 2026],
-strictMatch: true,
-sort: true, rows: 28, metas: 24
+strictMatch: true, matchTitleSubjOnly: true,
+sort: true, rows: 40, metas: 32
 },
 adult_softcore_night: {
 menu: 'Софткор и ночной эфир (18+)', loading: 'Ищу софткор и ночной эфир...',
@@ -6303,16 +6389,6 @@ fallbackQ: 'mediatype:movies AND year:[1980 TO 2026] AND ("erotic" OR "after dar
 matchRe: /\b(softcore|erotic|cinemax|late\s+night|after\s+dark|seduction|drama|thriller)\b/i,
 excludeRe: /\b(talk\s+show|conan|letterman|leno|fallon|kimmel|podcast|news|weather|gameplay)\b/i,
 yearRange: [1980, 2026],
-strictMatch: true,
-sort: true, rows: 28, metas: 24
-},
-adult_naturist_retro: {
-menu: 'Натуризм и нудисты, ретро (18+)', loading: 'Ищу нудистское ретро...',
-q: 'mediatype:movies AND year:[1930 TO 1989] AND (nudist OR naturist OR nudism OR "nudist camp" OR "sun bathing" OR naturism)' + MP4_FMT + ADULT_EXCL,
-fallbackQ: 'mediatype:movies AND (nudist OR naturist OR sunbathing)' + MP4_FMT + ADULT_EXCL,
-matchRe: /\b(nudist|naturist|nudism|naturism|sun\s*bath|colony|camp)\b/i,
-excludeRe: /\b(podcast|review|reaction|gameplay|sermon|lecture|news\s+report)\b/i,
-yearRange: [1928, 1992],
 strictMatch: true,
 sort: true, rows: 28, metas: 24
 },
@@ -6426,9 +6502,9 @@ sort: true, rows: 28, metas: 24
 },
 adult_adult_collections: {
 menu: 'Ретро-архивы и сборники 18+', loading: 'Ищу ретро-сборники 18+...',
-q: 'mediatype:movies AND year:[1920 TO 1989] AND (collection:ephemera OR collection:prelinger OR collection:feature_films) AND (burlesque OR striptease OR glamour OR "pin-up" OR nudist OR exploitation OR "adult")' + MP4_FMT + ADULT_EXCL,
+q: 'mediatype:movies AND year:[1920 TO 1989] AND (collection:ephemera OR collection:prelinger OR collection:feature_films) AND (burlesque OR striptease OR glamour OR "pin-up" OR exploitation OR "adult")' + MP4_FMT + ADULT_EXCL,
 fallbackQ: 'mediatype:movies AND (anthology OR compilation OR reel) AND (burlesque OR glamour OR striptease OR sexploitation)' + MP4_FMT + ADULT_EXCL,
-matchRe: /\b(burlesque|striptease|glamour|pin-?up|nudist|exploitation|sexploitation|erotic|stag|anthology|compilation|reel)\b/i,
+matchRe: /\b(burlesque|striptease|glamour|pin-?up|exploitation|sexploitation|erotic|stag|anthology|compilation|reel)\b/i,
 excludeRe: /\b(podcast|review|reaction|gameplay|sermon|lecture|news\s+report)\b/i,
 yearRange: [1920, 1992],
 strictMatch: true,
@@ -7461,7 +7537,6 @@ nude_nature: {
 menu: 'Ню на природе и пленэре (18+)', lock: 'photo_nude',
 sources: [
 { src: 'wiki', q: 'outdoor fine art nude photography' },
-{ src: 'wiki', q: 'naturist artistic photography beach forest' },
 { src: 'wiki', q: 'bather nude painting impressionism' },
 { src: 'aic', q: 'bathers nude' }
 ]
@@ -8397,7 +8472,8 @@ const comicsSlice = makeSlice('cm');
 return { practice, state, videoSlice, audioSlice, comicsSlice };
 });
 // ======== СЕРВИСЫ (svc) ========
-Kernel.define('svc.audio-fx', ['core.runtime', 'core.state', 'data.stations', 'lib.pure', 'svc.haptics', 'svc.persist'], (M) => {
+Kernel.define('svc.audio-fx', ['core.runtime', 'core.state', 'data.stations', 'lib.pure', 'svc.haptics', 'svc.persist', 'svc.media-links'], (M) => {
+const links = M['svc.media-links'];
 const { rtEq, rtPlayback, rtVideo } = M['core.runtime'];
 const { practice, state } = M['core.state'];
 const { SYNTH_TRACKS } = M['data.stations'];
@@ -8618,7 +8694,7 @@ const sessionWorkingMirrors = new Map();
 function getTrackUrls(tr) {
 if (!tr) return [];
 const list = Array.isArray(tr.urls) && tr.urls.length ? tr.urls : (tr.url ? [tr.url] : []);
-const unique = [...new Set(list.filter(Boolean))];
+const unique = links.orderUrls(list.filter(Boolean));
 const preferred = tr.id ? sessionWorkingMirrors.get(tr.id) : null;
 if (preferred && unique.includes(preferred)) {
 return [preferred, ...unique.filter(u => u !== preferred)];
@@ -9629,6 +9705,11 @@ _iaMetaInflight.delete(ident);
 _iaMetaInflight.set(ident, p);
 return p;
 }
+async function iaFilesOf(ident) {
+const hit = _iaMetaCache.get(ident);
+if (hit && Date.now() - hit.ts < _IA_META_TTL_MS) return hit.files;
+return _iaFetchOneMeta(ident);
+}
 async function iaFetchMetas(docs, limit) {
 const list = [];
 const seen = new Set();
@@ -9980,7 +10061,23 @@ info.loading = false;
 cfTrackInfoCache.set(key, info);
 renderBack(info);
 }
-return { enrichTrackInfo, genCover, iaFetchMetas, makeTimeoutSignal, resolveTrackCover, resolveTrailerMirrors };
+return { enrichTrackInfo, genCover, iaFetchMetas, iaFilesOf, makeTimeoutSignal, resolveTrackCover, resolveTrailerMirrors };
+});
+// ======== СЕТЬ (svc.net) ========
+// Единая точка для «запросить JSON с таймаутом». Любой сбой (сеть, таймаут, HTTP не 2xx)
+// пишется в diag и возвращается как null, чтобы потребителю не нужен свой try/catch.
+Kernel.define('svc.net', ['svc.enrich', 'lib.diag'], (M) => {
+const { diag } = M['lib.diag'];
+const { makeTimeoutSignal } = M['svc.enrich'];
+async function fetchJson(url, ms = 10000, tag = 'net.fetch') {
+try {
+const r = await fetch(url, { signal: makeTimeoutSignal(ms) });
+if (!r.ok) { diag(tag, 'HTTP ' + r.status + ' ' + String(url).replace(/[?#].*$/, '').slice(0, 120)); return null; }
+return await r.json();
+} catch (e) { diag(tag, e); return null; }
+}
+function iaDocs(json) { return (json && json.response && json.response.docs) || []; }
+return { fetchJson, iaDocs };
 });
 Kernel.define('svc.fullscreen', ['core.runtime', 'svc.haptics', 'svc.icons', 'svc.statusbar'], (M) => {
 const { rtUi, rtVideo } = M['core.runtime'];
@@ -10173,6 +10270,27 @@ DICT[l][p[0]] = v;
 });
 });
 })();
+;`Диагностика|Diagnostics|Diagnose|Diagnóstico|אבחון|التشخيص|诊断
+Скопировать лог|Copy log|Protokoll kopieren|Copiar registro|העתקת יומן|نسخ السجل|复制日志
+Очистить лог|Clear log|Protokoll leeren|Borrar registro|ניקוי יומן|مسح السجل|清除日志
+Проверить ссылки|Check links|Links prüfen|Comprobar enlaces|בדיקת קישורים|فحص الروابط|检查链接
+готово|done|fertig|listo|מוכן|تم|完成
+Лог пуст|Log is empty|Protokoll ist leer|El registro está vacío|היומן ריק|السجل فارغ|日志为空
+Лог скопирован|Log copied|Protokoll kopiert|Registro copiado|היומן הועתק|تم نسخ السجل|日志已复制
+Лог очищен|Log cleared|Protokoll geleert|Registro borrado|היומן נוקה|تم مسح السجل|日志已清除
+Не удалось скопировать|Copy failed|Kopieren fehlgeschlagen|No se pudo copiar|ההעתקה נכשלה|تعذر النسخ|复制失败
+Графит|Graphite|Graphit|Grafito|גרפיט|جرافيت|石墨色
+U2 Черн/Красн|U2 Black/Red|U2 Schwarz/Rot|U2 Negro/Rojo|U2 שחור/אדום|U2 أسود/أحمر|U2 黑红
+Рождественский сезон|Christmas season|Weihnachtszeit|Temporada navideña|עונת חג המולד|موسم الميلاد|圣诞季
+Зимнее солнцестояние|Winter solstice|Wintersonnenwende|Solsticio de invierno|היפוך החורף|الانقلاب الشتوي|冬至
+Зимний сезон|Winter season|Wintersaison|Temporada de invierno|עונת החורף|موسم الشتاء|冬季
+中文 (Китайский)|中文 (Chinese)|中文 (Chinesisch)|中文 (Chino)|中文 (סינית)|中文 (الصينية)|中文
+Падонкаффский (90–00)|Padonki slang (90s–00s)|Padonki-Slang (90er–00er)|Jerga padonki (90–00)|סלנג פדונקי (90–00)|عامية بادونكي (90–00)|Padonki 网络俚语 (90–00)
+עברית (Иврит)|עברית (Hebrew)|עברית (Hebräisch)|עברית (Hebreo)|עברית|עברית (العبرية)|עברית (希伯来语)
+العربية (Арабский)|العربية (Arabic)|العربية (Arabisch)|العربية (Árabe)|العربية (ערבית)|العربية|العربية (阿拉伯语)`.split('\n').forEach(line => {
+const [ru, ...v] = line.split('|');
+['en', 'de', 'es', 'he', 'ar', 'zh'].forEach((l, i) => { DICT[l][ru] = v[i]; });
+});
 const PFX = {};
 const _tCache = Object.create(null);
 const _RE_CYR = /[А-Яа-яЁё]/;
@@ -10198,6 +10316,10 @@ const d = DICT[lang];
 if (!d || typeof s !== 'string' || !_RE_CYR.test(s)) return s;
 const isOx = lang === 'en' && state.theme === 'lotr_ring';
 if (d[s]) return isOx ? _oxfordize(d[s]) : d[s];
+const st = /^(\d+) ст\.$/.exec(s);
+if (st) return st[1] + ' ' + ({ en: 'st.', de: 'Sender', es: 'emis.', he: 'תחנות', ar: 'محطات', zh: '个电台' }[lang] || 'ст.');
+const orig = lang !== 'pd' && /^[^()]*[А-Яа-яЁё][^()]*\(([^()А-Яа-яЁё]+)\)$/.exec(s);
+if (orig) return orig[1];
 const cacheKey = isOx ? 'en_ox' : lang;
 let cache = _tCache[cacheKey];
 if (!cache) cache = _tCache[cacheKey] = new Map();
@@ -10267,7 +10389,7 @@ const { TODAY_EVENTS, TODAY_SEASONS } = M['data.today-music'];
 const { GEO_KEY, RB_ENDPOINTS, iaSearchUrl, parseDurationSec, safeUrl, stripTags, sunEvents } = M['lib.pure'];
 const { WORLD_STATIONS } = M['data.stations'];
 const { cacheGet, cacheSet } = M['svc.cache'];
-const { makeTimeoutSignal } = M['svc.enrich'];
+const { iaFilesOf, makeTimeoutSignal } = M['svc.enrich'];
 const { searchItunesPodcasts } = M['svc.podcasts'];
 const { filterUnseenDocsSmart, prefetchAllowed, runStaggered, seenRobotMarkMany } = M['svc.robot'];
 const _todayState = {
@@ -10668,10 +10790,8 @@ const cached = cacheGet(cKey);
 if (cached && Array.isArray(cached) && cached.length) return { ok: true, tracks: cached };
 }
 try {
-const res = await fetch('https://archive.org/metadata/' + encodeURIComponent(ident), { signal: makeTimeoutSignal(10000) });
-if (!res.ok) throw new Error('HTTP ' + res.status);
-const json = await res.json();
-const files = Array.isArray(json && json.files) ? json.files : [];
+const files = await iaFilesOf(ident);
+if (!files) throw new Error('metadata ' + ident);
 const audioFiles = files.filter(f => f && f.name && /\.(mp3|m4a|ogg)$/i.test(f.name) && f.source !== 'metadata').slice(0, 60);
 if (!audioFiles.length) return { ok: false, error: 'Не удалось загрузить' };
 const coverUrl = (item && item.coverUrl) || ('https://archive.org/services/img/' + encodeURIComponent(ident));
@@ -10830,7 +10950,7 @@ const { state } = M['core.state'];
 const { PODCAST_ARCHIVE_CATS, PODCAST_DIRECT_EXT, PODCAST_SPEEDS } = M['data.podcasts'];
 const { parseDurationSec, safeUrl } = M['lib.pure'];
 const { cacheGet, cacheSet } = M['svc.cache'];
-const { makeTimeoutSignal } = M['svc.enrich'];
+const { iaFilesOf, makeTimeoutSignal } = M['svc.enrich'];
 const { saveFavs } = M['svc.persist'];
 const { showToast } = M['svc.toast'];
 const POD_PROGRESS_KEY = 'ipod_podcast_progress_v1';
@@ -11295,10 +11415,8 @@ return { ok: true, episodes: cached };
 }
 state.podcastFeedStatus[show.id] = 'loading';
 try {
-const res = await fetch('https://archive.org/metadata/' + encodeURIComponent(ident), { signal: makeTimeoutSignal(10000) });
-if (!res.ok) throw new Error('HTTP ' + res.status);
-const json = await res.json();
-const files = Array.isArray(json.files) ? json.files : [];
+const files = await iaFilesOf(ident);
+if (!files) throw new Error('metadata ' + ident);
 const audioFiles = files.filter(f => f && f.name && /\.(mp3|m4a|ogg)$/i.test(f.name) && f.source !== 'metadata').slice(0, 60);
 const coverUrl = 'https://archive.org/services/img/' + encodeURIComponent(ident);
 const episodes = audioFiles.map((f, idx) => {
@@ -12276,10 +12394,19 @@ try { return (await pinDerive(code, m[1])) === m[2]; } catch (e) { return false;
 }
 return { pinCheck, pinStore };
 });
-Kernel.define('svc.robot', ['core.state', 'lib.pure'], (M) => {
+Kernel.define('svc.robot', ['core.hooks', 'core.state', 'data.archive-catalogs', 'lib.pure', 'svc.media-links', 'svc.theme', 'svc.toast'], (M) => {
+const { hooks } = M['core.hooks'];
 const { state } = M['core.state'];
-const { ROBOT_KEY, SEEN_KEY, iaHash } = M['lib.pure'];
+const { IA_AUDIO, IA_COMICS, IA_VIDEO, RB_TAGS } = M['data.archive-catalogs'];
+const { CACHE_TTL_MS, ROBOT_KEY, SEEN_KEY, iaHash } = M['lib.pure'];
+const links = M['svc.media-links'];
+const { autoThemeName } = M['svc.theme'];
+const { showToast } = M['svc.toast'];
 const mediaRobot = { ts: 0, epoch: 0, running: false };
+try {
+const sr = JSON.parse(localStorage.getItem(ROBOT_KEY) || 'null');
+if (sr && typeof sr === 'object') { mediaRobot.ts = Number(sr.ts) || 0; mediaRobot.epoch = Number(sr.epoch) || 0; }
+} catch (e) {}
 function saveRobot() {
 try { localStorage.setItem(ROBOT_KEY, JSON.stringify({ ts: mediaRobot.ts, epoch: mediaRobot.epoch })); } catch (e) {}
 }
@@ -12318,6 +12445,11 @@ return _seenCache;
 function seenRobotSave(s) {
 _seenCache = s;
 _flushSeenRobot();
+}
+function seenRobotForget(id) {
+if (!id) return;
+const s = seenRobotGet();
+if (s.ids[id]) { delete s.ids[id]; _flushSeenRobot(); }
 }
 function seenRobotReset() { seenRobotSave({ epoch: mediaRobot.epoch, ids: {} }); }
 function hasAnyKey(obj) {
@@ -12425,33 +12557,6 @@ function robotBackoffClear(key) {
 if (key) _robotBackoff.delete(key);
 else _robotBackoff.clear();
 }
-function dedupeByKey(arr, keyFn) {
-if (!Array.isArray(arr) || !arr.length) return [];
-const seen = new Set();
-const out = [];
-for (let i = 0; i < arr.length; i++) {
-const it = arr[i];
-const k = keyFn ? keyFn(it) : it;
-if (!k || seen.has(k)) continue;
-seen.add(k);
-out.push(it);
-}
-return out;
-}
-function seenRobotPrune(maxAgeSec = 7 * 24 * 3600) {
-const s = seenRobotGet();
-if (!s || !s.ids) return 0;
-const cutoff = Math.floor(Date.now() / 1000) - maxAgeSec;
-let removed = 0;
-for (const k in s.ids) {
-if (Object.prototype.hasOwnProperty.call(s.ids, k) && (Number(s.ids[k]) || 0) < cutoff) {
-delete s.ids[k];
-removed++;
-}
-}
-if (removed) _flushSeenRobot();
-return removed;
-}
 async function runStaggered(tasks, gapMs = 900, isStillOk = prefetchAllowed) {
 let effGap = gapMs;
 try {
@@ -12473,7 +12578,556 @@ await new Promise(res => setTimeout(res, failed ? Math.round(effGap * 1.5) : eff
 }
 return true;
 }
-return { dedupeByKey, filterUnseenDocs, filterUnseenDocsSmart, mediaRobot, prefetchAllowed, robotBackoffActive, robotBackoffClear, robotBackoffSet, robotPageFor, runStaggered, saveRobot, seenRobotMark, seenRobotMarkMany, seenRobotPrune, seenRobotReset, smartPageFor };
+// Смена эпохи витрины: сброс «просмотренного», мёртвых элементов и состояний каталогов, затем фоновая подгрузка.
+async function mediaRobotRun(force = false) {
+if (mediaRobot.running) return;
+const due = Date.now() - mediaRobot.ts >= CACHE_TTL_MS;
+if (!force && !due) return;
+mediaRobot.running = true;
+try {
+if (force || due) {
+mediaRobot.epoch = (mediaRobot.epoch + 1) % 1000;
+mediaRobot.ts = Date.now();
+saveRobot();
+seenRobotReset();
+links.clearItemDead();
+Object.keys(IA_VIDEO).forEach(k => {
+if (state.currentMenu !== 'v_' + k) state['v_' + k + 'Status'] = 'idle';
+state['v_' + k + 'Page'] = robotPageFor('v_' + k, 4);
+});
+Object.keys(IA_AUDIO).forEach(k => {
+if (state.currentMenu !== 'ia_' + k) state['ia_' + k + 'Status'] = 'idle';
+});
+Object.keys(IA_COMICS).forEach(k => {
+if (state.currentMenu !== 'cm_' + k) state['cm_' + k + 'Status'] = 'idle';
+});
+Object.keys(RB_TAGS).forEach(k => {
+if (state.currentMenu !== 'rbx_' + k) state['rbx_' + k + 'Status'] = 'idle';
+});
+if (state.currentMenu !== 'kids_archive') state.kidsArchiveStatus = 'idle';
+state.kidsArchivePage = robotPageFor('a_kids', 5);
+if (state.currentMenu !== 'kids_songs') state.kidsSongsStatus = 'idle';
+state.kidsSongsPage = robotPageFor('a_kidsSongs', 5);
+if (force) {
+showToast('Робот: витрина обновлена');
+hooks.render();
+}
+if (state.view !== 'game' && prefetchAllowed()) {
+const tasks = [
+() => hooks.loadArchiveVideo('features'),
+() => hooks.loadArchiveVideo('auteur'),
+() => hooks.loadArchiveAudio('kids')
+];
+const activeTheme = state.theme === 'auto' ? autoThemeName() : state.theme;
+if (activeTheme === 'powermac_g4' || activeTheme === 'powermac_g5') {
+tasks.push(() => hooks.loadArchiveVideo('apple_keynotes'));
+}
+runStaggered(tasks, 900, () => prefetchAllowed() && state.view !== 'game').catch(() => {});
+}
+}
+} finally {
+mediaRobot.running = false;
+}
+}
+return { filterUnseenDocs, filterUnseenDocsSmart, mediaRobot, mediaRobotRun, prefetchAllowed, robotBackoffActive, robotBackoffClear, robotBackoffSet, robotPageFor, runStaggered, saveRobot, seenRobotForget, seenRobotMark, seenRobotMarkMany, seenRobotReset, smartPageFor };
+});
+// ======== ССЫЛКИ НА МЕДИА (svc.media-links) ========
+// Единый хаб ссылок для радио, музыки, видео и фото. Модуль ничего не рисует и не знает
+// про меню: потребители зовут его на входе (vet), при показе (orderUrls, nextImageUrl),
+// при сбое и успехе (report, confirm) и когда ссылки кончились (replace).
+// Расширение: registerReplacer(id, { match(item, kind), find(item, kind) }) — новый источник замены.
+Kernel.define('svc.media-links', ['core.state', 'lib.pure', 'svc.cache', 'svc.net', 'lib.diag'], (M) => {
+const { diag } = M['lib.diag'];
+const { state } = M['core.state'];
+const { RB_ENDPOINTS, iaSearchUrl, normTitle } = M['lib.pure'];
+const { cacheGet, cacheSet } = M['svc.cache'];
+const { fetchJson } = M['svc.net'];
+const KEY = 'ipod_links_v1';
+const OK_TTL = 6 * 3600 * 1000;
+const OK_NET_TTL = 30 * 60 * 1000;
+const DEAD_BASE = 20 * 60 * 1000;
+const DEAD_MAX = 6 * 3600 * 1000;
+const MAX_REC = 400;
+const HOST_WINDOW = 5 * 60 * 1000;
+const HOST_COOL = 10 * 60 * 1000;
+const KINDS = ['radio', 'audio', 'video', 'photo'];
+const CORS_OK_RE = /(^|\.)(archive\.org|wikimedia\.org|nasa\.gov|audius\.co|artic\.edu)$/i;
+// ---------- адреса ----------
+function hostOf(u) { try { return new URL(u).host.toLowerCase(); } catch (e) { return ''; } }
+function urlVariants(u) {
+let s = String(u || '').trim();
+if (!s) return [];
+if (s.startsWith('//')) s = 'https:' + s;
+if (!/^https?:\/\//i.test(s)) return [];
+const httpsPage = typeof location !== 'undefined' && location.protocol === 'https:';
+if (/^http:\/\//i.test(s) && httpsPage) return [s.replace(/^http:/i, 'https:')];
+return [s];
+}
+function iaPartsOf(u) {
+const s = String(u || '');
+let m = /^https?:\/\/archive\.org\/download\/([^/?#]+)\/([^?#]+)/i.exec(s);
+if (!m) m = /^https?:\/\/[\w.-]*archive\.org\/\d+\/items\/([^/?#]+)\/([^?#]+)/i.exec(s);
+if (!m) return null;
+try { return { id: decodeURIComponent(m[1]), file: decodeURIComponent(m[2]) }; } catch (e) { return { id: m[1], file: m[2] }; }
+}
+function iaIdOf(item) {
+if (!item) return '';
+if (item.identifier) return String(item.identifier);
+const list = rawUrls(item, 'audio');
+for (const u of list) { const p = iaPartsOf(u); if (p) return p.id; }
+return '';
+}
+function iaUrl(id, file) {
+return 'https://archive.org/download/' + encodeURIComponent(id) + '/' + String(file).split('/').map(encodeURIComponent).join('/');
+}
+function rawUrls(item, kind) {
+if (!item) return [];
+if (kind === 'photo') return item.u ? [item.u] : [];
+const out = [];
+if (Array.isArray(item.urls)) out.push(...item.urls);
+if (item.url) out.push(item.url);
+return out;
+}
+function cleanUrls(item, kind) {
+const seen = new Set();
+const out = [];
+for (const u of rawUrls(item, kind)) {
+for (const v of urlVariants(u)) { if (!seen.has(v)) { seen.add(v); out.push(v); } }
+}
+return out;
+}
+function itemKey(item, kind) {
+if (!item) return '';
+const id = iaIdOf(item) || normTitle(item.title || item.t || '') || rawUrls(item, kind)[0] || '';
+return kind + ':' + id;
+}
+const offline = () => { try { return typeof navigator !== 'undefined' && navigator.onLine === false; } catch (e) { return false; } };
+// ---------- здоровье ссылок ----------
+// запись: { s: 'o' | 'd', t: время, n: подряд неудач, q: 1 сеть ответила, 2 играло/грузилось по-настоящему }
+const rec = new Map();
+const hostStrikes = new Map();
+const hostCool = new Map();
+let saveTimer = 0;
+function load() {
+try {
+const j = JSON.parse(localStorage.getItem(KEY) || 'null');
+if (j && j.v === 1 && j.r && typeof j.r === 'object') {
+for (const k of Object.keys(j.r)) {
+const a = j.r[k];
+if (Array.isArray(a) && (a[0] === 'o' || a[0] === 'd')) rec.set(k, { s: a[0], t: Number(a[1]) || 0, n: Number(a[2]) || 1, q: Number(a[3]) || 1 });
+}
+}
+} catch (e) {}
+}
+function flush() {
+if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; }
+try {
+if (rec.size > MAX_REC) {
+const sorted = [...rec.entries()].sort((a, b) => a[1].t - b[1].t);
+for (let i = 0; i < sorted.length - MAX_REC; i++) rec.delete(sorted[i][0]);
+}
+const r = {};
+rec.forEach((v, k) => { if (isLive(v)) r[k] = [v.s, v.t, v.n, v.q]; });
+localStorage.setItem(KEY, JSON.stringify({ v: 1, r }));
+} catch (e) {}
+}
+function scheduleSave() { if (!saveTimer) saveTimer = setTimeout(flush, 700); }
+try { window.addEventListener('pagehide', flush, { passive: true }); } catch (e) {}
+function isLive(r) {
+const age = Date.now() - r.t;
+if (r.s === 'd') return age < Math.min(DEAD_MAX, DEAD_BASE * Math.pow(2, Math.min(r.n - 1, 5)));
+return age < (r.q >= 2 ? OK_TTL : OK_NET_TTL);
+}
+function status(url) {
+const r = rec.get(url);
+if (!r) return '';
+if (!isLive(r)) { rec.delete(url); return ''; }
+return r.s;
+}
+function strikeHost(url) {
+const h = hostOf(url);
+if (!h) return;
+const now = Date.now();
+const arr = (hostStrikes.get(h) || []).filter(t => now - t < HOST_WINDOW);
+arr.push(now);
+hostStrikes.set(h, arr);
+if (arr.length >= 3) hostCool.set(h, now + HOST_COOL);
+}
+function hostCooling(url) {
+const h = hostOf(url);
+const until = h ? hostCool.get(h) : 0;
+if (!until) return false;
+if (Date.now() >= until) { hostCool.delete(h); return false; }
+return true;
+}
+function markDead(url, reason) {
+if (!url || offline()) return;
+const prev = rec.get(url);
+const n = prev && prev.s === 'd' && isLive(prev) ? Math.min(prev.n + 1, 8) : 1;
+rec.set(url, { s: 'd', t: Date.now(), n, q: 1 });
+strikeHost(url);
+scheduleSave();
+try { diag('link.dead', String(reason || 'dead') + ' · ' + url.replace(/[?#].*$/, '').slice(0, 120)); } catch (e) {}
+}
+function markAlive(url, quality = 2) {
+if (!url) return;
+const prev = rec.get(url);
+if (prev && prev.s === 'o' && prev.q > quality && isLive(prev)) return;
+rec.set(url, { s: 'o', t: Date.now(), n: 0, q: quality });
+const h = hostOf(url);
+if (h) { hostStrikes.delete(h); hostCool.delete(h); }
+scheduleSave();
+}
+// Порядок показа: проверенные, неизвестные, с «остывшего» хоста. Мёртвые — только если других нет.
+function orderUrls(urls) {
+const seen = new Set();
+const ok = [], unk = [], cool = [], dead = [];
+for (const u of urls || []) {
+for (const v of urlVariants(u)) {
+if (seen.has(v)) continue;
+seen.add(v);
+const st = status(v);
+if (st === 'o') ok.push(v);
+else if (st === 'd') dead.push(v);
+else if (hostCooling(v)) cool.push(v);
+else unk.push(v);
+}
+}
+const live = [...ok, ...unk, ...cool];
+if (live.length) return live;
+return dead.sort((a, b) => (rec.get(a).t - rec.get(b).t));
+}
+function isDead(item, kind) {
+const urls = cleanUrls(item, kind);
+return !!urls.length && urls.every(u => status(u) === 'd');
+}
+function statusOfItem(item, kind) {
+const urls = cleanUrls(item, kind);
+if (!urls.length) return '';
+if (urls.some(u => status(u) === 'o')) return 'ok';
+if (urls.every(u => status(u) === 'd')) return 'dead';
+return '';
+}
+// ---------- проверка живости ----------
+let probing = 0;
+const probeWaiters = [];
+async function slot() {
+if (probing < 3) { probing++; return; }
+await new Promise(res => probeWaiters.push(res));
+probing++;
+}
+function release() { probing--; const next = probeWaiters.shift(); if (next) next(); }
+function viaImage(url, ms) {
+return new Promise(res => {
+const img = new Image();
+let done = false;
+const fin = v => { if (done) return; done = true; clearTimeout(t); img.onload = img.onerror = null; res(v); };
+const t = setTimeout(() => fin(null), ms);
+img.referrerPolicy = 'no-referrer';
+img.onload = () => fin(true);
+img.onerror = () => fin(false);
+img.src = url;
+});
+}
+// true — ответ получен; false — точно мёртвая (404, 403, 410, нет сервера); null — не ясно (5xx, 429, таймаут)
+async function viaHead(url, mode, ms) {
+const ac = typeof AbortController === 'function' ? new AbortController() : null;
+const t = ac ? setTimeout(() => ac.abort(), ms) : 0;
+try {
+const r = await fetch(url, { method: 'HEAD', mode, cache: 'no-store', signal: ac ? ac.signal : undefined });
+if (mode === 'no-cors') return true;
+if (r.ok) return true;
+if ([401, 403, 404, 410, 451].includes(r.status)) return false;
+return null;
+} catch (e) {
+if (e && e.name === 'AbortError') return null;
+return mode === 'no-cors' ? false : undefined;
+} finally { if (t) clearTimeout(t); if (ac) { try { ac.abort(); } catch (e) {} } }
+}
+async function probe(url, kind, o = {}) {
+if (!url || offline()) return null;
+const ms = o.timeout || 6000;
+await slot();
+try {
+let v = null;
+if (kind === 'photo') v = await viaImage(url, ms);
+else {
+if (CORS_OK_RE.test(hostOf(url))) v = await viaHead(url, 'cors', ms);
+if (v === undefined || (v === null && !CORS_OK_RE.test(hostOf(url)))) v = await viaHead(url, 'no-cors', ms);
+if (v === undefined) v = null;
+}
+if (v === true) markAlive(url, kind === 'photo' ? 2 : 1);
+else if (v === false) markDead(url, 'probe');
+return v;
+} finally { release(); }
+}
+async function checkAny(urls, kind, o = {}) {
+for (const u of orderUrls(urls)) {
+const st = status(u);
+if (st === 'o') return u;
+if (st === 'd' && !o.retryDead) continue;
+if (await probe(u, kind, o) === true) return u;
+}
+return null;
+}
+// ---------- политика 18+ ----------
+const ADULT_STRONG_RE = /(?:^|[^a-z0-9])(?:18\+|nsfw|erotic\w*|erotica|sex|sexy|sexual\w*|sexploitation|nude|nudes|nudity|naked|topless|striptease|stripper|fetish|bondage|porn\w*|softcore|adults?[- ]only|xxx)(?![a-z0-9])/i;
+const ADULT_SOFT_RE = /(?:^|[^a-z0-9])(?:burlesque|pin-?up|lingerie|boudoir|glamou?r|bikini|swimsuit|seduct\w*|kama sutra|playboy|penthouse|nudist)(?![a-z0-9])/i;
+const MINOR_RE = /(?:^|[^a-z0-9])(?:child|children|kid|kids|minor|minors|under-?age|teen|teens|teenage|teenager|schoolgirl|schoolboy|preteen|pre-teen|loli\w*|shota|jailbait|cp)(?![a-z0-9])/i;
+function textOf(it) {
+return [it.title, it.t, it.artist, it.a, it.creator, it.identifier, it.subject, it.desc, it.name, it.tags].filter(Boolean).map(x => Array.isArray(x) ? x.join(' ') : String(x)).join(' ');
+}
+// 0 — обычное, 1 — намёк (бурлеск, пин-ап), 2 — откровенное
+function adultLevel(it) {
+const t = textOf(it);
+if (ADULT_STRONG_RE.test(t)) return 2;
+return ADULT_SOFT_RE.test(t) ? 1 : 0;
+}
+function hardBlocked(it, adultCat) {
+const t = textOf(it);
+return (adultCat || adultLevel(it) > 0) && MINOR_RE.test(t);
+}
+// Раздел каталога считается взрослым, если помечен adult/lock, имеет «18+» в названии или использует взрослый фильтр запросов.
+function isAdultDef(def) {
+if (!def) return false;
+if (def.adult === true || def.lock) return true;
+if (/18\+|\(18/.test(String(def.menu || ''))) return true;
+return /amateur OR homemade/.test(String(def.q || '') + ' ' + String(def.fallbackQ || ''));
+}
+function visible(item) {
+if (!item || !(item.adult || adultLevel(item) === 2)) return true;
+return !(state.lockOn && !state.adultUnlocked);
+}
+function filterVisible(list) { return Array.isArray(list) ? list.filter(visible) : []; }
+// ---------- вход: проверка списков ----------
+// Единственное место, где результат поиска приводится к виду «можно показывать».
+function vet(list, kind, o = {}) {
+if (!Array.isArray(list)) return [];
+const adultCat = !!o.adult;
+const minKeep = o.minKeep == null ? 3 : o.minKeep;
+const good = [];
+const deadOnes = [];
+for (const it of list) {
+if (!it || typeof it !== 'object') continue;
+if (hardBlocked(it, adultCat)) continue;
+const lvl = adultLevel(it);
+if (!adultCat && lvl === 2) continue;
+if (adultCat || lvl === 2) it.adult = true;
+else if (lvl === 1) it.mature = true;
+if (kind === 'photo') {
+const rep = cacheGet('lnk_rep_' + itemKey(it, kind));
+if (rep && Array.isArray(rep.urls) && rep.urls.length && status(it.u) === 'd') it.u = rep.urls[0];
+} else if (kind === 'radio' || kind === 'audio' || kind === 'video') {
+const rep = cacheGet('lnk_rep_' + itemKey(it, kind));
+const own = cleanUrls(it, kind);
+if (rep && Array.isArray(rep.urls) && rep.urls.length && own.length && own.every(u => status(u) === 'd')) it.urls = rep.urls.slice();
+else it.urls = own;
+if (it.urls.length) it.url = it.url && it.urls.includes(it.url) ? it.url : it.urls[0];
+else continue;
+}
+(isDead(it, kind) ? deadOnes : good).push(it);
+}
+if (good.length >= minKeep || !deadOnes.length) return good;
+return good.concat(deadOnes.slice(0, Math.max(0, minKeep - good.length)));
+}
+// ---------- картинки: лестница размеров ----------
+const WM_SIZES = [1280, 960, 640, 320];
+function imageLadder(url) {
+const u = String(url || '');
+if (!u) return [];
+const out = [u];
+if (u.includes('~medium.')) out.push(u.replace('~medium.', '~thumb.'));
+else if (u.includes('/full/1200,/')) out.push(u.replace('/full/1200,/', '/full/843,/'), u.replace('/full/1200,/', '/full/640,/'));
+else if (u.includes('/full/1024,/')) out.push(u.replace('/full/1024,/', '/full/640,/'));
+else {
+const m = /\/(\d+)px-/.exec(u);
+if (m && /upload\.wikimedia\.org/.test(u)) {
+const cur = Number(m[1]);
+WM_SIZES.filter(s => s < cur).forEach(s => out.push(u.replace('/' + m[1] + 'px-', '/' + s + 'px-')));
+}
+}
+return out;
+}
+// Следующий вариант после неудачного. Пусто — лестница кончилась; тогда ссылка отмечается мёртвой.
+function nextImageUrl(failedUrl, baseUrl) {
+const ladder = imageLadder(baseUrl || failedUrl);
+const i = ladder.indexOf(failedUrl);
+markDead(failedUrl, 'img');
+for (let k = i + 1; k < ladder.length; k++) if (status(ladder[k]) !== 'd') return ladder[k];
+return '';
+}
+function confirmImage(url) { markAlive(url, 2); }
+// ---------- сбои, успехи и замена ----------
+function report(url, reason) { markDead(url, reason); }
+function confirm(url) { markAlive(url, 2); }
+const replacers = new Map();
+function registerReplacer(id, def) {
+if (!id || !def || typeof def.find !== 'function') throw new Error('Replacer needs id and find()');
+if (replacers.has(id)) throw new Error('Replacer defined twice: ' + id);
+replacers.set(id, def);
+}
+const tries = new Map();
+const inflight = new Map();
+function jaccard(a, b) {
+const wa = new Set(normTitle(a).split(' ').filter(w => w.length > 1));
+const wb = new Set(normTitle(b).split(' ').filter(w => w.length > 1));
+if (!wa.size || !wb.size) return 0;
+let c = 0;
+wa.forEach(w => { if (wb.has(w)) c++; });
+return c / (wa.size + wb.size - c);
+}
+const jget = (url, ms = 8000) => fetchJson(url, ms, 'link.fetch');
+const AUDIO_EXT = [/\.mp3$/i, /\.(m4a|aac)$/i, /\.ogg$/i, /\.flac$/i];
+const VIDEO_EXT = [/\.mp4$/i, /\.webm$/i, /\.ogv$/i];
+function pickFiles(files, kind) {
+const exts = kind === 'video' ? VIDEO_EXT : AUDIO_EXT;
+const scored = [];
+for (const f of files || []) {
+const name = String((f && f.name) || '');
+if (!name || /_spectrogram|_thumb|\.afpk$|__ia_thumb/i.test(name)) continue;
+if (Number(f.size) && Number(f.size) < 20000) continue;
+let rank = exts.findIndex(re => re.test(name));
+if (rank < 0) continue;
+if (/_512kb|_vbr\.mp3$/i.test(name)) rank += 0.5;
+if (f.source === 'original') rank += 0.2;
+scored.push({ name, rank });
+}
+return scored.sort((a, b) => a.rank - b.rank).map(x => x.name);
+}
+async function iaMirrors(id, kind, skip) {
+const key = 'lnk_ia_' + id;
+let meta = cacheGet(key);
+if (!meta) {
+meta = await jget('https://archive.org/metadata/' + encodeURIComponent(id));
+if (meta && meta.files) cacheSet(key, { server: meta.server, dir: meta.dir, ws: (meta.workable_servers || []).slice(0, 2), files: (meta.files || []).map(f => ({ name: f.name, size: f.size, source: f.source })) });
+meta = cacheGet(key);
+}
+if (!meta || !Array.isArray(meta.files) || meta.is_dark) return [];
+const names = pickFiles(meta.files, kind).slice(0, 3);
+const out = [];
+for (const n of names) {
+out.push(iaUrl(id, n));
+(meta.ws && meta.ws.length ? meta.ws : (meta.server ? [meta.server] : [])).forEach(s => {
+if (meta.dir) out.push('https://' + s + meta.dir + '/' + n.split('/').map(encodeURIComponent).join('/'));
+});
+}
+return out.filter(u => !skip.has(u) && status(u) !== 'd');
+}
+registerReplacer('ia', {
+match: (item, kind) => kind !== 'photo' && kind !== 'radio',
+async find(item, kind) {
+const skip = new Set(cleanUrls(item, kind));
+const id = iaIdOf(item);
+if (id) {
+const same = await iaMirrors(id, kind, skip);
+if (same.length) return same;
+}
+const title = String(item.title || '').replace(/["()\\]/g, ' ').trim();
+if (title.length < 3) return [];
+const media = kind === 'video' ? 'movies' : 'audio';
+const j = await jget(iaSearchUrl('title:("' + title + '") AND mediatype:' + media, true, 6));
+const docs = (j && j.response && j.response.docs) || [];
+const cands = docs.filter(d => d && d.identifier && d.identifier !== id && jaccard(title, Array.isArray(d.title) ? d.title[0] : d.title) >= 0.6).slice(0, 2);
+for (const d of cands) {
+const urls = await iaMirrors(d.identifier, kind, skip);
+if (urls.length) return urls;
+}
+return [];
+}
+});
+registerReplacer('commons', {
+match: (item, kind) => kind === 'photo',
+async find(item) {
+const title = String(item.title || item.t || '').replace(/\s+/g, ' ').trim();
+if (title.length < 4) return [];
+const j = await jget('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url&iiurlwidth=1280&format=json&origin=*&gsrsearch=' + encodeURIComponent(title));
+const pages = Object.values((j && j.query && j.query.pages) || {});
+const skip = new Set(cleanUrls(item, 'photo'));
+return pages
+.map(p => ({ p, score: jaccard(title, String(p.title || '').replace(/^File:/i, '').replace(/\.\w+$/, '')), ii: p.imageinfo && p.imageinfo[0] }))
+.filter(x => x.ii && x.score >= 0.5 && /\.(jpe?g|png)(\?|$)/i.test(x.ii.url))
+.sort((a, b) => b.score - a.score)
+.map(x => x.ii.thumburl || x.ii.url)
+.filter(u => !skip.has(u) && status(u) !== 'd')
+.slice(0, 2);
+}
+});
+registerReplacer('radio', {
+match: (item, kind) => kind === 'radio',
+async find(item) {
+const skip = new Set(cleanUrls(item, 'radio'));
+const name = String(item.title || '').trim();
+if (name.length < 2) return [];
+const okCodec = /^(mp3|aac|aac\+|ogg)/i;
+for (const base of RB_ENDPOINTS) {
+const path = item.rbUuid
+? '/json/stations/byuuid/' + encodeURIComponent(item.rbUuid)
+: '/json/stations/byname/' + encodeURIComponent(name) + '?hidebroken=true&limit=12&order=clickcount&reverse=true';
+const data = await jget(base + path, 4500);
+if (!Array.isArray(data)) continue;
+const found = data
+.filter(s => s && s.lastcheckok === 1 && s.hls !== 1 && typeof s.url_resolved === 'string' && s.url_resolved.startsWith('https://') && okCodec.test(String(s.codec || '').trim()))
+.map(s => ({ s, score: item.rbUuid ? 1 : jaccard(name, s.name) }))
+.filter(x => x.score >= 0.5)
+.sort((a, b) => b.score - a.score);
+const urls = [];
+found.slice(0, 3).forEach(x => { [x.s.url_resolved, x.s.url].forEach(u => { if (typeof u === 'string' && u.startsWith('https://') && !skip.has(u) && status(u) !== 'd' && !urls.includes(u)) urls.push(u); }); });
+if (urls.length) return urls;
+if (data.length || item.rbUuid) break;
+}
+return [];
+}
+});
+// Ищет замену отвалившейся ссылки. Не больше двух попыток на элемент за сеанс.
+async function replace(item, kind) {
+const none = { urls: [], via: '' };
+if (!item || !KINDS.includes(kind) || offline()) return none;
+const key = itemKey(item, kind);
+if (!key) return none;
+if (inflight.has(key)) return inflight.get(key);
+const n = tries.get(key) || 0;
+if (n >= 2) return none;
+tries.set(key, n + 1);
+const job = (async () => {
+for (const [id, def] of replacers) {
+try {
+if (def.match && !def.match(item, kind)) continue;
+const found = await def.find(item, kind);
+const urls = (found || []).flatMap(urlVariants).filter(u => status(u) !== 'd');
+if (urls.length) {
+const merged = orderUrls([...urls, ...cleanUrls(item, kind)]);
+if (kind === 'photo') item.u = merged[0];
+else { item.urls = merged; item.url = merged[0]; }
+item.replacedBy = id;
+cacheSet('lnk_rep_' + key, { urls: merged, t: Date.now() });
+return { urls: merged, via: id };
+}
+} catch (e) { try { diag('link.replace', e); } catch (e2) {} }
+}
+return none;
+})();
+inflight.set(key, job);
+try { return await job; } finally { inflight.delete(key); }
+}
+// Сеансовая «мёртвость» элемента по id (радио: не заиграло ни одно зеркало). Живёт до первого успешного воспроизведения или до смены эпохи робота.
+const deadItems = new Set();
+function markItemDead(id) { if (id) deadItems.add(id); }
+function reviveItem(id) { if (id) deadItems.delete(id); }
+function isItemDead(id) { return !!id && deadItems.has(id); }
+function clearItemDead() { deadItems.clear(); }
+function forget(url) { rec.delete(url); scheduleSave(); }
+function stats() {
+let ok = 0, dead = 0;
+rec.forEach(r => { if (isLive(r)) { if (r.s === 'o') ok++; else dead++; } });
+return { ok, dead, hostsCooling: [...hostCool.values()].filter(t => t > Date.now()).length, replacers: [...replacers.keys()] };
+}
+function reset() {
+deadItems.clear();
+rec.clear(); hostStrikes.clear(); hostCool.clear(); tries.clear();
+try { localStorage.removeItem(KEY); } catch (e) {}
+}
+load();
+return { adultLevel, checkAny, clearItemDead, confirm, confirmImage, filterVisible, forget, hardBlocked, imageLadder, isAdultDef, isDead, isItemDead, itemKey, markItemDead, reviveItem, nextImageUrl, orderUrls, probe, registerReplacer, replace, report, reset, stats, statusOfItem, urlVariants, vet, visible };
 });
 Kernel.define('svc.station-modal', ['core.hooks', 'core.state', 'lib.pure', 'svc.haptics', 'svc.i18n', 'svc.persist', 'svc.toast'], (M) => {
 const { hooks } = M['core.hooks'];
@@ -12526,21 +13180,22 @@ hooks.render();
 });
 return { closeCustomStationModal, openCustomStationModal, stationModal };
 });
-Kernel.define('svc.stations', ['lib.pure', 'svc.audio-fx'], (M) => {
+Kernel.define('svc.stations', ['lib.pure', 'svc.audio-fx', 'svc.media-links'], (M) => {
+const links = M['svc.media-links'];
 const { HEALTH_TTL_MS } = M['lib.pure'];
 const { sessionWorkingMirrors } = M['svc.audio-fx'];
-const deadStationIds = new Set();
 const stationHealth = new Map();
 function getStationHealth(st) {
 if (!st || !st.id) return '';
-if (deadStationIds.has(st.id)) return 'fail';
+if (links.isItemDead(st.id)) return 'fail';
 if (sessionWorkingMirrors.has(st.id)) return 'ok';
+if (links.statusOfItem(st, 'radio') === 'dead') return 'fail';
 const rec = stationHealth.get(st.id);
 if (!rec) return '';
 if (rec.status !== 'checking' && Date.now() - rec.ts > HEALTH_TTL_MS) return '';
 return rec.status;
 }
-return { deadStationIds, getStationHealth, stationHealth };
+return { getStationHealth, stationHealth };
 });
 Kernel.define('svc.statusbar', ['core.runtime', 'core.state', 'data.archive-catalogs', 'data.games-meta', 'svc.i18n'], (M) => {
 const { rtUi } = M['core.runtime'];
@@ -19781,7 +20436,9 @@ const capsOf = id => { const g = GAMES.find(x => x.id === id); return g ? g.caps
 return { GAMES, capsOf, dispatchGameInput: rt.dispatchGameInput, stopGameLoop: rt.stopGameLoop, init: rt.init };
 });
 // ======== ФУНКЦИИ (feat) ========
-Kernel.define('feat.loaders', ['core.hooks', 'core.runtime', 'core.state', 'data.archive-catalogs', 'lib.pure', 'svc.cache', 'svc.enrich', 'svc.robot', 'svc.toast'], (M) => {
+Kernel.define('feat.loaders', ['core.hooks', 'core.runtime', 'core.state', 'data.archive-catalogs', 'lib.pure', 'svc.cache', 'svc.enrich', 'svc.net', 'svc.robot', 'svc.toast', 'svc.media-links', 'lib.diag'], (M) => {
+const { diag } = M['lib.diag'];
+const links = M['svc.media-links'];
 const { hooks } = M['core.hooks'];
 const { rtPlayback } = M['core.runtime'];
 const { state, videoSlice } = M['core.state'];
@@ -19789,6 +20446,7 @@ const { IA_AUDIO, IA_COMICS, IA_VIDEO, RB_FALLBACKS, RB_TAGS } = M['data.archive
 const { RB_ENDPOINTS, detectFormatFromNameOrMime, iaSearchUrl } = M['lib.pure'];
 const { cacheGet, cacheSet } = M['svc.cache'];
 const { iaFetchMetas, makeTimeoutSignal } = M['svc.enrich'];
+const { fetchJson, iaDocs } = M['svc.net'];
 const { filterUnseenDocs, robotPageFor, seenRobotMark, smartPageFor } = M['svc.robot'];
 const { showToast } = M['svc.toast'];
 async function loadRadioBrowserStations(tag = '') {
@@ -19832,6 +20490,7 @@ artist: (s.country || s.tags || (isVinyl ? 'Vinyl / Lo-Fi' : 'Radio Browser')).s
 codec: (s.codec || 'STREAM').toUpperCase() + (s.bitrate ? ' • ' + s.bitrate + ' kbps' : ''),
 url: s.url_resolved,
 urls,
+rbUuid: s.stationuuid || '',
 color: extra ? extra.color : (isVinyl ? 'linear-gradient(135deg, #78350f, #92400e)' : 'linear-gradient(135deg, #0369a1, #4f46e5)'),
 fromCache: false
 };
@@ -19853,7 +20512,7 @@ if (mapped.length) {
 cacheSet(cacheKey, mapped);
 break;
 }
-} catch (e) {  }
+} catch (e) { diag('load.catalog', e); }
 }
 if (!mapped || !mapped.length) {
 const cached = cacheGet(cacheKey);
@@ -19866,7 +20525,7 @@ const fallbacks = (RB_FALLBACKS[tag] || []).map((st, idx) => ({
 ...st,
 id: (tag || 'rb') + '-fb-' + idx + '-' + st.id
 }));
-const combined = [...fallbacks, ...(mapped || [])];
+const combined = links.vet([...fallbacks, ...(mapped || [])], 'radio');
 if (combined.length) {
 state[listKey] = combined;
 state[statusKey] = fromCache && !fallbacks.length ? 'cached' : 'ready';
@@ -19881,6 +20540,25 @@ let _audiusHostCache = '';
 function iaDocFieldStr(val) {
 if (!val) return '';
 return Array.isArray(val) ? val.join(' ') : String(val);
+}
+// Общий поиск с отступлением (аудио и видео): страница робота -> страница 1 -> запасной запрос -> последняя попытка
+// -> отсев уже виденного. fetchPage/fetchFirst/fetchFallback/lastResort возвращают массивы документов IA.
+async function collectWithFallback(o) {
+const rank = o.rank || (d => d);
+const seen = new Set();
+let docs = [];
+const merge = (arr) => {
+for (const d of (arr || [])) {
+if (d && d.identifier && !seen.has(d.identifier)) { seen.add(d.identifier); docs.push(d); }
+}
+docs = rank(docs);
+};
+merge(await o.fetchPage(o.page));
+if (docs.length < (o.minPrimary == null ? 4 : o.minPrimary) && o.page > 1 && o.fetchFirst) merge(await o.fetchFirst());
+if (docs.length < (o.minFallback == null ? 6 : o.minFallback) && o.fetchFallback) merge(await o.fetchFallback());
+if (!docs.length && o.lastResort && o.page > 1) merge(await o.lastResort());
+const unseen = filterUnseenDocs(docs);
+return unseen.length >= (o.minUnseen == null ? 3 : o.minUnseen) ? unseen : docs;
 }
 function iaFilterAndRankDocs(docs, def) {
 if (!Array.isArray(docs) || !docs.length) return [];
@@ -19906,7 +20584,7 @@ if (matchRe) {
 if (matchRe.test(title)) { score += 14; matched = true; }
 if (matchRe.test(subj)) { score += 8; matched = true; }
 if (matchRe.test(ident)) { score += 6; matched = true; }
-if (matchRe.test(desc)) { score += 3; matched = true; }
+if (!def.matchTitleSubjOnly && matchRe.test(desc)) { score += 3; matched = true; }
 }
 if (strict && !matched) continue;
 if (yearRange && d.year) {
@@ -19939,7 +20617,7 @@ _audiusHostCache = j.data[0];
 return _audiusHostCache;
 }
 }
-} catch (e) {}
+} catch (e) { diag('load.catalog', e); }
 _audiusHostCache = 'https://discoveryprovider.audius.co';
 return _audiusHostCache;
 }
@@ -19989,7 +20667,7 @@ if (Array.isArray(aj)) return aj.filter(x => typeof x === 'string');
 if (aj && aj.collection && Array.isArray(aj.collection.items)) {
 return aj.collection.items.map(x => (x && x.href) ? x.href : '').filter(Boolean);
 }
-} catch (e) {}
+} catch (e) { diag('load.catalog', e); }
 }
 return [];
 }
@@ -20027,7 +20705,7 @@ url: normalizeNasaUrl(mp4),
 coverUrl: (lnk && lnk.href) ? normalizeNasaUrl(lnk.href) : '',
 fromCache: false
 });
-} catch (e) {}
+} catch (e) { diag('load.catalog', e); }
 }));
 }
 return out;
@@ -20109,47 +20787,23 @@ const aPage = pageKey
 ? (append ? (state[pageKey] || 1) + 1 : (state[pageKey] || robotPageFor('a_' + mode, 3)))
 : robotPageFor('a_' + mode, 3);
 const primaryRows = extra ? 24 : 20;
-const primaryUrl = extra ? iaSearchUrl(extra.q, extra.sort, primaryRows, aPage) : iaSearchUrl(queries[mode] || queries.general, true, primaryRows, aPage);
+const qB = extra ? extra.q : (queries[mode] || queries.general);
+const sB = extra ? extra.sort : true;
 let numFound = 0;
-let docs = [];
-const seenD = new Set();
-const pushDocs = (arr) => {
-for (const d of (arr || [])) {
-if (d && d.identifier && !seenD.has(d.identifier)) { docs.push(d); seenD.add(d.identifier); }
-}
+const fetchDocs = async (url, countFound) => {
+const j = await fetchJson(url, 10000, 'load.fetch');
+if (countFound && j && j.response) numFound = Math.max(numFound, j.response.numFound || 0);
+return iaDocs(j);
 };
-const r0 = await fetch(primaryUrl, { signal: makeTimeoutSignal(10000) }).then(r => r.ok ? r.json() : null).catch(() => null);
-if (r0 && r0.response) {
-numFound = r0.response.numFound || 0;
-pushDocs(r0.response.docs);
-}
-docs = iaFilterAndRankDocs(docs, extra);
-if (docs.length < 4 && aPage > 1) {
-const qB = extra ? extra.q : (queries[mode] || queries.general);
-const sB = extra ? extra.sort : true;
-const r1 = await fetch(iaSearchUrl(qB, sB, primaryRows, 1), { signal: makeTimeoutSignal(10000) }).then(r => r.ok ? r.json() : null).catch(() => null);
-if (r1 && r1.response) {
-numFound = Math.max(numFound, r1.response.numFound || 0);
-pushDocs(r1.response.docs);
-docs = iaFilterAndRankDocs(docs, extra);
-}
-}
-if (docs.length < 6 && extra && extra.fallbackQ) {
-const rf = await fetch(iaSearchUrl(extra.fallbackQ, extra.sort, 20, 1), { signal: makeTimeoutSignal(10000) }).then(r => r.ok ? r.json() : null).catch(() => null);
-if (rf && rf.response) {
-pushDocs(rf.response.docs);
-docs = iaFilterAndRankDocs(docs, extra);
-}
-}
-if (!docs.length && numFound > 0 && aPage > 1) {
-const qB = extra ? extra.q : (queries[mode] || queries.general);
-const sB = extra ? extra.sort : true;
-const smartPg = smartPageFor(numFound, primaryRows, 'a_' + mode);
-const r2 = await fetch(iaSearchUrl(qB, sB, primaryRows, smartPg), { signal: makeTimeoutSignal(10000) });
-if (r2.ok) { const j2 = await r2.json(); docs = iaFilterAndRankDocs((j2.response && j2.response.docs) || [], extra); }
-}
-const unseenA = filterUnseenDocs(docs);
-docs = unseenA.length >= 3 ? unseenA : docs;
+const docs = await collectWithFallback({
+page: aPage,
+fetchPage: (pg) => fetchDocs(iaSearchUrl(qB, sB, primaryRows, pg), true),
+fetchFirst: () => fetchDocs(iaSearchUrl(qB, sB, primaryRows, 1), true),
+fetchFallback: extra && extra.fallbackQ ? () => fetchDocs(iaSearchUrl(extra.fallbackQ, extra.sort, 20, 1), false) : null,
+lastResort: () => (numFound > 0 ? fetchDocs(iaSearchUrl(qB, sB, primaryRows, smartPageFor(numFound, primaryRows, 'a_' + mode)), false) : []),
+rank: (d) => iaFilterAndRankDocs(d, extra),
+minPrimary: 4, minFallback: 6, minUnseen: 3
+});
 const metas = await iaFetchMetas(docs, 24);
 for (const { doc, files } of metas) {
 const audioFile =
@@ -20182,6 +20836,7 @@ seenRobotMark(doc.identifier);
 if (tracks.length) cacheSet(cacheKey, tracks);
 }
 } catch (e) {
+diag('load.audio', e);
 tracks = [];
 }
 if (!tracks.length) {
@@ -20191,6 +20846,7 @@ tracks = cached.map(t => ({ ...t, fromCache: true }));
 fromCache = true;
 }
 }
+tracks = links.vet(tracks, 'audio', { adult: links.isAdultDef(extra) });
 if (tracks.length) {
 if (append && Array.isArray(state[listKey]) && state[listKey].length) {
 const seen = new Set(state[listKey].map(t => t.id));
@@ -20217,7 +20873,7 @@ _inFlight.add(cacheKey);
 const page = nextPage ? (videoSlice.page(mode, 1) + 1) : robotPageFor('v_' + mode, def.strictMatch ? 2 : 3);
 const preloaded = !nextPage ? cacheGet(cacheKey) : null;
 if (preloaded && preloaded.length) {
-videoSlice.setList(mode, preloaded);
+videoSlice.setList(mode, links.vet(preloaded, 'video', { adult: links.isAdultDef(def) }));
 videoSlice.setStatus(mode, 'ready');
 if (state.currentMenu === menuName) hooks.render();
 } else {
@@ -20231,18 +20887,13 @@ let fromCache = false;
 try {
 const collectDocs = async (qStr, pgNum) => {
 const safeQ = /access-restricted-item/i.test(qStr) ? qStr : (qStr + ' AND NOT access-restricted-item:true AND NOT collection:inlibrary');
-let res = await fetch(iaSearchUrl(safeQ, def.sort, def.rows || 20, pgNum), { signal: makeTimeoutSignal(10000) });
-if (!res.ok) return [];
-let js = await res.json();
-let docsArr = (js.response && js.response.docs) || [];
-const numFound = (js.response && js.response.numFound) || 0;
-if (!docsArr.length && numFound > 0 && pgNum > Math.ceil(numFound / (def.rows || 20))) {
-const smartPg = smartPageFor(numFound, def.rows || 20, 'v_' + qStr);
-const res2 = await fetch(iaSearchUrl(safeQ, def.sort, def.rows || 20, smartPg), { signal: makeTimeoutSignal(10000) });
-if (res2.ok) {
-const js2 = await res2.json();
-docsArr = (js2.response && js2.response.docs) || [];
-}
+const rows = def.rows || 20;
+const js = await fetchJson(iaSearchUrl(safeQ, def.sort, rows, pgNum), 10000, 'load.fetch');
+let docsArr = iaDocs(js);
+const numFound = (js && js.response && js.response.numFound) || 0;
+if (!docsArr.length && numFound > 0 && pgNum > Math.ceil(numFound / rows)) {
+const js2 = await fetchJson(iaSearchUrl(safeQ, def.sort, rows, smartPageFor(numFound, rows, 'v_' + qStr)), 10000, 'load.fetch');
+docsArr = iaDocs(js2);
 }
 return docsArr;
 };
@@ -20268,16 +20919,16 @@ seenRobotMark(doc.identifier);
 };
 if (def.source === 'nasa_video') {
 let nasaList = [];
-try { nasaList = await fetchNasaVideos(def.q, page, mode, seenIds); } catch (e) {}
+try { nasaList = await fetchNasaVideos(def.q, page, mode, seenIds); } catch (e) { diag('load.nasa', e); }
 if (!nasaList.length && page > 1) {
-try { nasaList = await fetchNasaVideos(def.q, 1, mode, seenIds); } catch (e) {}
+try { nasaList = await fetchNasaVideos(def.q, 1, mode, seenIds); } catch (e) { diag('load.nasa', e); }
 }
 if (nasaList.length < 4 && Array.isArray(def.altQs)) {
 for (const aq of def.altQs) {
 try {
 const extra = await fetchNasaVideos(aq, 1, mode, seenIds);
 nasaList.push(...extra);
-} catch (e) {}
+} catch (e) { diag('load.nasa', e); }
 if (nasaList.length >= 10) break;
 }
 }
@@ -20286,41 +20937,30 @@ if (!videos.length && def.fallbackQ) {
 try {
 const fbDocs = await collectDocs(def.fallbackQ, 1);
 if (fbDocs.length) appendMetas(await iaFetchMetas(fbDocs, Math.max(def.metas || 16, 20)));
-} catch (e) {}
+} catch (e) { diag('load.archive', e); }
 }
 } else if (def.source === 'wiki_video') {
 let wikiList = [];
-try { wikiList = await fetchWikiVideos(def.q, page, mode, seenIds); } catch (e) {}
+try { wikiList = await fetchWikiVideos(def.q, page, mode, seenIds); } catch (e) { diag('load.wiki', e); }
 if (!wikiList.length && page > 1) {
-try { wikiList = await fetchWikiVideos(def.q, 1, mode, seenIds); } catch (e) {}
+try { wikiList = await fetchWikiVideos(def.q, 1, mode, seenIds); } catch (e) { diag('load.wiki', e); }
 }
 videos.push(...wikiList);
 if (!videos.length && def.fallbackQ) {
 try {
 const fbDocs = await collectDocs(def.fallbackQ, 1);
 if (fbDocs.length) appendMetas(await iaFetchMetas(fbDocs, Math.max(def.metas || 16, 20)));
-} catch (e) {}
+} catch (e) { diag('load.archive', e); }
 }
 } else {
-let docs = [];
-const seenDocs = new Set();
-const mergeDocs = (arr) => {
-for (const d of (arr || [])) {
-if (d && d.identifier && !seenDocs.has(d.identifier)) { docs.push(d); seenDocs.add(d.identifier); }
-}
-};
-mergeDocs(await collectDocs(def.q, page));
-docs = iaFilterAndRankDocs(docs, def);
-if (docs.length < 4 && page > 1) {
-mergeDocs(await collectDocs(def.q, 1));
-docs = iaFilterAndRankDocs(docs, def);
-}
-if (docs.length < 8 && def.fallbackQ) {
-mergeDocs(await collectDocs(def.fallbackQ, 1));
-docs = iaFilterAndRankDocs(docs, def);
-}
-const unseenDocs = filterUnseenDocs(docs);
-if (unseenDocs.length >= 4) docs = unseenDocs;
+const docs = await collectWithFallback({
+page,
+fetchPage: (pg) => collectDocs(def.q, pg),
+fetchFirst: () => collectDocs(def.q, 1),
+fetchFallback: def.fallbackQ ? () => collectDocs(def.fallbackQ, 1) : null,
+rank: (d) => iaFilterAndRankDocs(d, def),
+minPrimary: 4, minFallback: 8, minUnseen: 4
+});
 if (docs.length) appendMetas(await iaFetchMetas(docs, Math.max(def.metas || 16, 24)));
 }
 videoSlice.setPage(mode, page);
@@ -20335,6 +20975,7 @@ videos = cached.map(v => ({ ...v, fromCache: true }));
 fromCache = true;
 }
 }
+videos = links.vet(videos, 'video', { adult: links.isAdultDef(def) });
 if (videos.length) {
 videoSlice.setList(mode, videos);
 videoSlice.setStatus(mode, fromCache ? 'cached' : 'ready');
@@ -20413,10 +21054,10 @@ for (const d of (arr || [])) {
 if (d && d.identifier && !seenDocIds.has(d.identifier)) { allDocs.push(d); seenDocIds.add(d.identifier); }
 }
 };
-const rCm0 = await fetch(iaSearchUrl(def.q, true, 40), { signal: makeTimeoutSignal(10000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+const rCm0 = await fetchJson(iaSearchUrl(def.q, true, 40), 10000, 'load.fetch');
 if (rCm0 && rCm0.response) pushCm(rCm0.response.docs);
 if (allDocs.length < 8 && def.fallbackQ) {
-const rCmF = await fetch(iaSearchUrl(def.fallbackQ, true, 40), { signal: makeTimeoutSignal(10000) }).then(r => r.ok ? r.json() : null).catch(() => null);
+const rCmF = await fetchJson(iaSearchUrl(def.fallbackQ, true, 40), 10000, 'load.fetch');
 if (rCmF && rCmF.response) pushCm(rCmF.response.docs);
 }
 const freshDocs = filterUnseenDocs(allDocs);
@@ -20425,11 +21066,12 @@ list = await inspectDocs(docsToInspect.slice(0, 40), seen);
 list = list.slice(0, 28);
 list.forEach(it => { if (it && it.identifier) seenRobotMark(it.identifier); });
 if (list.length) cacheSet(cacheKey, list);
-} catch (e) { list = []; }
+} catch (e) { diag('load.comics', e); list = []; }
 if (!list.length) {
 const cached = cacheGet(cacheKey);
 if (cached && cached.length) { list = cached; fromCache = true; }
 }
+list = links.vet(list, 'comic', { adult: links.isAdultDef(def) });
 if (list.length) {
 state[listKey] = list;
 state[stKey] = fromCache ? 'cached' : 'ready';
@@ -20440,7 +21082,9 @@ if (state.currentMenu === menuName) hooks.render();
 }
 return { loadArchiveAudio, loadArchiveVideo, loadComics, loadRadioBrowserStations };
 });
-Kernel.define('feat.photos', ['core.hooks', 'core.state', 'data.photo-cats', 'lib.pure', 'svc.cache', 'svc.haptics', 'svc.i18n', 'svc.icons', 'svc.toast', 'svc.fullscreen'], (M) => {
+Kernel.define('feat.photos', ['core.hooks', 'core.state', 'data.photo-cats', 'lib.pure', 'svc.cache', 'svc.haptics', 'svc.i18n', 'svc.icons', 'svc.toast', 'svc.fullscreen', 'svc.media-links'], (M) => {
+const links = M['svc.media-links'];
+const photoReplaceTried = new WeakSet();
 const { markImageLoaded, prefetchImages } = M['svc.cache'];
 const { hooks } = M['core.hooks'];
 const { state } = M['core.state'];
@@ -20650,7 +21294,7 @@ seen.add(item.u);
 merged.push(item);
 }
 }
-return merged;
+return links.vet(merged, 'photo', { adult: links.isAdultDef(c) });
 }
 async function openPhotoCategory(id) {
 let list = PH_MEM[id];
@@ -20674,13 +21318,21 @@ if (!wrap) {
 screenBody.innerHTML = `<div class="photo-wrap"><img alt=""><div class="photo-err"><b>${escapeHtml(T('Не удалось загрузить фото'))}</b><span>${escapeHtml(T('Колесо / свайп — следующее'))}</span></div><button class="fs-btn" title="На весь экран">${ICONS.fsExpand}</button><div class="photo-cap"><b></b><span></span><i></i></div></div>`;
 wrap = screenBody.querySelector('.photo-wrap');
 const img = wrap.querySelector('img');
+img.referrerPolicy = 'no-referrer';
 const fsBtn = wrap.querySelector('.fs-btn');
-img.addEventListener('load', () => { wrap.classList.remove('is-err'); markImageLoaded(img.currentSrc || img.src); });
+img.addEventListener('load', () => { wrap.classList.remove('is-err'); markImageLoaded(img.currentSrc || img.src); links.confirmImage(img.currentSrc || img.src); });
 img.addEventListener('error', () => {
-if (img.src.includes('~medium.')) img.src = img.src.replace('~medium.', '~thumb.');
-else if (img.src.includes('/full/1200,/')) img.src = img.src.replace('/full/1200,/', '/full/843,/');
-else if (img.src.includes('/full/1024,/')) img.src = img.src.replace('/full/1024,/', '/full/640,/');
+const cur = state.photoList[state.photoIdx];
+const nx = links.nextImageUrl(img.currentSrc || img.src, (cur || {}).u);
+if (nx) img.src = nx;
+else if (cur && !photoReplaceTried.has(cur)) {
+photoReplaceTried.add(cur);
+links.replace(cur, 'photo').then(found => {
+if (state.photoList[state.photoIdx] !== cur) return;
+if (found.urls.length) img.src = found.urls[0];
 else wrap.classList.add('is-err');
+});
+} else wrap.classList.add('is-err');
 });
 bindFullscreenBtn(fsBtn, wrap, null);
 let sx = 0, sy = 0, photoDown = false;
@@ -20725,7 +21377,10 @@ prefetchImages([1, 2, -1, 3].map(d => state.photoList[state.photoIdx + d]).filte
 const screenBody = document.getElementById('screenBody');
 return { openPhotoCategory, renderPhoto, screenBody };
 });
-Kernel.define('feat.playback', ['core.hooks', 'core.runtime', 'core.state', 'data.stations', 'feat.utilities', 'lib.pure', 'svc.audio-fx', 'svc.enrich', 'svc.haptics', 'svc.podcasts', 'svc.stations', 'svc.toast', 'svc.engravings', 'svc.statusbar', 'svc.wheel-fx', 'svc.persist'], (M) => {
+Kernel.define('feat.playback', ['core.hooks', 'core.runtime', 'core.state', 'data.stations', 'feat.utilities', 'lib.pure', 'svc.audio-fx', 'svc.enrich', 'svc.haptics', 'svc.podcasts', 'svc.toast', 'svc.engravings', 'svc.statusbar', 'svc.wheel-fx', 'svc.persist', 'svc.media-links', 'lib.diag'], (M) => {
+const { diag } = M['lib.diag'];
+const links = M['svc.media-links'];
+const replaceTried = new WeakSet();
 const { hooks } = M['core.hooks'];
 const { rtPlayback } = M['core.runtime'];
 const { practice, state } = M['core.state'];
@@ -20735,7 +21390,6 @@ const { archiveThumbUrl, dayKey } = M['lib.pure'];
 const { clearStreamTimers, connectMediaToEq, corsBlockedHosts, currentTrack, getEqInput, getTrackUrls, getUrlHostKey, isSameOriginOrLocalUrl, prepareMediaElementForEq, sessionWorkingMirrors, stopHtmlAudio, syncVinylCrackle } = M['svc.audio-fx'];
 const { genCover } = M['svc.enrich'];
 const { getAudioCtx, haptic, uiSound } = M['svc.haptics'];
-const { deadStationIds } = M['svc.stations'];
 const { getProgress: getPodProgress, getSpeed: getPodSpeed, markPlayed: markPodPlayed, saveProgress: savePodProgress } = M['svc.podcasts'];
 let _pendingPodSeek = null;
 const { showToast } = M['svc.toast'];
@@ -20747,7 +21401,7 @@ const { updateNowPlayingUI } = M['svc.wheel-fx'];
 function saveLastTrack(tr) {
 try {
 localStorage.setItem('ipod_last_v1', JSON.stringify(tr));
-} catch (e) {}
+} catch (e) { diag('play.save-last', e); }
 }
 function mountAudioEl(el) {
 if (!el) return;
@@ -20779,7 +21433,7 @@ state.streamError = '';
 const wantEq = (state.eqPreset && state.eqPreset !== 'off') || (practice.fade && practice.timerEnd > 0);
 const corsReady = prepareMediaElementForEq(rtPlayback.htmlAudio, url, wantEq);
 if (practice.tainted && !corsReady) {
-try { rtPlayback.htmlAudio.pause(); } catch (e) {}
+try { rtPlayback.htmlAudio.pause(); } catch (e) { /* намеренно: пауза: сбой ни на что не влияет */ }
 freshAudio();
 }
 rtPlayback.htmlAudio.preload = (tr.sourceType === 'local' || tr.sourceType === 'archive' || tr.sourceType === 'podcast' || tr.sourceType === 'synth') ? 'auto' : 'none';
@@ -20795,6 +21449,7 @@ rtPlayback.htmlAudio.play().catch(err => {
 if (!state.playing) return;
 if (err && err.name === 'AbortError') return;
 if (err && err.name === 'NotAllowedError') {
+diag('play.blocked', 'iOS ждёт нажатия');
 clearStreamTimers();
 rtPlayback.streamStatusNote = '';
 state.playing = false;
@@ -20825,6 +21480,21 @@ if (state.playing && currentTrack() === tr) launchStreamAttempt(tr);
 }, 450);
 return true;
 }
+if (tr && (tr.sourceType === 'radio' || tr.sourceType === 'archive') && !replaceTried.has(tr)) {
+replaceTried.add(tr);
+state.buffering = true;
+rtPlayback.streamStatusNote = 'Ищу замену...';
+if (state.view === 'nowPlaying') hooks.render();
+links.replace(tr, tr.sourceType === 'radio' ? 'radio' : 'audio').then(found => {
+if (!state.playing || currentTrack() !== tr) return;
+if (found.urls.length) {
+rtPlayback.streamAttempt = 0;
+rtPlayback.streamStatusNote = '';
+launchStreamAttempt(tr);
+} else scheduleStreamRetry(reason);
+});
+return true;
+}
 if (tr && tr.sourceType === 'radio' && state.queue.length > 1 && rtPlayback.stationFailStreak + 1 < Math.min(state.queue.length, 8)) {
 rtPlayback.stationFailStreak++;
 const nextIdx = (state.queueIndex + 1) % state.queue.length;
@@ -20840,7 +21510,7 @@ playQueueItem(state.queue, nextIdx, false, true);
 return true;
 }
 if (tr && tr.sourceType === 'radio' && tr.id) {
-deadStationIds.add(tr.id);
+links.markItemDead(tr.id);
 sessionWorkingMirrors.delete(tr.id);
 }
 rtPlayback.stationFailStreak = 0;
@@ -20848,6 +21518,8 @@ rtPlayback.streamStatusNote = '';
 state.playing = false;
 state.buffering = false;
 state.streamError = reason || 'Поток недоступен';
+diag('play.dead', state.streamError + ' · ' + (tr && tr.title || ''));
+showToast(state.streamError);
 uiSound('error');
 syncVinylCrackle();
 syncMediaSessionPosition(tr);
@@ -20863,6 +21535,12 @@ if (state.playing && state.buffering && currentTrack() === tr) {
 scheduleStreamRetry('Таймаут потока');
 }
 }, ms);
+}
+else if (tr.sourceType === 'podcast' || tr.sourceType === 'archive') {
+// только если за 20 с не пришло вообще ничего: медленную, но живую загрузку не прерываем
+rtPlayback.streamWatchdog = setTimeout(() => {
+if (state.playing && rtPlayback.htmlAudio.readyState === 0 && currentTrack() === tr) scheduleStreamRetry('Таймаут потока');
+}, 20000);
 }
 }
 function stopSynthLoop() {
@@ -20918,7 +21596,7 @@ if (synthWavCache.size >= 10) {
 const oldestKey = synthWavCache.keys().next().value;
 const oldestUrl = synthWavCache.get(oldestKey);
 synthWavCache.delete(oldestKey);
-try { URL.revokeObjectURL(oldestUrl); } catch (e) {}
+try { URL.revokeObjectURL(oldestUrl); } catch (e) { /* намеренно: освобождение blob-адреса: не критично */ }
 }
 synthWavCache.set(tr.id, url);
 return url;
@@ -20962,7 +21640,7 @@ const tr = currentTrack();
 if (tr.sourceType !== 'local') saveLastTrack(tr);
 stopSynthLoop();
 if (practice.tainted && tr.sourceType === 'synth' && !synthTrackUrl(tr)) {
-try { rtPlayback.htmlAudio.pause(); } catch (e) {}
+try { rtPlayback.htmlAudio.pause(); } catch (e) { /* намеренно: пауза: сбой ни на что не влияет */ }
 freshAudio();
 }
 const synthWav = tr.sourceType === 'synth' ? synthTrackUrl(tr) : null;
@@ -21013,7 +21691,8 @@ htmlAudio.addEventListener('playing', () => {
 clearStreamTimers();
 const activeTr = currentTrack();
 const activeSrc = htmlAudio.currentSrc || htmlAudio.getAttribute('src');
-if (activeTr && activeTr.id) { deadStationIds.delete(activeTr.id); if (activeSrc) sessionWorkingMirrors.set(activeTr.id, activeSrc); }
+if (activeTr && activeTr.id) { links.reviveItem(activeTr.id); if (activeSrc) sessionWorkingMirrors.set(activeTr.id, activeSrc); }
+if (activeSrc) links.confirm(activeSrc);
 rtPlayback.stationFailStreak = 0;
 rtPlayback.streamStatusNote = '';
 state.buffering = false;
@@ -21023,6 +21702,11 @@ syncMediaSessionPosition(activeTr);
 updateStatusBar();
 if (!document.hidden && state.view === 'nowPlaying') hooks.render();
 });
+['error', 'stalled', 'pause', 'playing'].forEach(n => htmlAudio.addEventListener(n, () => {
+let info = document.hidden ? 'в фоне' : 'на экране';
+if (n === 'error') info += ', код ' + (htmlAudio.error ? htmlAudio.error.code : 'нет') + ', cors=' + htmlAudio.hasAttribute('crossorigin') + ', ' + (htmlAudio.getAttribute('src') || '').split(/[?#]/)[0].slice(0, 90);
+diag('audio.' + n, info);
+}));
 htmlAudio.addEventListener('stalled', () => {
 if (!state.playing) return;
 const tr = currentTrack();
@@ -21049,7 +21733,7 @@ if (_pendingPodSeek && _pendingPodSeek.id === tr.id) {
 const target = Math.max(0, Math.min(htmlAudio.duration - 2, _pendingPodSeek.pos));
 _pendingPodSeek = null;
 if (target > 0) {
-try { htmlAudio.currentTime = target; state.trackPos = target; } catch (e) {}
+try { htmlAudio.currentTime = target; state.trackPos = target; } catch (e) { diag('play.pod-seek', e); }
 }
 }
 }
@@ -21078,12 +21762,13 @@ const host = getUrlHostKey(rawSrc);
 if (host) corsBlockedHosts.add(host);
 const tr = currentTrack();
 if (tr) {
-try { htmlAudio.pause(); } catch (e) {}
+try { htmlAudio.pause(); } catch (e) { /* намеренно: пауза: сбой ни на что не влияет */ }
 freshAudio();
 launchStreamAttempt(tr);
 return;
 }
 }
+links.report(rawSrc, 'audio error');
 scheduleStreamRetry('Ошибка кодека или сети');
 });
 }
@@ -21099,7 +21784,7 @@ const a = new Audio();
 a.preload = 'none';
 a.volume = state.volume;
 mountAudioEl(a);
-if (prev && prev.parentNode) { try { prev.parentNode.removeChild(prev); } catch (e) {} }
+if (prev && prev.parentNode) { try { prev.parentNode.removeChild(prev); } catch (e) { /* намеренно: узел мог быть уже удалён */ } }
 bindAudio(a);
 rtPlayback.htmlAudio = a;
 practice.gain = null;
@@ -21112,9 +21797,9 @@ practice.timerEnd = 0;
 practice.count = 0;
 stopSynthLoop();
 state.playing = false;
-try { rtPlayback.htmlAudio.pause(); } catch (e) {}
+try { rtPlayback.htmlAudio.pause(); } catch (e) { /* намеренно: пауза: сбой ни на что не влияет */ }
 restoreVolume();
-if ('mediaSession' in navigator) { try { navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused'; } catch (e) {} }
+if ('mediaSession' in navigator) { try { navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused'; } catch (e) { diag('play.ms-state', e); } }
 syncVinylCrackle();
 updateStatusBar();
 showToast('Практика окончена');
@@ -21122,7 +21807,7 @@ if (practice.bell === 'off') { if (practice.tainted) freshAudio(); if (state.vie
 practice.bellRunning = true;
 rtPlayback.htmlAudio.src = bellUrl(3);
 rtPlayback.htmlAudio.currentTime = 0;
-rtPlayback.htmlAudio.play().catch(() => { practice.bellRunning = false; });
+rtPlayback.htmlAudio.play().catch(e => { diag('play.bell', e); practice.bellRunning = false; });
 if (state.view === 'nowPlaying') hooks.render();
 }
 function afterBell() {
@@ -21186,7 +21871,7 @@ launchStreamAttempt(tr);
 } else {
 rtPlayback.htmlAudio.volume = state.volume;
 rtPlayback.htmlAudio.playbackRate = tr.sourceType === 'podcast' ? getPodSpeed() : 1;
-rtPlayback.htmlAudio.play().catch(() => {
+rtPlayback.htmlAudio.play().catch(e => { diag('play.resume', e);
 rtPlayback.streamAttempt = 0;
 launchStreamAttempt(tr);
 });
@@ -21245,7 +21930,7 @@ try {
 navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused';
 if (typeof navigator.mediaSession.setPositionState !== 'function') return;
 if (!tr || tr.sourceType === 'radio') {
-try { navigator.mediaSession.setPositionState(null); } catch (e) {}
+try { navigator.mediaSession.setPositionState(null); } catch (e) { /* намеренно: сброс позиции: поддерживается не везде */ }
 return;
 }
 const dur = tr.sourceType === 'synth'
@@ -21261,7 +21946,7 @@ playbackRate: state.playing ? (tr.sourceType === 'podcast' ? getPodSpeed() : 1) 
 position: Math.max(0, Math.min(dur, pos))
 });
 }
-} catch (e) {}
+} catch (e) { diag('play.ms-position', e); }
 }
 function updateMediaSession(tr) {
 if (!('mediaSession' in navigator)) return;
@@ -21284,7 +21969,7 @@ artwork
 navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused';
 navigator.mediaSession.setActionHandler('play', () => {
 if (!state.playing) togglePlay();
-else if (tr.sourceType !== 'synth' && rtPlayback.htmlAudio.paused) rtPlayback.htmlAudio.play().catch(() => launchStreamAttempt(tr));
+else if (tr.sourceType !== 'synth' && rtPlayback.htmlAudio.paused) rtPlayback.htmlAudio.play().catch(e => { diag('play.retry', e); launchStreamAttempt(tr); });
 });
 navigator.mediaSession.setActionHandler('pause', () => { if (state.playing) togglePlay(); });
 navigator.mediaSession.setActionHandler('previoustrack', () => prevTrack());
@@ -21304,7 +21989,7 @@ syncMediaSessionPosition(tr);
 if (state.view === 'nowPlaying') updateNowPlayingUI();
 }));
 syncMediaSessionPosition(tr);
-} catch (e) {}
+} catch (e) { diag('play.ms-setup', e); }
 }
 let _onlineReconnectTimer = null;
 window.addEventListener('online', () => {
@@ -21383,7 +22068,8 @@ if (!(state.sleepMinutes > 0 && state.sleepEndsAt > 0)) { clearInterval(timerId)
 hooks.armSleepTimer = startSleepTimer;
 return { sleepTick: tick, startSleepTimer };
 });
-Kernel.define('feat.util.diary', ['core.runtime', 'core.state', 'feat.photos', 'lib.pure', 'svc.camera', 'svc.i18n', 'svc.mic', 'svc.statusbar', 'svc.toast'], (M) => {
+Kernel.define('feat.util.diary', ['core.runtime', 'core.state', 'feat.photos', 'lib.pure', 'svc.camera', 'svc.i18n', 'svc.mic', 'svc.statusbar', 'svc.toast', 'lib.diag'], (M) => {
+const { diag } = M['lib.diag'];
 const { rtPlayback, rtUi } = M['core.runtime'];
 const { state } = M['core.state'];
 const { screenBody } = M['feat.photos'];
@@ -21461,7 +22147,7 @@ function clampFocus() {
 focusIdx = Math.max(0, Math.min(maxFocusIdx(), focusIdx));
 }
 function revokeThumbUrls() {
-thumbUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (_) {} });
+thumbUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (_) { /* намеренно: очистка или пауза, сбой не критичен */ } });
 thumbUrls.clear();
 }
 function getThumbUrl(item) {
@@ -21476,14 +22162,14 @@ return u;
 function closeMediaView() {
 if (mediaViewEl) {
 const v = mediaViewEl.querySelector && mediaViewEl.querySelector('video');
-if (v) { try { v.pause(); v.src = ''; } catch (_) {} }
+if (v) { try { v.pause(); v.src = ''; } catch (_) { /* намеренно: очистка или пауза, сбой не критичен */ } }
 if (mediaViewEl.parentNode) {
-try { mediaViewEl.parentNode.removeChild(mediaViewEl); } catch (_) {}
+try { mediaViewEl.parentNode.removeChild(mediaViewEl); } catch (_) { /* намеренно: очистка или пауза, сбой не критичен */ }
 }
 mediaViewEl = null;
 }
 if (mediaViewUrl) {
-try { URL.revokeObjectURL(mediaViewUrl); } catch (_) {}
+try { URL.revokeObjectURL(mediaViewUrl); } catch (_) { /* намеренно: очистка или пауза, сбой не критичен */ }
 mediaViewUrl = '';
 }
 }
@@ -21499,7 +22185,7 @@ if (!db.objectStoreNames.contains('entries')) db.createObjectStore('entries', { 
 };
 req.onsuccess = () => {
 const db = req.result;
-db.onversionchange = () => { try { db.close(); } catch (_) {} diaryDbP = null; };
+db.onversionchange = () => { try { db.close(); } catch (_) { /* намеренно: очистка или пауза, сбой не критичен */ } diaryDbP = null; };
 db.onclose = () => { diaryDbP = null; };
 resolve(db);
 };
@@ -21538,8 +22224,8 @@ tx.onerror = () => res(false);
 });
 }
 function stopPlay() {
-if (playAudio) { try { playAudio.pause(); } catch (_) {} playAudio = null; }
-if (playUrl) { try { URL.revokeObjectURL(playUrl); } catch (_) {} playUrl = ''; }
+if (playAudio) { try { playAudio.pause(); } catch (_) { /* намеренно: очистка или пауза, сбой не критичен */ } playAudio = null; }
+if (playUrl) { try { URL.revokeObjectURL(playUrl); } catch (_) { /* намеренно: очистка или пауза, сбой не критичен */ } playUrl = ''; }
 playingId = null;
 }
 utilState.cleanup = () => {
@@ -21767,7 +22453,7 @@ return;
 }
 stopPlay();
 closeMediaView();
-if (state.playing) { try { rtPlayback.htmlAudio.pause(); state.playing = false; updateStatusBar(); } catch (_) {} }
+if (state.playing) { try { rtPlayback.htmlAudio.pause(); state.playing = false; updateStatusBar(); } catch (_) { /* намеренно: очистка или пауза, сбой не критичен */ } }
 liveTranscript = '';
 recSec = 0;
 vuLevel = 0;
@@ -21824,7 +22510,7 @@ async function openCamera(mode) {
 if (recording || stopping) return;
 stopPlay();
 closeMediaView();
-if (state.playing) { try { rtPlayback.htmlAudio.pause(); state.playing = false; updateStatusBar(); } catch (_) {} }
+if (state.playing) { try { rtPlayback.htmlAudio.pause(); state.playing = false; updateStatusBar(); } catch (_) { /* намеренно: очистка или пауза, сбой не критичен */ } }
 ensureDiaryDom();
 if (!rootEl) return;
 const moodSnap = MOODS[moodIdx % MOODS.length];
@@ -21909,13 +22595,13 @@ return;
 }
 stopPlay();
 closeMediaView();
-if (state.playing) { try { rtPlayback.htmlAudio.pause(); state.playing = false; updateStatusBar(); } catch (_) {} }
+if (state.playing) { try { rtPlayback.htmlAudio.pause(); state.playing = false; updateStatusBar(); } catch (_) { /* намеренно: очистка или пауза, сбой не критичен */ } }
 playUrl = URL.createObjectURL(item.blob);
 playAudio = new Audio(playUrl);
 playingId = id;
 playAudio.onended = () => { stopPlay(); drawDiary(); };
 playAudio.onerror = () => { stopPlay(); showToast('Ошибка воспроизведения'); drawDiary(); };
-playAudio.play().catch(() => { stopPlay(); drawDiary(); });
+playAudio.play().catch(e => { diag('diary.play', e); stopPlay(); drawDiary(); });
 drawDiary();
 }
 function exportEntry(id) {
@@ -21944,7 +22630,7 @@ return;
 }
 delArmId = null;
 if (playingId === id) stopPlay();
-if (thumbUrls.has(id)) { try { URL.revokeObjectURL(thumbUrls.get(id)); } catch (_) {} thumbUrls.delete(id); }
+if (thumbUrls.has(id)) { try { URL.revokeObjectURL(thumbUrls.get(id)); } catch (_) { /* намеренно: очистка или пауза, сбой не критичен */ } thumbUrls.delete(id); }
 await dbDelete(id);
 entries = entries.filter(x => x.id !== id);
 clampFocus();
@@ -21960,7 +22646,7 @@ if (mediaViewEl) {
 const v = mediaViewEl.querySelector && mediaViewEl.querySelector('video');
 if (ev === 'center' || ev === 'play') {
 if (v) {
-if (v.paused) v.play().catch(() => {});
+if (v.paused) v.play().catch(e => diag('diary.video', e));
 else v.pause();
 } else {
 closeMediaView();
@@ -23036,7 +23722,8 @@ return openDictionary(utilArg);
 }
 return { bellUrl, openUtility, stopUtility };
 });
-Kernel.define('feat.viewers', ['core.hooks', 'core.runtime', 'core.state', 'feat.photos', 'lib.pure', 'svc.audio-fx', 'svc.cache', 'svc.haptics', 'svc.i18n', 'svc.icons', 'svc.toast', 'svc.fullscreen', 'svc.statusbar', 'svc.persist'], (M) => {
+Kernel.define('feat.viewers', ['core.hooks', 'core.runtime', 'core.state', 'feat.photos', 'lib.pure', 'svc.audio-fx', 'svc.cache', 'svc.haptics', 'svc.i18n', 'svc.icons', 'svc.toast', 'svc.fullscreen', 'svc.statusbar', 'svc.persist', 'svc.media-links'], (M) => {
+const links = M['svc.media-links'];
 const { isImageCached, markImageLoaded, prefetchImages } = M['svc.cache'];
 const { rtUi } = M['core.runtime'];
 const { hooks } = M['core.hooks'];
@@ -23093,8 +23780,11 @@ img.decoding = 'async';
 img.addEventListener('load', () => {
 wrap.classList.remove('is-loading');
 markImageLoaded(img.currentSrc || img.src);
+links.confirmImage(img.currentSrc || img.src);
 });
 img.addEventListener('error', () => {
+const nx = links.nextImageUrl(img.currentSrc || img.src, url(C.page));
+if (nx) { img.src = nx; return; }
 wrap.classList.remove('is-loading');
 showToast('Страница недоступна');
 });
@@ -23153,8 +23843,9 @@ pulseVideoHud();
 function startVideoPlayer(videoObj, list = null, idx = 0) {
 if (!videoObj) return;
 if (state.playing) hooks.togglePlay();
-const urls = (Array.isArray(videoObj.urls) && videoObj.urls.length) ? videoObj.urls : (videoObj.url ? [videoObj.url] : []);
+const urls = links.orderUrls((Array.isArray(videoObj.urls) && videoObj.urls.length) ? videoObj.urls : (videoObj.url ? [videoObj.url] : []));
 let mirrorIdx = 0;
+let replaceTried = false;
 state.currentVideo = videoObj;
 rtVideo.activeVideoPlaylist = (Array.isArray(list) && list.length > 1) ? { list, idx } : null;
 if (state.view !== 'videoPlayer') hooks.openView('videoPlayer');
@@ -23266,6 +23957,7 @@ if (!el) return;
 el.addEventListener('playing', () => {
 if (rtVideo.activeVideoEl !== el) return;
 if (statusOv) statusOv.classList.add('hidden');
+links.confirm(el.currentSrc || el.getAttribute('src'));
 pulseVideoHud();
 });
 el.addEventListener('canplay', () => {
@@ -23309,16 +24001,31 @@ mountVideoEl(fresh, failedUrl);
 return;
 }
 }
+links.report(failedUrl, 'video error');
 mirrorIdx++;
-if (mirrorIdx < urls.length && rtVideo.activeVideoEl) {
-if (hudTitleEl) hudTitleEl.textContent = `${videoObj.title} (${mirrorIdx + 1}/${urls.length})`;
-mountVideoEl(rtVideo.activeVideoEl, urls[mirrorIdx]);
-} else {
+const giveUp = () => {
 if (statusTxt) statusTxt.textContent = T('Видео недоступно');
 if (retryBtn) retryBtn.classList.remove('hidden');
 if (statusOv) statusOv.classList.remove('hidden');
 showToast('Видео недоступно');
-}
+};
+if (mirrorIdx < urls.length && rtVideo.activeVideoEl) {
+if (hudTitleEl) hudTitleEl.textContent = `${videoObj.title} (${mirrorIdx + 1}/${urls.length})`;
+mountVideoEl(rtVideo.activeVideoEl, urls[mirrorIdx]);
+} else if (!replaceTried && rtVideo.activeVideoEl) {
+replaceTried = true;
+if (statusTxt) statusTxt.textContent = T('Ищу замену...');
+if (retryBtn) retryBtn.classList.add('hidden');
+if (statusOv) statusOv.classList.remove('hidden');
+links.replace(videoObj, 'video').then(found => {
+if (state.currentVideo !== videoObj || !rtVideo.activeVideoEl) return;
+const fresh = found.urls.filter(u => !urls.includes(u));
+if (fresh.length) {
+urls.push(...fresh);
+mountVideoEl(rtVideo.activeVideoEl, urls[mirrorIdx]);
+} else giveUp();
+});
+} else giveUp();
 });
 }
 const initialVideo = document.getElementById('ipodVideo');
@@ -23993,7 +24700,8 @@ return [];
 }
 return { getMenuItems, isFavTrack, CODEC_REPORT };
 });
-Kernel.define('ui.menu-kit', ['core.hooks', 'core.runtime', 'core.state', 'data.archive-catalogs', 'data.photo-cats', 'data.stations', 'feat.photos', 'feat.utilities', 'games', 'lib.pure', 'svc.audio-fx', 'svc.fullscreen', 'svc.haptics', 'svc.i18n', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.pin-store', 'svc.stations', 'svc.toast'], (M) => {
+Kernel.define('ui.menu-kit', ['core.hooks', 'core.runtime', 'core.state', 'data.archive-catalogs', 'data.photo-cats', 'data.stations', 'feat.photos', 'feat.utilities', 'games', 'lib.pure', 'svc.audio-fx', 'svc.fullscreen', 'svc.haptics', 'svc.i18n', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.pin-store', 'svc.stations', 'svc.toast', 'svc.media-links'], (M) => {
+const links = M['svc.media-links'];
 const { hooks } = M['core.hooks'];
 const { rtPlayback, rtUi, rtVideo } = M['core.runtime'];
 const { practice, state } = M['core.state'];
@@ -24012,7 +24720,7 @@ const { ICONS } = M['svc.icons'];
 const { openMenu } = M['svc.local-db'];
 const { saveState } = M['svc.persist'];
 const { pinCheck, pinStore } = M['svc.pin-store'];
-const { deadStationIds, getStationHealth, stationHealth } = M['svc.stations'];
+const { getStationHealth, stationHealth } = M['svc.stations'];
 const { showToast } = M['svc.toast'];
 let ipodScale = 1;
 let lastIpodH = 582;
@@ -24089,24 +24797,13 @@ stationHealth.set(st.id, { status: 'checking', ts: Date.now() });
 rtPlayback.healthPingInFlight++;
 let aliveUrl = null;
 try {
-for (const u of urls) {
-const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
-const tId = ctrl ? setTimeout(() => ctrl.abort(), 2600) : null;
-try {
-await fetch(u, { method: 'HEAD', mode: 'no-cors', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
-if (tId) clearTimeout(tId);
-aliveUrl = u;
-break;
-} catch (_) {
-if (tId) clearTimeout(tId);
-}
-}
+aliveUrl = await links.checkAny(urls, 'radio', { timeout: 2600 });
 if (aliveUrl) {
 stationHealth.set(st.id, { status: 'ok', ts: Date.now() });
 if (!sessionWorkingMirrors.has(st.id)) sessionWorkingMirrors.set(st.id, aliveUrl);
 } else {
 stationHealth.set(st.id, { status: 'fail', ts: Date.now() });
-deadStationIds.add(st.id);
+links.markItemDead(st.id);
 }
 } finally {
 rtPlayback.healthPingInFlight = Math.max(0, rtPlayback.healthPingInFlight - 1);
@@ -24130,7 +24827,7 @@ function mapStationsToMenu(list, icon, metaFn, labelFn) {
 pingStationsBatch(list);
 const live = [];
 const dead = [];
-list.forEach((st, idx) => (deadStationIds.has(st.id) ? dead : live).push({ st, idx }));
+list.forEach((st, idx) => (links.isItemDead(st.id) ? dead : live).push({ st, idx }));
 return [...live, ...dead].map(({ st, idx }) => {
 const h = getStationHealth(st);
 const baseMeta = metaFn ? metaFn(st) : '';
@@ -25009,7 +25706,7 @@ items.push({
 label: (st.wikiEvent.year ? st.wikiEvent.year + ': ' : '') + st.wikiEvent.text,
 icon: ICONS.globe,
 meta: 'Wiki',
-action: () => { if (st.wikiEvent.url) window.open(st.wikiEvent.url, '_blank', 'noopener'); }
+action: () => { const wu = String(st.wikiEvent.url || '').trim(); if (/^https?:\/\//i.test(wu)) window.open(wu, '_blank', 'noopener,noreferrer'); }
 });
 }
 st.events.forEach(ev => {
@@ -25141,7 +25838,8 @@ const MENU_MODULES = ['ui.menu-local', 'ui.menu-radio', 'ui.menu-settings', 'ui.
 MENU_MODULES.forEach(name => M['svc.statusbar'].registerMenus(name, M[name].MENUS));
 return { cycleEqPreset, needCode, openedLocks, practiceLine, stopGame, updateIpodScale };
 });
-Kernel.define('ui.menu-settings', ['core.hooks', 'core.runtime', 'core.state', 'lib.pure', 'svc.audio-fx', 'svc.display-mode', 'svc.engravings', 'svc.haptics', 'svc.i18n', 'svc.local-db', 'svc.persist', 'svc.statusbar', 'svc.theme', 'svc.toast', 'ui.gyro', 'ui.np-synth'], (M) => {
+Kernel.define('ui.menu-settings', ['core.hooks', 'core.runtime', 'core.state', 'lib.pure', 'svc.audio-fx', 'svc.display-mode', 'svc.engravings', 'svc.haptics', 'svc.i18n', 'svc.local-db', 'svc.persist', 'svc.statusbar', 'svc.theme', 'svc.toast', 'ui.gyro', 'ui.np-synth', 'lib.diag'], (M) => {
+const { diag, DIAG, LINKS, checkLinks, copyDiagLog } = M['lib.diag'];
 const { hooks } = M['core.hooks'];
 const { rtPlayback } = M['core.runtime'];
 const { state } = M['core.state'];
@@ -25314,9 +26012,20 @@ hooks.render();
 ];
 }
 };
+MENUS['settings_diag'] = {
+title: 'Диагностика',
+items: () => [
+{ label: 'Скопировать лог', meta: String(DIAG.length), action: () => copyDiagLog(showToast) },
+{ label: 'Проверить ссылки', meta: LINKS.running ? LINKS.done + '/' + LINKS.total : (LINKS.report.length ? 'готово' : ''),
+action: () => checkLinks(() => { if (state.currentMenu === 'settings_diag') hooks.render(); }) },
+{ label: 'Очистить лог', action: () => { DIAG.length = 0; if (!LINKS.running) LINKS.report = []; try { localStorage.removeItem('ipod_err_log_v1'); } catch (e) { diag('diag.clear', e); } showToast('Лог очищен'); hooks.render(); } },
+...DIAG.slice().reverse().map(x => ({ label: x.mod + ' ' + x.msg, meta: x.t, action: () => showToast(x.mod + ': ' + x.msg) }))
+]
+};
 MENUS['settings_system'] = {
 title: 'Система',
 items: () => [
+{ label: 'Диагностика', arrow: true, action: () => openMenu('settings_diag') },
 {
 label: 'Гироскоп',
 meta: state.gyroEnabled ? 'Вкл' : (state.gyroPending ? 'Тап' : 'Выкл'),
@@ -25371,38 +26080,38 @@ MENUS['adult_hub'] = {
 title: 'Взрослое (18+)',
 items: () => {
 return [
-{ label: 'Арт-ню: фото, живопись, эстетика', icon: ICONS.photo, arrow: true, action: gated('photo_nude', () => openMenu('adult_photo')) },
-{ label: 'Арт-ню и гламур в кино', icon: ICONS.video, arrow: true, action: () => openMenu('adult_video') },
-{ label: 'Взрослое кино: ретро и наши дни', icon: ICONS.video, arrow: true, action: gated('photo_nude', () => openMenu('adult_video_x')) },
+{ label: 'Кино и видео (18+)', icon: ICONS.video, arrow: true, action: gated('photo_nude', () => openMenu('adult_video')) },
+{ label: 'Взрослое кино: ретро и наши дни (18+)', icon: ICONS.video, arrow: true, action: gated('photo_nude', () => openMenu('adult_video_x')) },
+{ label: 'Фото и мода (18+)', icon: ICONS.photo, arrow: true, action: gated('photo_nude', () => openMenu('adult_photo')) },
 { label: 'Аудио 18+', icon: ICONS.music, arrow: true, action: gated('photo_nude', () => openMenu('adult_audio')) },
-{ label: 'Глянец, мода и журналы', icon: ICONS.book, arrow: true, action: () => openMenu('adult_mags') }
+{ label: 'Журналы и арт (18+)', icon: ICONS.book, arrow: true, action: gated('photo_nude', () => openMenu('adult_mags')) }
 ];
 }
 };
 MENUS['adult_video'] = {
 title: 'Кино и видео (18+)',
 items: () => {
-return ['nude_art_film', 'nude_modern', 'nude_figure_video', 'adult_cinema', 'adult_sexploitation', 'adult_euro_erotica', 'adult_thriller_18', 'adult_runway', 'adult_club', 'adult_dance_show', 'burlesque', 'fashion', 'midnight', 'arthouse18', 'adult_video_precode_risque', 'adult_video_modern_art_dance'].map(vItem);
+return ['nude_art_film', 'nude_modern', 'nude_figure_video', 'arthouse18', 'midnight', 'fashion', 'adult_runway', 'adult_club', 'adult_dance_show', 'burlesque', 'adult_video_modern_art_dance', 'adult_cinema', 'adult_sexploitation', 'adult_euro_erotica', 'adult_thriller_18', 'adult_video_precode_risque'].map(vItem);
 }
 };
 MENUS['adult_video_x'] = {
 title: 'Взрослое кино: ретро и наши дни (18+)',
-items: () => ['adult_stag_films', 'adult_vintage_glamour', 'adult_golden_age', 'adult_french_erotica', 'adult_italian_sexy_comedy', 'adult_pink_cinema', 'adult_giallo_erotic', 'adult_vhs_80s', 'adult_hardcore', 'adult_softcore_night', 'adult_grindhouse_trailers', 'adult_naturist_retro', 'adult_striptease_loops', 'adult_fetish_kink', 'adult_queer_cinema', 'adult_animation', 'adult_music_clips', 'adult_sex_docs', 'adult_adult_collections'].map(vItem)
+items: () => ['adult_video_precode_risque', 'adult_stag_films', 'adult_vintage_glamour', 'adult_sexploitation', 'adult_golden_age', 'adult_french_erotica', 'adult_italian_sexy_comedy', 'adult_pink_cinema', 'adult_giallo_erotic', 'adult_vhs_80s', 'adult_grindhouse_trailers', 'adult_cinema', 'adult_thriller_18', 'adult_softcore_night', 'adult_hardcore', 'adult_striptease_loops', 'adult_fetish_kink', 'adult_queer_cinema', 'adult_animation', 'adult_music_clips', 'adult_sex_docs', 'adult_adult_collections'].map(vItem)
 };
 MENUS['adult_audio'] = {
 title: 'Аудио 18+',
-items: () => ['adult_audio_classics', 'adult_audio_stories', 'adult_audio_asmr', 'adult_audio_risque78', 'adult_audio_french', 'adult_audio_party', 'adult_audio_lounge', 'adult_audio_vintage_burlesque'].map(id => iaItem(id, ICONS.music))
+items: () => ['adult_audio_classics', 'adult_audio_stories', 'adult_audio_asmr', 'adult_audio_risque78', 'adult_audio_french', 'adult_audio_vintage_burlesque', 'adult_audio_lounge', 'adult_audio_party'].map(id => iaItem(id, ICONS.music))
 };
 MENUS['adult_photo'] = {
 title: 'Фото и мода (18+)',
 items: () => {
-return phItems(['nude', 'venus', 'pinup', 'masters_fine_nude', 'masters_glamour', 'masters_erotic', 'glam_retro', 'nude_boudoir', 'nude_bodyscape', 'bodyart_18', 'artnude90s', 'glamour10s', 'adult_wellcome_art', 'adult_rijks_nude']);
+return phItems(['nude', 'venus', 'adult_rijks_nude', 'adult_wellcome_art', 'masters_fine_nude', 'masters_glamour', 'masters_erotic', 'nude_boudoir', 'nude_bodyscape', 'bodyart_18', 'pinup', 'glam_retro', 'artnude90s', 'glamour10s']);
 }
 };
 MENUS['adult_mags'] = {
 title: 'Журналы и арт (18+)',
 items: () => {
-return ['pinup_art', 'mag_modern_18', 'glam_press_18', 'adult_comics_18', 'adult_vintage_erotica', 'adult_mens_mags', 'adult_sleaze_paperbacks', 'adult_pinup_albums', 'adult_kamasutra_east', 'adult_sex_education', 'adult_mags_modern', 'adult_comix_underground', 'adult_erotic_poetry', 'adult_comics_vintage_pulp'].map(cmItem);
+return ['pinup_art', 'adult_pinup_albums', 'adult_comics_vintage_pulp', 'adult_sleaze_paperbacks', 'glam_press_18', 'adult_mens_mags', 'mag_modern_18', 'adult_mags_modern', 'adult_vintage_erotica', 'adult_erotic_poetry', 'adult_comics_18', 'adult_comix_underground', 'adult_kamasutra_east', 'adult_sex_education'].map(cmItem);
 }
 };
 MENUS['lock'] = {
@@ -26049,7 +26758,8 @@ return rows;
 };
 return { MENUS };
 });
-Kernel.define('ui.menus-library', ['core.hooks', 'core.state', 'data.stations', 'feat.utilities', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.toast', 'ui.menu-kit'], (M) => {
+Kernel.define('ui.menus-library', ['core.hooks', 'core.state', 'data.stations', 'feat.utilities', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.toast', 'ui.menu-kit', 'svc.media-links'], (M) => {
+const links = M['svc.media-links'];
 const { hooks } = M['core.hooks'];
 const { state } = M['core.state'];
 const { CLASSICAL_STATIONS, CURATED_KEXP_STATIONS, JAZZ_STATIONS, PIANO_STATIONS, WORLD_STATIONS } = M['data.stations'];
@@ -26100,7 +26810,7 @@ MENUS['fav_tracks'] = {
 title: 'Избранное ★',
 items: () => {
 if (!state.favs.tracks.length) return [{ label: 'Пока пусто' }, { label: 'Удерживайте Центр на треке' }];
-const items = state.favs.tracks.map((tr, idx) => ({
+const items = links.filterVisible(state.favs.tracks).map((tr, idx) => ({
 label: tr.title,
 icon: tr.sourceType === 'radio' ? ICONS.radio : ICONS.track,
 meta: tr.sourceType === 'radio' ? 'LIVE' : '',
@@ -26732,7 +27442,8 @@ return mapStationsToMenu(state.vinylRbStations, ICONS.radio, st => st.codec.spli
 };
 return { MENUS };
 });
-Kernel.define('ui.menus-visual', ['core.hooks', 'core.state', 'data.archive-catalogs', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.toast', 'svc.trailers', 'ui.menu-kit', 'ui.trailer-digest', 'ui.visualizer'], (M) => {
+Kernel.define('ui.menus-visual', ['core.hooks', 'core.state', 'data.archive-catalogs', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.toast', 'svc.trailers', 'ui.menu-kit', 'ui.trailer-digest', 'ui.visualizer', 'svc.media-links'], (M) => {
+const links = M['svc.media-links'];
 const { hooks } = M['core.hooks'];
 const { state } = M['core.state'];
 const { IA_COMICS, IA_VIDEO, TRAILERS_DATA } = M['data.archive-catalogs'];
@@ -26763,7 +27474,7 @@ title,
 items: () => {
 const list = getList();
 const items = list.map((item, idx) => ({
-label: item.title,
+label: state.lang !== 'ru' && state.lang !== 'pd' && item.searchTitle && !item.title.includes('(') ? item.searchTitle : item.title,
 icon: ICONS.video,
 meta: (item.urls && item.urls.length) ? 'HD' : (item.year ? String(item.year) : ''),
 action: () => openTrailerDigest(list, idx)
@@ -26821,7 +27532,7 @@ MENUS['fav_comics'] = {
 title: 'Избранное ★',
 items: () => {
 if (!state.favs.comics.length) return [{ label: 'Пока пусто' }, { label: 'Удерживайте Центр в комиксе' }];
-const favComics = state.favs.comics.slice();
+const favComics = links.filterVisible(state.favs.comics);
 const items = favComics.map(c => ({
 label: c.title, icon: ICONS.star, meta: '★',
 action: () => hooks.startComicReader(c)
@@ -26853,7 +27564,7 @@ MENUS['fav_photos'] = {
 title: 'Избранное ★',
 items: () => {
 if (!state.favs.photos.length) return [{ label: 'Пока пусто' }, { label: 'Удерживайте Центр на фото' }];
-const favPhotos = state.favs.photos.slice();
+const favPhotos = links.filterVisible(state.favs.photos);
 const items = favPhotos.map((p, idx) => ({
 label: p.t || ('Фото #' + (idx + 1)),
 icon: ICONS.photo,
@@ -26985,7 +27696,7 @@ MENUS['fav_videos'] = {
 title: 'Избранное ★',
 items: () => {
 if (!state.favs.videos.length) return [{ label: 'Пока пусто' }, { label: 'Удерживайте Центр на видео' }];
-const favList = state.favs.videos.slice();
+const favList = links.filterVisible(state.favs.videos);
 const items = favList.map((v, idx) => ({
 label: v.title, icon: ICONS.star, meta: 'MP4',
 action: () => hooks.startVideoPlayer(v, favList, idx)
@@ -27441,28 +28152,26 @@ return state.npAnimMode;
 }
 return { startNpSynth, stopNpSynth, cycleNpSynth, getNpSynthLabel };
 });
-Kernel.define('ui.quick-dock', ['core.hooks', 'core.runtime', 'core.sensors', 'core.state', 'data.archive-catalogs', 'data.theme-presets', 'feat.utilities', 'lib.pure', 'svc.audio-fx', 'svc.display-mode', 'svc.i18n', 'svc.local-db', 'svc.persist', 'svc.robot', 'svc.stations', 'svc.toast', 'svc.engravings', 'ui.gyro', 'ui.menu-registry', 'svc.statusbar', 'svc.theme', 'ui.visualizer'], (M) => {
+Kernel.define('ui.quick-dock', ['core.hooks', 'core.runtime', 'core.sensors', 'core.state', 'data.archive-catalogs', 'data.theme-presets', 'feat.utilities', 'lib.pure', 'svc.audio-fx', 'svc.display-mode', 'svc.i18n', 'svc.local-db', 'svc.persist', 'svc.robot', 'svc.toast', 'svc.engravings', 'ui.gyro', 'ui.menu-registry', 'svc.statusbar', 'svc.theme', 'ui.visualizer'], (M) => {
+const { mediaRobotRun } = M['svc.robot'];
 const { hooks } = M['core.hooks'];
 const { rtVideo } = M['core.runtime'];
 const { gyroScroll } = M['core.sensors'];
 const { state } = M['core.state'];
-const { IA_AUDIO, IA_COMICS, IA_VIDEO, RB_TAGS } = M['data.archive-catalogs'];
 const { THEMES } = M['data.theme-presets'];
 const { stopUtility } = M['feat.utilities'];
-const { CACHE_TTL_MS, EQ_PRESETS } = M['lib.pure'];
+const { EQ_PRESETS } = M['lib.pure'];
 const { currentTrack, syncVinylCrackle } = M['svc.audio-fx'];
 const { T } = M['svc.i18n'];
 const { openMenu } = M['svc.local-db'];
 const { saveState } = M['svc.persist'];
-const { mediaRobot, prefetchAllowed, robotPageFor, runStaggered, saveRobot, seenRobotReset } = M['svc.robot'];
-const { deadStationIds } = M['svc.stations'];
 const { showToast } = M['svc.toast'];
 const { syncCaseEngravings } = M['svc.engravings'];
 const { toggleGyroscope } = M['ui.gyro'];
 const { cycleEqPreset, stopGame } = M['ui.menu-registry'];
 const { saveFavs } = M['svc.persist'];
 const { screenEl, updateStatusBar } = M['svc.statusbar'];
-const { applyTheme, autoThemeName, getThemeLabel } = M['svc.theme'];
+const { applyTheme, getThemeLabel } = M['svc.theme'];
 const { cycleDisplayMode, getDisplayModeLabel } = M['svc.display-mode'];
 const { stopVisualizer } = M['ui.visualizer'];
 function toggleFavTrack(tr) {
@@ -27517,56 +28226,6 @@ showToast('★ Комикс в Избранном');
 }
 saveFavs();
 if (state.currentMenu === 'fav_comics') hooks.render();
-}
-async function mediaRobotRun(force = false) {
-if (mediaRobot.running) return;
-const due = Date.now() - mediaRobot.ts >= CACHE_TTL_MS;
-if (!force && !due) return;
-mediaRobot.running = true;
-try {
-if (force || due) {
-mediaRobot.epoch = (mediaRobot.epoch + 1) % 1000;
-mediaRobot.ts = Date.now();
-saveRobot();
-seenRobotReset();
-deadStationIds.clear();
-Object.keys(IA_VIDEO).forEach(k => {
-if (state.currentMenu !== 'v_' + k) state['v_' + k + 'Status'] = 'idle';
-state['v_' + k + 'Page'] = robotPageFor('v_' + k, 4);
-});
-Object.keys(IA_AUDIO).forEach(k => {
-if (state.currentMenu !== 'ia_' + k) state['ia_' + k + 'Status'] = 'idle';
-});
-Object.keys(IA_COMICS).forEach(k => {
-if (state.currentMenu !== 'cm_' + k) state['cm_' + k + 'Status'] = 'idle';
-});
-Object.keys(RB_TAGS).forEach(k => {
-if (state.currentMenu !== 'rbx_' + k) state['rbx_' + k + 'Status'] = 'idle';
-});
-if (state.currentMenu !== 'kids_archive') state.kidsArchiveStatus = 'idle';
-state.kidsArchivePage = robotPageFor('a_kids', 5);
-if (state.currentMenu !== 'kids_songs') state.kidsSongsStatus = 'idle';
-state.kidsSongsPage = robotPageFor('a_kidsSongs', 5);
-if (force) {
-showToast('Робот: витрина обновлена');
-hooks.render();
-}
-if (state.view !== 'game' && prefetchAllowed()) {
-const tasks = [
-() => hooks.loadArchiveVideo('features'),
-() => hooks.loadArchiveVideo('auteur'),
-() => hooks.loadArchiveAudio('kids')
-];
-const activeTheme = state.theme === 'auto' ? autoThemeName() : state.theme;
-if (activeTheme === 'powermac_g4' || activeTheme === 'powermac_g5') {
-tasks.push(() => hooks.loadArchiveVideo('apple_keynotes'));
-}
-runStaggered(tasks, 900, () => prefetchAllowed() && state.view !== 'game').catch(() => {});
-}
-}
-} finally {
-mediaRobot.running = false;
-}
 }
 const quickDock = { open: false, idx: 0, closeTimer: null };
 function getQuickDockItems() {
@@ -27797,7 +28456,7 @@ rtVideo.activeVideoEl.src = '';
 rtVideo.activeVideoEl = null;
 }
 }
-return { closeQuickDock, getQuickDockItems, mediaRobotRun, openQuickDock, quickDock, renderQuickDock, stopVideoPlayer, toggleFavComic, toggleFavPhoto, toggleFavTrack };
+return { closeQuickDock, getQuickDockItems, openQuickDock, quickDock, renderQuickDock, stopVideoPlayer, toggleFavComic, toggleFavPhoto, toggleFavTrack };
 });
 Kernel.define('ui.renderer', ['core.hooks', 'core.runtime', 'core.state', 'data.stations', 'feat.photos', 'lib.pure', 'svc.audio-fx', 'svc.haptics', 'svc.i18n', 'svc.statusbar', 'svc.toast', 'svc.translate', 'svc.wheel-fx', 'ui.coverflow', 'ui.menu-items', 'ui.menu-registry', 'ui.np-synth', 'ui.wheel-input'], (M) => {
 const { hooks } = M['core.hooks'];
@@ -29038,25 +29697,25 @@ state.wheelHold.left = state.wheelHold.right = state.wheelHold.bottom = state.wh
 return { checkHoldGuard };
 });
 // ======== ПРИЛОЖЕНИЕ (app) ========
-Kernel.define('app', ['feat.loaders', 'feat.playback', 'feat.viewers', 'ui.menu-registry', 'ui.quick-dock', 'svc.local-db', 'svc.statusbar', 'core.hooks', 'core.runtime', 'svc.icons', 'svc.cache', 'svc.robot', 'svc.toast', 'svc.haptics', 'svc.persist', 'core.state', 'data.archive-catalogs', 'app.selftest', 'data.stations', 'lib.pure', 'svc.display-mode', 'svc.engravings', 'svc.theme', 'ui.menu-items', 'ui.coverflow', 'ui.renderer', 'ui.navigation', 'feat.sleep-timer', 'svc.podcasts'], (M) => {
+Kernel.define('app', ['feat.loaders', 'feat.playback', 'feat.viewers', 'ui.menu-registry', 'svc.local-db', 'svc.statusbar', 'core.hooks', 'core.runtime', 'svc.icons', 'svc.cache', 'svc.robot', 'svc.toast', 'svc.haptics', 'svc.persist', 'core.state', 'data.archive-catalogs', 'app.selftest', 'data.stations', 'lib.pure', 'svc.display-mode', 'svc.engravings', 'svc.theme', 'ui.menu-items', 'ui.coverflow', 'ui.renderer', 'ui.navigation', 'feat.sleep-timer', 'svc.podcasts', 'lib.diag'], (M) => {
+const { diag } = M['lib.diag'];
 const { loadArchiveAudio, loadArchiveVideo, loadComics, loadRadioBrowserStations } = M['feat.loaders'];
 const { bindAudio, endPractice, freshAudio, mountAudioEl, nextTrack, playQueueItem, prevTrack, seekBy, togglePlay, updateMediaSession } = M['feat.playback'];
 const { startComicReader, startVideoPlayer, toggleFavVideo, videoStepTrack } = M['feat.viewers'];
 const { needCode, openedLocks, updateIpodScale } = M['ui.menu-registry'];
-const { mediaRobotRun } = M['ui.quick-dock'];
+const { mediaRobotRun } = M['svc.robot'];
 const { loadLocalMusic, loadMy } = M['svc.local-db'];
 const { initBatteryMonitor } = M['svc.statusbar'];
 const { ICONS } = M['svc.icons'];
 const { cycleSpeed: cyclePodSpeedApp, getSpeed: getPodSpeedApp, isSubscribed: isPodSubApp, saveProgress: savePodProgressApp, toggleSubscribe: togglePodSubApp } = M['svc.podcasts'];
 const { cacheGet } = M['svc.cache'];
-const { mediaRobot } = M['svc.robot'];
 const { showToast } = M['svc.toast'];
 const { IS_IOS, getAudioCtx, peekAudioCtx, uiSound } = M['svc.haptics'];
 const { loadState } = M['svc.persist'];
 const { IA_AUDIO, IA_COMICS, IA_VIDEO, RB_TAGS, TRAILERS_DATA } = M['data.archive-catalogs'];
 const { runSelfTest } = M['app.selftest'];
 const { ELECTRO_CURATED_STATIONS, FIP_STATIONS, KIDS_SYNTH_TRACKS, RP_STATIONS, SYNTH_TRACKS, VINYL_CURATED_STATIONS, WORLD_STATIONS } = M['data.stations'];
-const { FAV_KEY, PR_KEY, ROBOT_KEY, dayKey } = M['lib.pure'];
+const { FAV_KEY, PR_KEY, dayKey } = M['lib.pure'];
 const { practice, state } = M['core.state'];
 const { startAmbientEngravings } = M['svc.engravings'];
 const { applyTheme, autoThemeName, ensureGeo } = M['svc.theme'];
@@ -29070,7 +29729,7 @@ const cyclePodcastSpeed = () => {
 const next = cyclePodSpeedApp();
 const cur = state.queue && state.queue[state.queueIndex];
 if (cur && cur.sourceType === 'podcast' && rtPlayback.htmlAudio) {
-try { rtPlayback.htmlAudio.playbackRate = next; } catch (e) {}
+try { rtPlayback.htmlAudio.playbackRate = next; } catch (e) { /* намеренно: скорость поддерживается не везде */ }
 }
 return next;
 };
@@ -29131,14 +29790,7 @@ if (Array.isArray(sf.videos)) state.favs.videos = sf.videos;
 if (Array.isArray(sf.comics)) state.favs.comics = sf.comics;
 if (Array.isArray(sf.podcasts)) state.favs.podcasts = sf.podcasts;
 }
-} catch (e) {}
-try {
-const sr = JSON.parse(localStorage.getItem(ROBOT_KEY) || 'null');
-if (sr && typeof sr === 'object') {
-mediaRobot.ts = Number(sr.ts) || 0;
-mediaRobot.epoch = Number(sr.epoch) || 0;
-}
-} catch (e) {}
+} catch (e) { diag('app.restore', e); }
 if (IS_IOS && typeof document !== 'undefined' && document.body) {
 document.body.classList.add('ios-taptic');
 }
@@ -29149,7 +29801,7 @@ hooks.bindAudio(rtPlayback.htmlAudio);
 try {
 const s = JSON.parse(localStorage.getItem(PR_KEY) || 'null');
 if (s) { practice.target = s.target | 0; practice.bell = s.bell || 'both'; practice.fade = s.fade !== false; practice.log = s.log || practice.log; }
-} catch (e) {}
+} catch (e) { diag('app.restore', e); }
 setTimeout(() => { if (!document.hidden) mediaRobotRun(false); }, 2800);
 state.tr_topmoviesStatus = 'idle';
 state.tr_topmoviesList = Array.isArray(TRAILERS_DATA.topMovies) ? TRAILERS_DATA.topMovies : [];
@@ -29161,11 +29813,11 @@ state.tr_lastSync = '';
 try {
 const syncMeta = cacheGet('tr_sync_meta');
 if (syncMeta && syncMeta.time) state.tr_lastSync = syncMeta.time;
-} catch (e) {}
+} catch (e) { diag('app.restore', e); }
 try {
 const savedBat = parseFloat(localStorage.getItem('ipod_sim_bat'));
 if (isFinite(savedBat) && savedBat >= 0.05 && savedBat <= 1) rtUi.simBatteryLevel = savedBat;
-} catch (_) {}
+} catch (_) { diag('app.restore', _); }
 const ERR_LOG_KEY = 'ipod_err_log_v1';
 const ERR_LOG_MAX = 20;
 let _lastErrToastAt = 0;
@@ -29177,16 +29829,16 @@ let list = [];
 try {
 const parsed = JSON.parse(localStorage.getItem(ERR_LOG_KEY) || '[]');
 if (Array.isArray(parsed)) list = parsed;
-} catch (_) {}
+} catch (_) { /* намеренно: внутри самого журнала ошибок */ }
 list.push({ t: new Date().toISOString(), k: kind, m: cleanMsg, s: cleanSrc });
 if (list.length > ERR_LOG_MAX) list = list.slice(list.length - ERR_LOG_MAX);
-try { localStorage.setItem(ERR_LOG_KEY, JSON.stringify(list)); } catch (_) {}
+try { localStorage.setItem(ERR_LOG_KEY, JSON.stringify(list)); } catch (_) { diag('app.errlog', _); }
 const now = Date.now();
 if (now - _lastErrToastAt > 4000) {
 _lastErrToastAt = now;
-try { showToast('Ошибка: ' + cleanMsg.slice(0, 48)); } catch (_) {}
+try { showToast('Ошибка: ' + cleanMsg.slice(0, 48)); } catch (_) { /* намеренно: внутри самого журнала ошибок */ }
 }
-} catch (_) {}
+} catch (_) { /* намеренно: внутри самого журнала ошибок */ }
 }
 window.addEventListener('error', e => {
 if (e && e.target && e.target !== window && e.target.tagName) return;
@@ -29202,12 +29854,13 @@ const audioNeedsContext = () => state.sourceType === 'synth' || state.vinylCrack
 function keepBackgroundAudio() {
 if (!state.playing) return;
 const ac = peekAudioCtx();
-if (ac && audioNeedsContext() && ac.state !== 'running' && ac.state !== 'closed') ac.resume().catch(() => {});
+if (ac && audioNeedsContext() && ac.state !== 'running' && ac.state !== 'closed') ac.resume().catch(e => diag('bg.ctx-resume', e));
 const el = rtPlayback.htmlAudio;
-if (el && !practice.bellRunning && el.paused && !el.ended && el.getAttribute('src')) el.play().catch(() => {});
+if (el && !practice.bellRunning && el.paused && !el.ended && el.getAttribute('src')) el.play().catch(e => diag('bg.play', e));
 }
 document.addEventListener('visibilitychange', () => {
 const actx = peekAudioCtx();
+diag('bg.visibility', (document.hidden ? 'скрыто' : 'возврат') + ', играет=' + !!state.playing + ', ctx=' + (actx ? actx.state : 'нет') + ', через ctx=' + !!audioNeedsContext() + ', пауза=' + rtPlayback.htmlAudio.paused + ', поз=' + Math.round(rtPlayback.htmlAudio.currentTime));
 if (document.hidden) {
 hiddenAt = Date.now();
 const podTr = state.queue && state.queue[state.queueIndex];
@@ -29215,7 +29868,7 @@ if (podTr && podTr.sourceType === 'podcast') {
 savePodProgressApp(podTr, rtPlayback.htmlAudio.currentTime || state.trackPos, state.trackDur, true);
 }
 if (actx && actx.state === 'running' && !audioNeedsContext()) {
-actx.suspend().catch(() => {});
+actx.suspend().catch(e => diag('bg.ctx-suspend', e));
 }
 if (state.playing) [700, 2500].forEach(ms => setTimeout(keepBackgroundAudio, ms));
 }
@@ -29224,7 +29877,7 @@ if (hiddenAt && Date.now() - hiddenAt > 120000) {
 state.adultUnlocked = false;
 if (needCode() && openedLocks.size) { while (state.menuStack.length) hooks.goBack(); }
 }
-if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+if (actx && actx.state === 'suspended') actx.resume().catch(e => diag('bg.ctx-resume', e));
 keepBackgroundAudio();
 if (state.view === 'nowPlaying') hooks.render();
 if (state.theme === 'auto' && Date.now() - hiddenAt > 600000) applyTheme(true);
@@ -29234,7 +29887,7 @@ setTimeout(() => { if (!document.hidden) mediaRobotRun(false); }, 1500);
 window.addEventListener('online', () => { setTimeout(() => { if (!document.hidden) mediaRobotRun(false); }, 3000); });
 window.addEventListener('pageshow', () => {
 const actx = peekAudioCtx();
-if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+if (actx && actx.state === 'suspended') actx.resume().catch(e => diag('app.ctx-resume', e));
 });
 let lastAutoTheme = autoThemeName();
 setInterval(() => {
@@ -29260,7 +29913,7 @@ if (!_scaleResizeRaf) _scaleResizeRaf = requestAnimationFrame(() => { _scaleResi
 };
 window.addEventListener('resize', schedIpodScale, { passive: true });
 window.addEventListener('orientationchange', schedIpodScale, { passive: true });
-} catch (_) {}
+} catch (_) { /* намеренно: подписка на изменение размера не критична */ }
 state.queue = SYNTH_TRACKS;
 try {
 const last = JSON.parse(localStorage.getItem('ipod_last_v1') || 'null');
@@ -29273,13 +29926,13 @@ if (idx >= 0) { state.queue = pool; state.queueIndex = idx; done = true; break; 
 }
 if (!done && last.url) { state.queue = [last]; state.queueIndex = 0; }
 }
-} catch (e) {}
+} catch (e) { diag('app.restore', e); }
 document.addEventListener('pointerdown', () => {
 const c = getAudioCtx();
-if (c) { try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch (e) {} }
+if (c) { try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch (e) { diag('app.audio-unlock', e); } }
 try {
 if (localStorage.getItem('ipod_chime_day') !== dayKey()) { localStorage.setItem('ipod_chime_day', dayKey()); setTimeout(() => uiSound('chime'), 120); }
-} catch (e) {}
+} catch (e) { /* намеренно: приветственный звук не критичен */ }
 }, { once: true, capture: true });
 applyTheme();
 initBatteryMonitor();
@@ -29323,7 +29976,7 @@ const { startSleepTimer } = M['feat.sleep-timer'];
 startSleepTimer();
 document.body.classList.toggle('eco', !!state.ecoMode);
 function bootApp() {
-try { if (document.fonts && document.fonts.load) ['600 14px "iPod Sans"', '700 14px "iPod Serif"', '700 14px "iPod Mono"'].forEach(f => document.fonts.load(f, 'AaЯя09').catch(() => {})); } catch (e) {}
+try { if (document.fonts && document.fonts.load) ['600 14px "iPod Sans"', '700 14px "iPod Serif"', '700 14px "iPod Mono"'].forEach(f => document.fonts.load(f, 'AaЯя09').catch(() => {})); } catch (e) { /* намеренно: есть запасной шрифт */ }
 applyTheme(false);
 applyDisplayMode();
 startAmbientEngravings();
@@ -29334,7 +29987,7 @@ document.addEventListener('DOMContentLoaded', bootApp);
 bootApp();
 }
 });
-Kernel.define('app.selftest', ['core.hooks', 'core.state', 'data.archive-catalogs', 'data.case-art', 'data.games-meta', 'data.photo-cats', 'data.theme-presets', 'games', 'lib.pure', 'svc.cache', 'svc.haptics', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.statusbar', 'feat.sleep-timer', 'svc.robot'], (M) => {
+Kernel.define('app.selftest', ['core.hooks', 'core.state', 'data.archive-catalogs', 'data.case-art', 'data.games-meta', 'data.photo-cats', 'data.theme-presets', 'games', 'lib.pure', 'svc.cache', 'svc.haptics', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.statusbar', 'feat.sleep-timer', 'svc.robot', 'svc.media-links'], (M) => {
 const { hooks } = M['core.hooks'];
 const { audioSlice, comicsSlice, practice, state, videoSlice } = M['core.state'];
 const { IA_AUDIO, IA_COMICS, IA_VIDEO, TRAILERS_DATA } = M['data.archive-catalogs'];
@@ -29350,8 +30003,9 @@ const { ICONS } = M['svc.icons'];
 const { clearLocalMusic, deleteLocalTrack, loadLocalMusic, parseMp4Basic, saveLastLocalPosition } = M['svc.local-db'];
 const { loadState, saveState } = M['svc.persist'];
 const { getMenuTitle, menuOwners } = M['svc.statusbar'];
-const { prefetchAllowed, runStaggered } = M['svc.robot'];
+const { filterUnseenDocsSmart, mediaRobot, mediaRobotRun, prefetchAllowed, robotBackoffActive, robotBackoffClear, robotBackoffSet, robotPageFor, runStaggered, seenRobotForget, seenRobotMark, smartPageFor } = M['svc.robot'];
 const { sleepTick } = M['feat.sleep-timer'];
+const links = M['svc.media-links'];
 function runSelfTest() {
 const checks = [];
 const ok = (name, pass, detail = '') => checks.push({ name, pass: !!pass, detail });
@@ -29362,6 +30016,18 @@ ok('ADULT_PHOTO_MENU', Array.isArray(hooks.getMenuItems('adult_photo')) && getMe
 ok('SAFE_URL', safeUrl('javascript:alert(1)') === '' && safeUrl('data:text/html,x') === '' && safeUrl('https://archive.org/a.jpg') === 'https://archive.org/a.jpg' && safeUrl('//x.org/a.png') === 'https://x.org/a.png');
 ok('SAFE_CSS_BG', safeCssBg('red;background:url(//x)', 'none') === 'none' && safeCssBg('linear-gradient(135deg, #111, #222)', 'none') !== 'none');
 ok('ESCAPE_HTML', escapeHtml(0) === '0' && escapeHtml(null) === '' && escapeHtml('<\'"&>') === '&lt;&#39;&quot;&amp;&gt;');
+// XSS_EVIL_STRING: «злые» названия трека/станции/URL не должны создавать элементов и атрибутов при вставке через innerHTML
+try {
+const evil = '<img src=x onerror=alert(1)><script>alert(2)<\/script>"><svg onload=alert(3)>';
+const evilUrl = 'https://x.org/a.jpg" onerror="alert(4)';
+const probe = document.createElement('div');
+probe.innerHTML = `<div class="t">${escapeHtml(evil)}</div><span title="${escapeHtml(evil)}">${escapeHtml(evil)}</span><img src="${escapeHtml(safeUrl(evilUrl))}" alt="${escapeHtml(evil)}">`;
+const injected = probe.querySelectorAll('script, svg, [onerror], [onload]').length;
+const imgs = probe.querySelectorAll('img');
+const srcIntact = imgs.length === 1 && imgs[0].getAttribute('src') === evilUrl && imgs[0].attributes.length === 2;
+const textIntact = probe.querySelector('.t').textContent === evil;
+ok('XSS_EVIL_STRING', injected === 0 && srcIntact && textIntact && safeUrl('javascript:alert(1)') === '' && safeUrl(' JaVaScRiPt:alert(1)') === '', `injected=${injected}`);
+} catch (e) { ok('XSS_EVIL_STRING', false, String(e && e.message || e)); }
 ok('PRACTICE_INIT', typeof practice === 'object' && 'timerEnd' in practice);
 ok('SOURCE_BUCKETS', ['ia', 'v', 'cm', 'rbx'].every(p => state.sources[p] && Object.keys(state.sources[p]).length > 0));
 ok('TRAILERS_DATA', typeof TRAILERS_DATA === 'object' && Array.isArray(TRAILERS_DATA.upcoming) && TRAILERS_DATA.upcoming.length >= 20 && Array.isArray(TRAILERS_DATA.acclaimed) && TRAILERS_DATA.acclaimed.length >= 20 && Array.isArray(TRAILERS_DATA.hollywoodClassics) && TRAILERS_DATA.hollywoodClassics.length >= 12);
@@ -29371,13 +30037,13 @@ ok('ICON_SPRITE', symCount === Object.keys(ICONS).length, `symbols=${symCount}`)
 const testKey = '__selftest_' + Date.now();
 cacheSet(testKey, [{ ok: 1 }]);
 const got = cacheGet(testKey);
-try { localStorage.removeItem(CACHE_PREFIX + testKey); } catch (e) {}
+try { localStorage.removeItem(CACHE_PREFIX + testKey); } catch (e) { /* намеренно: уборка и подготовка селф-теста */ }
 ok('CACHE_ROUNDTRIP', Array.isArray(got) && got[0] && got[0].ok === 1);
 ok('HAPTIC_PLATFORM_API', typeof haptic === 'function' && typeof normalizeAndroidVibration === 'function' && document.querySelectorAll('.wheel-taptic-switch').length === 4 && !!document.getElementById('centerTaptic'));
 ok('LOCAL_MUSIC_PERSISTENCE', typeof loadLocalMusic === 'function' && typeof deleteLocalTrack === 'function' && typeof clearLocalMusic === 'function' && typeof parseMp4Basic === 'function' && typeof saveLastLocalPosition === 'function');
 const menuIdsOk = ['root', 'adult_hub', 'adult_video', 'adult_photo', 'adult_mags', 'my_files', 'local', 'local_artists', 'local_del', 'my', 'settings'].every(id => Array.isArray(hooks.getMenuItems(id)));
 ok('MENU_RENDER_CHECK', menuIdsOk);
-const robotMirrorsOk = ['fashion', 'burlesque', 'midnight', 'arthouse18', 'noir', 'ru_cinema', 'ru_ballet_video', 'ru_anim', 'ru_chronicle', 'hw_golden', 'hw_noir_western', 'hw_scifi_cult', 'hw_bts', 'adult_cinema', 'adult_runway', 'adult_club', 'nude_art_film', 'nude_modern', 'nude_figure_video', 'adult_sexploitation', 'adult_euro_erotica', 'adult_dance_show', 'adult_thriller_18', 'adult_stag_films', 'adult_golden_age', 'adult_vhs_80s', 'adult_hardcore', 'adult_softcore_night', 'adult_naturist_retro', 'adult_striptease_loops', 'adult_fetish_kink', 'adult_queer_cinema', 'adult_animation', 'adult_music_clips', 'adult_sex_docs', 'westerns', 'martial_arts', 'horror80', 'cc_cinema', 'apple_keynotes', 'apple_interviews', 'apple_history_docs'].every(k => IA_VIDEO[k] && IA_VIDEO[k].fallbackQ) &&
+const robotMirrorsOk = ['fashion', 'burlesque', 'midnight', 'arthouse18', 'noir', 'ru_cinema', 'ru_ballet_video', 'ru_anim', 'ru_chronicle', 'hw_golden', 'hw_noir_western', 'hw_scifi_cult', 'hw_bts', 'adult_cinema', 'adult_runway', 'adult_club', 'nude_art_film', 'nude_modern', 'nude_figure_video', 'adult_sexploitation', 'adult_euro_erotica', 'adult_dance_show', 'adult_thriller_18', 'adult_stag_films', 'adult_golden_age', 'adult_vhs_80s', 'adult_hardcore', 'adult_softcore_night', 'adult_striptease_loops', 'adult_fetish_kink', 'adult_queer_cinema', 'adult_animation', 'adult_music_clips', 'adult_sex_docs', 'westerns', 'martial_arts', 'horror80', 'cc_cinema', 'apple_keynotes', 'apple_interviews', 'apple_history_docs'].every(k => IA_VIDEO[k] && IA_VIDEO[k].fallbackQ) &&
 ['pulp_mag', 'vintage_mag', 'pinup_art', 'mag_modern_18', 'ru_books', 'ru_art_books', 'ru_history_docs', 'adult_vintage_erotica', 'adult_mens_mags', 'adult_sleaze_paperbacks', 'adult_kamasutra_east', 'adult_sex_education', 'adult_mags_modern', 'adult_comix_underground', 'adult_erotic_poetry', 'dict_ru', 'dict_en', 'dict_he', 'dict_ar', 'dict_es', 'dict_de', 'apple_books', 'apple_manuals_docs', 'apple_letters_docs'].every(k => IA_COMICS[k] && IA_COMICS[k].fallbackQ) &&
 ['ru_vinyl78', 'ru_classical', 'ru_audiobooks', 'adult_audio_classics', 'adult_audio_stories', 'adult_audio_asmr', 'adult_audio_risque78', 'adult_audio_party', 'adult_audio_lounge', 'apple_speeches', 'apple_history_audio'].every(k => IA_AUDIO[k] && IA_AUDIO[k].fallbackQ) &&
 ['nude', 'venus', 'pinup', 'glamour90s', 'artnude90s', 'glamour10s', 'artnude10s', 'nude_photo_classic', 'nude_boudoir', 'nude_bodyscape', 'nude_nature', 'masters_fine_nude', 'masters_glamour', 'masters_magnum', 'ru_paintings', 'ru_avantgarde', 'ru_ballet', 'ru_history_photo', 'apple_history_photo'].every(k => PHOTO_CATS[k] && PHOTO_CATS[k].sources && PHOTO_CATS[k].sources.length >= 3);
@@ -29387,7 +30053,7 @@ ok('BATTERY_ACCESSIBILITY', !!document.getElementById('batteryWrap') && !!docume
 ok('CASE_ENGRAVINGS', !!document.getElementById('ipodEngrave') && 'caseEngravings' in state && Object.keys(CASE_SKETCHES).length >= 16);
 const prevLang = state.lang;
 let prevSavedRaw = null;
-try { prevSavedRaw = localStorage.getItem('ipod_phi_v3'); } catch (e) {}
+try { prevSavedRaw = localStorage.getItem('ipod_phi_v3'); } catch (e) { /* намеренно: уборка и подготовка селф-теста */ }
 const badLangs = [];
 try {
 for (const [code] of LANGS) {
@@ -29402,7 +30068,7 @@ state.lang = prevLang;
 try {
 if (prevSavedRaw === null) localStorage.removeItem('ipod_phi_v3');
 else localStorage.setItem('ipod_phi_v3', prevSavedRaw);
-} catch (e) {}
+} catch (e) { /* намеренно: уборка и подготовка селф-теста */ }
 }
 ok('LANG_PERSISTENCE', badLangs.length === 0, badLangs.length ? 'failed=' + badLangs.join(',') : `count=${LANGS.length}`);
 const reqHooks = ['activateCoverFlowCenter', 'bindAudio', 'cfUpdate', 'endPractice', 'freshAudio', 'getMenuItems', 'goBack', 'loadArchiveAudio', 'loadArchiveVideo', 'loadComics', 'loadRadioBrowserStations', 'nextTrack', 'openView', 'playQueueItem', 'prevTrack', 'render', 'startComicReader', 'startVideoPlayer', 'toggleFavVideo', 'togglePlay', 'updateMediaSession', 'videoStepTrack'];
@@ -29433,11 +30099,59 @@ const big = '__selftest_big_' + Date.now();
 cacheSet(big, 'x'.repeat(400000));
 const bigBack = cacheGet(big);
 let bigInLs = true;
-try { bigInLs = localStorage.getItem(CACHE_PREFIX + big) !== null; } catch (e) {}
+try { bigInLs = localStorage.getItem(CACHE_PREFIX + big) !== null; } catch (e) { /* намеренно: уборка и подготовка селф-теста */ }
 const cs = cacheStats();
 ok('CACHE_OVERSIZE_GUARD', typeof bigBack === 'string' && bigBack.length === 400000 && !bigInLs, `entries=${cs.entries},kb=${cs.kb},mem=${cs.memOnly}`);
+ok('ROBOT_RUN_API', typeof mediaRobotRun === 'function');
+const rbEpoch = mediaRobot.epoch;
+const rbPages = new Set();
+for (let e = 0; e < 4; e++) { mediaRobot.epoch = e; rbPages.add(robotPageFor('__selftest_robot__', 4)); }
+mediaRobot.epoch = rbEpoch;
+const rbRange = [...rbPages].every(pg => pg >= 1 && pg <= 4);
+ok('ROBOT_PAGE_ROTATION', rbPages.size === 4 && rbRange && robotPageFor('__selftest_robot__', 4) === robotPageFor('__selftest_robot__', 4), `pages=${[...rbPages].sort().join('')}`);
+const spOk = smartPageFor(0, 20, 'k') === 1 && smartPageFor(15, 20, 'k') === 1 && [smartPageFor(25, 20, 'k'), smartPageFor(25, 20, 'z')].every(pg => pg >= 1 && pg <= 2) && smartPageFor(1e6, 20, 'k') <= 20;
+ok('ROBOT_SMART_PAGE', spOk);
+const sd = ['__st_seen_a', '__st_seen_b', '__st_seen_c', '__st_seen_d'].map(identifier => ({ identifier }));
+const sdDup = sd.concat([{ identifier: '__st_seen_a' }, null, {}]);
+sd.slice(0, 2).forEach(d => seenRobotMark(d.identifier));
+const sdTwo = filterUnseenDocsSmart(sdDup, 3);
+seenRobotForget('__st_seen_b');
+const sdOne = filterUnseenDocsSmart(sdDup, 3);
+sd.forEach(d => seenRobotForget(d.identifier));
+const sdNone = filterUnseenDocsSmart(sdDup, 3);
+ok('ROBOT_UNSEEN_FILTER', sdTwo.exhausted === true && sdTwo.docs.length === 4 && sdOne.exhausted === false && sdOne.docs.map(d => d.identifier).join() === '__st_seen_b,__st_seen_c,__st_seen_d' && sdNone.docs.length === 4 && filterUnseenDocsSmart([]).docs.length === 0, `two=${sdTwo.docs.length},one=${sdOne.docs.length}`);
+robotBackoffClear('__st_task__');
+const bo0 = robotBackoffActive('__st_task__');
+robotBackoffSet('__st_task__');
+const bo1 = robotBackoffActive('__st_task__');
+robotBackoffClear('__st_task__');
+ok('ROBOT_BACKOFF', !bo0 && bo1 && !robotBackoffActive('__st_task__') && !robotBackoffActive(''));
 ok('ROBOT_PREFETCH_API', typeof prefetchAllowed === 'function' && typeof runStaggered === 'function' && typeof prefetchAllowed() === 'boolean');
 ok('SLEEP_TIMER', typeof sleepTick === 'function');
+const lkA = 'https://selftest.invalid/a.mp3', lkB = 'https://selftest.invalid/b.mp3';
+links.report(lkA, 'selftest');
+const lkDeadOut = links.orderUrls([lkA, lkB]).join() === lkB;
+links.confirm(lkB);
+const lkOkFirst = links.orderUrls([lkA, lkB])[0] === lkB;
+links.forget(lkA); links.forget(lkB);
+ok('LINKS_HEALTH', lkDeadOut && lkOkFirst && links.orderUrls([lkA]).length === 1, `deadOut=${lkDeadOut},okFirst=${lkOkFirst}`);
+links.markItemDead('__selftest_item__');
+const lkItemDead = links.isItemDead('__selftest_item__');
+links.reviveItem('__selftest_item__');
+ok('LINKS_ITEM_DEAD', lkItemDead && !links.isItemDead('__selftest_item__'));
+const lkRaw = [
+{ id: 'x1', title: 'Jazz night', url: 'http://selftest.invalid/1.mp3' },
+{ id: 'x2', title: 'Erotic cinema reel', url: 'https://selftest.invalid/2.mp4' },
+{ id: 'x3', title: 'Teen erotic show', url: 'https://selftest.invalid/3.mp4' },
+{ id: 'x4', title: 'Burlesque revue', url: 'https://selftest.invalid/4.mp4' }
+];
+const lkGen = links.vet(JSON.parse(JSON.stringify(lkRaw)), 'video', { adult: false });
+const lkAdult = links.vet(JSON.parse(JSON.stringify(lkRaw)), 'video', { adult: true });
+ok('LINKS_POLICY', lkGen.map(x => x.id).join() === 'x1,x4' && lkGen[1].mature === true && lkAdult.map(x => x.id).join() === 'x1,x2,x4' && lkAdult.every(x => x.adult === true) && links.isAdultDef({ menu: 'Бурлеск и пин-ап 18+' }) && !links.isAdultDef({ menu: 'Котики' }), `general=${lkGen.length},adult=${lkAdult.length}`);
+const lkL1 = links.imageLadder('https://images-assets.nasa.gov/image/a~medium.jpg');
+const lkL2 = links.imageLadder('https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/F.jpg/1280px-F.jpg');
+ok('LINKS_IMAGE_LADDER', lkL1.length === 2 && lkL1[1].includes('~thumb.') && lkL2.length === 4 && lkL2[3].includes('/320px-'), `nasa=${lkL1.length},wiki=${lkL2.length}`);
+ok('LINKS_REPLACERS', ['ia', 'radio', 'commons'].every(r => links.stats().replacers.includes(r)), links.stats().replacers.join());
 const passed = checks.every(c => c.pass);
 return { ok: passed, checks };
 }

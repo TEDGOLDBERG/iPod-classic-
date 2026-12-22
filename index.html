@@ -540,7 +540,40 @@ return false;
 function normSearchText(v) {
 return String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ё/g, 'е');
 }
-return { CACHE_MAX_ENTRIES, CACHE_PREFIX, CACHE_TTL_MS, CASE_ENGRAVE_ZONES, EQ_BANDS, EQ_PRESETS, FAV_KEY, G, GAME_KEY, GEO_KEY, HEALTH_TTL_MS, LANGS, LANG_FLAGS, LAST_LOCAL_KEY, LOCKABLE, PHI, PR_KEY, RB_ENDPOINTS, RF, ROBOT_KEY, SEEN_KEY, STEP_RAD, TOK, WHEEL_INERTIA_DECAY, WHEEL_INERTIA_MAX, WHEEL_INERTIA_MIN, WHEEL_KEY, WHEEL_LIT_ORDER, archiveThumbUrl, byId, dayKey, detectFormatFromNameOrMime, detectZone, escapeHtml, fillRoundRect, fmtMS, formatTime, hashStr, iaHash, iaSearchUrl, isPowerConstrained, mkSt, normSearchText, normTitle, normalizeAndroidVibration, pinHex, ptrXY, rfUrls, rotateTilt, rpUrls, safeCssBg, safeUrl, srgUrls, sslUrls, stripTags, sunEvents, wrapGyro180, parseDurationSec };
+function createIdbStore(dbName, storeName) {
+let dbP = null;
+function openDb() {
+if (dbP) return dbP;
+dbP = new Promise((res, rej) => {
+const r = indexedDB.open(dbName, 1);
+r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(storeName)) r.result.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true }); };
+r.onsuccess = () => {
+const db = r.result;
+db.onversionchange = () => { try { db.close(); } catch (_) {} dbP = null; };
+db.onclose = () => { dbP = null; };
+res(db);
+};
+r.onerror = () => { dbP = null; rej(r.error); };
+r.onblocked = () => { dbP = null; };
+});
+return dbP;
+}
+async function tx(mode, fn) {
+const db = await openDb();
+return new Promise((res, rej) => {
+const t = db.transaction(storeName, mode), q = fn(t.objectStore(storeName));
+t.oncomplete = () => res(q && q.result);
+t.onerror = t.onabort = () => rej(t.error || new Error('IndexedDB transaction aborted'));
+});
+}
+return {
+getAll: () => tx('readonly', s => s.getAll()),
+add: rec => tx('readwrite', s => s.add(rec)),
+remove: id => tx('readwrite', s => s.delete(id)),
+clear: () => tx('readwrite', s => s.clear())
+};
+}
+return { CACHE_MAX_ENTRIES, createIdbStore, CACHE_PREFIX, CACHE_TTL_MS, CASE_ENGRAVE_ZONES, EQ_BANDS, EQ_PRESETS, FAV_KEY, G, GAME_KEY, GEO_KEY, HEALTH_TTL_MS, LANGS, LANG_FLAGS, LAST_LOCAL_KEY, LOCKABLE, PHI, PR_KEY, RB_ENDPOINTS, RF, ROBOT_KEY, SEEN_KEY, STEP_RAD, TOK, WHEEL_INERTIA_DECAY, WHEEL_INERTIA_MAX, WHEEL_INERTIA_MIN, WHEEL_KEY, WHEEL_LIT_ORDER, archiveThumbUrl, byId, dayKey, detectFormatFromNameOrMime, detectZone, escapeHtml, fillRoundRect, fmtMS, formatTime, hashStr, iaHash, iaSearchUrl, isPowerConstrained, mkSt, normSearchText, normTitle, normalizeAndroidVibration, pinHex, ptrXY, rfUrls, rotateTilt, rpUrls, safeCssBg, safeUrl, srgUrls, sslUrls, stripTags, sunEvents, wrapGyro180, parseDurationSec };
 });
 Kernel.define('i18n.dictionaries', [], (M) => {
 const TRI = `Штрихи корпуса|Case Brushed Lines
@@ -7070,6 +7103,7 @@ if (rtPlayback.streamRetryTimer) { clearTimeout(rtPlayback.streamRetryTimer); rt
 const sessionWorkingMirrors = new Map();
 function getTrackUrls(tr) {
 if (!tr) return [];
+if (tr.sourceType === 'local') return tr.url ? [tr.url] : [];
 const list = Array.isArray(tr.urls) && tr.urls.length ? tr.urls : (tr.url ? [tr.url] : []);
 const unique = links.orderUrls(list.filter(Boolean));
 const preferred = tr.id ? sessionWorkingMirrors.get(tr.id) : null;
@@ -7081,11 +7115,21 @@ return unique;
 function stopHtmlAudio(clearSrc = true) {
 clearStreamTimers();
 rtPlayback.streamStatusNote = '';
-rtPlayback.htmlAudio.pause();
+try { rtPlayback.htmlAudio.pause(); } catch (e) {}
 if (clearSrc) {
-rtPlayback.htmlAudio.removeAttribute('src');
-rtPlayback.htmlAudio.load();
+try { rtPlayback.htmlAudio.removeAttribute('src'); rtPlayback.htmlAudio.load(); } catch (e) {}
 }
+}
+function seekAudioOnce(url, pos, onSeek) {
+if (!url || !(pos > 0)) return;
+const el = rtPlayback.htmlAudio;
+el.addEventListener('loadedmetadata', () => {
+if (rtPlayback.htmlAudio !== el) return;
+if (el.getAttribute('src') === url && isFinite(el.duration) && pos < el.duration) {
+try { el.currentTime = pos; } catch (e) {}
+}
+if (typeof onSeek === 'function') onSeek();
+}, { once: true });
 }
 function currentTrack() {
 return state.queue[state.queueIndex] || SYNTH_TRACKS[0];
@@ -7159,7 +7203,30 @@ if (practice.baseVol != null) { state.volume = practice.baseVol; practice.baseVo
 try { rtPlayback.htmlAudio.volume = state.volume; } catch (e) {}
 if (practice.gain) practice.gain.gain.value = 1;
 }
-return { applyEqPreset, canUseEqForUrl, clearStreamTimers, connectMediaToEq, corsBlockedHosts, currentTrack, doFade, getEqInput, getTrackUrls, getUrlHostKey, isSameOriginOrLocalUrl, mediaEqMap, playButtonClick, playHddSpinUp, playWheelClick, prepareMediaElementForEq, restoreVolume, sessionWorkingMirrors, setVolume, stopHtmlAudio, syncVinylCrackle, VOL_REAL };
+const bellCache = {};
+function bellUrl(strikes) {
+if (bellCache[strikes]) return bellCache[strikes];
+const sr = 22050, gap = 3.2, n = Math.floor(sr * (gap * (strikes - 1) + 7));
+const f = new Float32Array(n);
+const parts = [[196, 1, 5.5], [197.6, 0.7, 5], [525, 0.5, 3.6], [1010, 0.28, 2.4], [1650, 0.14, 1.5]];
+for (let k = 0; k < strikes; k++) {
+const o = Math.floor(k * gap * sr);
+for (let i = 0; o + i < n; i++) {
+const t = i / sr;
+let v = 0;
+for (const [fr, a, d] of parts) v += a * Math.sin(2 * Math.PI * fr * t) * Math.exp(-3 * t / d);
+f[o + i] += v * Math.min(1, t * 200);
+}
+}
+const buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
+const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+w(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); dv.setUint32(16, 16, true);
+dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true);
+dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, n * 2, true);
+for (let i = 0; i < n; i++) dv.setInt16(44 + i * 2, Math.max(-1, Math.min(1, f[i] * 0.3)) * 32767, true);
+return (bellCache[strikes] = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
+}
+return { applyEqPreset, bellUrl, canUseEqForUrl, clearStreamTimers, connectMediaToEq, corsBlockedHosts, currentTrack, doFade, getEqInput, getTrackUrls, getUrlHostKey, isSameOriginOrLocalUrl, mediaEqMap, playButtonClick, playHddSpinUp, playWheelClick, prepareMediaElementForEq, restoreVolume, seekAudioOnce, sessionWorkingMirrors, setVolume, stopHtmlAudio, syncVinylCrackle, VOL_REAL };
 });
 Kernel.define('svc.audio-tags', [], (M) => {
 function revokeTrackListUrls(list) {
@@ -9745,12 +9812,12 @@ return { clearLocalMusic, deleteLocalTrack, deleteMy, filesInput, folderInput, k
 });
 Kernel.define('svc.local-music', ['svc.toast', 'lib.pure', 'core.state', 'core.runtime', 'data.stations', 'svc.audio-fx', 'svc.wheel-fx', 'svc.audio-tags'], (M) => {
 const { showToast } = M['svc.toast'];
-const { LAST_LOCAL_KEY, detectFormatFromNameOrMime } = M['lib.pure'];
+const { LAST_LOCAL_KEY, createIdbStore, detectFormatFromNameOrMime } = M['lib.pure'];
 const { state } = M['core.state'];
 const { hooks } = M['core.runtime'];
 const { rtPlayback } = M['core.runtime'];
 const { SYNTH_TRACKS } = M['data.stations'];
-const { currentTrack } = M['svc.audio-fx'];
+const { currentTrack, seekAudioOnce, stopHtmlAudio } = M['svc.audio-fx'];
 const { updateNowPlayingUI } = M['svc.wheel-fx'];
 const { parseId3Basic, revokeTrackListUrls } = M['svc.audio-tags'];
 const folderInput = document.getElementById('folderInput');
@@ -9848,35 +9915,11 @@ else openMenu('local');
 }
 }
 const localUrls = new Map();
-let _localDbP = null;
-function localDb() {
-if (_localDbP) return _localDbP;
-_localDbP = new Promise((res, rej) => {
-const r = indexedDB.open('ipod_local_music', 1);
-r.onupgradeneeded = () => r.result.createObjectStore('tracks', { keyPath: 'id', autoIncrement: true });
-r.onsuccess = () => {
-const db = r.result;
-db.onversionchange = () => { try { db.close(); } catch (_) {} _localDbP = null; };
-db.onclose = () => { _localDbP = null; };
-res(db);
-};
-r.onerror = () => { _localDbP = null; rej(r.error); };
-r.onblocked = () => { _localDbP = null; };
-});
-return _localDbP;
-}
-async function localTx(mode, fn) {
-const db = await localDb();
-return new Promise((res, rej) => {
-const tx = db.transaction('tracks', mode), q = fn(tx.objectStore('tracks'));
-tx.oncomplete = () => res(q && q.result);
-tx.onerror = tx.onabort = () => rej(tx.error || new Error('IndexedDB transaction aborted'));
-});
-}
-const localAll = () => localTx('readonly', s => s.getAll());
-const localPut = rec => localTx('readwrite', s => s.add(rec));
-const localRemove = id => localTx('readwrite', s => s.delete(id));
-const localClearStore = () => localTx('readwrite', s => s.clear());
+const localStore = createIdbStore('ipod_local_music', 'tracks');
+const localAll = localStore.getAll;
+const localPut = localStore.add;
+const localRemove = localStore.remove;
+const localClearStore = localStore.clear;
 async function loadLocalMusic() {
 state.localStatus = 'loading';
 try {
@@ -9929,7 +9972,7 @@ async function deleteLocalTrack(t) {
 try {
 await localRemove(t.dbId);
 if (state.queue === state.localTracks && state.queue[state.queueIndex] === t) {
-try { rtPlayback.htmlAudio.pause(); } catch (e) {}
+stopHtmlAudio(true);
 state.playing = false;
 }
 const pair = localUrls.get(t.dbId);
@@ -9955,22 +9998,22 @@ let lastLocalSavedAt = 0;
 function saveLastLocalPosition(force = false) {
 try {
 const tr = currentTrack();
-if (!tr || tr.sourceType !== 'local' || !tr.dbId) return;
+if (!tr || tr.sourceType !== 'local' || !tr.dbId || !String(tr.id || '').startsWith('local-')) return;
 const now = Date.now();
 if (!force && now - lastLocalSavedAt < 2500) return;
 lastLocalSavedAt = now;
 const pos = isFinite(rtPlayback.htmlAudio.currentTime) ? rtPlayback.htmlAudio.currentTime : (state.trackPos || 0);
-localStorage.setItem(LAST_LOCAL_KEY, JSON.stringify({ dbId: tr.dbId, pos: Math.max(0, pos) }));
+localStorage.setItem(LAST_LOCAL_KEY, JSON.stringify({ id: tr.id, dbId: tr.dbId, pos: Math.max(0, pos) }));
 } catch (e) {}
 }
 function restoreLastLocalPosition() {
 try {
-if (state.playing || !state.localTracks.length) return;
+if (state.playing || !state.localTracks.length || rtPlayback.htmlAudio.getAttribute('src')) return;
 const raw = localStorage.getItem(LAST_LOCAL_KEY);
 if (!raw) return;
 const saved = JSON.parse(raw);
-if (!saved || !saved.dbId) return;
-const idx = state.localTracks.findIndex(t => t.dbId === saved.dbId);
+if (!saved || (!saved.id && !saved.dbId)) return;
+const idx = state.localTracks.findIndex(t => saved.id ? t.id === saved.id : t.dbId === saved.dbId);
 if (idx < 0) return;
 const tr = state.localTracks[idx];
 state.queue = state.localTracks;
@@ -9979,14 +10022,9 @@ state.sourceType = 'local';
 state.trackPos = Math.max(0, Number(saved.pos) || 0);
 if (tr.url && !rtPlayback.htmlAudio.getAttribute('src')) {
 rtPlayback.htmlAudio.src = tr.url;
-const seekOnLoad = () => {
-rtPlayback.htmlAudio.removeEventListener('loadedmetadata', seekOnLoad);
-if (state.trackPos > 0 && isFinite(rtPlayback.htmlAudio.duration) && state.trackPos < rtPlayback.htmlAudio.duration) {
-try { rtPlayback.htmlAudio.currentTime = state.trackPos; } catch (e) {}
-}
+seekAudioOnce(tr.url, state.trackPos, () => {
 if (state.view === 'nowPlaying') updateNowPlayingUI();
-};
-rtPlayback.htmlAudio.addEventListener('loadedmetadata', seekOnLoad);
+});
 }
 hooks.updateMediaSession(tr);
 } catch (e) {}
@@ -9995,13 +10033,12 @@ if (typeof window !== 'undefined') {
 window.addEventListener('pagehide', () => saveLastLocalPosition(true));
 document.addEventListener('visibilitychange', () => { if (document.hidden) saveLastLocalPosition(true); });
 }
-rtPlayback.htmlAudio.addEventListener('timeupdate', () => saveLastLocalPosition(false));
-rtPlayback.htmlAudio.addEventListener('pause', () => saveLastLocalPosition(true));
+// saveLastLocalPosition привязан через bindAudio (переживает freshAudio)
 async function clearLocalMusic() {
 try {
 await localClearStore();
 if (state.queue === state.localTracks) {
-try { rtPlayback.htmlAudio.pause(); } catch (e) {}
+stopHtmlAudio(true);
 state.playing = false;
 state.queue = SYNTH_TRACKS;
 state.queueIndex = 0;
@@ -10206,43 +10243,19 @@ return false;
 }
 return { start, stop, abort };
 });
-Kernel.define('svc.my-recordings', ['core.state', 'lib.pure', 'core.runtime', 'svc.toast', 'data.stations'], (M) => {
+Kernel.define('svc.my-recordings', ['core.state', 'lib.pure', 'core.runtime', 'svc.audio-fx', 'svc.toast', 'data.stations'], (M) => {
 const { state } = M['core.state'];
-const { detectFormatFromNameOrMime } = M['lib.pure'];
+const { createIdbStore, detectFormatFromNameOrMime } = M['lib.pure'];
 const { hooks } = M['core.runtime'];
-const { rtPlayback } = M['core.runtime'];
+const { stopHtmlAudio } = M['svc.audio-fx'];
 const { showToast } = M['svc.toast'];
 const { SYNTH_TRACKS } = M['data.stations'];
 const myInput = document.getElementById('myInput');
 const myUrls = new Map();
-let _myDbP = null;
-function myDb() {
-if (_myDbP) return _myDbP;
-_myDbP = new Promise((res, rej) => {
-const r = indexedDB.open('ipod_my', 1);
-r.onupgradeneeded = () => r.result.createObjectStore('files', { keyPath: 'id', autoIncrement: true });
-r.onsuccess = () => {
-const db = r.result;
-db.onversionchange = () => { try { db.close(); } catch (_) {} _myDbP = null; };
-db.onclose = () => { _myDbP = null; };
-res(db);
-};
-r.onerror = () => { _myDbP = null; rej(r.error); };
-r.onblocked = () => { _myDbP = null; };
-});
-return _myDbP;
-}
-async function myTx(mode, fn) {
-const db = await myDb();
-return new Promise((res, rej) => {
-const tx = db.transaction('files', mode), q = fn(tx.objectStore('files'));
-tx.oncomplete = () => res(q && q.result);
-tx.onerror = tx.onabort = () => rej(tx.error || new Error('IndexedDB transaction aborted'));
-});
-}
-const myAll = () => myTx('readonly', s => s.getAll());
-const myPut = rec => myTx('readwrite', s => s.add(rec));
-const myRemove = id => myTx('readwrite', s => s.delete(id));
+const myStore = createIdbStore('ipod_my', 'files');
+const myAll = myStore.getAll;
+const myPut = myStore.add;
+const myRemove = myStore.remove;
 async function loadMy() {
 state.myStatus = 'loading';
 try {
@@ -10270,7 +10283,7 @@ if (state.currentMenu === 'my' || state.currentMenu === 'my_del') hooks.render()
 async function deleteMy(t) {
 try {
 await myRemove(t.dbId);
-if (state.queue === state.myTracks && state.queue[state.queueIndex] === t) { try { rtPlayback.htmlAudio.pause(); } catch (e) {} state.playing = false; }
+if (state.queue === state.myTracks && state.queue[state.queueIndex] === t) { stopHtmlAudio(true); state.playing = false; }
 URL.revokeObjectURL(t.url); myUrls.delete(t.dbId);
 state.myDelArm = null;
 showToast('Запись удалена');
@@ -10278,10 +10291,10 @@ const wasMyQueue = state.queue === state.myTracks;
 await loadMy();
 if (wasMyQueue) {
 state.queue = state.myTracks.length ? state.myTracks : SYNTH_TRACKS;
-state.queueIndex = Math.min(state.queueIndex, state.queue.length - 1);
+state.queueIndex = Math.min(state.queueIndex, Math.max(0, state.queue.length - 1));
 }
 if (!state.myTracks.length && state.currentMenu === 'my_del') hooks.goBack();
-} catch (e) { showToast('Не удалось сохранить'); }
+} catch (e) { showToast('Не удалось удалить'); }
 }
 myInput.addEventListener('change', async e => {
 const files = Array.from(e.target.files || []).filter(f => f.type.startsWith('audio/') || /\.(mp3|flac|wav|ogg|opus|m4a|aac|webm)$/i.test(f.name));
@@ -10744,6 +10757,7 @@ function hostOf(u) { try { return new URL(u).host.toLowerCase(); } catch (e) { r
 function urlVariants(u) {
 let s = String(u || '').trim();
 if (!s) return [];
+if (/^(blob:|data:|file:)/i.test(s)) return [s];
 if (s.startsWith('//')) s = 'https:' + s;
 if (!/^https?:\/\//i.test(s)) return [];
 const httpsPage = typeof location !== 'undefined' && location.protocol === 'https:';
@@ -10848,7 +10862,7 @@ if (Date.now() >= until) { hostCool.delete(h); return false; }
 return true;
 }
 function markDead(url, reason) {
-if (!url || offline()) return;
+if (!url || !/^https?:\/\//i.test(url) || offline()) return;
 const prev = rec.get(url);
 const n = prev && prev.s === 'd' && isLive(prev) ? Math.min(prev.n + 1, 8) : 1;
 rec.set(url, { s: 'd', t: Date.now(), n, q: 1 });
@@ -10857,7 +10871,7 @@ scheduleSave();
 try { diag('link.dead', String(reason || 'dead') + ' · ' + url.replace(/[?#].*$/, '').slice(0, 120)); } catch (e) {}
 }
 function markAlive(url, quality = 2) {
-if (!url) return;
+if (!url || !/^https?:\/\//i.test(url)) return;
 const prev = rec.get(url);
 if (prev && prev.s === 'o' && prev.q > quality && isLive(prev)) return;
 rec.set(url, { s: 'o', t: Date.now(), n: 0, q: quality });
@@ -17346,7 +17360,182 @@ prefetchImages([1, 2, -1, 3].map(d => state.photoList[state.photoIdx + d]).filte
 const screenBody = document.getElementById('screenBody');
 return { openPhotoCategory, renderPhoto, screenBody };
 });
-Kernel.define('feat.playback', ['core.runtime', 'core.state', 'data.stations', 'feat.utilities', 'lib.pure', 'svc.audio-fx', 'svc.enrich', 'svc.haptics', 'svc.podcasts', 'svc.toast', 'svc.engravings', 'svc.statusbar', 'svc.wheel-fx', 'svc.persist', 'svc.media-links', 'lib.diag'], (M) => {
+Kernel.define('feat.playback-synth', ['core.runtime', 'core.state', 'svc.audio-fx', 'svc.haptics', 'svc.wheel-fx'], (M) => {
+const { rtPlayback } = M['core.runtime'];
+const { state } = M['core.state'];
+const { getEqInput } = M['svc.audio-fx'];
+const { getAudioCtx } = M['svc.haptics'];
+const { updateNowPlayingUI } = M['svc.wheel-fx'];
+function stopSynthLoop() {
+if (rtPlayback.synthTimer) {
+clearInterval(rtPlayback.synthTimer);
+rtPlayback.synthTimer = null;
+}
+}
+const synthWavCache = new Map();
+function synthTrackUrl(tr) {
+if (!tr || !Array.isArray(tr.notes) || !tr.notes.length || typeof Blob === 'undefined' || !URL || !URL.createObjectURL) return null;
+if (synthWavCache.has(tr.id)) {
+const u = synthWavCache.get(tr.id);
+synthWavCache.delete(tr.id);
+synthWavCache.set(tr.id, u);
+return u;
+}
+try {
+const sr = 22050;
+const dur = Math.max(4, Math.min(90, tr.duration || 24));
+const n = Math.floor(sr * dur);
+const stepSec = Math.max(0.08, (tr.tempo || 500) / 1000);
+const noteDur = stepSec * 0.92;
+const f = new Float32Array(n);
+const totalSteps = Math.ceil(dur / stepSec);
+for (let s = 0; s < totalSteps; s++) {
+const freq = tr.notes[s % tr.notes.length];
+if (!freq || freq <= 0) continue;
+const start = Math.floor(s * stepSec * sr);
+const len = Math.min(n - start, Math.floor(noteDur * sr));
+if (len <= 0) break;
+const attack = Math.min(len, Math.floor(sr * 0.012));
+const w = 2 * Math.PI * freq / sr;
+for (let i = 0; i < len; i++) {
+const env = (i < attack ? i / attack : 1) * Math.exp(-3.6 * (i / len));
+f[start + i] += Math.sin(w * i) * 0.24 * env;
+}
+}
+const buf = new ArrayBuffer(44 + n * 2);
+const dv = new DataView(buf);
+const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+ws(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); ws(8, 'WAVEfmt ');
+dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true);
+dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+ws(36, 'data'); dv.setUint32(40, n * 2, true);
+for (let i = 0; i < n; i++) {
+const v = Math.max(-1, Math.min(1, f[i]));
+dv.setInt16(44 + i * 2, Math.round(v * 32767), true);
+}
+const url = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+if (synthWavCache.size >= 10) {
+const oldestKey = synthWavCache.keys().next().value;
+const oldestUrl = synthWavCache.get(oldestKey);
+synthWavCache.delete(oldestKey);
+try { URL.revokeObjectURL(oldestUrl); } catch (e) { /* намеренно: освобождение blob-адреса: не критично */ }
+}
+synthWavCache.set(tr.id, url);
+return url;
+} catch (e) {
+return null;
+}
+}
+function startSynthLoop(tr, onEnded) {
+stopSynthLoop();
+rtPlayback.synthTimer = setInterval(() => {
+if (!state.playing || tr.sourceType !== 'synth') return;
+const ctx = getAudioCtx();
+if (ctx && state.volume > 0.01) {
+const f = tr.notes[rtPlayback.noteStep % tr.notes.length];
+const osc = ctx.createOscillator();
+const g = ctx.createGain();
+osc.type = 'sine';
+osc.frequency.value = f;
+const vol = 0.075 * state.volume;
+g.gain.setValueAtTime(vol, ctx.currentTime);
+g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (tr.tempo / 1000) * 0.9);
+osc.connect(g);
+g.connect(getEqInput(ctx) || ctx.destination);
+osc.start();
+osc.stop(ctx.currentTime + (tr.tempo / 1000) * 0.92);
+}
+rtPlayback.noteStep++;
+state.trackPos += tr.tempo / 1000;
+if (state.trackPos >= tr.duration) {
+if (typeof onEnded === 'function') onEnded();
+} else if (state.view === 'nowPlaying') {
+updateNowPlayingUI();
+}
+}, tr.tempo);
+}
+return { startSynthLoop, stopSynthLoop, synthTrackUrl };
+});
+Kernel.define('feat.media-session', ['core.runtime', 'core.state', 'lib.diag', 'lib.pure', 'svc.audio-fx', 'svc.enrich', 'svc.podcasts', 'svc.wheel-fx'], (M) => {
+const { rtPlayback } = M['core.runtime'];
+const { state } = M['core.state'];
+const { diag } = M['lib.diag'];
+const { archiveThumbUrl } = M['lib.pure'];
+const { currentTrack } = M['svc.audio-fx'];
+const { genCover } = M['svc.enrich'];
+const { getSpeed: getPodSpeed } = M['svc.podcasts'];
+const { updateNowPlayingUI } = M['svc.wheel-fx'];
+function syncMediaSessionPosition(tr = currentTrack()) {
+if (!('mediaSession' in navigator)) return;
+try {
+navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused';
+if (typeof navigator.mediaSession.setPositionState !== 'function') return;
+if (!tr || tr.sourceType === 'radio') {
+try { navigator.mediaSession.setPositionState(null); } catch (e) { /* намеренно: сброс позиции: поддерживается не везде */ }
+return;
+}
+const dur = tr.sourceType === 'synth'
+? (tr.duration || 60)
+: (isFinite(rtPlayback.htmlAudio.duration) && rtPlayback.htmlAudio.duration > 0 ? rtPlayback.htmlAudio.duration : (tr.duration || 0));
+const pos = tr.sourceType === 'synth'
+? (state.trackPos || 0)
+: (isFinite(rtPlayback.htmlAudio.currentTime) ? rtPlayback.htmlAudio.currentTime : (state.trackPos || 0));
+if (isFinite(dur) && dur > 0) {
+navigator.mediaSession.setPositionState({
+duration: dur,
+playbackRate: state.playing ? (tr.sourceType === 'podcast' ? getPodSpeed() : 1) : 0,
+position: Math.max(0, Math.min(dur, pos))
+});
+}
+} catch (e) { diag('play.ms-position', e); }
+}
+function updateMediaSession(tr, actions) {
+if (!('mediaSession' in navigator)) return;
+try {
+const rawArt = tr.coverUrl || archiveThumbUrl(tr) || genCover(tr);
+const artSrc = (rawArt && rawArt.startsWith('blob:')) ? genCover(tr) : rawArt;
+let artwork = [];
+if (artSrc) {
+const artType = artSrc.startsWith('data:image/png') ? 'image/png'
+: artSrc.startsWith('data:image/jpeg') ? 'image/jpeg'
+: (tr.coverMime || (artSrc.startsWith('blob:') ? '' : 'image/jpeg'));
+artwork = [artType ? { src: artSrc, sizes: '256x256', type: artType } : { src: artSrc, sizes: '256x256' }];
+}
+navigator.mediaSession.metadata = new MediaMetadata({
+title: tr.title,
+artist: tr.artist,
+album: 'iPod Click Wheel',
+artwork
+});
+navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused';
+navigator.mediaSession.setActionHandler('play', () => {
+if (!state.playing) actions.togglePlay();
+else if (tr.sourceType !== 'synth' && rtPlayback.htmlAudio.paused) rtPlayback.htmlAudio.play().catch(e => { diag('play.retry', e); actions.launchStreamAttempt(tr); });
+});
+navigator.mediaSession.setActionHandler('pause', () => { if (state.playing) actions.togglePlay(); });
+navigator.mediaSession.setActionHandler('previoustrack', () => actions.prevTrack());
+navigator.mediaSession.setActionHandler('nexttrack', () => actions.nextTrack(true));
+navigator.mediaSession.setActionHandler('seekbackward', tr.sourceType === 'podcast' ? (d => actions.seekBy(-(d && d.seekOffset || 15))) : null);
+navigator.mediaSession.setActionHandler('seekforward', tr.sourceType === 'podcast' ? (d => actions.seekBy((d && d.seekOffset) || 30)) : null);
+navigator.mediaSession.setActionHandler('seekto', tr.sourceType === 'radio' ? null : (d => {
+if (!d || typeof d.seekTime !== 'number') return;
+if (tr.sourceType === 'synth' && !rtPlayback.htmlAudio.getAttribute('src')) {
+state.trackPos = Math.max(0, Math.min(tr.duration || 60, d.seekTime));
+rtPlayback.noteStep = Math.max(0, Math.floor((state.trackPos * 1000) / (tr.tempo || 500)));
+} else if (isFinite(rtPlayback.htmlAudio.duration) && rtPlayback.htmlAudio.duration > 0) {
+rtPlayback.htmlAudio.currentTime = Math.max(0, Math.min(rtPlayback.htmlAudio.duration, d.seekTime));
+state.trackPos = rtPlayback.htmlAudio.currentTime;
+}
+syncMediaSessionPosition(tr);
+if (state.view === 'nowPlaying') updateNowPlayingUI();
+}));
+syncMediaSessionPosition(tr);
+} catch (e) { diag('play.ms-setup', e); }
+}
+return { syncMediaSessionPosition, updateMediaSession };
+});
+Kernel.define('feat.playback', ['core.runtime', 'core.state', 'data.stations', 'feat.media-session', 'feat.playback-synth', 'lib.pure', 'svc.audio-fx', 'svc.haptics', 'svc.podcasts', 'svc.toast', 'svc.engravings', 'svc.statusbar', 'svc.wheel-fx', 'svc.persist', 'svc.media-links', 'lib.diag'], (M) => {
 const { diag } = M['lib.diag'];
 const links = M['svc.media-links'];
 const replaceTried = new WeakSet();
@@ -17354,10 +17543,10 @@ const { hooks } = M['core.runtime'];
 const { rtPlayback } = M['core.runtime'];
 const { practice, state } = M['core.state'];
 const { SYNTH_TRACKS } = M['data.stations'];
-const { bellUrl } = M['feat.utilities'];
-const { archiveThumbUrl, dayKey } = M['lib.pure'];
-const { clearStreamTimers, connectMediaToEq, corsBlockedHosts, currentTrack, getEqInput, getTrackUrls, getUrlHostKey, isSameOriginOrLocalUrl, prepareMediaElementForEq, sessionWorkingMirrors, stopHtmlAudio, syncVinylCrackle } = M['svc.audio-fx'];
-const { genCover } = M['svc.enrich'];
+const { syncMediaSessionPosition, updateMediaSession: updateMediaSessionImpl } = M['feat.media-session'];
+const { startSynthLoop, stopSynthLoop, synthTrackUrl } = M['feat.playback-synth'];
+const { dayKey } = M['lib.pure'];
+const { bellUrl, clearStreamTimers, connectMediaToEq, corsBlockedHosts, currentTrack, getTrackUrls, getUrlHostKey, isSameOriginOrLocalUrl, prepareMediaElementForEq, sessionWorkingMirrors, stopHtmlAudio, syncVinylCrackle } = M['svc.audio-fx'];
 const { getAudioCtx, haptic, uiSound } = M['svc.haptics'];
 const { getProgress: getPodProgress, getSpeed: getPodSpeed, markPlayed: markPodPlayed, saveProgress: savePodProgress } = M['svc.podcasts'];
 let _pendingPodSeek = null;
@@ -17393,7 +17582,14 @@ if (!state.playing || !tr) return;
 const synthUrl = tr.sourceType === 'synth' ? synthTrackUrl(tr) : null;
 if (tr.sourceType === 'synth' && !synthUrl) return;
 const urls = synthUrl ? [synthUrl] : getTrackUrls(tr);
-if (!urls.length) return;
+if (!urls.length) {
+stopHtmlAudio(true);
+state.playing = false;
+state.buffering = false;
+updateStatusBar();
+if (state.view === 'nowPlaying') hooks.render();
+return;
+}
 const url = urls[rtPlayback.streamAttempt % urls.length];
 const maxAttempts = synthUrl ? 1 : getMaxStreamAttempts(tr);
 rtPlayback.streamStatusNote = (!synthUrl && rtPlayback.streamAttempt > 0) ? `Зеркало ${rtPlayback.streamAttempt + 1}/${maxAttempts}...` : '';
@@ -17512,95 +17708,7 @@ if (state.playing && rtPlayback.htmlAudio.readyState === 0 && currentTrack() ===
 }, 20000);
 }
 }
-function stopSynthLoop() {
-if (rtPlayback.synthTimer) {
-clearInterval(rtPlayback.synthTimer);
-rtPlayback.synthTimer = null;
-}
-}
-const synthWavCache = new Map();
-function synthTrackUrl(tr) {
-if (!tr || !Array.isArray(tr.notes) || !tr.notes.length || typeof Blob === 'undefined' || !URL || !URL.createObjectURL) return null;
-if (synthWavCache.has(tr.id)) {
-const u = synthWavCache.get(tr.id);
-synthWavCache.delete(tr.id);
-synthWavCache.set(tr.id, u);
-return u;
-}
-try {
-const sr = 22050;
-const dur = Math.max(4, Math.min(90, tr.duration || 24));
-const n = Math.floor(sr * dur);
-const stepSec = Math.max(0.08, (tr.tempo || 500) / 1000);
-const noteDur = stepSec * 0.92;
-const f = new Float32Array(n);
-const totalSteps = Math.ceil(dur / stepSec);
-for (let s = 0; s < totalSteps; s++) {
-const freq = tr.notes[s % tr.notes.length];
-if (!freq || freq <= 0) continue;
-const start = Math.floor(s * stepSec * sr);
-const len = Math.min(n - start, Math.floor(noteDur * sr));
-if (len <= 0) break;
-const attack = Math.min(len, Math.floor(sr * 0.012));
-const w = 2 * Math.PI * freq / sr;
-for (let i = 0; i < len; i++) {
-const env = (i < attack ? i / attack : 1) * Math.exp(-3.6 * (i / len));
-f[start + i] += Math.sin(w * i) * 0.24 * env;
-}
-}
-const buf = new ArrayBuffer(44 + n * 2);
-const dv = new DataView(buf);
-const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
-ws(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); ws(8, 'WAVEfmt ');
-dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
-dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true);
-dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
-ws(36, 'data'); dv.setUint32(40, n * 2, true);
-for (let i = 0; i < n; i++) {
-const v = Math.max(-1, Math.min(1, f[i]));
-dv.setInt16(44 + i * 2, Math.round(v * 32767), true);
-}
-const url = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
-if (synthWavCache.size >= 10) {
-const oldestKey = synthWavCache.keys().next().value;
-const oldestUrl = synthWavCache.get(oldestKey);
-synthWavCache.delete(oldestKey);
-try { URL.revokeObjectURL(oldestUrl); } catch (e) { /* намеренно: освобождение blob-адреса: не критично */ }
-}
-synthWavCache.set(tr.id, url);
-return url;
-} catch (e) {
-return null;
-}
-}
-function startSynthLoop(tr) {
-stopSynthLoop();
-rtPlayback.synthTimer = setInterval(() => {
-if (!state.playing || tr.sourceType !== 'synth') return;
-const ctx = getAudioCtx();
-if (ctx && state.volume > 0.01) {
-const f = tr.notes[rtPlayback.noteStep % tr.notes.length];
-const osc = ctx.createOscillator();
-const g = ctx.createGain();
-osc.type = 'sine';
-osc.frequency.value = f;
-const vol = 0.075 * state.volume;
-g.gain.setValueAtTime(vol, ctx.currentTime);
-g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + (tr.tempo / 1000) * 0.9);
-osc.connect(g);
-g.connect(getEqInput(ctx) || ctx.destination);
-osc.start();
-osc.stop(ctx.currentTime + (tr.tempo / 1000) * 0.92);
-}
-rtPlayback.noteStep++;
-state.trackPos += tr.tempo / 1000;
-if (state.trackPos >= tr.duration) {
-handleTrackEnded();
-} else if (state.view === 'nowPlaying') {
-updateNowPlayingUI();
-}
-}, tr.tempo);
-}
+
 function playQueueItem(queue, index, openScreen = true, isFailover = false) {
 if (!isFailover) rtPlayback.stationFailStreak = 0;
 state.queue = queue;
@@ -17640,7 +17748,7 @@ if (!isFailover && !document.hidden) { playHddSpinUp(); if (typeof triggerCaseEn
 if (tr.sourceType === 'synth' && !synthWav) {
 state.playing = true;
 getAudioCtx();
-startSynthLoop(tr);
+startSynthLoop(tr, handleTrackEnded);
 } else {
 state.playing = true;
 launchStreamAttempt(tr);
@@ -17719,7 +17827,11 @@ state.trackDur = htmlAudio.duration;
 }
 const activeTr = currentTrack();
 if (activeTr && activeTr.sourceType === 'podcast') savePodProgress(activeTr, state.trackPos, state.trackDur, false);
+if (typeof hooks.onAudioTimeUpdate === 'function') hooks.onAudioTimeUpdate();
 if (!document.hidden && state.view === 'nowPlaying') updateNowPlayingUI();
+});
+htmlAudio.addEventListener('pause', () => {
+if (typeof hooks.onAudioPause === 'function') hooks.onAudioPause();
 });
 htmlAudio.addEventListener('ended', () => handleTrackEnded());
 htmlAudio.addEventListener('error', () => {
@@ -17823,7 +17935,7 @@ uiSound(state.playing ? 'play' : 'pause');
 if (tr.sourceType === 'synth' && !synthTrackUrl(tr)) {
 if (state.playing) {
 getAudioCtx();
-startSynthLoop(tr);
+startSynthLoop(tr, handleTrackEnded);
 } else {
 stopSynthLoop();
 }
@@ -17834,7 +17946,9 @@ if (state.eqPreset !== 'off' && curSrc && isSameOriginOrLocalUrl(curSrc)) {
 getAudioCtx();
 connectMediaToEq(rtPlayback.htmlAudio, curSrc, { syncPractice: true });
 }
-if (state.streamError || tr.sourceType === 'radio' || !rtPlayback.htmlAudio.getAttribute('src') || rtPlayback.htmlAudio.error) {
+const expectedUrls = tr.sourceType === 'synth' ? [synthTrackUrl(tr)].filter(Boolean) : getTrackUrls(tr);
+const srcMismatch = !curSrc || (tr.sourceType !== 'radio' && expectedUrls.length > 0 && !expectedUrls.includes(curSrc));
+if (state.streamError || tr.sourceType === 'radio' || srcMismatch || rtPlayback.htmlAudio.error) {
 rtPlayback.streamAttempt = 0;
 launchStreamAttempt(tr);
 } else {
@@ -17893,73 +18007,7 @@ const prevIdx = (state.queueIndex - 1 + state.queue.length) % state.queue.length
 haptic(14);
 playQueueItem(state.queue, prevIdx, false);
 }
-function syncMediaSessionPosition(tr = currentTrack()) {
-if (!('mediaSession' in navigator)) return;
-try {
-navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused';
-if (typeof navigator.mediaSession.setPositionState !== 'function') return;
-if (!tr || tr.sourceType === 'radio') {
-try { navigator.mediaSession.setPositionState(null); } catch (e) { /* намеренно: сброс позиции: поддерживается не везде */ }
-return;
-}
-const dur = tr.sourceType === 'synth'
-? (tr.duration || 60)
-: (isFinite(rtPlayback.htmlAudio.duration) && rtPlayback.htmlAudio.duration > 0 ? rtPlayback.htmlAudio.duration : (tr.duration || 0));
-const pos = tr.sourceType === 'synth'
-? (state.trackPos || 0)
-: (isFinite(rtPlayback.htmlAudio.currentTime) ? rtPlayback.htmlAudio.currentTime : (state.trackPos || 0));
-if (isFinite(dur) && dur > 0) {
-navigator.mediaSession.setPositionState({
-duration: dur,
-playbackRate: state.playing ? (tr.sourceType === 'podcast' ? getPodSpeed() : 1) : 0,
-position: Math.max(0, Math.min(dur, pos))
-});
-}
-} catch (e) { diag('play.ms-position', e); }
-}
-function updateMediaSession(tr) {
-if (!('mediaSession' in navigator)) return;
-try {
-const rawArt = tr.coverUrl || archiveThumbUrl(tr) || genCover(tr);
-const artSrc = (rawArt && rawArt.startsWith('blob:')) ? genCover(tr) : rawArt;
-let artwork = [];
-if (artSrc) {
-const artType = artSrc.startsWith('data:image/png') ? 'image/png'
-: artSrc.startsWith('data:image/jpeg') ? 'image/jpeg'
-: (tr.coverMime || (artSrc.startsWith('blob:') ? '' : 'image/jpeg'));
-artwork = [artType ? { src: artSrc, sizes: '256x256', type: artType } : { src: artSrc, sizes: '256x256' }];
-}
-navigator.mediaSession.metadata = new MediaMetadata({
-title: tr.title,
-artist: tr.artist,
-album: 'iPod Click Wheel',
-artwork
-});
-navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused';
-navigator.mediaSession.setActionHandler('play', () => {
-if (!state.playing) togglePlay();
-else if (tr.sourceType !== 'synth' && rtPlayback.htmlAudio.paused) rtPlayback.htmlAudio.play().catch(e => { diag('play.retry', e); launchStreamAttempt(tr); });
-});
-navigator.mediaSession.setActionHandler('pause', () => { if (state.playing) togglePlay(); });
-navigator.mediaSession.setActionHandler('previoustrack', () => prevTrack());
-navigator.mediaSession.setActionHandler('nexttrack', () => nextTrack(true));
-navigator.mediaSession.setActionHandler('seekbackward', tr.sourceType === 'podcast' ? (d => seekBy(-(d && d.seekOffset || 15))) : null);
-navigator.mediaSession.setActionHandler('seekforward', tr.sourceType === 'podcast' ? (d => seekBy((d && d.seekOffset) || 30)) : null);
-navigator.mediaSession.setActionHandler('seekto', tr.sourceType === 'radio' ? null : (d => {
-if (!d || typeof d.seekTime !== 'number') return;
-if (tr.sourceType === 'synth' && !rtPlayback.htmlAudio.getAttribute('src')) {
-state.trackPos = Math.max(0, Math.min(tr.duration || 60, d.seekTime));
-rtPlayback.noteStep = Math.max(0, Math.floor((state.trackPos * 1000) / (tr.tempo || 500)));
-} else if (isFinite(rtPlayback.htmlAudio.duration) && rtPlayback.htmlAudio.duration > 0) {
-rtPlayback.htmlAudio.currentTime = Math.max(0, Math.min(rtPlayback.htmlAudio.duration, d.seekTime));
-state.trackPos = rtPlayback.htmlAudio.currentTime;
-}
-syncMediaSessionPosition(tr);
-if (state.view === 'nowPlaying') updateNowPlayingUI();
-}));
-syncMediaSessionPosition(tr);
-} catch (e) { diag('play.ms-setup', e); }
-}
+const updateMediaSession = (tr) => updateMediaSessionImpl(tr, { launchStreamAttempt, nextTrack, prevTrack, seekBy, togglePlay });
 let _onlineReconnectTimer = null;
 window.addEventListener('online', () => {
 if (!state.playing) return;
@@ -18951,35 +18999,12 @@ const { PHOTO_CATS } = M['data.photo-cats'];
 const { CLASSICAL_STATIONS, CURATED_KEXP_STATIONS, ELECTRO_CURATED_STATIONS, FIP_STATIONS, HIFI_STATIONS, JAZZ_STATIONS, PIANO_STATIONS, RP_STATIONS, VINYL_CURATED_STATIONS, WORLD_STATIONS } = M['data.stations'];
 const { openPhotoCategory, screenBody } = M['feat.photos'];
 const { RB_ENDPOINTS, escapeHtml, isPowerConstrained, normSearchText } = M['lib.pure'];
-const { playButtonClick } = M['svc.audio-fx'];
+const { bellUrl, playButtonClick } = M['svc.audio-fx'];
 const { getAudioCtx, haptic, uiSound } = M['svc.haptics'];
 const { T } = M['svc.i18n'];
 const { openMenu } = M['svc.local-db'];
 const { showToast } = M['svc.toast'];
 const { utilState } = M['svc.statusbar'];
-const bellCache = {};
-function bellUrl(strikes) {
-if (bellCache[strikes]) return bellCache[strikes];
-const sr = 22050, gap = 3.2, n = Math.floor(sr * (gap * (strikes - 1) + 7));
-const f = new Float32Array(n);
-const parts = [[196, 1, 5.5], [197.6, 0.7, 5], [525, 0.5, 3.6], [1010, 0.28, 2.4], [1650, 0.14, 1.5]];
-for (let k = 0; k < strikes; k++) {
-const o = Math.floor(k * gap * sr);
-for (let i = 0; o + i < n; i++) {
-const t = i / sr;
-let v = 0;
-for (const [fr, a, d] of parts) v += a * Math.sin(2 * Math.PI * fr * t) * Math.exp(-3 * t / d);
-f[o + i] += v * Math.min(1, t * 200);
-}
-}
-const buf = new ArrayBuffer(44 + n * 2), dv = new DataView(buf);
-const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
-w(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); dv.setUint32(16, 16, true);
-dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true);
-dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, n * 2, true);
-for (let i = 0; i < n; i++) dv.setInt16(44 + i * 2, Math.max(-1, Math.min(1, f[i] * 0.3)) * 32767, true);
-return (bellCache[strikes] = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
-}
 let utilTimer = null;
 function stopUtility() {
 if (utilState.raf) { cancelAnimationFrame(utilState.raf); utilState.raf = 0; }
@@ -19706,7 +19731,7 @@ return openDiary();
 return openDictionary(utilArg);
 }
 }
-return { bellUrl, openUtility, stopUtility };
+return { openUtility, stopUtility };
 });
 Kernel.define('feat.viewers', ['core.runtime', 'core.state', 'feat.photos', 'lib.pure', 'svc.audio-fx', 'svc.cache', 'svc.haptics', 'svc.i18n', 'svc.icons', 'svc.toast', 'svc.fullscreen', 'svc.statusbar', 'svc.persist', 'svc.media-links'], (M) => {
 const links = M['svc.media-links'];
@@ -20685,7 +20710,7 @@ return [];
 }
 return { getMenuItems, isFavTrack, CODEC_REPORT };
 });
-Kernel.define('ui.menu-kit', ['core.runtime', 'core.state', 'data.archive-catalogs', 'data.photo-cats', 'data.stations', 'feat.photos', 'feat.utilities', 'games', 'lib.pure', 'svc.audio-fx', 'svc.fullscreen', 'svc.haptics', 'svc.i18n', 'svc.icons', 'svc.local-db', 'svc.media-links', 'svc.persist', 'svc.pin-store', 'svc.toast'], (M) => {
+Kernel.define('ui.menu-kit', ['core.runtime', 'core.state', 'data.archive-catalogs', 'data.photo-cats', 'data.stations', 'feat.photos', 'games', 'lib.pure', 'svc.audio-fx', 'svc.fullscreen', 'svc.haptics', 'svc.i18n', 'svc.icons', 'svc.local-db', 'svc.media-links', 'svc.persist', 'svc.pin-store', 'svc.toast'], (M) => {
 const links = M['svc.media-links'];
 const { hooks } = M['core.runtime'];
 const { rtPlayback, rtUi, rtVideo } = M['core.runtime'];
@@ -20694,10 +20719,9 @@ const { IA_AUDIO, IA_COMICS, IA_VIDEO, RB_TAGS } = M['data.archive-catalogs'];
 const { PHOTO_CATS } = M['data.photo-cats'];
 const { FIP_STATIONS, RP_STATIONS, SYNTH_TRACKS, VINYL_CURATED_STATIONS } = M['data.stations'];
 const { openPhotoCategory, screenBody } = M['feat.photos'];
-const { bellUrl } = M['feat.utilities'];
 const { GAMES, stopGameLoop } = M['games'];
 const { EQ_PRESETS, fmtMS } = M['lib.pure'];
-const { applyEqPreset, canUseEqForUrl, connectMediaToEq, currentTrack, doFade, getTrackUrls, isSameOriginOrLocalUrl, mediaEqMap, prepareMediaElementForEq, restoreVolume, sessionWorkingMirrors } = M['svc.audio-fx'];
+const { applyEqPreset, bellUrl, canUseEqForUrl, connectMediaToEq, currentTrack, doFade, getTrackUrls, isSameOriginOrLocalUrl, mediaEqMap, prepareMediaElementForEq, restoreVolume, seekAudioOnce, sessionWorkingMirrors } = M['svc.audio-fx'];
 const { bindFullscreenBtn } = M['svc.fullscreen'];
 const { getAudioCtx, haptic, uiSound } = M['svc.haptics'];
 const { T } = M['svc.i18n'];
@@ -20742,14 +20766,7 @@ rtPlayback.htmlAudio.preload = (tr && (tr.sourceType === 'local' || tr.sourceTyp
 rtPlayback.htmlAudio.volume = state.volume;
 rtPlayback.htmlAudio.src = url;
 connectMediaToEq(rtPlayback.htmlAudio, url, { syncPractice: true });
-if (pos > 0) {
-const restorePos = () => {
-if (rtPlayback.htmlAudio.getAttribute('src') === url && isFinite(rtPlayback.htmlAudio.duration) && pos < rtPlayback.htmlAudio.duration) {
-try { rtPlayback.htmlAudio.currentTime = pos; } catch (e) {}
-}
-};
-rtPlayback.htmlAudio.addEventListener('loadedmetadata', restorePos, { once: true });
-}
+if (pos > 0) seekAudioOnce(url, pos);
 rtPlayback.htmlAudio.play().catch(() => {});
 return true;
 }
@@ -24972,27 +24989,11 @@ vizCleanup = null;
 }
 return { startVisualizer, stopVisualizer };
 });
-Kernel.define('ui.wheel-input', ['core.runtime', 'core.state', 'games', 'lib.pure', 'svc.audio-fx', 'svc.haptics', 'svc.i18n', 'svc.persist', 'svc.station-modal', 'svc.toast', 'ui.gyro', 'ui.quick-dock', 'svc.statusbar', 'ui.visualizer', 'svc.wheel-fx', 'svc.fullscreen'], (M) => {
-const { pulseVideoHud } = M['svc.fullscreen'];
-const { hooks } = M['core.runtime'];
-const { rtUi, rtVideo, rtWheel } = M['core.runtime'];
+Kernel.define('ui.game-audio', ['core.state', 'svc.haptics', 'svc.persist', 'svc.toast'], (M) => {
 const { state } = M['core.state'];
-const { capsOf, dispatchGameInput, init: gamesInit } = M['games'];
-const { GAME_KEY, STEP_RAD, WHEEL_INERTIA_DECAY, WHEEL_INERTIA_MAX, WHEEL_INERTIA_MIN, WHEEL_KEY, WHEEL_LIT_ORDER, detectZone } = M['lib.pure'];
-const { VOL_REAL, currentTrack, playButtonClick, playWheelClick } = M['svc.audio-fx'];
-const { IS_IOS, getAudioCtx, haptic, uiSound } = M['svc.haptics'];
-const { T } = M['svc.i18n'];
+const { getAudioCtx } = M['svc.haptics'];
 const { saveState } = M['svc.persist'];
-const { closeCustomStationModal, stationModal } = M['svc.station-modal'];
 const { showToast } = M['svc.toast'];
-const { dispatchActiveInput, toggleGyroscope } = M['ui.gyro'];
-const { closeQuickDock, getQuickDockItems, openQuickDock, quickDock, renderQuickDock, toggleFavComic, toggleFavPhoto, toggleFavTrack } = M['ui.quick-dock'];
-const { updateStatusBar } = M['svc.statusbar'];
-const { startVisualizer } = M['ui.visualizer'];
-const { clearMenuHold, clearZonePress, flashWheelLabelByAngle, flashWheelLabelByDir, getWheelMetrics, getWheelRect, resetWheelPointer, seekWheel, stopWheelInertia, wheelBtnEls, wheelEl, wheelVolume } = M['svc.wheel-fx'];
-function hasActiveInputHandler() {
-return (typeof state !== 'undefined' && state.view === 'game') || !!rtUi.gameInputHandler;
-}
 function submitScore(kind, sc) {
 sc = Math.floor(sc);
 if (sc > (state.scores[kind] || 0)) {
@@ -25063,6 +25064,92 @@ osc.connect(gain); gain.connect(ctx.destination);
 osc.start(now); osc.stop(now + 0.31);
 }
 }
+return { playGameTone, playKidsSound, submitScore };
+});
+Kernel.define('ui.pointer-scene', ['core.runtime', 'core.state'], (M) => {
+const { rtUi } = M['core.runtime'];
+const { state } = M['core.state'];
+function initPointerScene() {
+const finePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!finePointer || reducedMotion) return;
+const ipodEl = document.querySelector('.ipod');
+if (!ipodEl) return;
+const rootEl = document.documentElement;
+const IMMERSIVE = ['coverflow', 'photo', 'game'];
+const MAX_TILT = 2.2;
+let tx = 0, ty = 0;
+let cx = 0, cy = 0;
+let raf = null, lastT = 0;
+function frame(now) {
+raf = null;
+const dt = lastT && now - lastT < 100 ? now - lastT : 16.7;
+lastT = now;
+const k = 1 - Math.pow(0.84, dt / 16.7);
+cx += (tx - cx) * k;
+cy += (ty - cy) * k;
+ipodEl.style.setProperty('--sheen-x', (50 + cx * 46).toFixed(2) + '%');
+ipodEl.style.setProperty('--sheen-y', (30 + cy * 38).toFixed(2) + '%');
+rootEl.style.setProperty('--par-x', cx.toFixed(3));
+rootEl.style.setProperty('--par-y', cy.toFixed(3));
+const tiltLocked = state.gyroEnabled || document.body.classList.contains('fs-open') ||
+rtUi.portraitLockTransform || IMMERSIVE.indexOf(state.view) !== -1;
+if (tiltLocked) {
+tx *= 0.9; ty *= 0.9;
+ipodEl.style.setProperty('--tilt-x', '0deg');
+ipodEl.style.setProperty('--tilt-y', '0deg');
+} else {
+ipodEl.style.setProperty('--tilt-x', (-cy * MAX_TILT).toFixed(2) + 'deg');
+ipodEl.style.setProperty('--tilt-y', (cx * MAX_TILT).toFixed(2) + 'deg');
+}
+if (Math.abs(cx - tx) > 0.002 || Math.abs(cy - ty) > 0.002 || (tiltLocked && (Math.abs(tx) > 0.01 || Math.abs(ty) > 0.01))) {
+raf = requestAnimationFrame(frame);
+}
+}
+function schedule() { if (!raf) raf = requestAnimationFrame(frame); }
+let ipodRectCache = null;
+const clearIpodRect = () => { ipodRectCache = null; };
+window.addEventListener('resize', clearIpodRect, { passive: true });
+window.addEventListener('orientationchange', clearIpodRect, { passive: true });
+window.addEventListener('scroll', clearIpodRect, { passive: true });
+window.addEventListener('pointermove', e => {
+if (!ipodRectCache || !ipodRectCache.width || !ipodRectCache.height) {
+ipodRectCache = ipodEl.getBoundingClientRect();
+}
+const r = ipodRectCache;
+if (!r.width || !r.height) return;
+tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 0.9)));
+ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height * 0.9)));
+schedule();
+}, { passive: true });
+document.documentElement.addEventListener('mouseleave', () => { tx = 0; ty = 0; schedule(); });
+}
+return { initPointerScene };
+});
+Kernel.define('ui.wheel-input', ['core.runtime', 'core.state', 'games', 'lib.pure', 'svc.audio-fx', 'svc.haptics', 'svc.i18n', 'svc.persist', 'svc.station-modal', 'svc.toast', 'ui.game-audio', 'ui.gyro', 'ui.pointer-scene', 'ui.quick-dock', 'svc.statusbar', 'ui.visualizer', 'svc.wheel-fx', 'svc.fullscreen'], (M) => {
+const { playGameTone, playKidsSound, submitScore } = M['ui.game-audio'];
+const { initPointerScene } = M['ui.pointer-scene'];
+const { pulseVideoHud } = M['svc.fullscreen'];
+const { hooks } = M['core.runtime'];
+const { rtUi, rtVideo, rtWheel } = M['core.runtime'];
+const { state } = M['core.state'];
+const { capsOf, dispatchGameInput, init: gamesInit } = M['games'];
+const { GAME_KEY, STEP_RAD, WHEEL_INERTIA_DECAY, WHEEL_INERTIA_MAX, WHEEL_INERTIA_MIN, WHEEL_KEY, WHEEL_LIT_ORDER, detectZone } = M['lib.pure'];
+const { VOL_REAL, currentTrack, playButtonClick, playWheelClick } = M['svc.audio-fx'];
+const { IS_IOS, getAudioCtx, haptic, uiSound } = M['svc.haptics'];
+const { T } = M['svc.i18n'];
+const { saveState } = M['svc.persist'];
+const { closeCustomStationModal, stationModal } = M['svc.station-modal'];
+const { showToast } = M['svc.toast'];
+const { dispatchActiveInput, toggleGyroscope } = M['ui.gyro'];
+const { closeQuickDock, getQuickDockItems, openQuickDock, quickDock, renderQuickDock, toggleFavComic, toggleFavPhoto, toggleFavTrack } = M['ui.quick-dock'];
+const { updateStatusBar } = M['svc.statusbar'];
+const { startVisualizer } = M['ui.visualizer'];
+const { clearMenuHold, clearZonePress, flashWheelLabelByAngle, flashWheelLabelByDir, getWheelMetrics, getWheelRect, resetWheelPointer, seekWheel, stopWheelInertia, wheelBtnEls, wheelEl, wheelVolume } = M['svc.wheel-fx'];
+function hasActiveInputHandler() {
+return (typeof state !== 'undefined' && state.view === 'game') || !!rtUi.gameInputHandler;
+}
+
 const isInputView = () => state.view === 'game' || state.view === 'pin' || state.view === 'comic' || state.view === 'trailer' || state.view === 'utility';
 function checkHoldGuard() {
 if (state.hold) {
@@ -25385,65 +25472,11 @@ ripple.addEventListener('animationend', cleanupRipple, { once: true });
 }
 WHEEL_LIT_ORDER.forEach(z => { wheelBtnEls[z] = wheelEl.querySelector('.wheel-btn.' + z); });
 WHEEL_LIT_ORDER.forEach(z => { if (wheelBtnEls[z]) wheelBtnEls[z].dataset.zone = z; });
-(function initPointerScene() {
-const finePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
-const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (!finePointer || reducedMotion) return;
-const ipodEl = document.querySelector('.ipod');
-if (!ipodEl) return;
-const rootEl = document.documentElement;
-const IMMERSIVE = ['coverflow', 'photo', 'game'];
-const MAX_TILT = 2.2;
-let tx = 0, ty = 0;
-let cx = 0, cy = 0;
-let raf = null, lastT = 0;
-function frame(now) {
-raf = null;
-const dt = lastT && now - lastT < 100 ? now - lastT : 16.7;
-lastT = now;
-const k = 1 - Math.pow(0.84, dt / 16.7);
-cx += (tx - cx) * k;
-cy += (ty - cy) * k;
-ipodEl.style.setProperty('--sheen-x', (50 + cx * 46).toFixed(2) + '%');
-ipodEl.style.setProperty('--sheen-y', (30 + cy * 38).toFixed(2) + '%');
-rootEl.style.setProperty('--par-x', cx.toFixed(3));
-rootEl.style.setProperty('--par-y', cy.toFixed(3));
-const tiltLocked = state.gyroEnabled || document.body.classList.contains('fs-open') ||
-rtUi.portraitLockTransform || IMMERSIVE.indexOf(state.view) !== -1;
-if (tiltLocked) {
-tx *= 0.9; ty *= 0.9;
-ipodEl.style.setProperty('--tilt-x', '0deg');
-ipodEl.style.setProperty('--tilt-y', '0deg');
-} else {
-ipodEl.style.setProperty('--tilt-x', (-cy * MAX_TILT).toFixed(2) + 'deg');
-ipodEl.style.setProperty('--tilt-y', (cx * MAX_TILT).toFixed(2) + 'deg');
-}
-if (Math.abs(cx - tx) > 0.002 || Math.abs(cy - ty) > 0.002 || (tiltLocked && (Math.abs(tx) > 0.01 || Math.abs(ty) > 0.01))) {
-raf = requestAnimationFrame(frame);
-}
-}
-function schedule() { if (!raf) raf = requestAnimationFrame(frame); }
-let ipodRectCache = null;
-const clearIpodRect = () => { ipodRectCache = null; };
-window.addEventListener('resize', clearIpodRect, { passive: true });
-window.addEventListener('orientationchange', clearIpodRect, { passive: true });
-window.addEventListener('scroll', clearIpodRect, { passive: true });
-window.addEventListener('pointermove', e => {
-if (!ipodRectCache || !ipodRectCache.width || !ipodRectCache.height) {
-ipodRectCache = ipodEl.getBoundingClientRect();
-}
-const r = ipodRectCache;
-if (!r.width || !r.height) return;
-tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width * 0.9)));
-ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height * 0.9)));
-schedule();
-}, { passive: true });
-document.documentElement.addEventListener('mouseleave', () => { tx = 0; ty = 0; schedule(); });
-})();
+initPointerScene();
 let _lastWheelVibrateOn = null;
 wheelEl.addEventListener('pointerdown', e => {
 if (rtWheel.activePid !== null) {
-if (e.isPrimary && !rtWheel.pointerActive) resetWheelPointer();
+if (e.isPrimary) resetWheelPointer();
 else return;
 }
 const isWheelTaptic = IS_IOS && !!(e.target && e.target.classList && e.target.classList.contains('wheel-taptic-switch'));
@@ -25475,8 +25508,8 @@ rtWheel.wheelPointerCaptured = false;
 if (cancelled) rtWheel.pointerMoved = true;
 handlePointerUp(cancelled);
 };
-wheelEl.addEventListener('pointerup', endPointer(false));
-wheelEl.addEventListener('pointercancel', endPointer(true));
+window.addEventListener('pointerup', endPointer(false));
+window.addEventListener('pointercancel', endPointer(true));
 function clearCenterHold() {
 if (rtWheel.centerHoldTimer) { clearTimeout(rtWheel.centerHoldTimer); rtWheel.centerHoldTimer = null; }
 }
@@ -25625,7 +25658,7 @@ const { bindAudio, endPractice, freshAudio, mountAudioEl, nextTrack, playQueueIt
 const { startComicReader, startVideoPlayer, toggleFavVideo, videoStepTrack } = M['feat.viewers'];
 const { needCode, openedLocks, updateIpodScale } = M['ui.menu-registry'];
 const { mediaRobotRun } = M['svc.robot'];
-const { loadLocalMusic, loadMy } = M['svc.local-db'];
+const { loadLocalMusic, loadMy, saveLastLocalPosition } = M['svc.local-db'];
 const { initBatteryMonitor } = M['svc.statusbar'];
 const { ICONS } = M['svc.icons'];
 const { cycleSpeed: cyclePodSpeedApp, getSpeed: getPodSpeedApp, isSubscribed: isPodSubApp, saveProgress: savePodProgressApp, toggleSubscribe: togglePodSubApp } = M['svc.podcasts'];
@@ -25793,7 +25826,8 @@ else ac.suspend().catch(e => diag('idle.ctx-suspend', e));
 }, 20000);
 };
 ['pointerdown', 'pointerup', 'keydown'].forEach(t => document.addEventListener(t, armAudioIdle, { capture: true, passive: true }));
-rtPlayback.htmlAudio.addEventListener('pause', armAudioIdle);
+hooks.onAudioTimeUpdate = () => saveLastLocalPosition(false);
+hooks.onAudioPause = () => { saveLastLocalPosition(true); armAudioIdle(); };
 document.addEventListener('visibilitychange', () => {
 const actx = peekAudioCtx();
 diag('bg.visibility', (document.hidden ? 'скрыто' : 'возврат') + ', играет=' + !!state.playing + ', ctx=' + (actx ? actx.state : 'нет') + ', через ctx=' + !!audioNeedsContext() + ', пауза=' + rtPlayback.htmlAudio.paused + ', поз=' + Math.round(rtPlayback.htmlAudio.currentTime));

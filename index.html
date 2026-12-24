@@ -3819,7 +3819,10 @@ audius_electronic: {
 menu: 'Audius: Electronic & House',
 loading: 'Ищу треки на Audius...',
 source: 'audius',
-q: 'electronic house synthwave',
+audiusGenres: ['Electronic', 'House', 'Techno'],
+audiusQueries: ['electronic', 'house', 'synthwave'],
+q: 'electronic house',
+fallbackQ: 'mediatype:audio AND (electronic OR house OR synthwave OR techno) AND (licenseurl:*creativecommons* OR licenseurl:*publicdomain*)',
 sort: true,
 color: 'linear-gradient(135deg, #6366f1, #0f172a)',
 badge: 'AUD'
@@ -3828,7 +3831,10 @@ audius_lofi: {
 menu: 'Audius: Lo-Fi & Chill',
 loading: 'Ищу Lo-Fi на Audius...',
 source: 'audius',
-q: 'lofi chill ambient beats',
+audiusGenres: ['Lo-Fi', 'Ambient', 'Downtempo'],
+audiusQueries: ['lofi', 'lo-fi', 'chill beats', 'ambient'],
+q: 'lofi chill',
+fallbackQ: 'mediatype:audio AND (lofi OR "lo-fi" OR chillout OR ambient) AND (licenseurl:*creativecommons* OR licenseurl:*publicdomain*)',
 sort: true,
 color: 'linear-gradient(135deg, #0ea5e9, #1e1b4b)',
 badge: 'AUD'
@@ -3837,7 +3843,10 @@ audius_hiphop: {
 menu: 'Audius: Hip-Hop & Beats',
 loading: 'Ищу Hip-Hop на Audius...',
 source: 'audius',
-q: 'hip hop instrumental boom bap',
+audiusGenres: ['Hip-Hop/Rap'],
+audiusQueries: ['hip hop', 'boom bap', 'instrumental beats'],
+q: 'hip hop beats',
+fallbackQ: 'mediatype:audio AND ("hip hop" OR "boom bap" OR instrumental) AND (licenseurl:*creativecommons* OR licenseurl:*publicdomain*)',
 sort: true,
 color: 'linear-gradient(135deg, #d97706, #1c1917)',
 badge: 'AUD'
@@ -3846,7 +3855,10 @@ audius_indie: {
 menu: 'Audius: Indie & Alt',
 loading: 'Ищу инди на Audius...',
 source: 'audius',
-q: 'indie rock alternative',
+audiusGenres: ['Alternative', 'Rock', 'Pop'],
+audiusQueries: ['indie', 'indie rock', 'alternative'],
+q: 'indie rock',
+fallbackQ: 'mediatype:audio AND (indie OR "indie rock" OR alternative) AND (licenseurl:*creativecommons* OR licenseurl:*publicdomain*)',
 sort: true,
 color: 'linear-gradient(135deg, #10b981, #064e3b)',
 badge: 'AUD'
@@ -3855,7 +3867,10 @@ audius_dnb: {
 menu: 'Audius: DnB & EDM',
 loading: 'Ищу DnB и EDM на Audius...',
 source: 'audius',
-q: 'drum and bass dubstep edm festival',
+audiusGenres: ['Drum & Bass', 'Dubstep', 'Electronic'],
+audiusQueries: ['drum and bass', 'dnb', 'dubstep', 'edm'],
+q: 'drum and bass',
+fallbackQ: 'mediatype:audio AND ("drum and bass" OR dnb OR dubstep OR edm) AND (licenseurl:*creativecommons* OR licenseurl:*publicdomain*)',
 sort: true,
 color: 'linear-gradient(135deg, #7c3aed, #0e7490)',
 badge: 'AUD'
@@ -7012,7 +7027,7 @@ return true;
 }
 const ctx = getAudioCtx();
 if (!ctx || !ctx.createMediaElementSource) return false;
-if (ctx.state === 'suspended') {
+if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
 ctx.resume().then(() => {
 if (el.isConnected !== false && !mediaEqMap.has(el) && ctx.state === 'running') connectMediaToEq(el, url, options);
 }).catch(() => {});
@@ -7559,33 +7574,7 @@ touchImgCache(key, existing);
 touchImgCache(key, { img: null, state: 'loaded' });
 }
 }
-const _CACHE_API_NAME = 'ipod-cache-v1';
-const _hasCacheApi = typeof caches !== 'undefined' && typeof caches.open === 'function' && location.protocol !== 'file:';
-async function cacheApiSet(key, data) {
-if (!_hasCacheApi || !key) return false;
-try {
-const cache = await caches.open(_CACHE_API_NAME);
-const url = 'https://ipod.local/__cache/' + encodeURIComponent(key);
-const body = JSON.stringify({ ts: Date.now(), data });
-await cache.put(url, new Response(body, { headers: { 'Content-Type': 'application/json' } }));
-return true;
-} catch (_) { return false; }
-}
-async function cacheApiGet(key) {
-if (!_hasCacheApi || !key) return null;
-try {
-const cache = await caches.open(_CACHE_API_NAME);
-const res = await cache.match('https://ipod.local/__cache/' + encodeURIComponent(key));
-if (!res) return null;
-const obj = await res.json();
-if (!obj || typeof obj.ts !== 'number' || Date.now() - obj.ts > CACHE_TTL_MS) {
-cache.delete('https://ipod.local/__cache/' + encodeURIComponent(key)).catch(() => {});
-return null;
-}
-return obj.data;
-} catch (_) { return null; }
-}
-return { cacheApiGet, cacheApiSet, cacheGet, cacheSet, isImageCached, markImageLoaded, prefetchImages };
+return { cacheGet, cacheSet, isImageCached, markImageLoaded, prefetchImages };
 });
 Kernel.define('svc.display-mode', ['core.state'], (M) => {
 const { state } = M['core.state'];
@@ -8178,6 +8167,179 @@ return await r.json();
 function iaDocs(json) { return (json && json.response && json.response.docs) || []; }
 return { fetchJson, iaDocs };
 });
+// Единый сервис Audius API v1: прямой вход https://api.audius.co/v1, авто-переключение хостов,
+// жанровые тренды + точечный поиск и нормализация треков с зеркалами потока.
+Kernel.define('svc.audius', ['lib.diag'], (M) => {
+const { diag } = M['lib.diag'];
+const APP_NAME = 'ipod_classic';
+const PRIMARY_HOSTS = ['https://api.audius.co', 'https://discoveryprovider.audius.co'];
+let _preferredHost = PRIMARY_HOSTS[0];
+let _extraHosts = [];
+let _discoveryTried = false;
+
+function cleanHost(h) {
+return String(h || '').trim().replace(/\/+$/, '');
+}
+function hostPool() {
+const seen = new Set();
+const out = [];
+for (const h of [_preferredHost, ...PRIMARY_HOSTS, ..._extraHosts]) {
+const c = cleanHost(h);
+if (c && c.startsWith('https://') && !seen.has(c)) { seen.add(c); out.push(c); }
+}
+return out;
+}
+function streamUrl(trackId, host) {
+const h = cleanHost(host || _preferredHost || PRIMARY_HOSTS[0]);
+return `${h}/v1/tracks/${encodeURIComponent(trackId)}/stream?app_name=${APP_NAME}`;
+}
+function streamMirrors(trackId, primaryHost) {
+const hosts = [primaryHost, ...PRIMARY_HOSTS].map(cleanHost).filter(Boolean);
+const seen = new Set();
+const out = [];
+for (const h of hosts) {
+const u = streamUrl(trackId, h);
+if (!seen.has(u)) { seen.add(u); out.push(u); }
+}
+return out;
+}
+async function fetchJsonAbortable(url, timeoutMs, externalSignal, tag) {
+if (externalSignal && externalSignal.aborted) return null;
+const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+const onExt = () => { if (ac) { try { ac.abort(); } catch (_) {} } };
+if (externalSignal) externalSignal.addEventListener('abort', onExt, { once: true });
+const timer = ac ? setTimeout(() => { try { ac.abort(); } catch (_) {} }, timeoutMs || 8000) : null;
+try {
+const r = await fetch(url, ac ? { signal: ac.signal } : undefined);
+if (!r.ok) { diag(tag, 'HTTP ' + r.status + ' ' + String(url).replace(/[?#].*$/, '').slice(0, 120)); return null; }
+return await r.json();
+} catch (e) {
+if (!(externalSignal && externalSignal.aborted)) diag(tag, e);
+return null;
+} finally {
+if (timer) clearTimeout(timer);
+if (externalSignal) externalSignal.removeEventListener('abort', onExt);
+}
+}
+async function discoverExtraHosts(signal) {
+if (_discoveryTried) return _extraHosts;
+_discoveryTried = true;
+const j = await fetchJsonAbortable('https://api.audius.co', 4000, signal, 'audius.discover');
+if (j && Array.isArray(j.data)) {
+_extraHosts = j.data
+.filter(u => typeof u === 'string' && u.startsWith('https://'))
+.map(cleanHost)
+.filter(u => !PRIMARY_HOSTS.includes(u))
+.slice(0, 3);
+}
+return _extraHosts;
+}
+async function requestV1(path, opts = {}) {
+const timeout = opts.timeout || 8500;
+const signal = opts.signal || null;
+const tag = opts.tag || 'audius.fetch';
+const sep = path.includes('?') ? '&' : '?';
+const suffix = `${path}${sep}app_name=${APP_NAME}`;
+const tryHosts = async (hosts) => {
+for (const host of hosts) {
+if (signal && signal.aborted) return null;
+const j = await fetchJsonAbortable(host + suffix, timeout, signal, tag);
+if (j && Array.isArray(j.data)) {
+_preferredHost = host;
+return { host, items: j.data };
+}
+}
+return null;
+};
+const primary = hostPool();
+const res = await tryHosts(primary);
+if (res) return res;
+if (signal && signal.aborted) return null;
+const extra = await discoverExtraHosts(signal);
+const fresh = extra.filter(h => !primary.includes(h));
+if (fresh.length) return await tryHosts(fresh);
+return null;
+}
+function normalizeTrack(t, host, opts = {}) {
+if (!t || !t.id || t.is_stream_gated || t.is_unlisted) return null;
+const mirrors = streamMirrors(t.id, host);
+return {
+id: opts.idPrefix ? `${opts.idPrefix}-${t.id}` : `audius-${t.id}`,
+audiusId: String(t.id),
+source: 'audius',
+sourceType: 'audius',
+title: String(t.title || opts.fallbackTitle || 'Untitled').trim(),
+artist: (t.user && (t.user.name || t.user.handle)) || 'Audius',
+codec: (opts.badge ? opts.badge + ' • ' : 'AUD • ') + 'MP3',
+duration: Number(t.duration) || 0,
+url: mirrors[0],
+urls: mirrors,
+color: opts.color || 'linear-gradient(135deg, #4f46e5, #0f172a)',
+fromCache: false
+};
+}
+async function searchRaw(query, opts = {}) {
+const q = String(query || '').trim();
+if (!q) return { host: _preferredHost, items: [] };
+const limit = Math.max(1, Math.min(30, opts.limit || 16));
+const res = await requestV1(`/v1/tracks/search?query=${encodeURIComponent(q)}&limit=${limit}`, opts);
+return res || { host: _preferredHost, items: [] };
+}
+async function searchTracks(query, opts = {}) {
+const res = await searchRaw(query, opts);
+const out = [];
+for (const t of res.items) {
+const tr = normalizeTrack(t, res.host, opts);
+if (tr) out.push(tr);
+}
+return out;
+}
+async function fetchTrending(genre, opts = {}) {
+const limit = Math.max(1, Math.min(30, opts.limit || 18));
+const time = opts.time || 'month';
+const gPart = genre ? `&genre=${encodeURIComponent(genre)}` : '';
+const res = await requestV1(`/v1/tracks/trending?time=${encodeURIComponent(time)}&limit=${limit}${gPart}`, opts);
+return res || { host: _preferredHost, items: [] };
+}
+async function fetchCatalog(mode, def = {}) {
+const maxTracks = 24;
+const seen = new Set();
+const out = [];
+const normOpts = {
+idPrefix: `audius-${mode}`,
+badge: def.badge || 'AUD',
+color: def.color || 'linear-gradient(135deg, #4f46e5, #0f172a)'
+};
+const absorb = (res) => {
+if (!res || !Array.isArray(res.items)) return;
+for (const t of res.items) {
+if (out.length >= maxTracks) break;
+if (!t || !t.id) continue;
+const tid = String(t.id);
+if (seen.has(tid)) continue;
+const tr = normalizeTrack(t, res.host, normOpts);
+if (!tr) continue;
+seen.add(tid);
+out.push(tr);
+}
+};
+const genres = Array.isArray(def.audiusGenres) ? def.audiusGenres : [];
+for (const g of genres) {
+if (out.length >= 18) break;
+absorb(await fetchTrending(g, { limit: 16, time: 'month', timeout: 8000, tag: 'audius.trending' }));
+}
+const queries = Array.isArray(def.audiusQueries) ? def.audiusQueries : (def.q ? [def.q] : []);
+for (const q of queries) {
+if (out.length >= 18) break;
+absorb(await searchRaw(q, { limit: 14, timeout: 8000, tag: 'audius.search' }));
+}
+if (!out.length && def.q && !queries.includes(def.q)) {
+absorb(await searchRaw(def.q, { limit: 18, timeout: 8000, tag: 'audius.search' }));
+}
+return out;
+}
+return { streamUrl, searchRaw, searchTracks, fetchCatalog };
+});
 Kernel.define('svc.fullscreen', ['core.runtime', 'svc.haptics', 'svc.icons', 'svc.statusbar'], (M) => {
 const { rtUi, rtVideo } = M['core.runtime'];
 const { haptic } = M['svc.haptics'];
@@ -8326,7 +8488,7 @@ try {
 actx = new (window.AudioContext || window.webkitAudioContext)();
 } catch (e) { actx = null; }
 }
-if (actx && actx.state === 'suspended') {
+if (actx && (actx.state === 'suspended' || actx.state === 'interrupted')) {
 actx.resume().catch(() => {});
 }
 return actx;
@@ -8405,7 +8567,7 @@ return false;
 }
 }
 const peekAudioCtx = () => actx;
-return { IS_IOS, getAudioCtx, haptic, normalizeAndroidVibration, peekAudioCtx, resetHapticWarning, uiMood, uiSound };
+return { IS_IOS, getAudioCtx, haptic, peekAudioCtx, resetHapticWarning, uiMood, uiSound };
 });
 Kernel.define('svc.i18n', ['core.state', 'i18n.dictionaries', 'lib.pure'], (M) => {
 const { state } = M['core.state'];
@@ -8499,22 +8661,7 @@ if (isOx && typeof res === 'string') res = _oxfordize(res);
 if (cache.size < 2048) cache.set(s, res);
 return res;
 }
-function fmtNum(n, opts) {
-try {
-const loc = state.lang === 'he' ? 'he-IL' : (state.lang === 'en' ? 'en-US' : 'ru-RU');
-return new Intl.NumberFormat(loc, opts).format(n);
-} catch (_) { return String(n); }
-}
-function getLangDisplayName(code) {
-try {
-if (typeof Intl !== 'undefined' && typeof Intl.DisplayNames === 'function') {
-const loc = state.lang === 'he' ? 'he-IL' : (state.lang === 'en' ? 'en-US' : 'ru-RU');
-return new Intl.DisplayNames([loc], { type: 'language' }).of(code) || code;
-}
-} catch (_) {}
-return code;
-}
-return { T, fmtNum, getLangDisplayName };
+return { T };
 });
 Kernel.define('svc.icons', [], (M) => {
 const ICONS = {
@@ -10736,10 +10883,11 @@ return { filterUnseenDocs, filterUnseenDocsSmart, mediaRobotRun, prefetchAllowed
 // про меню: потребители зовут его на входе (vet), при показе (orderUrls, nextImageUrl),
 // при сбое и успехе (report, confirm) и когда ссылки кончились (replace).
 // Расширение: registerReplacer(id, { match(item, kind), find(item, kind) }) — новый источник замены.
-Kernel.define('svc.media-links', ['core.state', 'lib.pure', 'svc.cache', 'svc.net', 'lib.diag'], (M) => {
+Kernel.define('svc.media-links', ['core.state', 'lib.pure', 'svc.audius', 'svc.cache', 'svc.net', 'lib.diag'], (M) => {
 const { diag } = M['lib.diag'];
 const { state } = M['core.state'];
 const { RB_ENDPOINTS, iaSearchUrl, normTitle } = M['lib.pure'];
+const audius = M['svc.audius'];
 const { cacheGet, cacheSet } = M['svc.cache'];
 const { fetchJson } = M['svc.net'];
 const KEY = 'ipod_links_v1';
@@ -11180,24 +11328,19 @@ return [];
 }
 });
 registerReplacer('audius', {
-match: (item, kind) => kind === 'audio' && (item.source === 'audius' || /audius\.co/i.test(String(item.url || ''))),
+match: (item, kind) => kind === 'audio' && (item.source === 'audius' || item.sourceType === 'audius' || /audius\.co/i.test(String(item.url || ''))),
 async find(item) {
 const skip = new Set(cleanUrls(item, 'audio'));
 const title = String(item.title || '').trim();
 if (title.length < 2) return [];
-const hosts = ['https://api.audius.co', 'https://discoveryprovider.audius.co'];
-for (const h of hosts) {
-const j = await jget(h + '/v1/tracks/search?app_name=ipod_classic&limit=6&query=' + encodeURIComponent(title), 5000);
-const list = (j && Array.isArray(j.data)) ? j.data : [];
-const cands = list
-.filter(t => t && t.id && jaccard(title, t.title || '') >= 0.5)
+const res = await audius.searchRaw(title, { limit: 6, timeout: 5500, tag: 'links.audius' });
+const cands = (res.items || [])
+.filter(t => t && t.id && !t.is_stream_gated && jaccard(title, t.title || '') >= 0.45)
 .sort((a, b) => jaccard(title, b.title || '') - jaccard(title, a.title || ''))
 .slice(0, 3)
-.map(t => h + '/v1/tracks/' + encodeURIComponent(t.id) + '/stream?app_name=ipod_classic')
+.map(t => audius.streamUrl(t.id, res.host))
 .filter(u => !skip.has(u) && status(u) !== 'd');
-if (cands.length) return cands;
-}
-return [];
+return cands;
 }
 });
 registerReplacer('openverse', {
@@ -16394,8 +16537,9 @@ const NO_CAPS = Object.freeze({});
 const capsOf = id => { const g = GAMES.find(x => x.id === id); return g ? g.caps : NO_CAPS; };
 return { GAMES, capsOf, dispatchGameInput: rt.dispatchGameInput, stopGameLoop: rt.stopGameLoop, init: rt.init };
 });
-Kernel.define('feat.loaders', ['core.runtime', 'core.state', 'data.archive-catalogs', 'lib.pure', 'svc.cache', 'svc.enrich', 'svc.net', 'svc.robot', 'svc.toast', 'svc.media-links', 'lib.diag'], (M) => {
+Kernel.define('feat.loaders', ['core.runtime', 'core.state', 'data.archive-catalogs', 'lib.pure', 'svc.audius', 'svc.cache', 'svc.enrich', 'svc.net', 'svc.robot', 'svc.toast', 'svc.media-links', 'lib.diag'], (M) => {
 const { diag } = M['lib.diag'];
+const audius = M['svc.audius'];
 const links = M['svc.media-links'];
 const { hooks } = M['core.runtime'];
 const { rtPlayback } = M['core.runtime'];
@@ -16494,7 +16638,6 @@ state[statusKey] = 'error';
 if (state.currentMenu === menuName) hooks.render();
 }
 const GENERIC_NOISE_RE = /\b(podcast|reaction|unboxing|gameplay|let'?s\s+play|walkthrough|minecraft|fortnite|roblox|ringtone|karaoke|test\s+upload|sample\s+video|how\s+to\s+fix|diy\s+tutorial|sermon|bible\s+study|product\s+review|webinar|zoom\s+meeting|livestream\s+replay)\b/i;
-let _audiusHostCache = '';
 function iaDocFieldStr(val) {
 if (!val) return '';
 return Array.isArray(val) ? val.join(' ') : String(val);
@@ -16563,45 +16706,6 @@ scored.push({ d, score, dl });
 }
 scored.sort((a, b) => (b.score - a.score) || (b.dl - a.dl));
 return scored.map(x => x.d);
-}
-async function getAudiusHost() {
-if (_audiusHostCache) return _audiusHostCache;
-try {
-const r = await fetch('https://api.audius.co', { signal: makeTimeoutSignal(6000) });
-if (r.ok) {
-const j = await r.json();
-if (j && Array.isArray(j.data) && j.data.length) {
-_audiusHostCache = j.data[0];
-return _audiusHostCache;
-}
-}
-} catch (e) { diag('load.catalog', e); }
-_audiusHostCache = 'https://discoveryprovider.audius.co';
-return _audiusHostCache;
-}
-async function fetchAudiusTracks(query, mode, extra) {
-const host = await getAudiusHost();
-const url = `${host}/v1/tracks/search?query=${encodeURIComponent(query)}&app_name=ipod_classic`;
-const r = await fetch(url, { signal: makeTimeoutSignal(10000) });
-if (!r.ok) return [];
-const j = await r.json();
-const items = (j && Array.isArray(j.data)) ? j.data : [];
-const out = [];
-for (const t of items.slice(0, 24)) {
-if (!t || !t.id || t.is_stream_gated) continue;
-out.push({
-id: `audius-${mode}-${t.id}`,
-sourceType: 'audius',
-title: t.title || 'Untitled',
-artist: (t.user && (t.user.name || t.user.handle)) || 'Audius',
-codec: (extra && extra.badge ? extra.badge + ' • ' : 'AUD • ') + 'MP3',
-duration: Number(t.duration) || 0,
-url: `${host}/v1/tracks/${encodeURIComponent(t.id)}/stream?app_name=ipod_classic`,
-color: (extra && extra.color) || 'linear-gradient(135deg, #4f46e5, #0f172a)',
-fromCache: false
-});
-}
-return out;
 }
 function normalizeNasaUrl(u) {
 if (!u || typeof u !== 'string') return '';
@@ -16738,14 +16842,15 @@ let fromCache = false;
 const pageKey = mode === 'kids' ? 'kidsArchivePage' : (mode === 'kidsSongs' ? 'kidsSongsPage' : null);
 try {
 if (extra && extra.source === 'audius') {
-tracks = await fetchAudiusTracks(extra.q, mode, extra);
+tracks = await audius.fetchCatalog(mode, extra);
 if (tracks.length) cacheSet(cacheKey, tracks);
-} else {
+}
+if (!tracks.length && (!extra || extra.source !== 'audius' || extra.fallbackQ)) {
 const aPage = pageKey
 ? (append ? (state[pageKey] || 1) + 1 : (state[pageKey] || robotPageFor('a_' + mode, 3)))
 : robotPageFor('a_' + mode, 3);
 const primaryRows = extra ? 24 : 20;
-const qB = extra ? extra.q : (queries[mode] || queries.general);
+const qB = extra ? (extra.source === 'audius' ? extra.fallbackQ : extra.q) : (queries[mode] || queries.general);
 const sB = extra ? extra.sort : true;
 let numFound = 0;
 const fetchDocs = async (url, countFound) => {
@@ -17482,16 +17587,17 @@ const pos = tr.sourceType === 'synth'
 ? (state.trackPos || 0)
 : (isFinite(rtPlayback.htmlAudio.currentTime) ? rtPlayback.htmlAudio.currentTime : (state.trackPos || 0));
 if (isFinite(dur) && dur > 0) {
+const rate = tr.sourceType === 'podcast' ? Math.max(0.25, Number(getPodSpeed()) || 1) : 1;
 navigator.mediaSession.setPositionState({
 duration: dur,
-playbackRate: state.playing ? (tr.sourceType === 'podcast' ? getPodSpeed() : 1) : 0,
+playbackRate: rate,
 position: Math.max(0, Math.min(dur, pos))
 });
 }
 } catch (e) { diag('play.ms-position', e); }
 }
 function updateMediaSession(tr, actions) {
-if (!('mediaSession' in navigator)) return;
+if (!('mediaSession' in navigator) || !tr) return;
 try {
 const rawArt = tr.coverUrl || archiveThumbUrl(tr) || genCover(tr);
 const artSrc = (rawArt && rawArt.startsWith('blob:')) ? genCover(tr) : rawArt;
@@ -17510,24 +17616,32 @@ artwork
 });
 navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused';
 navigator.mediaSession.setActionHandler('play', () => {
+const cur = currentTrack() || tr;
 if (!state.playing) actions.togglePlay();
-else if (tr.sourceType !== 'synth' && rtPlayback.htmlAudio.paused) rtPlayback.htmlAudio.play().catch(e => { diag('play.retry', e); actions.launchStreamAttempt(tr); });
+else if (cur && cur.sourceType !== 'synth' && rtPlayback.htmlAudio.paused) {
+rtPlayback.htmlAudio.play().then(() => syncMediaSessionPosition(cur)).catch(e => { diag('play.retry', e); actions.launchStreamAttempt(cur); });
+} else {
+syncMediaSessionPosition(cur);
+}
 });
 navigator.mediaSession.setActionHandler('pause', () => { if (state.playing) actions.togglePlay(); });
+try { navigator.mediaSession.setActionHandler('stop', () => { if (state.playing) actions.togglePlay(); }); } catch (_) {}
 navigator.mediaSession.setActionHandler('previoustrack', () => actions.prevTrack());
 navigator.mediaSession.setActionHandler('nexttrack', () => actions.nextTrack(true));
 navigator.mediaSession.setActionHandler('seekbackward', tr.sourceType === 'podcast' ? (d => actions.seekBy(-(d && d.seekOffset || 15))) : null);
 navigator.mediaSession.setActionHandler('seekforward', tr.sourceType === 'podcast' ? (d => actions.seekBy((d && d.seekOffset) || 30)) : null);
 navigator.mediaSession.setActionHandler('seekto', tr.sourceType === 'radio' ? null : (d => {
 if (!d || typeof d.seekTime !== 'number') return;
-if (tr.sourceType === 'synth' && !rtPlayback.htmlAudio.getAttribute('src')) {
-state.trackPos = Math.max(0, Math.min(tr.duration || 60, d.seekTime));
-rtPlayback.noteStep = Math.max(0, Math.floor((state.trackPos * 1000) / (tr.tempo || 500)));
+const cur = currentTrack() || tr;
+if (!cur || cur.sourceType === 'radio') return;
+if (cur.sourceType === 'synth' && !rtPlayback.htmlAudio.getAttribute('src')) {
+state.trackPos = Math.max(0, Math.min(cur.duration || 60, d.seekTime));
+rtPlayback.noteStep = Math.max(0, Math.floor((state.trackPos * 1000) / (cur.tempo || 500)));
 } else if (isFinite(rtPlayback.htmlAudio.duration) && rtPlayback.htmlAudio.duration > 0) {
 rtPlayback.htmlAudio.currentTime = Math.max(0, Math.min(rtPlayback.htmlAudio.duration, d.seekTime));
 state.trackPos = rtPlayback.htmlAudio.currentTime;
 }
-syncMediaSessionPosition(tr);
+syncMediaSessionPosition(cur);
 if (state.view === 'nowPlaying') updateNowPlayingUI();
 }));
 syncMediaSessionPosition(tr);
@@ -17550,6 +17664,9 @@ const { bellUrl, clearStreamTimers, connectMediaToEq, corsBlockedHosts, currentT
 const { getAudioCtx, haptic, uiSound } = M['svc.haptics'];
 const { getProgress: getPodProgress, getSpeed: getPodSpeed, markPlayed: markPodPlayed, saveProgress: savePodProgress } = M['svc.podcasts'];
 let _pendingPodSeek = null;
+let _internalPauseAt = 0;
+function markInternalPause() { _internalPauseAt = Date.now(); }
+function isInternalPause() { return (Date.now() - _internalPauseAt) < 450; }
 const { showToast } = M['svc.toast'];
 const { triggerCaseEngraving } = M['svc.engravings'];
 const { playHddSpinUp, restoreVolume } = M['svc.audio-fx'];
@@ -17583,9 +17700,11 @@ const synthUrl = tr.sourceType === 'synth' ? synthTrackUrl(tr) : null;
 if (tr.sourceType === 'synth' && !synthUrl) return;
 const urls = synthUrl ? [synthUrl] : getTrackUrls(tr);
 if (!urls.length) {
+markInternalPause();
 stopHtmlAudio(true);
 state.playing = false;
 state.buffering = false;
+syncMediaSessionPosition(tr);
 updateStatusBar();
 if (state.view === 'nowPlaying') hooks.render();
 return;
@@ -17597,11 +17716,12 @@ state.buffering = tr.sourceType === 'radio';
 state.streamError = '';
 const wantEq = (state.eqPreset && state.eqPreset !== 'off') || (practice.fade && practice.timerEnd > 0);
 const corsReady = prepareMediaElementForEq(rtPlayback.htmlAudio, url, wantEq);
-if (practice.tainted && !corsReady) {
+if (practice.tainted && !corsReady && !document.hidden) {
+markInternalPause();
 try { rtPlayback.htmlAudio.pause(); } catch (e) { /* намеренно: пауза: сбой ни на что не влияет */ }
 freshAudio();
 }
-rtPlayback.htmlAudio.preload = (tr.sourceType === 'local' || tr.sourceType === 'archive' || tr.sourceType === 'podcast' || tr.sourceType === 'synth') ? 'auto' : 'none';
+rtPlayback.htmlAudio.preload = (tr.sourceType === 'local' || tr.sourceType === 'archive' || tr.sourceType === 'audius' || tr.sourceType === 'podcast' || tr.sourceType === 'synth') ? 'auto' : 'none';
 rtPlayback.htmlAudio.volume = state.volume;
 rtPlayback.htmlAudio.playbackRate = tr.sourceType === 'podcast' ? getPodSpeed() : 1;
 rtPlayback.htmlAudio.src = url;
@@ -17621,6 +17741,7 @@ state.playing = false;
 state.buffering = false;
 state.streamError = 'Нажмите ▶ / Центр';
 syncVinylCrackle();
+syncMediaSessionPosition(tr);
 updateStatusBar();
 if (state.view === 'nowPlaying') hooks.render();
 return;
@@ -17645,7 +17766,7 @@ if (state.playing && currentTrack() === tr) launchStreamAttempt(tr);
 }, 450);
 return true;
 }
-if (tr && (tr.sourceType === 'radio' || tr.sourceType === 'archive') && !replaceTried.has(tr)) {
+if (tr && (tr.sourceType === 'radio' || tr.sourceType === 'archive' || tr.sourceType === 'audius') && !replaceTried.has(tr)) {
 replaceTried.add(tr);
 state.buffering = true;
 rtPlayback.streamStatusNote = 'Ищу замену...';
@@ -17667,7 +17788,7 @@ showToast('Поток недоступен, пробую следующую...')
 playQueueItem(state.queue, nextIdx, false, true);
 return true;
 }
-if (tr && tr.sourceType === 'archive' && state.queue.length > 1 && rtPlayback.stationFailStreak + 1 < Math.min(state.queue.length, 8)) {
+if (tr && (tr.sourceType === 'archive' || tr.sourceType === 'audius') && state.queue.length > 1 && rtPlayback.stationFailStreak + 1 < Math.min(state.queue.length, 8)) {
 rtPlayback.stationFailStreak++;
 const nextIdx = (state.queueIndex + 1) % state.queue.length;
 showToast('Трек недоступен, пробую следующий...');
@@ -17701,7 +17822,7 @@ scheduleStreamRetry('Таймаут потока');
 }
 }, ms);
 }
-else if (tr.sourceType === 'podcast' || tr.sourceType === 'archive') {
+else if (tr.sourceType === 'podcast' || tr.sourceType === 'archive' || tr.sourceType === 'audius') {
 // только если за 20 с не пришло вообще ничего: медленную, но живую загрузку не прерываем
 rtPlayback.streamWatchdog = setTimeout(() => {
 if (state.playing && rtPlayback.htmlAudio.readyState === 0 && currentTrack() === tr) scheduleStreamRetry('Таймаут потока');
@@ -17787,10 +17908,34 @@ diag('audio.' + n, info);
 htmlAudio.addEventListener('stalled', () => {
 if (!state.playing) return;
 const tr = currentTrack();
-if (tr && tr.sourceType === 'radio' && !rtPlayback.streamRetryTimer && htmlAudio.readyState < 3) {
+if (!tr || rtPlayback.streamRetryTimer || htmlAudio.readyState >= 3) return;
+if (tr.sourceType === 'radio') {
 state.buffering = true;
 armStreamWatchdog(tr, 5500);
+} else if (tr.sourceType === 'audius' || tr.sourceType === 'archive' || tr.sourceType === 'podcast') {
+state.buffering = true;
+clearStreamTimers();
+rtPlayback.streamWatchdog = setTimeout(() => {
+if (state.playing && currentTrack() === tr && htmlAudio.readyState < 3 && !htmlAudio.ended) {
+if (htmlAudio.paused) htmlAudio.play().catch(() => scheduleStreamRetry('Поток завис'));
+else scheduleStreamRetry('Поток завис');
 }
+}, 12000);
+}
+});
+htmlAudio.addEventListener('play', () => {
+if (practice.bellRunning || !htmlAudio.getAttribute('src')) return;
+if (!state.playing) {
+state.playing = true;
+state.streamError = '';
+syncVinylCrackle();
+syncMediaSessionPosition(currentTrack());
+updateStatusBar();
+if (!document.hidden && state.view === 'nowPlaying') hooks.render();
+}
+});
+htmlAudio.addEventListener('ratechange', () => {
+syncMediaSessionPosition(currentTrack());
 });
 htmlAudio.addEventListener('waiting', () => {
 if (state.playing) {
@@ -17831,7 +17976,7 @@ if (typeof hooks.onAudioTimeUpdate === 'function') hooks.onAudioTimeUpdate();
 if (!document.hidden && state.view === 'nowPlaying') updateNowPlayingUI();
 });
 htmlAudio.addEventListener('pause', () => {
-if (typeof hooks.onAudioPause === 'function') hooks.onAudioPause();
+if (typeof hooks.onAudioPause === 'function') hooks.onAudioPause({ internal: isInternalPause(), ended: !!htmlAudio.ended });
 });
 htmlAudio.addEventListener('ended', () => handleTrackEnded());
 htmlAudio.addEventListener('error', () => {
@@ -17843,8 +17988,10 @@ const host = getUrlHostKey(rawSrc);
 if (host) corsBlockedHosts.add(host);
 const tr = currentTrack();
 if (tr) {
+markInternalPause();
 try { htmlAudio.pause(); } catch (e) { /* намеренно: пауза: сбой ни на что не влияет */ }
-freshAudio();
+if (!document.hidden) freshAudio();
+else htmlAudio.removeAttribute('crossorigin');
 launchStreamAttempt(tr);
 return;
 }
@@ -17878,6 +18025,7 @@ practice.timerEnd = 0;
 practice.count = 0;
 stopSynthLoop();
 state.playing = false;
+markInternalPause();
 try { rtPlayback.htmlAudio.pause(); } catch (e) { /* намеренно: пауза: сбой ни на что не влияет */ }
 restoreVolume();
 if ('mediaSession' in navigator) { try { navigator.mediaSession.playbackState = state.playing ? 'playing' : 'paused'; } catch (e) { diag('play.ms-state', e); } }
@@ -17918,6 +18066,7 @@ state.playing = false;
 state.trackPos = 0;
 stopSynthLoop();
 syncVinylCrackle();
+syncMediaSessionPosition(tr);
 updateStatusBar();
 if (state.view === 'nowPlaying') hooks.render();
 return;
@@ -17964,10 +18113,12 @@ clearStreamTimers();
 rtPlayback.streamStatusNote = '';
 state.buffering = false;
 if (tr && tr.sourceType === 'podcast') savePodProgress(tr, rtPlayback.htmlAudio.currentTime || state.trackPos, state.trackDur, true);
+markInternalPause();
 rtPlayback.htmlAudio.pause();
 }
 }
 syncVinylCrackle();
+syncMediaSessionPosition(tr);
 updateStatusBar();
 if (state.view === 'nowPlaying') hooks.render();
 }
@@ -18009,17 +18160,22 @@ playQueueItem(state.queue, prevIdx, false);
 }
 const updateMediaSession = (tr) => updateMediaSessionImpl(tr, { launchStreamAttempt, nextTrack, prevTrack, seekBy, togglePlay });
 let _onlineReconnectTimer = null;
+const ONLINE_RECONNECT_TYPES = new Set(['radio', 'audius', 'archive', 'podcast']);
 window.addEventListener('online', () => {
 if (!state.playing) return;
 const tr = currentTrack();
-if (!tr || tr.sourceType !== 'radio') return;
+if (!tr || !ONLINE_RECONNECT_TYPES.has(tr.sourceType)) return;
 const el = rtPlayback.htmlAudio;
 if (el && !el.paused && !el.ended && el.readyState >= 3 && !state.streamError) return;
 clearTimeout(_onlineReconnectTimer);
 _onlineReconnectTimer = setTimeout(() => {
 if (!state.playing) return;
 const cur = currentTrack();
-if (!cur || cur.sourceType !== 'radio') return;
+if (!cur || !ONLINE_RECONNECT_TYPES.has(cur.sourceType)) return;
+if (cur.sourceType !== 'radio' && el && el.getAttribute('src') && !el.error && el.readyState >= 2) {
+el.play().catch(() => { rtPlayback.streamAttempt = 0; launchStreamAttempt(cur); });
+return;
+}
 rtPlayback.streamAttempt = 0;
 launchStreamAttempt(cur);
 }, 600);
@@ -18046,6 +18202,145 @@ if (state.view === 'nowPlaying') updateNowPlayingUI();
 return true;
 }
 return { bindAudio, endPractice, freshAudio, mountAudioEl, nextTrack, playQueueItem, prevTrack, seekBy, togglePlay, updateMediaSession };
+});
+// Единый менеджер фонового воспроизведения: переходы экрана, прерывания iOS/ОС,
+// безопасный sleep/resume AudioContext и синхронизация Media Session.
+Kernel.define('feat.background-audio', ['core.runtime', 'core.state', 'feat.media-session', 'svc.audio-fx', 'svc.haptics', 'svc.podcasts', 'svc.statusbar', 'lib.diag'], (M) => {
+const { diag } = M['lib.diag'];
+const { hooks, rtPlayback } = M['core.runtime'];
+const { practice, state } = M['core.state'];
+const { syncMediaSessionPosition } = M['feat.media-session'];
+const { currentTrack, mediaEqMap, syncVinylCrackle } = M['svc.audio-fx'];
+const { peekAudioCtx } = M['svc.haptics'];
+const { saveProgress: savePodProgress } = M['svc.podcasts'];
+const { updateStatusBar } = M['svc.statusbar'];
+
+let _hiddenAt = 0;
+let _bgInterrupted = false;
+let _bgTimers = [];
+let _audioIdleTimer = 0;
+let _inited = false;
+
+function clearBgTimers() {
+while (_bgTimers.length) clearTimeout(_bgTimers.pop());
+}
+function audioNeedsContext() {
+const el = rtPlayback.htmlAudio;
+const synthNeedsCtx = state.sourceType === 'synth' && !(el && el.getAttribute('src'));
+return synthNeedsCtx || !!state.vinylCrackle || !!practice.tainted || !!(el && mediaEqMap.has(el));
+}
+function resumeCtxIfNeeded(tag) {
+const ac = peekAudioCtx();
+if (!ac || ac.state === 'closed') return;
+if (ac.state === 'suspended' || ac.state === 'interrupted') {
+ac.resume().catch(e => diag(tag || 'bg.ctx-resume', e));
+}
+}
+function keepBackgroundAudio() {
+if (!state.playing || _bgInterrupted) return;
+if (audioNeedsContext()) resumeCtxIfNeeded('bg.ctx-resume');
+const el = rtPlayback.htmlAudio;
+if (el && !practice.bellRunning && el.paused && !el.ended && el.getAttribute('src')) {
+el.play().then(() => {
+syncMediaSessionPosition(currentTrack());
+}).catch(e => {
+if (e && e.name === 'NotAllowedError') {
+_bgInterrupted = true;
+if ('mediaSession' in navigator) {
+try { navigator.mediaSession.playbackState = 'paused'; } catch (_) {}
+}
+}
+diag('bg.play', e);
+});
+}
+}
+function armAudioIdle() {
+clearTimeout(_audioIdleTimer);
+_audioIdleTimer = setTimeout(() => {
+const ac = peekAudioCtx();
+if (!ac || ac.state !== 'running') return;
+const busy = (state.playing && audioNeedsContext()) || practice.tainted || practice.timerEnd || practice.bellRunning || practice.tick
+|| ['game', 'utility', 'videoPlayer', 'trailer'].includes(state.view);
+if (busy) armAudioIdle();
+else ac.suspend().catch(e => diag('idle.ctx-suspend', e));
+}, 20000);
+}
+function handleAudioPause(meta = {}) {
+armAudioIdle();
+if (meta.internal || meta.ended || practice.bellRunning || !state.playing) return;
+const tr = currentTrack();
+if (document.hidden) {
+const elapsedHidden = _hiddenAt ? (Date.now() - _hiddenAt) : 9999;
+if (elapsedHidden > 1800) {
+// Пауза пришла от ОС (звонок, Siri, отключение наушников, другое приложение) — не перебиваем ОС.
+_bgInterrupted = true;
+clearBgTimers();
+if (tr && tr.sourceType === 'podcast') {
+savePodProgress(tr, rtPlayback.htmlAudio.currentTime || state.trackPos, state.trackDur, true);
+}
+if ('mediaSession' in navigator) {
+try { navigator.mediaSession.playbackState = 'paused'; } catch (_) {}
+}
+diag('bg.os-pause', 'пауза от ОС в фоне');
+}
+} else {
+// Внешняя пауза на активном экране (например, с пульта наушников / Пункта управления).
+state.playing = false;
+syncVinylCrackle();
+syncMediaSessionPosition(tr);
+updateStatusBar();
+if (state.view === 'nowPlaying') hooks.render();
+}
+}
+function initBackgroundAudio(callbacks = {}) {
+if (_inited) return;
+_inited = true;
+['pointerdown', 'pointerup', 'keydown'].forEach(t => document.addEventListener(t, armAudioIdle, { capture: true, passive: true }));
+document.addEventListener('visibilitychange', () => {
+const actx = peekAudioCtx();
+const el = rtPlayback.htmlAudio;
+diag('bg.visibility', (document.hidden ? 'скрыто' : 'возврат') + ', играет=' + !!state.playing + ', ctx=' + (actx ? actx.state : 'нет') + ', через ctx=' + !!audioNeedsContext() + ', пауза=' + (el ? el.paused : true) + ', поз=' + Math.round(el ? el.currentTime : 0));
+if (document.hidden) {
+_hiddenAt = Date.now();
+_bgInterrupted = false;
+clearBgTimers();
+const tr = currentTrack();
+if (tr && tr.sourceType === 'podcast') {
+savePodProgress(tr, (el && el.currentTime) || state.trackPos, state.trackDur, true);
+}
+if (actx && actx.state === 'running' && !audioNeedsContext()) {
+actx.suspend().catch(e => diag('bg.ctx-suspend', e));
+}
+if (state.playing) {
+syncMediaSessionPosition(tr);
+[450, 1500].forEach(ms => _bgTimers.push(setTimeout(keepBackgroundAudio, ms)));
+}
+if (typeof callbacks.onHidden === 'function') callbacks.onHidden(_hiddenAt);
+} else {
+clearBgTimers();
+const elapsed = _hiddenAt ? (Date.now() - _hiddenAt) : 0;
+if (audioNeedsContext() || state.playing) resumeCtxIfNeeded('bg.ctx-resume');
+if (state.playing && !_bgInterrupted) {
+keepBackgroundAudio();
+} else if (_bgInterrupted && el && el.paused) {
+state.playing = false;
+_bgInterrupted = false;
+syncVinylCrackle();
+syncMediaSessionPosition(currentTrack());
+updateStatusBar();
+} else {
+_bgInterrupted = false;
+syncMediaSessionPosition(currentTrack());
+}
+if (typeof callbacks.onVisible === 'function') callbacks.onVisible(elapsed);
+}
+});
+window.addEventListener('pageshow', () => {
+if (state.playing || audioNeedsContext()) resumeCtxIfNeeded('app.ctx-resume');
+if (state.playing && !_bgInterrupted) keepBackgroundAudio();
+});
+}
+return { handleAudioPause, initBackgroundAudio };
 });
 Kernel.define('feat.sleep-timer', ['core.runtime', 'core.state', 'svc.toast'], (M) => {
 const { hooks } = M['core.runtime'];
@@ -18985,7 +19280,8 @@ refreshRates(false);
 }
 return { openConverter };
 });
-Kernel.define('feat.utilities', ['core.runtime', 'core.state', 'data.archive-catalogs', 'games.runtime', 'data.photo-cats', 'data.stations', 'feat.photos', 'feat.util.converter', 'feat.util.diary', 'feat.util.dictionary', 'lib.pure', 'svc.audio-fx', 'svc.haptics', 'svc.i18n', 'svc.local-db', 'svc.media-links', 'svc.toast', 'svc.statusbar'], (M) => {
+Kernel.define('feat.utilities', ['core.runtime', 'core.state', 'data.archive-catalogs', 'games.runtime', 'data.photo-cats', 'data.stations', 'feat.photos', 'feat.util.converter', 'feat.util.diary', 'feat.util.dictionary', 'lib.pure', 'svc.audius', 'svc.audio-fx', 'svc.haptics', 'svc.i18n', 'svc.local-db', 'svc.media-links', 'svc.toast', 'svc.statusbar'], (M) => {
+const audius = M['svc.audius'];
 const { openConverter } = M['feat.util.converter'];
 const { openDiary } = M['feat.util.diary'];
 const { openDictionary } = M['feat.util.dictionary'];
@@ -19655,7 +19951,7 @@ const jobs = [];
 if (want('music')) {
   const rb = (RB_ENDPOINTS && RB_ENDPOINTS[0]) || 'https://de1.api.radio-browser.info';
   jobs.push(getJson(rb + '/json/stations/search?hidebroken=true&limit=6&order=clickcount&reverse=true&name=' + encodeURIComponent(rawQ)).then(arr => (Array.isArray(arr) ? arr : []).filter(s => s && s.url_resolved && s.url_resolved.startsWith('https://')).map(s => ({ s: -10, cat: 'music', badge: 'Радио·Live', title: s.name || rawQ, sub: [s.country, s.codec].filter(Boolean).join(' · ') || 'Radio Browser', run: () => hooks.playQueueItem([{ title: s.name || rawQ, url: s.url_resolved, artist: s.country || 'Radio', isRadio: true }], 0, true) }))));
-  jobs.push(getJson('https://api.audius.co/v1/tracks/search?app_name=ipod_classic&limit=5&query=' + encodeURIComponent(rawQ)).then(j => ((j && Array.isArray(j.data)) ? j.data : []).filter(t => t && t.id).map(t => ({ s: -11, cat: 'music', badge: 'Audius', title: t.title || rawQ, sub: (t.user && t.user.name) || 'Audius', run: () => hooks.playQueueItem([{ title: t.title || rawQ, url: 'https://api.audius.co/v1/tracks/' + encodeURIComponent(t.id) + '/stream?app_name=ipod_classic', artist: (t.user && t.user.name) || 'Audius', source: 'audius' }], 0, true) }))));
+  jobs.push(audius.searchTracks(rawQ, { limit: 5, signal: sig, badge: 'AUD', fallbackTitle: rawQ, tag: 'search.audius' }).then(list => list.map(tr => ({ s: -11, cat: 'music', badge: 'Audius', title: tr.title, sub: tr.artist, run: () => hooks.playQueueItem([tr], 0, true) }))));
 }
 if (want('podcasts')) {
   jobs.push(getJson('https://itunes.apple.com/search?media=podcast&entity=podcast&limit=6&term=' + encodeURIComponent(rawQ)).then(j => ((j && Array.isArray(j.results)) ? j.results : []).filter(p => p && p.feedUrl).map(p => ({ s: -10, cat: 'podcasts', badge: 'Подкаст·Live', title: p.collectionName || p.trackName || rawQ, sub: p.artistName || 'iTunes Podcast', run: () => { state.podcastCurrentShow = { id: 'it_' + p.collectionId, title: p.collectionName || rawQ, author: p.artistName || '', feedUrl: p.feedUrl, artwork: p.artworkUrl600 || p.artworkUrl100 || '' }; openMenu('pod_show'); } }))));
@@ -22774,10 +23070,11 @@ return rows;
 };
 return { MENUS };
 });
-Kernel.define('ui.menus-library', ['core.runtime', 'core.state', 'data.stations', 'feat.utilities', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.toast', 'ui.menu-kit', 'svc.media-links'], (M) => {
+Kernel.define('ui.menus-library', ['core.runtime', 'core.state', 'data.archive-catalogs', 'data.stations', 'feat.utilities', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.toast', 'ui.menu-kit', 'svc.media-links'], (M) => {
 const links = M['svc.media-links'];
 const { hooks } = M['core.runtime'];
 const { state } = M['core.state'];
+const { IA_AUDIO } = M['data.archive-catalogs'];
 const { CLASSICAL_STATIONS, CURATED_KEXP_STATIONS, JAZZ_STATIONS, PIANO_STATIONS, WORLD_STATIONS } = M['data.stations'];
 const { openUtility } = M['feat.utilities'];
 const { ICONS } = M['svc.icons'];
@@ -22880,13 +23177,15 @@ items: () => [
 MENUS['audius_hub'] = {
 title: 'Audius: музыка без ключей',
 items: () => ['audius_electronic', 'audius_lofi', 'audius_hiphop', 'audius_indie', 'audius_dnb'].map(k => ({
-label: k === 'audius_electronic' ? 'Electronic & House' : k === 'audius_lofi' ? 'Lo-Fi & Chill' : k === 'audius_hiphop' ? 'Hip-Hop & Beats' : k === 'audius_dnb' ? 'DnB & EDM' : 'Indie & Alt',
+label: (IA_AUDIO[k] && IA_AUDIO[k].menu || k).replace(/^Audius:\s*/i, ''),
 icon: ICONS.music,
 arrow: true,
 meta: 'MP3',
 action: () => {
 openMenu('ia_' + k);
-if (!state['ia_' + k + 'Status'] || state['ia_' + k + 'Status'] === 'idle') hooks.loadArchiveAudio(k);
+const st = state['ia_' + k + 'Status'];
+const tracks = state['ia_' + k + 'Tracks'];
+if (!st || st === 'idle' || (st === 'error' && (!Array.isArray(tracks) || !tracks.length))) hooks.loadArchiveAudio(k);
 }
 }))
 };
@@ -24088,7 +24387,7 @@ return state.npAnimMode;
 }
 return { startNpSynth, stopNpSynth, cycleNpSynth, getNpSynthLabel };
 });
-Kernel.define('ui.quick-dock', ['core.runtime', 'core.state', 'data.archive-catalogs', 'data.theme-presets', 'feat.utilities', 'lib.pure', 'svc.audio-fx', 'svc.display-mode', 'svc.i18n', 'svc.local-db', 'svc.persist', 'svc.robot', 'svc.toast', 'svc.engravings', 'ui.gyro', 'ui.menu-registry', 'svc.statusbar', 'svc.theme', 'ui.visualizer'], (M) => {
+Kernel.define('ui.quick-dock', ['core.runtime', 'core.state', 'data.theme-presets', 'feat.utilities', 'lib.pure', 'svc.audio-fx', 'svc.display-mode', 'svc.i18n', 'svc.local-db', 'svc.persist', 'svc.robot', 'svc.toast', 'svc.engravings', 'ui.gyro', 'ui.menu-registry', 'svc.statusbar', 'svc.theme', 'ui.visualizer'], (M) => {
 const { mediaRobotRun } = M['svc.robot'];
 const { hooks } = M['core.runtime'];
 const { rtVideo } = M['core.runtime'];
@@ -25651,8 +25950,9 @@ state.wheelHold.left = state.wheelHold.right = state.wheelHold.bottom = state.wh
 });
 return { checkHoldGuard };
 });
-Kernel.define('app', ['feat.loaders', 'feat.playback', 'feat.viewers', 'ui.menu-registry', 'svc.local-db', 'svc.statusbar', 'core.runtime', 'svc.icons', 'svc.cache', 'svc.robot', 'svc.toast', 'svc.haptics', 'svc.persist', 'core.state', 'data.archive-catalogs', 'data.stations', 'lib.pure', 'svc.display-mode', 'svc.engravings', 'svc.theme', 'ui.menu-items', 'ui.coverflow', 'ui.renderer', 'ui.navigation', 'feat.sleep-timer', 'svc.podcasts', 'lib.diag'], (M) => {
+Kernel.define('app', ['feat.background-audio', 'feat.loaders', 'feat.playback', 'feat.viewers', 'ui.menu-registry', 'svc.local-db', 'svc.statusbar', 'core.runtime', 'svc.icons', 'svc.cache', 'svc.robot', 'svc.toast', 'svc.haptics', 'svc.persist', 'core.state', 'data.archive-catalogs', 'data.stations', 'lib.pure', 'svc.display-mode', 'svc.engravings', 'svc.theme', 'ui.menu-items', 'ui.coverflow', 'ui.renderer', 'ui.navigation', 'feat.sleep-timer', 'svc.podcasts', 'lib.diag'], (M) => {
 const { diag } = M['lib.diag'];
+const { handleAudioPause, initBackgroundAudio } = M['feat.background-audio'];
 const { loadArchiveAudio, loadArchiveVideo, loadComics, loadRadioBrowserStations } = M['feat.loaders'];
 const { bindAudio, endPractice, freshAudio, mountAudioEl, nextTrack, playQueueItem, prevTrack, seekBy, togglePlay, updateMediaSession } = M['feat.playback'];
 const { startComicReader, startVideoPlayer, toggleFavVideo, videoStepTrack } = M['feat.viewers'];
@@ -25661,12 +25961,12 @@ const { mediaRobotRun } = M['svc.robot'];
 const { loadLocalMusic, loadMy, saveLastLocalPosition } = M['svc.local-db'];
 const { initBatteryMonitor } = M['svc.statusbar'];
 const { ICONS } = M['svc.icons'];
-const { cycleSpeed: cyclePodSpeedApp, getSpeed: getPodSpeedApp, isSubscribed: isPodSubApp, saveProgress: savePodProgressApp, toggleSubscribe: togglePodSubApp } = M['svc.podcasts'];
+const { cycleSpeed: cyclePodSpeedApp, getSpeed: getPodSpeedApp, isSubscribed: isPodSubApp, toggleSubscribe: togglePodSubApp } = M['svc.podcasts'];
 const { cacheGet } = M['svc.cache'];
 const { showToast } = M['svc.toast'];
-const { IS_IOS, getAudioCtx, peekAudioCtx, uiSound } = M['svc.haptics'];
+const { IS_IOS, getAudioCtx, uiSound } = M['svc.haptics'];
 const { loadState } = M['svc.persist'];
-const { IA_AUDIO, IA_COMICS, IA_VIDEO, PODCAST_ARCHIVE_CATS, RB_TAGS, TRAILERS_DATA } = M['data.archive-catalogs'];
+const { IA_AUDIO, IA_COMICS, IA_VIDEO, RB_TAGS, TRAILERS_DATA } = M['data.archive-catalogs'];
 const { ELECTRO_CURATED_STATIONS, FIP_STATIONS, KIDS_SYNTH_TRACKS, RP_STATIONS, SYNTH_TRACKS, VINYL_CURATED_STATIONS, WORLD_STATIONS } = M['data.stations'];
 const { FAV_KEY, PR_KEY, dayKey } = M['lib.pure'];
 const { practice, state } = M['core.state'];
@@ -25802,63 +26102,20 @@ const r = e && e.reason;
 const msg = r && r.message ? r.message : String(r || 'Promise rejected');
 recordAppError('rej', msg, '');
 });
-let hiddenAt = 0;
-const audioNeedsContext = () => state.sourceType === 'synth' || state.vinylCrackle || practice.tainted;
-function keepBackgroundAudio() {
-if (!state.playing) return;
-const ac = peekAudioCtx();
-if (ac && audioNeedsContext() && ac.state !== 'running' && ac.state !== 'closed') ac.resume().catch(e => diag('bg.ctx-resume', e));
-const el = rtPlayback.htmlAudio;
-if (el && !practice.bellRunning && el.paused && !el.ended && el.getAttribute('src')) el.play().catch(e => diag('bg.play', e));
-}
-// Экономия батареи: после 20 с без действий отпускаем звуковое железо.
-// Следующий клик разбудит его через getAudioCtx().
-let audioIdleTimer = 0;
-const armAudioIdle = () => {
-clearTimeout(audioIdleTimer);
-audioIdleTimer = setTimeout(() => {
-const ac = peekAudioCtx();
-if (!ac || ac.state !== 'running') return;
-const busy = state.playing || practice.tainted || practice.timerEnd || practice.bellRunning || practice.tick
-|| ['game', 'utility', 'videoPlayer', 'trailer'].includes(state.view);
-if (busy) armAudioIdle();
-else ac.suspend().catch(e => diag('idle.ctx-suspend', e));
-}, 20000);
-};
-['pointerdown', 'pointerup', 'keydown'].forEach(t => document.addEventListener(t, armAudioIdle, { capture: true, passive: true }));
 hooks.onAudioTimeUpdate = () => saveLastLocalPosition(false);
-hooks.onAudioPause = () => { saveLastLocalPosition(true); armAudioIdle(); };
-document.addEventListener('visibilitychange', () => {
-const actx = peekAudioCtx();
-diag('bg.visibility', (document.hidden ? 'скрыто' : 'возврат') + ', играет=' + !!state.playing + ', ctx=' + (actx ? actx.state : 'нет') + ', через ctx=' + !!audioNeedsContext() + ', пауза=' + rtPlayback.htmlAudio.paused + ', поз=' + Math.round(rtPlayback.htmlAudio.currentTime));
-if (document.hidden) {
-hiddenAt = Date.now();
-const podTr = state.queue && state.queue[state.queueIndex];
-if (podTr && podTr.sourceType === 'podcast') {
-savePodProgressApp(podTr, rtPlayback.htmlAudio.currentTime || state.trackPos, state.trackDur, true);
-}
-if (actx && actx.state === 'running' && !audioNeedsContext()) {
-actx.suspend().catch(e => diag('bg.ctx-suspend', e));
-}
-if (state.playing) [700, 2500].forEach(ms => setTimeout(keepBackgroundAudio, ms));
-}
-else {
-if (hiddenAt && Date.now() - hiddenAt > 120000) {
+hooks.onAudioPause = (meta) => { saveLastLocalPosition(true); handleAudioPause(meta); };
+initBackgroundAudio({
+onVisible(elapsed) {
+if (elapsed > 120000) {
 state.adultUnlocked = false;
 if (needCode() && openedLocks.size) { while (state.menuStack.length) hooks.goBack(); }
 }
-if (actx && actx.state === 'suspended') actx.resume().catch(e => diag('bg.ctx-resume', e));
-keepBackgroundAudio();
 if (state.view === 'nowPlaying') hooks.render();
-if (state.theme === 'auto' && Date.now() - hiddenAt > 600000) applyTheme(true);
+if (state.theme === 'auto' && elapsed > 600000) applyTheme(true);
 setTimeout(() => { if (!document.hidden) mediaRobotRun(false); }, 1500);
 }
 });
 window.addEventListener('online', () => { setTimeout(() => { if (!document.hidden) mediaRobotRun(false); }, 3000); });
-window.addEventListener('pageshow', () => {
-const actx = peekAudioCtx();
-if (actx && actx.state === 'suspended') actx.resume().catch(e => diag('app.ctx-resume', e));
-});
 let lastAutoTheme = autoThemeName();
 setInterval(() => {
 if (state.theme === 'auto' && !document.hidden) {

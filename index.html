@@ -352,12 +352,51 @@ const EQ_BANDS = [
 { freq: 3600, type: 'peaking', q: 0.85 },
 { freq: 11500, type: 'highshelf' }
 ];
-function normalizeAndroidVibration(pattern) {
-if (Array.isArray(pattern)) {
-return pattern.map((v, i) => (i % 2 === 0 ? Math.max(10, Math.min(45, Math.round(v))) : Math.max(14, Math.round(v))));
+const ANDROID_HAPTIC_PROFILES = {
+soft: {
+tick: 3,
+tickFast: 2,
+inertia: 2,
+tap: 5,
+select: 7,
+bump: [3, 36, 2],
+hold: [4, 34, 4],
+alarm: [45, 70, 65]
+},
+medium: {
+tick: 6,
+tickFast: 5,
+inertia: 4,
+tap: 9,
+select: 12,
+bump: [7, 30, 5],
+hold: [8, 28, 8],
+alarm: [90, 70, 120]
 }
-const ms = Number(pattern) || 12;
-return Math.max(10, Math.min(35, Math.round(ms)));
+};
+function normalizeAndroidVibration(pattern, profile = 'soft') {
+const isSoft = profile !== 'medium';
+if (Array.isArray(pattern)) {
+const minPulse = isSoft ? 2 : 5;
+const maxPulse = isSoft ? 20 : 32;
+const minGap = isSoft ? 28 : 20;
+const scale = isSoft ? 0.48 : 0.85;
+const gapScale = isSoft ? 1.2 : 1;
+return pattern.map((v, i) => (i % 2 === 0
+? Math.max(minPulse, Math.min(maxPulse, Math.round((Number(v) || 0) * scale)))
+: Math.max(minGap, Math.round((Number(v) || 0) * gapScale))));
+}
+const ms = Number(pattern) || 8;
+if (isSoft) return Math.max(2, Math.min(14, Math.round(ms * 0.45)));
+return Math.max(5, Math.min(24, Math.round(ms * 0.85)));
+}
+function resolveAndroidHaptic(kindOrPattern, profile = 'soft') {
+const prof = ANDROID_HAPTIC_PROFILES[profile === 'medium' ? 'medium' : 'soft'];
+if (typeof kindOrPattern === 'string' && Object.prototype.hasOwnProperty.call(prof, kindOrPattern)) {
+const v = prof[kindOrPattern];
+return Array.isArray(v) ? v.slice() : v;
+}
+return normalizeAndroidVibration(kindOrPattern, profile);
 }
 const rfUrls = n => [
 `https://icecast.radiofrance.fr/${n}-midfi.mp3?id=radiofrance`,
@@ -573,7 +612,7 @@ remove: id => tx('readwrite', s => s.delete(id)),
 clear: () => tx('readwrite', s => s.clear())
 };
 }
-return { CACHE_MAX_ENTRIES, createIdbStore, CACHE_PREFIX, CACHE_TTL_MS, CASE_ENGRAVE_ZONES, EQ_BANDS, EQ_PRESETS, FAV_KEY, G, GAME_KEY, GEO_KEY, HEALTH_TTL_MS, LANGS, LANG_FLAGS, LAST_LOCAL_KEY, LOCKABLE, PHI, PR_KEY, RB_ENDPOINTS, RF, ROBOT_KEY, SEEN_KEY, STEP_RAD, TOK, WHEEL_INERTIA_DECAY, WHEEL_INERTIA_MAX, WHEEL_INERTIA_MIN, WHEEL_KEY, WHEEL_LIT_ORDER, archiveThumbUrl, byId, dayKey, detectFormatFromNameOrMime, detectZone, escapeHtml, fillRoundRect, fmtMS, formatTime, hashStr, iaHash, iaSearchUrl, isPowerConstrained, mkSt, normSearchText, normTitle, normalizeAndroidVibration, pinHex, ptrXY, rfUrls, rotateTilt, rpUrls, safeCssBg, safeUrl, srgUrls, sslUrls, stripTags, sunEvents, wrapGyro180, parseDurationSec };
+return { CACHE_MAX_ENTRIES, createIdbStore, CACHE_PREFIX, CACHE_TTL_MS, CASE_ENGRAVE_ZONES, EQ_BANDS, EQ_PRESETS, FAV_KEY, G, GAME_KEY, GEO_KEY, HEALTH_TTL_MS, LANGS, LANG_FLAGS, LAST_LOCAL_KEY, LOCKABLE, PHI, PR_KEY, RB_ENDPOINTS, RF, ROBOT_KEY, SEEN_KEY, STEP_RAD, TOK, WHEEL_INERTIA_DECAY, WHEEL_INERTIA_MAX, WHEEL_INERTIA_MIN, WHEEL_KEY, WHEEL_LIT_ORDER, archiveThumbUrl, byId, dayKey, detectFormatFromNameOrMime, detectZone, escapeHtml, fillRoundRect, fmtMS, formatTime, hashStr, iaHash, iaSearchUrl, isPowerConstrained, mkSt, normSearchText, normTitle, resolveAndroidHaptic, pinHex, ptrXY, rfUrls, rotateTilt, rpUrls, safeCssBg, safeUrl, srgUrls, sslUrls, stripTags, sunEvents, wrapGyro180, parseDurationSec };
 });
 Kernel.define('i18n.dictionaries', [], (M) => {
 const TRI = `Штрихи корпуса|Case Brushed Lines
@@ -732,6 +771,8 @@ U2 Черн/Красн|U2 Black/Red
 Перемешать все|Shuffle all
 Подсветка экрана|Backlight
 Вибрация|Vibration
+Мягкая|Soft
+Стандарт|Standard
 Щелчки колеса|Wheel clicks
 Треск винила|Vinyl crackle
 Таймер сна: пауза|Sleep timer: paused
@@ -2208,6 +2249,8 @@ const HE = {"Винтажная фотография (CC)":"צילום וינט�
 "Тёмный":"כהה",
 "Звук щелчка":"צליל גלגל",
 "Вибрация":"רטט",
+"Мягкая":"רך",
+"Стандарт":"רגיל",
 "Звук диска HDD":"צליל דיסק HDD",
 "Замок":"נעילה",
 "Закрытые разделы":"מדורים נעולים",
@@ -6775,6 +6818,7 @@ selectedIndex: 0,
 scrollOffset: 0,
 clickSound: true,
 vibrateOn: true,
+vibrateProfile: 'soft',
 backlight: true,
 vinylCrackle: false,
 hddSound: true,
@@ -8473,12 +8517,12 @@ return true;
 } catch (_) {}
 return false;
 }
-return { bindFullscreenBtn, canVideoPip, exitFullscreenIfAny, pulseVideoHud, setWakeLock, toggleVideoPip };
+return { bindFullscreenBtn, exitFullscreenIfAny, pulseVideoHud };
 });
 Kernel.define('svc.haptics', ['core.state', 'data.theme-presets', 'lib.pure', 'svc.toast', 'svc.theme'], (M) => {
 const { practice, state } = M['core.state'];
 const { THEME_PRESETS } = M['data.theme-presets'];
-const { normalizeAndroidVibration } = M['lib.pure'];
+const { resolveAndroidHaptic } = M['lib.pure'];
 const { showToast } = M['svc.toast'];
 const { autoThemeName } = M['svc.theme'];
 let actx = null;
@@ -8524,15 +8568,13 @@ const IS_IOS = typeof navigator !== 'undefined' && (
 (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 );
 let lastHapticTickAt = 0;
+let lastHapticBumpAt = 0;
 let lastTapticAt = 0;
 let hapticBlockedWarned = false;
 let _tapticEl = null;
 function resetHapticWarning() { hapticBlockedWarned = false; }
-function haptic(pattern, force = false) {
-if (!state.vibrateOn) return false;
-const now = performance.now();
-if (IS_IOS) {
-if (!force && now - lastTapticAt < 32) return false;
+function fireIosTaptic(now, minGap, force) {
+if (!force && now - lastTapticAt < minGap) return false;
 lastTapticAt = now;
 if (!_tapticEl || !_tapticEl.isConnected) {
 _tapticEl = document.getElementById('tapticInput') || document.getElementById('tapticTrigger');
@@ -8542,6 +8584,7 @@ try { _tapticEl.click(); return true; } catch (e) {}
 }
 return false;
 }
+function fireAndroidVibrate(payload, force) {
 if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') {
 if (force && !hapticBlockedWarned) {
 hapticBlockedWarned = true;
@@ -8549,11 +8592,8 @@ showToast('Нет Vibration API (откройте в Chrome по HTTPS)');
 }
 return false;
 }
-const isTick = !force && typeof pattern === 'number' && pattern <= 9;
-if (isTick && now - lastHapticTickAt < 26) return false;
-if (isTick) lastHapticTickAt = now;
 try {
-const ok = navigator.vibrate(normalizeAndroidVibration(pattern));
+const ok = navigator.vibrate(payload);
 if (!ok && force && !hapticBlockedWarned) {
 hapticBlockedWarned = true;
 const proto = (typeof location !== 'undefined' && location.protocol) || '';
@@ -8566,8 +8606,51 @@ return !!ok;
 return false;
 }
 }
+function hapticTick(opts) {
+if (!state.vibrateOn) return false;
+const now = performance.now();
+const speed = (opts && typeof opts.speed === 'number') ? Math.abs(opts.speed) : 0;
+const inertia = !!(opts && opts.inertia);
+if (IS_IOS) {
+return fireIosTaptic(now, inertia ? 54 : 36, false);
+}
+if (inertia && speed < 0.0012) return false;
+let minGap = 40;
+let kind = 'tick';
+if (inertia) {
+const slowFactor = Math.max(0, Math.min(1, 1 - speed / 0.015));
+minGap = Math.round(58 + slowFactor * 36);
+kind = 'inertia';
+} else if (speed > 0.012) {
+minGap = 56;
+kind = 'tickFast';
+} else if (speed > 0.006) {
+minGap = 46;
+}
+if (now - lastHapticTickAt < minGap) return false;
+lastHapticTickAt = now;
+const profile = state.vibrateProfile === 'medium' ? 'medium' : 'soft';
+return fireAndroidVibrate(resolveAndroidHaptic(kind, profile), false);
+}
+function haptic(pattern, force = false) {
+if (!state.vibrateOn) return false;
+const now = performance.now();
+if (IS_IOS) {
+return fireIosTaptic(now, 32, force);
+}
+const isBump = pattern === 'bump';
+if (isBump) {
+if (now - lastHapticBumpAt < 180) return false;
+lastHapticBumpAt = now;
+}
+const isTick = !force && (pattern === 'tick' || pattern === 'tickFast' || pattern === 'inertia' || (typeof pattern === 'number' && pattern <= 10));
+if (isTick && now - lastHapticTickAt < 38) return false;
+if (isTick) lastHapticTickAt = now;
+const profile = state.vibrateProfile === 'medium' ? 'medium' : 'soft';
+return fireAndroidVibrate(resolveAndroidHaptic(pattern, profile), force);
+}
 const peekAudioCtx = () => actx;
-return { IS_IOS, getAudioCtx, haptic, peekAudioCtx, resetHapticWarning, uiMood, uiSound };
+return { IS_IOS, getAudioCtx, haptic, hapticTick, peekAudioCtx, resetHapticWarning, uiMood, uiSound };
 });
 Kernel.define('svc.i18n', ['core.state', 'i18n.dictionaries', 'lib.pure'], (M) => {
 const { state } = M['core.state'];
@@ -9951,11 +10034,10 @@ removeCustomShow, saveProgress,
 searchItunesPodcasts, toggleSubscribe
 };
 });
-Kernel.define('svc.local-db', ['svc.audio-tags', 'svc.local-music', 'svc.my-recordings'], (M) => {
+Kernel.define('svc.local-db', ['svc.local-music', 'svc.my-recordings'], (M) => {
 const { clearLocalMusic, deleteLocalTrack, filesInput, folderInput, kidsFilesInput, kidsFolderInput, loadLocalMusic, openMenu, saveLastLocalPosition } = M['svc.local-music'];
 const { deleteMy, loadMy, myInput } = M['svc.my-recordings'];
-const { parseMp4Basic } = M['svc.audio-tags'];
-return { clearLocalMusic, deleteLocalTrack, deleteMy, filesInput, folderInput, kidsFilesInput, kidsFolderInput, loadLocalMusic, loadMy, myInput, openMenu, parseMp4Basic, saveLastLocalPosition };
+return { clearLocalMusic, deleteLocalTrack, deleteMy, filesInput, folderInput, kidsFilesInput, kidsFolderInput, loadLocalMusic, loadMy, myInput, openMenu, saveLastLocalPosition };
 });
 Kernel.define('svc.local-music', ['svc.toast', 'lib.pure', 'core.state', 'core.runtime', 'data.stations', 'svc.audio-fx', 'svc.wheel-fx', 'svc.audio-tags'], (M) => {
 const { showToast } = M['svc.toast'];
@@ -10469,6 +10551,7 @@ const saved = JSON.parse(_raw);
 if (saved) {
 if (typeof saved.clickSound === 'boolean') state.clickSound = saved.clickSound;
 if (typeof saved.vibrateOn === 'boolean') state.vibrateOn = saved.vibrateOn;
+if (saved.vibrateProfile === 'soft' || saved.vibrateProfile === 'medium') state.vibrateProfile = saved.vibrateProfile;
 if (typeof saved.colorblindMode === 'boolean') state.colorblindMode = saved.colorblindMode;
 if (typeof saved.batteryLiveSim === 'boolean') state.batteryLiveSim = saved.batteryLiveSim;
 if (typeof saved.batteryShowPct === 'boolean') state.batteryShowPct = saved.batteryShowPct;
@@ -10565,6 +10648,7 @@ try {
 const raw = JSON.stringify({
 clickSound: state.clickSound,
 vibrateOn: state.vibrateOn,
+vibrateProfile: state.vibrateProfile,
 colorblindMode: state.colorblindMode,
 batteryLiveSim: state.batteryLiveSim,
 batteryShowPct: state.batteryShowPct,
@@ -19573,7 +19657,7 @@ function finishTimer() {
 running = false;
 remMs = 0;
 if (utilTimer) { clearInterval(utilTimer); utilTimer = null; }
-if (state.vibrateOn && navigator.vibrate) { try { navigator.vibrate([120, 80, 160]); } catch (_) {} }
+haptic('alarm', true);
 if (!state.playing && typeof bellUrl === 'function') {
 try { new Audio(bellUrl(1)).play().catch(() => uiSound('select')); } catch (_) { uiSound('select'); }
 } else {
@@ -22158,7 +22242,7 @@ const { state } = M['core.state'];
 const { EQ_PRESETS } = M['lib.pure'];
 const { playHddSpinUp, syncVinylCrackle } = M['svc.audio-fx'];
 const { syncCaseEngravings } = M['svc.engravings'];
-const { haptic, resetHapticWarning } = M['svc.haptics'];
+const { IS_IOS, haptic, resetHapticWarning } = M['svc.haptics'];
 const { T } = M['svc.i18n'];
 const { openMenu } = M['svc.local-db'];
 const { saveState } = M['svc.persist'];
@@ -22283,8 +22367,23 @@ action: () => { state.hddSound = !state.hddSound; if (state.hddSound) playHddSpi
 },
 {
 label: 'Вибрация',
-meta: state.vibrateOn ? 'Вкл' : 'Выкл',
-action: () => { state.vibrateOn = !state.vibrateOn; resetHapticWarning(); if (state.vibrateOn) haptic(15, true); saveState(); hooks.render(); }
+meta: !state.vibrateOn ? 'Выкл' : (IS_IOS ? 'Вкл' : (state.vibrateProfile === 'medium' ? 'Стандарт' : 'Мягкая')),
+action: () => {
+if (IS_IOS) {
+state.vibrateOn = !state.vibrateOn;
+} else if (!state.vibrateOn) {
+state.vibrateOn = true;
+state.vibrateProfile = 'soft';
+} else if (state.vibrateProfile !== 'medium') {
+state.vibrateProfile = 'medium';
+} else {
+state.vibrateOn = false;
+}
+resetHapticWarning();
+if (state.vibrateOn) haptic('select', true);
+saveState();
+hooks.render();
+}
 }
 ]
 };
@@ -24831,7 +24930,7 @@ liHoldTimer = null;
 if (checkHoldGuard()) return;
 liHoldFired = true;
 getAudioCtx();
-haptic([12, 20, 12]);
+haptic('hold', true);
 uiSound('select');
 state.selectedIndex = realIdx;
 item.longAction();
@@ -25435,7 +25534,7 @@ const { state } = M['core.state'];
 const { capsOf, dispatchGameInput, init: gamesInit } = M['games'];
 const { GAME_KEY, STEP_RAD, WHEEL_INERTIA_DECAY, WHEEL_INERTIA_MAX, WHEEL_INERTIA_MIN, WHEEL_KEY, WHEEL_LIT_ORDER, detectZone } = M['lib.pure'];
 const { VOL_REAL, currentTrack, playButtonClick, playWheelClick } = M['svc.audio-fx'];
-const { IS_IOS, getAudioCtx, haptic, uiSound } = M['svc.haptics'];
+const { IS_IOS, getAudioCtx, haptic, hapticTick, uiSound } = M['svc.haptics'];
 const { T } = M['svc.i18n'];
 const { saveState } = M['svc.persist'];
 const { closeCustomStationModal, stationModal } = M['svc.station-modal'];
@@ -25453,24 +25552,26 @@ const isInputView = () => state.view === 'game' || state.view === 'pin' || state
 function checkHoldGuard() {
 if (state.hold) {
 showToast('Включена блокировка HOLD (H)');
-haptic([10, 25, 10]);
+haptic('bump');
 return true;
 }
 return false;
 }
 const CAN_WHEEL_VOLUME = VOL_REAL;
 let wheelControlMode = CAN_WHEEL_VOLUME ? 'volume' : 'seek';
-function onWheelStep(dir) {
+function onWheelStep(dir, meta) {
 if (checkHoldGuard()) return;
+const tickMeta = { speed: (meta && (meta.pointer || meta.inertia)) ? Math.abs(rtWheel.inertiaVel || 0) : 0, inertia: !!(meta && meta.inertia) };
 if (quickDock.open) {
 const len = getQuickDockItems().length;
 const next = Math.max(0, Math.min(len - 1, quickDock.idx + dir));
 if (next !== quickDock.idx) {
 quickDock.idx = next;
 playWheelClick();
-haptic(6);
+hapticTick(tickMeta);
 renderQuickDock();
 } else {
+if (!tickMeta.inertia) haptic('bump');
 uiSound('bump');
 }
 return;
@@ -25481,11 +25582,12 @@ const items = hooks.getMenuItems(state.currentMenu);
 if (items.length === 0) return;
 const next = state.selectedIndex + dir;
 if (next >= 0 && next < items.length) {
-haptic(10);
+hapticTick(tickMeta);
 state.selectedIndex = next;
 hooks.render(items);
 } else {
-haptic([10, 24, 10], true);
+if (tickMeta.inertia) stopWheelInertia();
+haptic('bump');
 uiSound('bump');
 }
 return;
@@ -25494,17 +25596,18 @@ const len = (state.cfList || []).length;
 if (len > 0) {
 const next = state.cfIndex + dir;
 if (next >= 0 && next < len) {
-haptic(10);
+hapticTick(tickMeta);
 state.cfIndex = next;
 state.cfFlipped = false;
 hooks.render();
 } else {
-haptic([10, 20, 10], true);
+if (tickMeta.inertia) stopWheelInertia();
+haptic('bump');
 }
 }
 return;
 }
-haptic(10);
+hapticTick(tickMeta);
 if (state.view === 'nowPlaying' || state.view === 'visualizer') {
 if (CAN_WHEEL_VOLUME && wheelControlMode === 'volume') {
 wheelVolume(dir);
@@ -25538,7 +25641,7 @@ if (checkHoldGuard()) return;
 tryGyroResume();
 if (quickDock.open) {
 uiSound('select');
-haptic(15, true);
+haptic('select', true);
 const items = getQuickDockItems();
 const it = items[quickDock.idx];
 if (it && it.action) it.action();
@@ -25546,7 +25649,7 @@ if (quickDock.open) renderQuickDock();
 return;
 }
 if (state.view !== 'nowPlaying') uiSound('select');
-haptic(15, true);
+haptic('select', true);
 if (state.view === 'menu') {
 const items = hooks.getMenuItems(state.currentMenu);
 const item = items[state.selectedIndex];
@@ -25581,7 +25684,7 @@ dispatchActiveInput('center', 1);
 function onMenuButton() {
 if (checkHoldGuard()) return;
 uiSound('back');
-haptic(11, true);
+haptic('tap', true);
 if (quickDock.open) { closeQuickDock(); return; }
 hooks.goBack();
 }
@@ -25604,7 +25707,7 @@ rtWheel.menuHoldTimer = setTimeout(() => {
 rtWheel.menuHoldTimer = null;
 if (rtWheel.pointerMoved || checkHoldGuard()) return;
 rtWheel.menuHoldFired = true;
-haptic([12, 18, 12], true);
+haptic('hold', true);
 onMenuButton();
 }, 520);
 } else if (rtWheel.downZone === 'top' && state.view !== 'game' && state.view !== 'pin') {
@@ -25612,7 +25715,7 @@ rtWheel.menuHoldTimer = setTimeout(() => {
 rtWheel.menuHoldTimer = null;
 if (rtWheel.pointerMoved || checkHoldGuard()) return;
 rtWheel.menuHoldFired = true;
-haptic([12, 18, 12]);
+haptic('hold', true);
 uiSound('select');
 if (quickDock.open) closeQuickDock();
 else openQuickDock();
@@ -25646,12 +25749,12 @@ clearZonePress();
 }
 while (rtWheel.accumAngle >= STEP_RAD) {
 rtWheel.accumAngle -= STEP_RAD;
-onWheelStep(1);
+onWheelStep(1, { pointer: true });
 flashWheelLabelByAngle(clientX, clientY, m.angle);
 }
 while (rtWheel.accumAngle <= -STEP_RAD) {
 rtWheel.accumAngle += STEP_RAD;
-onWheelStep(-1);
+onWheelStep(-1, { pointer: true });
 flashWheelLabelByAngle(clientX, clientY, m.angle);
 }
 }
@@ -25671,7 +25774,7 @@ const usedNativeSwitch = IS_IOS && rtWheel.downZone && !rtWheel.pointerMoved && 
 if (!rtWheel.pointerMoved && rtWheel.downZone) {
 if (rtWheel.downZone === 'top') {
 if (state.view === 'game' && capsOf(state.activeGame).ownsTopZone && dispatchGameInput('up', 1)) {
-if (!checkHoldGuard()) { playButtonClick(); if (!usedNativeSwitch) haptic(11, true); }
+if (!checkHoldGuard()) { playButtonClick(); if (!usedNativeSwitch) haptic('tap', true); }
 } else {
 onMenuButton();
 }
@@ -25679,7 +25782,7 @@ onMenuButton();
 else if (rtWheel.downZone === 'bottom') {
 if (!checkHoldGuard()) {
 if ((isInputView() && hasActiveInputHandler()) || (state.view === 'videoPlayer' && rtVideo.activeVideoEl)) playButtonClick();
-if (!usedNativeSwitch) haptic(12, true);
+if (!usedNativeSwitch) haptic('tap', true);
 if (isInputView() && hasActiveInputHandler()) dispatchActiveInput('play', 1);
 else if (state.view === 'videoPlayer' && rtVideo.activeVideoEl) {
 if (rtVideo.activeVideoEl.paused) rtVideo.activeVideoEl.play();
@@ -25689,7 +25792,7 @@ else rtVideo.activeVideoEl.pause();
 } else if (rtWheel.downZone === 'right') {
 if (!checkHoldGuard()) {
 playButtonClick();
-if (!usedNativeSwitch) haptic(11, true);
+if (!usedNativeSwitch) haptic('tap', true);
 if (isInputView() && hasActiveInputHandler()) dispatchActiveInput('next', 1);
 else if (state.view === 'videoPlayer') hooks.videoStepTrack(1);
 else hooks.nextTrack(true);
@@ -25697,7 +25800,7 @@ else hooks.nextTrack(true);
 } else if (rtWheel.downZone === 'left') {
 if (!checkHoldGuard()) {
 playButtonClick();
-if (!usedNativeSwitch) haptic(11, true);
+if (!usedNativeSwitch) haptic('tap', true);
 if (isInputView() && hasActiveInputHandler()) dispatchActiveInput('prev', -1);
 else if (state.view === 'videoPlayer') hooks.videoStepTrack(-1);
 else hooks.prevTrack();
@@ -25727,7 +25830,7 @@ rtWheel.accumAngle += rtWheel.inertiaVel * dt;
 const dir = rtWheel.inertiaVel > 0 ? 1 : -1;
 while (Math.abs(rtWheel.accumAngle) >= STEP_RAD) {
 rtWheel.accumAngle -= dir * STEP_RAD;
-onWheelStep(dir);
+onWheelStep(dir, { inertia: true });
 flashWheelLabelByDir(dir);
 }
 rtWheel.inertiaVel *= Math.pow(WHEEL_INERTIA_DECAY, dt / 16.7);
@@ -25834,22 +25937,22 @@ rtWheel.centerHoldTimer = null;
 if (checkHoldGuard()) return;
 if (state.view === 'nowPlaying') {
 rtWheel.centerHoldFired = true;
-haptic([12, 20, 12]);
+haptic('hold', true);
 uiSound('select');
 toggleFavTrack(currentTrack());
 } else if (state.view === 'photo' && state.photoList[state.photoIdx]) {
 rtWheel.centerHoldFired = true;
-haptic([12, 20, 12]);
+haptic('hold', true);
 uiSound('select');
 toggleFavPhoto(state.photoList[state.photoIdx]);
 } else if (state.view === 'videoPlayer' && state.currentVideo) {
 rtWheel.centerHoldFired = true;
-haptic([12, 20, 12]);
+haptic('hold', true);
 uiSound('select');
 hooks.toggleFavVideo(state.currentVideo);
 } else if (state.view === 'comic' && state.currentComic) {
 rtWheel.centerHoldFired = true;
-haptic([12, 20, 12]);
+haptic('hold', true);
 uiSound('select');
 toggleFavComic(state.currentComic);
 } else if (state.view === 'menu') {
@@ -25857,7 +25960,7 @@ const items = hooks.getMenuItems(state.currentMenu);
 const item = items[state.selectedIndex];
 if (item && item.longAction) {
 rtWheel.centerHoldFired = true;
-haptic([12, 20, 12]);
+haptic('hold', true);
 uiSound('select');
 item.longAction();
 }

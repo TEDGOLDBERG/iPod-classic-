@@ -23,6 +23,7 @@ body.eco .modal-backdrop{background:rgba(10,14,22,0.86);}
 body.eco .ipod{-webkit-box-reflect:none;}
 body.eco .np-bar-fill::after,body.eco.theme-lotr_ring .wheel::after{animation:none !important;}
 body.eco.theme-lotr_ring .lotr-ring-script,body.eco.theme-lotr_ring .lotr-case-elvish{animation:none !important;filter:none;will-change:auto;}
+body.is-android{text-rendering:auto;}body.is-android::before{display:none !important;content:none !important;}body.is-android .ipod{transform:scale(var(--ipod-scale, 1));}body.is-android *,body.is-android *::before,body.is-android *::after{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}body.is-android .quick-dock{background:rgba(14, 17, 23, 0.94);}body.is-android .toast-overlay,body.is-android .vol-overlay{background:linear-gradient(180deg, rgba(32, 41, 56, 0.96) 0%, rgba(15, 21, 31, 0.98) 100%);}body.is-android .video-hud{background:rgba(10, 15, 28, 0.94);}body.is-android .modal-backdrop{background:rgba(10, 14, 22, 0.84);}body.is-android .wheel{contain:layout style;}body.is-android .menu-item{transition:none !important;contain:layout style;}body.is-android .wheel-ripple{display:none !important;}body.is-android .np-bar-fill::after{animation:none !important;display:none !important;}
 </style>
 </head>
 <body class="theme-classic">
@@ -8567,6 +8568,10 @@ const IS_IOS = typeof navigator !== 'undefined' && (
 /iPad|iPhone|iPod/.test(navigator.userAgent || '') ||
 (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 );
+const IS_ANDROID = !IS_IOS && typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent || '');
+if (IS_ANDROID && typeof document !== 'undefined' && document.body) {
+document.body.classList.add('is-android');
+}
 let lastHapticTickAt = 0;
 let lastHapticBumpAt = 0;
 let lastTapticAt = 0;
@@ -11673,33 +11678,46 @@ bat.addEventListener('chargingchange', sync);
 }).catch(() => {});
 }
 }
+let _sbCache = null;
+let _eqBadgeEl = null;
 function updateStatusBar() {
-if (state.view === 'menu') statusTitle.textContent = T(getMenuTitle(state.currentMenu));
-else if (state.view === 'nowPlaying') statusTitle.textContent = T('Сейчас играет');
+let nextTitle = '';
+if (state.view === 'menu') nextTitle = T(getMenuTitle(state.currentMenu));
+else if (state.view === 'nowPlaying') nextTitle = T('Сейчас играет');
 else if (state.view === 'game') {
-statusTitle.textContent = T(gameNameById(state.activeGame) || 'Игра');
-} else if (state.view === 'videoPlayer') statusTitle.textContent = T(state.currentVideo ? state.currentVideo.title : 'Видео');
-else if (state.view === 'trailer') statusTitle.textContent = T('Трейлеры');
-else if (state.view === 'visualizer') statusTitle.textContent = T(['Осциллограф', 'Спектр', 'Винил'][state.vizMode] || 'Визуал');
-else if (state.view === 'coverflow') statusTitle.textContent = T(state.cfTitle || (state.cfMode === 'vinyl' ? 'Cover Flow • Винил' : 'Cover Flow'));
-else if (state.view === 'codecs') statusTitle.textContent = T('Кодеки');
-else if (state.view === 'pin') statusTitle.textContent = T('Код доступа');
-else if (state.view === 'comic') statusTitle.textContent = T(state.currentComic ? state.currentComic.title : 'Комикс');
-else if (state.view === 'about') statusTitle.textContent = T('О плеере');
-else if (state.view === 'photo') statusTitle.textContent = T('Фото');
-else if (state.view === 'utility') statusTitle.textContent = T(utilState.title || 'Утилиты');
-statusPlay.innerHTML = state.playing
+nextTitle = T(gameNameById(state.activeGame) || 'Игра');
+} else if (state.view === 'videoPlayer') nextTitle = T(state.currentVideo ? state.currentVideo.title : 'Видео');
+else if (state.view === 'trailer') nextTitle = T('Трейлеры');
+else if (state.view === 'visualizer') nextTitle = T(['Осциллограф', 'Спектр', 'Винил'][state.vizMode] || 'Визуал');
+else if (state.view === 'coverflow') nextTitle = T(state.cfTitle || (state.cfMode === 'vinyl' ? 'Cover Flow • Винил' : 'Cover Flow'));
+else if (state.view === 'codecs') nextTitle = T('Кодеки');
+else if (state.view === 'pin') nextTitle = T('Код доступа');
+else if (state.view === 'comic') nextTitle = T(state.currentComic ? state.currentComic.title : 'Комикс');
+else if (state.view === 'about') nextTitle = T('О плеере');
+else if (state.view === 'photo') nextTitle = T('Фото');
+else if (state.view === 'utility') nextTitle = T(utilState.title || 'Утилиты');
+const playing = !!state.playing;
+const gyro = !!state.gyroEnabled;
+const vinyl = !!state.vinylCrackle;
+const eqOn = !!(state.eqPreset && state.eqPreset !== 'off');
+const hold = !!state.hold;
+const blOff = !state.backlight;
+if (!_sbCache) {
+_sbCache = { title: null, playing: null, gyro: null, vinyl: null, eqOn: null, hold: null, blOff: null };
+}
+if (_sbCache.title !== nextTitle) { statusTitle.textContent = nextTitle; _sbCache.title = nextTitle; }
+if (_sbCache.playing !== playing) {
+statusPlay.innerHTML = playing
 ? '<svg width="9" height="9" viewBox="0 0 12 12" fill="currentColor"><path d="M2 1.5l8.5 4.5L2 10.5v-9z"/></svg>'
 : '';
-gyroBadge.classList.toggle('show', state.gyroEnabled);
-vinylBadge.classList.toggle('show', state.vinylCrackle);
-const eqBadgeEl = document.getElementById('eqBadge');
-if (eqBadgeEl) {
-const eqOn = !!(state.eqPreset && state.eqPreset !== 'off');
-eqBadgeEl.classList.toggle('show', eqOn);
+_sbCache.playing = playing;
 }
-holdBadge.classList.toggle('show', state.hold);
-screenEl.classList.toggle('backlight-off', !state.backlight);
+if (_sbCache.gyro !== gyro) { gyroBadge.classList.toggle('show', gyro); _sbCache.gyro = gyro; }
+if (_sbCache.vinyl !== vinyl) { vinylBadge.classList.toggle('show', vinyl); _sbCache.vinyl = vinyl; }
+if (!_eqBadgeEl || !_eqBadgeEl.isConnected) _eqBadgeEl = document.getElementById('eqBadge');
+if (_eqBadgeEl && _sbCache.eqOn !== eqOn) { _eqBadgeEl.classList.toggle('show', eqOn); _sbCache.eqOn = eqOn; }
+if (_sbCache.hold !== hold) { holdBadge.classList.toggle('show', hold); _sbCache.hold = hold; }
+if (_sbCache.blOff !== blOff) { screenEl.classList.toggle('backlight-off', blOff); _sbCache.blOff = blOff; }
 }
 const utilState = { kind: '', title: '', raf: 0, timer: 0 };
 function screenAngle() {
@@ -24859,8 +24877,9 @@ const slice = items.slice(state.scrollOffset, state.scrollOffset + visibleCount)
 const sliceSig = slice.map(it =>
 (it.label || '') + '\x00' + (it.meta || '') + '\x00' + (it.arrow ? 1 : 0) + '\x00' + (it.icon ? 1 : 0)
 ).join('\x01');
-const ulExist = screenBody.firstElementChild && screenBody.firstElementChild.classList.contains('menu-wrap')
-? screenBody.querySelector('.menu-list') : null;
+const wrapExist = screenBody.firstElementChild && screenBody.firstElementChild.classList.contains('menu-wrap')
+? screenBody.firstElementChild : null;
+const ulExist = wrapExist ? wrapExist.querySelector('.menu-list') : null;
 if (ulExist && cachedMenu &&
 cachedMenu.menu === state.currentMenu &&
 cachedMenu.len === items.length &&
@@ -24874,6 +24893,79 @@ if (oldLi) { oldLi.classList.remove('active'); oldLi.removeAttribute('aria-curre
 if (newLi) { newLi.classList.add('active'); newLi.setAttribute('aria-current', 'true'); newLi.setAttribute('aria-selected', 'true'); }
 cachedMenu.selectedIndex = state.selectedIndex;
 return true;
+}
+function syncMenuRow(li, item, realIdx, isActive) {
+li._item = item;
+li._realIdx = realIdx;
+if (isActive) {
+li.classList.add('active');
+li.setAttribute('aria-current', 'true');
+li.setAttribute('aria-selected', 'true');
+} else {
+li.classList.remove('active');
+li.removeAttribute('aria-current');
+li.setAttribute('aria-selected', 'false');
+}
+if (fillRowH) { if (li.style.height !== fillRowH) li.style.height = fillRowH; }
+else if (li.style.height) li.style.height = '';
+const icoHtml = item.icon || '';
+if (li._icoHtml !== icoHtml) {
+li._icoHtml = icoHtml;
+if (icoHtml) {
+if (!li._icoEl) {
+const ico = document.createElement('span');
+ico.className = 'menu-ico';
+ico.setAttribute('aria-hidden', 'true');
+li._leftEl.insertBefore(ico, li._labelEl);
+li._icoEl = ico;
+}
+li._icoEl.innerHTML = icoHtml;
+} else if (li._icoEl) {
+li._icoEl.remove();
+li._icoEl = null;
+}
+}
+const lbl = item.label || '';
+if (li._lbl !== lbl) { li._lbl = lbl; li._labelEl.textContent = lbl; }
+const metaTxt = item.meta || '';
+const wantArrow = !metaTxt && !!item.arrow;
+if (li._metaTxt !== metaTxt || li._wantArrow !== wantArrow) {
+li._metaTxt = metaTxt;
+li._wantArrow = wantArrow;
+if (metaTxt) {
+li._rightEl.textContent = metaTxt;
+} else if (wantArrow) {
+li._rightEl.textContent = '';
+li._rightEl.appendChild(_getChevron());
+} else {
+li._rightEl.textContent = '';
+}
+}
+}
+if (sameLayout && ulExist && cachedMenu &&
+cachedMenu.menu === state.currentMenu &&
+cachedMenu.len === items.length &&
+cachedMenu.visibleCount === visibleCount &&
+cachedMenu.lang === state.lang &&
+ulExist.children.length === slice.length) {
+for (let i = 0; i < slice.length; i++) {
+const realIdx = state.scrollOffset + i;
+syncMenuRow(ulExist.children[i], slice[i], realIdx, realIdx === state.selectedIndex);
+}
+if (items.length > visibleCount) {
+const thumb = wrapExist.querySelector('.menu-scroll-thumb');
+if (thumb) {
+const thumbPct = Math.max(18, (visibleCount / items.length) * 100);
+const maxOff = Math.max(1, items.length - visibleCount);
+const topPct = (state.scrollOffset / maxOff) * (100 - thumbPct);
+thumb.style.height = thumbPct + '%';
+thumb.style.top = topPct + '%';
+}
+}
+cachedMenu.scrollOffset = state.scrollOffset;
+cachedMenu.selectedIndex = state.selectedIndex;
+cachedMenu.sig = sliceSig;
+return false;
 }
 screenBody._menuCache = {
 menu: state.currentMenu, len: items.length,
@@ -24889,51 +24981,47 @@ ul.setAttribute('aria-label', getMenuTitle(state.currentMenu));
 slice.forEach((item, i) => {
 const realIdx = state.scrollOffset + i;
 const li = document.createElement('li');
-li.className = 'menu-item' + (realIdx === state.selectedIndex ? ' active' : '');
-if (fillRowH) li.style.height = fillRowH;
+li.className = 'menu-item';
 li.setAttribute('role', 'menuitem');
-if (realIdx === state.selectedIndex) li.setAttribute('aria-current', 'true');
 li.addEventListener('mousedown', _preventDefault);
 const leftWrap = document.createElement('span');
 leftWrap.className = 'menu-left';
-if (item.icon) {
-const ico = document.createElement('span');
-ico.className = 'menu-ico';
-ico.setAttribute('aria-hidden', 'true');
-ico.innerHTML = item.icon;
-leftWrap.appendChild(ico);
-}
 const labelSpan = document.createElement('span');
 labelSpan.className = 'label';
-labelSpan.textContent = item.label;
 leftWrap.appendChild(labelSpan);
 const right = document.createElement('span');
 right.className = 'meta';
 right.setAttribute('aria-hidden', 'true');
-if (item.meta) {
-right.textContent = item.meta;
-} else if (item.arrow) {
-right.appendChild(_getChevron());
-}
 li.appendChild(leftWrap);
 li.appendChild(right);
+li._leftEl = leftWrap;
+li._labelEl = labelSpan;
+li._rightEl = right;
+li._icoEl = null;
+li._icoHtml = '';
+li._lbl = null;
+li._metaTxt = null;
+li._wantArrow = null;
+syncMenuRow(li, item, realIdx, realIdx === state.selectedIndex);
 let liHoldTimer = null;
 let liHoldFired = false;
-if (item.longAction) {
 let liDownX = 0, liDownY = 0;
 li.addEventListener('pointerdown', (e) => {
+const cur = li._item;
+if (!cur || !cur.longAction) return;
 liHoldFired = false;
 liDownX = e.clientX; liDownY = e.clientY;
 clearTimeout(liHoldTimer);
 liHoldTimer = setTimeout(() => {
 liHoldTimer = null;
-if (checkHoldGuard()) return;
+const curNow = li._item;
+if (!curNow || !curNow.longAction || checkHoldGuard()) return;
 liHoldFired = true;
 getAudioCtx();
 haptic('hold', true);
 uiSound('select');
-state.selectedIndex = realIdx;
-item.longAction();
+state.selectedIndex = li._realIdx;
+curNow.longAction();
 }, 520);
 });
 li.addEventListener('pointermove', (e) => {
@@ -24944,15 +25032,16 @@ clearTimeout(liHoldTimer); liHoldTimer = null;
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => {
 li.addEventListener(ev, () => { if (liHoldTimer) { clearTimeout(liHoldTimer); liHoldTimer = null; } });
 });
-}
 li.addEventListener('click', () => {
 if (liHoldFired) { liHoldFired = false; return; }
 if (checkHoldGuard()) return;
+const cur = li._item;
+if (!cur) return;
 getAudioCtx();
 playButtonClick();
-haptic(11, true);
-state.selectedIndex = realIdx;
-if (item.action) item.action();
+haptic('tap', true);
+state.selectedIndex = li._realIdx;
+if (cur.action) cur.action();
 });
 ul.appendChild(li);
 });
@@ -25855,6 +25944,7 @@ if (rtWheel.pointerMoved) e.preventDefault();
 });
 });
 function spawnWheelRipple(clientX, clientY) {
+if (document.body.classList.contains('is-android')) return;
 const now = (window.performance && performance.now) ? performance.now() : Date.now();
 if (now - rtWheel.lastRippleAt < 90) return;
 const rect = getWheelRect();
@@ -25895,16 +25985,27 @@ try { wheelEl.setPointerCapture(e.pointerId); rtWheel.wheelPointerCaptured = tru
 handlePointerDown(e.clientX, e.clientY);
 spawnWheelRipple(e.clientX, e.clientY);
 });
+let _pmRaf = 0, _pmX = 0, _pmY = 0, _pmPid = null;
+function _flushPointerMove() {
+_pmRaf = 0;
+if (_pmPid === null || _pmPid !== rtWheel.activePid) { _pmPid = null; return; }
+handlePointerMove(_pmX, _pmY);
+if (rtWheel.pointerMoved) spawnWheelRipple(_pmX, _pmY);
+if (rtWheel.pointerMoved && !rtWheel.wheelPointerCaptured) {
+try { wheelEl.setPointerCapture(_pmPid); rtWheel.wheelPointerCaptured = true; } catch (_) {}
+}
+}
 wheelEl.addEventListener('pointermove', e => {
 if (e.pointerId !== rtWheel.activePid) return;
-handlePointerMove(e.clientX, e.clientY);
-if (rtWheel.pointerMoved) spawnWheelRipple(e.clientX, e.clientY);
-if (rtWheel.pointerMoved && !rtWheel.wheelPointerCaptured) {
-try { wheelEl.setPointerCapture(e.pointerId); rtWheel.wheelPointerCaptured = true; } catch (_) {}
-}
+_pmX = e.clientX;
+_pmY = e.clientY;
+_pmPid = e.pointerId;
+if (!_pmRaf) _pmRaf = requestAnimationFrame(_flushPointerMove);
 });
 const endPointer = cancelled => e => {
 if (e.pointerId !== rtWheel.activePid) return;
+if (_pmRaf) { cancelAnimationFrame(_pmRaf); _pmRaf = 0; if (!cancelled) _flushPointerMove(); }
+_pmPid = null;
 rtWheel.activePid = null;
 rtWheel.wheelPointerCaptured = false;
 if (cancelled) rtWheel.pointerMoved = true;

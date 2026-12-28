@@ -7417,7 +7417,7 @@ pos += 10 + frameSize;
 } catch (e) {}
 return meta;
 }
-return { parseId3Basic, parseMp4Basic, revokeTrackListUrls };
+return { parseId3Basic, revokeTrackListUrls };
 });
 Kernel.define('svc.cache', ['lib.pure'], (M) => {
 const { CACHE_MAX_ENTRIES, CACHE_PREFIX, CACHE_TTL_MS, isPowerConstrained } = M['lib.pure'];
@@ -8655,7 +8655,7 @@ const profile = state.vibrateProfile === 'medium' ? 'medium' : 'soft';
 return fireAndroidVibrate(resolveAndroidHaptic(pattern, profile), force);
 }
 const peekAudioCtx = () => actx;
-return { IS_IOS, getAudioCtx, haptic, hapticTick, peekAudioCtx, resetHapticWarning, uiMood, uiSound };
+return { IS_ANDROID, IS_IOS, getAudioCtx, haptic, hapticTick, peekAudioCtx, resetHapticWarning, uiMood, uiSound };
 });
 Kernel.define('svc.i18n', ['core.state', 'i18n.dictionaries', 'lib.pure'], (M) => {
 const { state } = M['core.state'];
@@ -24843,6 +24843,13 @@ _chevronTpl = tmp.firstChild || tmp;
 }
 return _chevronTpl.cloneNode(true);
 }
+function updateMenuScrollbar(thumb, total, visibleCount, offset) {
+const thumbPct = Math.max(18, (visibleCount / total) * 100);
+const maxOff = Math.max(1, total - visibleCount);
+const topPct = (offset / maxOff) * (100 - thumbPct);
+thumb.style.height = thumbPct + '%';
+thumb.style.top = topPct + '%';
+}
 function renderBase(preItems) {
 updateStatusBar();
 if (state.view === 'menu') {
@@ -24954,13 +24961,7 @@ syncMenuRow(ulExist.children[i], slice[i], realIdx, realIdx === state.selectedIn
 }
 if (items.length > visibleCount) {
 const thumb = wrapExist.querySelector('.menu-scroll-thumb');
-if (thumb) {
-const thumbPct = Math.max(18, (visibleCount / items.length) * 100);
-const maxOff = Math.max(1, items.length - visibleCount);
-const topPct = (state.scrollOffset / maxOff) * (100 - thumbPct);
-thumb.style.height = thumbPct + '%';
-thumb.style.top = topPct + '%';
-}
+if (thumb) updateMenuScrollbar(thumb, items.length, visibleCount, state.scrollOffset);
 }
 cachedMenu.scrollOffset = state.scrollOffset;
 cachedMenu.selectedIndex = state.selectedIndex;
@@ -25054,11 +25055,7 @@ const track = document.createElement('div');
 track.className = 'menu-scroll-track';
 const thumb = document.createElement('div');
 thumb.className = 'menu-scroll-thumb';
-const thumbPct = Math.max(18, (visibleCount / items.length) * 100);
-const maxOff = Math.max(1, items.length - visibleCount);
-const topPct = (state.scrollOffset / maxOff) * (100 - thumbPct);
-thumb.style.height = thumbPct + '%';
-thumb.style.top = topPct + '%';
+updateMenuScrollbar(thumb, items.length, visibleCount, state.scrollOffset);
 track.appendChild(thumb);
 sb.appendChild(track);
 wrap.appendChild(sb);
@@ -25623,7 +25620,7 @@ const { state } = M['core.state'];
 const { capsOf, dispatchGameInput, init: gamesInit } = M['games'];
 const { GAME_KEY, STEP_RAD, WHEEL_INERTIA_DECAY, WHEEL_INERTIA_MAX, WHEEL_INERTIA_MIN, WHEEL_KEY, WHEEL_LIT_ORDER, detectZone } = M['lib.pure'];
 const { VOL_REAL, currentTrack, playButtonClick, playWheelClick } = M['svc.audio-fx'];
-const { IS_IOS, getAudioCtx, haptic, hapticTick, uiSound } = M['svc.haptics'];
+const { IS_ANDROID, IS_IOS, getAudioCtx, haptic, hapticTick, uiSound } = M['svc.haptics'];
 const { T } = M['svc.i18n'];
 const { saveState } = M['svc.persist'];
 const { closeCustomStationModal, stationModal } = M['svc.station-modal'];
@@ -25934,8 +25931,17 @@ rtWheel.inertiaRaf = requestAnimationFrame(spin);
 }
 gamesInit({ T, checkHoldGuard, getAudioCtx, haptic, playGameTone, playKidsSound, playWheelClick, saveState, showToast, submitScore });
 wheelEl.style.touchAction = 'none';
-window.addEventListener('blur', resetWheelPointer);
-document.addEventListener('visibilitychange', () => { if (document.hidden) resetWheelPointer(); });
+let _pmRaf = 0, _pmX = 0, _pmY = 0, _pmPid = null;
+function cancelPendingPointerMove() {
+if (_pmRaf) { cancelAnimationFrame(_pmRaf); _pmRaf = 0; }
+_pmPid = null;
+}
+function fullResetWheelPointer() {
+cancelPendingPointerMove();
+resetWheelPointer();
+}
+window.addEventListener('blur', fullResetWheelPointer);
+document.addEventListener('visibilitychange', () => { if (document.hidden) fullResetWheelPointer(); });
 const wheelTapticSwitches = Array.from(wheelEl.querySelectorAll('.wheel-taptic-switch'));
 wheelTapticSwitches.forEach(sw => {
 sw.addEventListener('click', e => {
@@ -25944,7 +25950,7 @@ if (rtWheel.pointerMoved) e.preventDefault();
 });
 });
 function spawnWheelRipple(clientX, clientY) {
-if (document.body.classList.contains('is-android')) return;
+if (IS_ANDROID) return;
 const now = (window.performance && performance.now) ? performance.now() : Date.now();
 if (now - rtWheel.lastRippleAt < 90) return;
 const rect = getWheelRect();
@@ -25968,7 +25974,7 @@ initPointerScene();
 let _lastWheelVibrateOn = null;
 wheelEl.addEventListener('pointerdown', e => {
 if (rtWheel.activePid !== null) {
-if (e.isPrimary) resetWheelPointer();
+if (e.isPrimary) fullResetWheelPointer();
 else return;
 }
 const isWheelTaptic = IS_IOS && !!(e.target && e.target.classList && e.target.classList.contains('wheel-taptic-switch'));
@@ -25985,7 +25991,6 @@ try { wheelEl.setPointerCapture(e.pointerId); rtWheel.wheelPointerCaptured = tru
 handlePointerDown(e.clientX, e.clientY);
 spawnWheelRipple(e.clientX, e.clientY);
 });
-let _pmRaf = 0, _pmX = 0, _pmY = 0, _pmPid = null;
 function _flushPointerMove() {
 _pmRaf = 0;
 if (_pmPid === null || _pmPid !== rtWheel.activePid) { _pmPid = null; return; }

@@ -13151,7 +13151,7 @@ const ox = Math.max(6, Math.floor((w - bw - 74) / 2)), oy = Math.floor((h - bh) 
 const COLORS = ['#FFD43B', '#38BDF8', '#FF6B35', '#FFFFFF', '#F472B6'];
 const MATTE_BOT = ['#D99100', '#0284C7', '#C93B0E', '#CBD5E1', '#BE185D'];
 try { ctx.store.remove(MONO_KEY); } catch (_) {}
-let board, cur, next, px, py, score, gems, over, paused, last, flash, flashUntil, flashRemain, chain, comboText, comboUntil, comboRemain;
+let board, cur, next, px, py, score, gems, over, paused, last, flash, flashUntil, flashRemain, chain, comboText, comboUntil, comboRemain, bestScore = ctx.scores.best();
 const rnd = () => Math.floor(Math.random() * COLORS.length);
 const trio = () => [rnd(), rnd(), rnd()];
 const level = () => 1 + Math.floor(gems / 30);
@@ -13159,7 +13159,7 @@ const interval = () => Math.max(240, 920 - (level() - 1) * 55);
 const fits = (x, y) => x >= 0 && x < COLS && y + 2 < ROWS && [0, 1, 2].every(i => board[y + i][x] === null);
 function spawn() {
 cur = next; next = trio(); px = Math.floor((COLS - 1) / 2); py = 0; last = performance.now();
-if (!fits(px, py)) { over = true; ctx.scores.submit(score); tone(130, 0.25, 'sawtooth', 0.08); }
+if (!fits(px, py)) { over = true; ctx.scores.submit(score); if (score > bestScore) bestScore = score; tone(130, 0.25, 'sawtooth', 0.08); }
 }
 function reset() {
 board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
@@ -13223,20 +13223,20 @@ tone(520, 0.06, 'sine', 0.05);
 }
 haptic(8);
 }
-function gem(v, x, y, s) {
+function drawGemTo(tg, v, x, y, s) {
 const cx = x + s / 2, cy = y + s / 2, R = s * 0.43;
 const poly = (pts, oxOff = 0, oyOff = 0) => {
-g.beginPath();
-pts.forEach(([a, b], i) => g[i ? 'lineTo' : 'moveTo'](cx + oxOff + a * R, cy + oyOff + b * R));
-g.closePath();
-g.fill();
+tg.beginPath();
+pts.forEach(([a, b], i) => tg[i ? 'lineTo' : 'moveTo'](cx + oxOff + a * R, cy + oyOff + b * R));
+tg.closePath();
+tg.fill();
 };
 const drawShape = (oxOff, oyOff, scale = 1) => {
 const r = R * scale;
-if (v === 0) { g.beginPath(); g.arc(cx + oxOff, cy + oyOff, r * 0.9, 0, Math.PI * 2); g.fill(); }
+if (v === 0) { tg.beginPath(); tg.arc(cx + oxOff, cy + oyOff, r * 0.9, 0, Math.PI * 2); tg.fill(); }
 else if (v === 1) {
 const hw = r * 0.8;
-g.fillRect(cx + oxOff - hw, cy + oyOff - hw, hw * 2, hw * 2);
+tg.fillRect(cx + oxOff - hw, cy + oyOff - hw, hw * 2, hw * 2);
 } else if (v === 2) {
 poly([[0, -scale], [scale, 0.8 * scale], [-scale, 0.8 * scale]], oxOff, oyOff);
 } else if (v === 3) {
@@ -13245,35 +13245,84 @@ const a = i * Math.PI / 5, k = (i % 2 ? 0.48 : 1.12) * scale;
 return [Math.sin(a) * k, -Math.cos(a) * k];
 }), oxOff, oyOff);
 } else {
-g.lineWidth = Math.max(1.5, s * 0.2 * scale);
-g.lineCap = 'round';
-g.beginPath();
-g.moveTo(cx + oxOff - r * 0.72, cy + oyOff - r * 0.72); g.lineTo(cx + oxOff + r * 0.72, cy + oyOff + r * 0.72);
-g.moveTo(cx + oxOff + r * 0.72, cy + oyOff - r * 0.72); g.lineTo(cx + oxOff - r * 0.72, cy + oyOff + r * 0.72);
-g.stroke();
+tg.lineWidth = Math.max(1.5, s * 0.2 * scale);
+tg.lineCap = 'round';
+tg.beginPath();
+tg.moveTo(cx + oxOff - r * 0.72, cy + oyOff - r * 0.72); tg.lineTo(cx + oxOff + r * 0.72, cy + oyOff + r * 0.72);
+tg.moveTo(cx + oxOff + r * 0.72, cy + oyOff - r * 0.72); tg.lineTo(cx + oxOff - r * 0.72, cy + oyOff + r * 0.72);
+tg.stroke();
 }
 };
-g.save();
-g.fillStyle = 'rgba(0,0,0,0.38)';
-g.strokeStyle = 'rgba(0,0,0,0.38)';
+tg.save();
+tg.fillStyle = 'rgba(0,0,0,0.38)';
+tg.strokeStyle = 'rgba(0,0,0,0.38)';
 drawShape(0.4, 0.9, 1.0);
-const gg = g.createLinearGradient(0, cy - R, 0, cy + R);
+const gg = tg.createLinearGradient(0, cy - R, 0, cy + R);
 gg.addColorStop(0, COLORS[v]);
 gg.addColorStop(1, MATTE_BOT[v]);
-g.fillStyle = gg;
-g.strokeStyle = gg;
+tg.fillStyle = gg;
+tg.strokeStyle = gg;
 drawShape(0, 0, 1.0);
 if (v !== 4) {
-g.fillStyle = 'rgba(255,255,255,0.11)';
+tg.fillStyle = 'rgba(255,255,255,0.11)';
 drawShape(0, -s * 0.06, 0.52);
 } else {
-g.strokeStyle = 'rgba(255,255,255,0.16)';
-g.lineWidth = Math.max(0.7, s * 0.07);
-g.beginPath();
-g.moveTo(cx - R * 0.58, cy - R * 0.58); g.lineTo(cx + R * 0.12, cy + R * 0.12);
-g.stroke();
+tg.strokeStyle = 'rgba(255,255,255,0.16)';
+tg.lineWidth = Math.max(0.7, s * 0.07);
+tg.beginPath();
+tg.moveTo(cx - R * 0.58, cy - R * 0.58); tg.lineTo(cx + R * 0.12, cy + R * 0.12);
+tg.stroke();
 }
-g.restore();
+tg.restore();
+}
+const nCell = Math.max(7, Math.min(cell + 1, 12));
+const spriteCache = new Map();
+function buildSpriteSet(size) {
+const pad = 2;
+const d = ctx.dpr || 1;
+const arr = COLORS.map((_, v) => {
+const c = document.createElement('canvas');
+c.width = Math.ceil((size + pad * 2) * d);
+c.height = Math.ceil((size + pad * 2) * d);
+const cg = c.getContext('2d');
+if (cg) { cg.setTransform(d, 0, 0, d, 0, 0); drawGemTo(cg, v, pad, pad, size); }
+return { c, pad, size };
+});
+spriteCache.set(size, arr);
+return arr;
+}
+function gem(v, x, y, s) {
+const set = spriteCache.get(s) || buildSpriteSet(s);
+const sp = set[v];
+if (sp) g.drawImage(sp.c, x - sp.pad, y - sp.pad, sp.size + sp.pad * 2, sp.size + sp.pad * 2);
+else drawGemTo(g, v, x, y, s);
+}
+const bgCanvas = document.createElement('canvas');
+{
+const d = ctx.dpr || 1;
+bgCanvas.width = Math.ceil(w * d);
+bgCanvas.height = Math.ceil(h * d);
+const bg = bgCanvas.getContext('2d');
+if (bg) {
+bg.setTransform(d, 0, 0, d, 0, 0);
+const bgGrad = bg.createLinearGradient(0, 0, 0, h);
+bgGrad.addColorStop(0, '#070b14');
+bgGrad.addColorStop(1, '#02040a');
+bg.fillStyle = bgGrad; bg.fillRect(0, 0, w, h);
+const wellGrad = bg.createLinearGradient(ox, oy, ox, oy + bh);
+wellGrad.addColorStop(0, '#131d31');
+wellGrad.addColorStop(1, '#0c1220');
+bg.fillStyle = wellGrad; bg.fillRect(ox, oy, bw, bh);
+bg.strokeStyle = 'rgba(148,163,184,0.08)'; bg.lineWidth = 1;
+bg.beginPath();
+for (let c = 1; c < COLS; c++) { bg.moveTo(ox + c * cell + 0.5, oy); bg.lineTo(ox + c * cell + 0.5, oy + bh); }
+for (let r = 1; r < ROWS; r++) { bg.moveTo(ox, oy + r * cell + 0.5); bg.lineTo(ox + bw, oy + r * cell + 0.5); }
+bg.stroke();
+bg.strokeStyle = 'rgba(148,163,184,0.45)'; bg.lineWidth = 1;
+bg.strokeRect(ox - 0.5, oy - 0.5, bw + 1, bh + 1);
+bg.strokeStyle = 'rgba(255,255,255,0.12)';
+bg.beginPath(); bg.moveTo(ox, oy + 0.5); bg.lineTo(ox + bw, oy + 0.5); bg.stroke();
+}
 }
 if (canvas) {
 const onTap = () => togglePause();
@@ -13307,27 +13356,11 @@ if (!over && !paused) {
 if (flash) { if (now >= flashUntil) collapse(); }
 else if (now - last >= interval()) { last = now; step(); }
 }
-const bgGrad = g.createLinearGradient(0, 0, 0, h);
-bgGrad.addColorStop(0, '#070b14');
-bgGrad.addColorStop(1, '#02040a');
-g.fillStyle = bgGrad; g.fillRect(0, 0, w, h);
-const wellGrad = g.createLinearGradient(ox, oy, ox, oy + bh);
-wellGrad.addColorStop(0, '#131d31');
-wellGrad.addColorStop(1, '#0c1220');
-g.fillStyle = wellGrad; g.fillRect(ox, oy, bw, bh);
-g.strokeStyle = 'rgba(148,163,184,0.08)'; g.lineWidth = 1;
-g.beginPath();
-for (let c = 1; c < COLS; c++) { g.moveTo(ox + c * cell + 0.5, oy); g.lineTo(ox + c * cell + 0.5, oy + bh); }
-for (let r = 1; r < ROWS; r++) { g.moveTo(ox, oy + r * cell + 0.5); g.lineTo(ox + bw, oy + r * cell + 0.5); }
-g.stroke();
+g.drawImage(bgCanvas, 0, 0, w, h);
 if (cur && !over) {
 g.fillStyle = 'rgba(148,163,184,0.032)';
 g.fillRect(ox + px * cell, oy, cell, bh);
 }
-g.strokeStyle = 'rgba(148,163,184,0.45)'; g.lineWidth = 1;
-g.strokeRect(ox - 0.5, oy - 0.5, bw + 1, bh + 1);
-g.strokeStyle = 'rgba(255,255,255,0.12)';
-g.beginPath(); g.moveTo(ox, oy + 0.5); g.lineTo(ox + bw, oy + 0.5); g.stroke();
 for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
 if (board[r][c] === null) continue;
 if (flash && flash.has(r * COLS + c) && Math.floor(now / 80) % 2) continue;
@@ -13359,10 +13392,9 @@ g.fillText(T('ДАЛЕЕ'), ix, oy + 57);
 g.fillStyle = '#ffffff'; g.font = 'bold 12px -apple-system, \"iPod Sans\", sans-serif';
 g.fillText(String(score), ix, oy + 23);
 g.font = '9px -apple-system, \"iPod Sans\", sans-serif';
-g.fillText('★ ' + Math.max(score, ctx.scores.best()), ix, oy + 34);
+g.fillText('★ ' + Math.max(score, bestScore), ix, oy + 34);
 g.fillStyle = '#9ca3af'; g.font = 'bold 8.5px -apple-system, \"iPod Sans\", sans-serif';
 g.fillText(T('УР. ') + level(), ix, oy + 45);
-const nCell = Math.max(7, Math.min(cell + 1, 12));
 const nPad = 3;
 g.fillStyle = 'rgba(15,23,42,0.72)';
 g.fillRect(ix - nPad, oy + 59, nCell + nPad * 2, nCell * 3 + nPad * 2);
@@ -24932,9 +24964,10 @@ li._icoEl.remove();
 li._icoEl = null;
 }
 }
-const lbl = item.label || '';
+const lbl = state.lang === 'ru' ? (item.label || '') : T(item.label || '');
 if (li._lbl !== lbl) { li._lbl = lbl; li._labelEl.textContent = lbl; }
-const metaTxt = item.meta || '';
+const rawMeta = item.meta || '';
+const metaTxt = rawMeta ? (state.lang === 'ru' ? rawMeta : T(rawMeta)) : '';
 const wantArrow = !metaTxt && !!item.arrow;
 if (li._metaTxt !== metaTxt || li._wantArrow !== wantArrow) {
 li._metaTxt = metaTxt;
@@ -24966,7 +24999,7 @@ if (thumb) updateMenuScrollbar(thumb, items.length, visibleCount, state.scrollOf
 cachedMenu.scrollOffset = state.scrollOffset;
 cachedMenu.selectedIndex = state.selectedIndex;
 cachedMenu.sig = sliceSig;
-return false;
+return true;
 }
 screenBody._menuCache = {
 menu: state.currentMenu, len: items.length,
@@ -25787,7 +25820,18 @@ stopWheelInertia();
 rtWheel.moveLastT = 0;
 rtWheel.downZone = detectZone(m.dx, m.dy);
 rtWheel.menuHoldFired = false;
+rtWheel.gameZoneFired = false;
 clearMenuHold();
+if (state.view === 'game' && (rtWheel.downZone === 'left' || rtWheel.downZone === 'right' || rtWheel.downZone === 'bottom')) {
+if (!checkHoldGuard() && hasActiveInputHandler()) {
+rtWheel.gameZoneFired = true;
+playButtonClick();
+if (!IS_IOS) haptic('tap', true);
+if (rtWheel.downZone === 'right') dispatchActiveInput('next', 1);
+else if (rtWheel.downZone === 'left') dispatchActiveInput('prev', -1);
+else dispatchActiveInput('play', 1);
+}
+}
 if (rtWheel.downZone === 'top' && state.view === 'game' && capsOf(state.activeGame).ownsTopZone) {
 rtWheel.menuHoldTimer = setTimeout(() => {
 rtWheel.menuHoldTimer = null;
@@ -25857,7 +25901,7 @@ return;
 }
 tryGyroResume();
 const usedNativeSwitch = IS_IOS && rtWheel.downZone && !rtWheel.pointerMoved && state.vibrateOn;
-if (!rtWheel.pointerMoved && rtWheel.downZone) {
+if (!rtWheel.pointerMoved && rtWheel.downZone && !rtWheel.gameZoneFired) {
 if (rtWheel.downZone === 'top') {
 if (state.view === 'game' && capsOf(state.activeGame).ownsTopZone && dispatchGameInput('up', 1)) {
 if (!checkHoldGuard()) { playButtonClick(); if (!usedNativeSwitch) haptic('tap', true); }
@@ -25895,6 +25939,7 @@ else hooks.prevTrack();
 }
 rtWheel.pointerActive = false;
 rtWheel.downZone = null;
+rtWheel.gameZoneFired = false;
 wheelEl.classList.remove('dragging');
 clearZonePress();
 if (rtWheel.pointerMoved && !cancelled) startWheelInertia();
@@ -26038,6 +26083,11 @@ centerBtn.classList.add('pressed');
 if (state.wheelHold) state.wheelHold.center = true;
 rtWheel.centerHoldFired = false;
 clearCenterHold();
+if (state.view === 'game') {
+rtWheel.centerHoldFired = true;
+onSelectCenter();
+return;
+}
 rtWheel.centerHoldTimer = setTimeout(() => {
 rtWheel.centerHoldTimer = null;
 if (checkHoldGuard()) return;

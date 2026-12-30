@@ -17267,8 +17267,8 @@ ctx.loop(tick);
 }
 return { id: 'tetris', name: 'Тетрис', meta: 'Колесо', prefs: ['tetrisGyro'], caps: { gyroStepPref: 'tetrisGyro', ownsTopZone: true }, mount };
 });
-Kernel.define('game.minesweeper', ['lib.pure'], (M) => {
-const { clamp } = M['lib.pure'];
+Kernel.define('game.minesweeper', [], () => {
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const STORE_KEY = 'ipod_minesweeper_v1';
 const DIFFS = Object.freeze([
   Object.freeze({ id: 'easy', label: '9×9', cols: 9, rows: 9, mines: 10, base: 500 }),
@@ -18099,8 +18099,8 @@ return {
   mount
 };
 });
-Kernel.define('game.2048', ['lib.pure', 'games.gyro'], (M) => {
-const { clamp } = M['lib.pure'];
+Kernel.define('game.2048', ['games.gyro'], (M) => {
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const { createGyroCalibrator } = M['games.gyro'];
 const STORE_KEY = 'ipod_2048_v1';
 const SIZES = [3, 4, 5];

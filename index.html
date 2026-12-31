@@ -13642,18 +13642,19 @@ const MONO_KEY = 'ipod_columns_mono';
 function mount(ctx) {
 const { w, h, g, T, haptic, canvas } = ctx;
 const tone = ctx.audio.tone, click = ctx.audio.click;
-const COLS = 8, ROWS = 17;
-const cell = Math.max(6, Math.floor((h - 10) / ROWS));
+const COLS = 10, ROWS = 19;
+const cell = Math.max(6, Math.min(Math.floor((h - 10) / ROWS), Math.floor((w - 86) / COLS)));
 const bw = COLS * cell, bh = ROWS * cell;
 const ox = Math.max(6, Math.floor((w - bw - 74) / 2)), oy = Math.floor((h - bh) / 2);
-const COLORS = ['#FFD43B', '#38BDF8', '#FF6B35', '#FFFFFF', '#F472B6'];
-const MATTE_BOT = ['#D99100', '#0284C7', '#C93B0E', '#CBD5E1', '#BE185D'];
+const COLORS = ['#FFD43B', '#38BDF8', '#FF6B35', '#FFFFFF', '#F472B6', '#34D399', '#A78BFA'];
+const MATTE_BOT = ['#D99100', '#0284C7', '#C93B0E', '#CBD5E1', '#BE185D', '#059669', '#7C3AED'];
 try { ctx.store.remove(MONO_KEY); } catch (_) {}
 let board, cur, next, px, py, score, gems, over, paused, last, flash, flashUntil, flashRemain, chain, comboText, comboUntil, comboRemain, bestScore = ctx.scores.best();
-const rnd = () => Math.floor(Math.random() * COLORS.length);
+const level = () => 1 + Math.floor(gems / 45);
+const activeColors = () => level() < 2 ? 5 : (level() < 4 ? 6 : COLORS.length);
+const rnd = () => Math.floor(Math.random() * activeColors());
 const trio = () => [rnd(), rnd(), rnd()];
-const level = () => 1 + Math.floor(gems / 30);
-const interval = () => Math.max(240, 920 - (level() - 1) * 55);
+const interval = () => Math.max(280, 1050 - (level() - 1) * 35);
 const fits = (x, y) => x >= 0 && x < COLS && y + 2 < ROWS && [0, 1, 2].every(i => board[y + i][x] === null);
 function spawn() {
 cur = next; next = trio(); px = Math.floor((COLS - 1) / 2); py = 0; last = performance.now();
@@ -13742,12 +13743,19 @@ poly(Array.from({ length: 10 }, (_, i) => {
 const a = i * Math.PI / 5, k = (i % 2 ? 0.48 : 1.12) * scale;
 return [Math.sin(a) * k, -Math.cos(a) * k];
 }), oxOff, oyOff);
-} else {
+} else if (v === 4) {
 tg.lineWidth = Math.max(1.5, s * 0.2 * scale);
 tg.lineCap = 'round';
 tg.beginPath();
 tg.moveTo(cx + oxOff - r * 0.72, cy + oyOff - r * 0.72); tg.lineTo(cx + oxOff + r * 0.72, cy + oyOff + r * 0.72);
 tg.moveTo(cx + oxOff + r * 0.72, cy + oyOff - r * 0.72); tg.lineTo(cx + oxOff - r * 0.72, cy + oyOff + r * 0.72);
+tg.stroke();
+} else if (v === 5) {
+poly([[0, -scale], [0.88 * scale, 0], [0, scale], [-0.88 * scale, 0]], oxOff, oyOff);
+} else {
+tg.lineWidth = Math.max(1.5, s * 0.21 * scale);
+tg.beginPath();
+tg.arc(cx + oxOff, cy + oyOff, r * 0.72, 0, Math.PI * 2);
 tg.stroke();
 }
 };
@@ -13761,14 +13769,20 @@ gg.addColorStop(1, MATTE_BOT[v]);
 tg.fillStyle = gg;
 tg.strokeStyle = gg;
 drawShape(0, 0, 1.0);
-if (v !== 4) {
+if (v !== 4 && v !== 6) {
 tg.fillStyle = 'rgba(255,255,255,0.11)';
 drawShape(0, -s * 0.06, 0.52);
-} else {
+} else if (v === 4) {
 tg.strokeStyle = 'rgba(255,255,255,0.16)';
 tg.lineWidth = Math.max(0.7, s * 0.07);
 tg.beginPath();
 tg.moveTo(cx - R * 0.58, cy - R * 0.58); tg.lineTo(cx + R * 0.12, cy + R * 0.12);
+tg.stroke();
+} else {
+tg.strokeStyle = 'rgba(255,255,255,0.16)';
+tg.lineWidth = Math.max(0.7, s * 0.07);
+tg.beginPath();
+tg.arc(cx, cy, R * 0.72, -Math.PI * 0.85, -Math.PI * 0.15);
 tg.stroke();
 }
 tg.restore();

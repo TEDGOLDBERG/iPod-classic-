@@ -134,6 +134,8 @@ body.eco .quick-dock{background:rgba(14,17,23,0.95);color:#f4f4f5;}
 body.eco .modal-backdrop{background:rgba(10,14,22,0.86);}
 body.eco .ipod{-webkit-box-reflect:none;}
 body.eco .np-bar-fill::after,body.eco.theme-lotr_ring .wheel::after{animation:none !important;}
+body.eco.os-classic .menu-item.active::before,body.eco.os-classic .menu-item.active::after,body.is-android.os-classic .menu-item.active::before,body.is-android.os-classic .menu-item.active::after{display:none;}
+body.eco.os-classic .menu-item.active,body.is-android.os-classic .menu-item.active{box-shadow:inset 0 1px 0 rgba(255,255,255,0.45);}
 body.eco.theme-lotr_ring .lotr-ring-script,body.eco.theme-lotr_ring .lotr-case-elvish{animation:none !important;filter:none;will-change:auto;}
 body.is-android{text-rendering:auto;}body.is-android::before{display:none !important;content:none !important;}body.is-android .ipod{transform:scale(var(--ipod-scale, 1));}body.is-android *,body.is-android *::before,body.is-android *::after{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}body.is-android .quick-dock{background:rgba(14, 17, 23, 0.94);color:#f4f4f5;}body.is-android .toast-overlay,body.is-android .vol-overlay{background:linear-gradient(180deg, rgba(32, 41, 56, 0.96) 0%, rgba(15, 21, 31, 0.98) 100%);}body.is-android .video-hud{background:rgba(10, 15, 28, 0.94);}body.is-android .modal-backdrop{background:rgba(10, 14, 22, 0.84);}body.is-android .wheel{contain:layout style;}body.is-android .menu-item{transition:none !important;contain:layout style;}body.is-android .wheel-ripple{display:none !important;}body.is-android .np-bar-fill::after{animation:none !important;display:none !important;}
 </style>
@@ -6873,7 +6875,6 @@ const THEME_PRESETS = {
 classic: {
 label: 'Белый',
 screenMode: 'light',
-uiStyle: 'classic',
 osClass: 'os-classic',
 edgeBg: '#cfd4dc',
 wheelGlow: 'rgba(37, 99, 235, 0.34)',
@@ -6883,7 +6884,6 @@ sketches: ['ipod', 'clickwheel', 'mac128', 'imacG4', 'applePhi']
 graphite: {
 label: 'Графит',
 screenMode: 'night',
-uiStyle: 'classic',
 osClass: 'os-classic',
 edgeBg: '#15171b',
 wheelGlow: 'rgba(148, 163, 184, 0.32)',
@@ -6893,7 +6893,6 @@ sketches: ['ipod', 'clickwheel', 'nextcube']
 powermac_g5: {
 label: 'Power Mac',
 screenMode: 'light',
-uiStyle: 'powermac_g5',
 osClass: 'os-powermac-g5',
 edgeBg: '#9aa4b4',
 wheelGlow: 'rgba(148, 163, 184, 0.34)',
@@ -6906,7 +6905,6 @@ rootMenu: { label: 'Steve Jobs & Apple', iconKey: 'star', meta: 'Mac', menuId: '
 u2: {
 label: 'U2 Черн/Красн',
 screenMode: 'night',
-uiStyle: 'u2',
 osClass: 'os-u2',
 edgeBg: '#0c0d0f',
 wheelGlow: 'rgba(220, 38, 38, 0.46)',
@@ -6919,7 +6917,6 @@ rootMenu: { label: 'U2 • Rock & Live', iconKey: 'radio', meta: 'U2', menuId: '
 lotr_ring: {
 label: 'Властелин колец',
 screenMode: 'night',
-uiStyle: 'lotr_ring',
 osClass: 'os-lotr-ring',
 edgeBg: '#020203',
 wheelGlow: 'rgba(245, 158, 11, 0.52)',
@@ -6931,7 +6928,6 @@ unlockChime: 'chime'
 gta_vi: {
 label: 'GTA VI • Leonida',
 screenMode: 'night',
-uiStyle: 'gta_vi',
 osClass: 'os-gta-vi',
 edgeBg: '#0a0512',
 wheelGlow: 'rgba(255, 62, 138, 0.54)',
@@ -7029,7 +7025,6 @@ displayMode: 'color',
 colorblindMode: false,
 batteryLiveSim: false,
 batteryShowPct: true,
-uiStyle: 'auto',
 gyroEnabled: false,
 caseEngravings: true,
 ecoMode: (typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches),
@@ -10845,7 +10840,6 @@ if (typeof saved.tetrisGyro === 'boolean') state.tetrisGyro = saved.tetrisGyro;
 if (typeof saved.snakeGyro === 'boolean') state.snakeGyro = saved.snakeGyro;
 if (saved.screenMode === 'auto' || saved.screenMode === 'light' || saved.screenMode === 'dark') state.screenMode = saved.screenMode;
 if (['color', 'classic_lcd', 'amber_crt', 'green_phosphor', 'paper_bw'].includes(saved.displayMode)) state.displayMode = saved.displayMode;
-if (['auto', 'classic'].includes(saved.uiStyle)) state.uiStyle = saved.uiStyle;
 if (typeof saved.vizMode === 'number' && Number.isFinite(saved.vizMode)) state.vizMode = Math.abs(Math.floor(saved.vizMode)) % 3;
 if (typeof saved.npAnimMode === 'number' && Number.isFinite(saved.npAnimMode)) state.npAnimMode = Math.abs(Math.floor(saved.npAnimMode)) % 3;
 if (typeof saved.eqPreset === 'string' && EQ_PRESETS[saved.eqPreset]) state.eqPreset = saved.eqPreset;
@@ -10944,7 +10938,6 @@ tetrisGyro: state.tetrisGyro,
 snakeGyro: state.snakeGyro,
 screenMode: state.screenMode,
 displayMode: state.displayMode,
-uiStyle: state.uiStyle,
 shuffle: state.shuffle,
 repeat: state.repeat,
 theme: state.theme,
@@ -12091,15 +12084,16 @@ const changed = _appliedName !== name;
 _appliedName = name;
 const preset = THEME_PRESETS[name] || THEME_PRESETS.classic;
 const bcl = document.body.classList;
+if (changed || !bcl.contains('theme-' + name)) {
 bcl.remove(..._themeClasses);
 for (let i = 0; i < _themeVars.length; i++) document.body.style.removeProperty(_themeVars[i]);
 bcl.add('theme-' + name);
 document.body.dataset.themeMode = preset.screenMode === 'night' ? 'dark' : (preset.screenMode === 'evening' ? 'evening' : 'light');
-document.body.dataset.osStyle = preset.uiStyle || 'classic';
 if (preset.wheelGlow) document.body.style.setProperty('--wheel-glow', preset.wheelGlow);
 if (preset.screenMode === 'night') bcl.add('screen-night');
 else if (preset.screenMode === 'evening') bcl.add('screen-evening');
 bcl.add(preset.osClass || 'os-classic');
+}
 const artEl = (_artElCache && _artElCache.isConnected) ? _artElCache : (_artElCache = document.getElementById('ipodArt'));
 if (artEl && artEl.dataset.artKey !== name) {
 artEl.dataset.artKey = name;
@@ -19938,43 +19932,14 @@ refreshRates(false);
 }
 return { openConverter };
 });
-Kernel.define('feat.utilities', ['core.runtime', 'core.state', 'data.archive-catalogs', 'games.runtime', 'data.photo-cats', 'data.stations', 'feat.photos', 'feat.util.converter', 'feat.util.diary', 'feat.util.dictionary', 'lib.pure', 'svc.audius', 'svc.audio-fx', 'svc.haptics', 'svc.i18n', 'svc.local-db', 'svc.media-links', 'svc.toast', 'svc.statusbar'], (M) => {
-const audius = M['svc.audius'];
-const { openConverter } = M['feat.util.converter'];
-const { openDiary } = M['feat.util.diary'];
-const { openDictionary } = M['feat.util.dictionary'];
+Kernel.define('feat.util.calendar', ['core.runtime', 'core.state', 'feat.photos', 'svc.haptics', 'svc.statusbar', 'svc.toast'], (M) => {
 const { rtUi } = M['core.runtime'];
-const { hooks } = M['core.runtime'];
 const { state } = M['core.state'];
-const { IA_AUDIO, IA_COMICS, IA_VIDEO, PODCAST_ARCHIVE_CATS, RB_TAGS, TRAILERS_DATA } = M['data.archive-catalogs'];
-const links = M['svc.media-links'];
-const { GAMES_META } = M['games.runtime'];
-const { PHOTO_CATS } = M['data.photo-cats'];
-const { CLASSICAL_STATIONS, CURATED_KEXP_STATIONS, ELECTRO_CURATED_STATIONS, FIP_STATIONS, HIFI_STATIONS, JAZZ_STATIONS, PIANO_STATIONS, RP_STATIONS, VINYL_CURATED_STATIONS, WORLD_STATIONS } = M['data.stations'];
-const { openPhotoCategory, screenBody } = M['feat.photos'];
-const { RB_ENDPOINTS, escapeHtml, isPowerConstrained, normSearchText } = M['lib.pure'];
-const { bellUrl, playButtonClick } = M['svc.audio-fx'];
-const { getAudioCtx, haptic, uiSound } = M['svc.haptics'];
-const { T } = M['svc.i18n'];
-const { openMenu } = M['svc.local-db'];
-const { showToast } = M['svc.toast'];
+const { screenBody } = M['feat.photos'];
+const { haptic, uiSound } = M['svc.haptics'];
 const { utilState } = M['svc.statusbar'];
-let utilTimer = null;
-function stopUtility() {
-if (utilState.raf) { cancelAnimationFrame(utilState.raf); utilState.raf = 0; }
-if (utilState.timer) { clearInterval(utilState.timer); utilState.timer = 0; }
-if (utilTimer) { clearInterval(utilTimer); utilTimer = null; }
-if (typeof utilState.cleanup === 'function') { try { utilState.cleanup(); } catch (_) {} utilState.cleanup = null; }
-rtUi.gameInputHandler = null;
-utilState.kind = '';
-}
-function openUtility(kind, utilArg) {
-stopUtility();
-utilState.kind = kind;
-const titles = { calendar: 'Календарь', calculator: 'Калькулятор', converter: 'Конвертер валют', stopwatch: 'Секундомер', timer: 'Таймер', worldclock: 'Мировое время', dictionary: 'Словари', diary: 'Дорогой дневник' };
-utilState.title = titles[kind] || 'Утилиты';
-hooks.openView('utility');
-if (kind === 'calendar') {
+const { showToast } = M['svc.toast'];
+function openCalendar() {
 const CAL_KEY = 'ipod_cal_marks_v1';
 let marks = {};
 try { marks = JSON.parse(localStorage.getItem(CAL_KEY) || '{}') || {}; } catch (_) {}
@@ -20041,7 +20006,17 @@ drawCal();
 drawCal();
 return;
 }
-if (kind === 'calculator') {
+return { openCalendar };
+});
+Kernel.define('feat.util.calculator', ['core.runtime', 'core.state', 'feat.photos', 'lib.pure', 'svc.audio-fx', 'svc.haptics', 'svc.statusbar'], (M) => {
+const { rtUi } = M['core.runtime'];
+const { state } = M['core.state'];
+const { screenBody } = M['feat.photos'];
+const { escapeHtml } = M['lib.pure'];
+const { playButtonClick } = M['svc.audio-fx'];
+const { getAudioCtx, haptic } = M['svc.haptics'];
+const { utilState } = M['svc.statusbar'];
+function openCalculator() {
 const keys = [
 'AC','±','%','÷',
 '7','8','9','×',
@@ -20152,7 +20127,18 @@ drawCalc();
 drawCalc();
 return;
 }
-if (kind === 'stopwatch') {
+return { openCalculator };
+});
+Kernel.define('feat.util.clock', ['core.runtime', 'core.state', 'feat.photos', 'svc.audio-fx', 'svc.haptics', 'svc.i18n', 'svc.statusbar', 'svc.toast'], (M) => {
+const { rtUi } = M['core.runtime'];
+const { state } = M['core.state'];
+const { screenBody } = M['feat.photos'];
+const { bellUrl } = M['svc.audio-fx'];
+const { haptic, uiSound } = M['svc.haptics'];
+const { T } = M['svc.i18n'];
+const { utilState } = M['svc.statusbar'];
+const { showToast } = M['svc.toast'];
+function openStopwatch() {
 let running = false, elapsed = 0, t0 = 0, laps = [], lapIdx = 0, freshLap = false;
 const fmtSw = ms => {
 const tot = Math.floor(ms / 10);
@@ -20232,7 +20218,7 @@ renderSw();
 renderSw();
 return;
 }
-if (kind === 'timer') {
+function openTimer() {
 const TM_KEY = 'ipod_timer_sec_v1';
 const presets = [60, 180, 300, 600, 900, 1800, 2700, 3600];
 let savedSec = 300;
@@ -20251,7 +20237,7 @@ try { localStorage.setItem(TM_KEY, String(presetSec)); } catch (_) {}
 function finishTimer() {
 running = false;
 remMs = 0;
-if (utilTimer) { clearInterval(utilTimer); utilTimer = null; }
+if (utilState.timer) { clearInterval(utilState.timer); utilState.timer = null; }
 haptic('alarm', true);
 if (!state.playing && typeof bellUrl === 'function') {
 try { new Audio(bellUrl(1)).play().catch(() => uiSound('select')); } catch (_) { uiSound('select'); }
@@ -20277,8 +20263,8 @@ screenBody.innerHTML = `
       `;
 }
 function startTmTick() {
-if (utilTimer) clearInterval(utilTimer);
-utilTimer = setInterval(() => {
+if (utilState.timer) clearInterval(utilState.timer);
+utilState.timer = setInterval(() => {
 if (!running || state.view !== 'utility' || utilState.kind !== 'timer') return;
 const cur = endAt - Date.now();
 if (cur <= 0) { finishTimer(); return; }
@@ -20305,14 +20291,14 @@ savePreset();
 renderTm();
 } else if (ev === 'prev') {
 running = false;
-if (utilTimer) { clearInterval(utilTimer); utilTimer = null; }
+if (utilState.timer) { clearInterval(utilState.timer); utilState.timer = null; }
 remMs = presetSec * 1000;
 renderTm();
 } else if (ev === 'center' || ev === 'play') {
 if (running) {
 remMs = Math.max(0, endAt - Date.now());
 running = false;
-if (utilTimer) { clearInterval(utilTimer); utilTimer = null; }
+if (utilState.timer) { clearInterval(utilState.timer); utilState.timer = null; }
 } else {
 if (remMs <= 0) remMs = presetSec * 1000;
 endAt = Date.now() + remMs;
@@ -20325,7 +20311,7 @@ renderTm();
 renderTm();
 return;
 }
-if (kind === 'worldclock') {
+function openWorldClock() {
 const zones = [
 { city: 'Иерусалим', tz: 'Asia/Jerusalem' },
 { city: 'Москва', tz: 'Europe/Moscow' },
@@ -20363,7 +20349,23 @@ drawWc();
 };
 drawWc();
 utilState.timer = setInterval(() => { if (!document.hidden) drawWc(); }, 1000);
-} else if (kind === 'search') {
+}
+return { openStopwatch, openTimer, openWorldClock };
+});
+Kernel.define('feat.util.search', ['core.runtime', 'core.state', 'data.archive-catalogs', 'data.photo-cats', 'data.stations', 'feat.photos', 'games.runtime', 'lib.pure', 'svc.audius', 'svc.i18n', 'svc.local-db', 'svc.media-links'], (M) => {
+const audius = M['svc.audius'];
+const { rtUi, hooks } = M['core.runtime'];
+const { state } = M['core.state'];
+const { IA_AUDIO, IA_COMICS, IA_VIDEO, PODCAST_ARCHIVE_CATS, RB_TAGS, TRAILERS_DATA } = M['data.archive-catalogs'];
+const links = M['svc.media-links'];
+const { GAMES_META } = M['games.runtime'];
+const { PHOTO_CATS } = M['data.photo-cats'];
+const { CLASSICAL_STATIONS, CURATED_KEXP_STATIONS, ELECTRO_CURATED_STATIONS, FIP_STATIONS, HIFI_STATIONS, JAZZ_STATIONS, PIANO_STATIONS, RP_STATIONS, VINYL_CURATED_STATIONS, WORLD_STATIONS } = M['data.stations'];
+const { openPhotoCategory, screenBody } = M['feat.photos'];
+const { RB_ENDPOINTS, escapeHtml, isPowerConstrained, normSearchText } = M['lib.pure'];
+const { T } = M['svc.i18n'];
+const { openMenu } = M['svc.local-db'];
+function openSearch() {
 const SEARCH_CATS = [
   { id: 'all', label: 'Все' },
   { id: 'music', label: 'Музыка' },
@@ -20698,13 +20700,35 @@ if (h) h.run();
 runLibSearch();
 setTimeout(() => inp && inp.focus(), 40);
 return;
-} else if (kind === 'converter') {
-return openConverter();
-} else if (kind === 'diary') {
-return openDiary();
-} else if (kind === 'dictionary') {
-return openDictionary(utilArg);
 }
+return { openSearch };
+});
+Kernel.define('feat.utilities', ['core.runtime', 'feat.util.calendar', 'feat.util.calculator', 'feat.util.clock', 'feat.util.converter', 'feat.util.diary', 'feat.util.dictionary', 'feat.util.search', 'svc.statusbar'], (M) => {
+const { rtUi, hooks } = M['core.runtime'];
+const { openCalendar } = M['feat.util.calendar'];
+const { openCalculator } = M['feat.util.calculator'];
+const { openStopwatch, openTimer, openWorldClock } = M['feat.util.clock'];
+const { openConverter } = M['feat.util.converter'];
+const { openDiary } = M['feat.util.diary'];
+const { openDictionary } = M['feat.util.dictionary'];
+const { openSearch } = M['feat.util.search'];
+const { utilState } = M['svc.statusbar'];
+const UTIL_TITLES = { calendar: 'Календарь', calculator: 'Калькулятор', converter: 'Конвертер валют', stopwatch: 'Секундомер', timer: 'Таймер', worldclock: 'Мировое время', dictionary: 'Словари', diary: 'Дорогой дневник', search: 'Поиск' };
+const UTIL_HANDLERS = { calendar: openCalendar, calculator: openCalculator, stopwatch: openStopwatch, timer: openTimer, worldclock: openWorldClock, search: openSearch, converter: openConverter, diary: openDiary, dictionary: openDictionary };
+function stopUtility() {
+if (utilState.raf) { cancelAnimationFrame(utilState.raf); utilState.raf = 0; }
+if (utilState.timer) { clearInterval(utilState.timer); utilState.timer = 0; }
+if (typeof utilState.cleanup === 'function') { try { utilState.cleanup(); } catch (_) {} utilState.cleanup = null; }
+rtUi.gameInputHandler = null;
+utilState.kind = '';
+}
+function openUtility(kind, utilArg) {
+stopUtility();
+utilState.kind = kind;
+utilState.title = UTIL_TITLES[kind] || 'Утилиты';
+hooks.openView('utility');
+const fn = UTIL_HANDLERS[kind];
+if (fn) return fn(utilArg);
 }
 return { openUtility, stopUtility };
 });
@@ -22564,13 +22588,14 @@ return items;
 };
 return { MENUS };
 });
-Kernel.define('ui.menus-today', ['core.runtime', 'core.state', 'svc.icons', 'svc.local-db', 'svc.podcasts', 'svc.theme', 'svc.toast', 'svc.today-music'], (M) => {
+Kernel.define('ui.menus-today', ['core.runtime', 'core.state', 'svc.icons', 'svc.local-db', 'svc.persist', 'svc.podcasts', 'svc.theme', 'svc.toast', 'svc.today-music'], (M) => {
 const { hooks } = M['core.runtime'];
 const { state } = M['core.state'];
 const { ICONS } = M['svc.icons'];
 const { openMenu } = M['svc.local-db'];
 const { searchItunesPodcasts } = M['svc.podcasts'];
-const { applyTheme } = M['svc.theme'];
+const { saveState } = M['svc.persist'];
+const { applyTheme, getThemeLabel } = M['svc.theme'];
 const { showToast } = M['svc.toast'];
 const { fetchTodayArchiveTracks, getLocalMatches, getTodayState, refreshTodayPack } = M['svc.today-music'];
 const MENUS = {};
@@ -22675,11 +22700,12 @@ if (p.themeHint && p.themeHint !== state.theme) {
 items.push({
 label: 'Применить тему дня',
 icon: ICONS.viz,
-meta: p.themeHint,
+meta: getThemeLabel(p.themeHint),
 action: () => {
 state.theme = p.themeHint;
 applyTheme(true);
-showToast('Тема обновлена');
+saveState();
+showToast('Тема: ' + getThemeLabel(p.themeHint));
 hooks.render();
 }
 });

@@ -13651,7 +13651,7 @@ const MATTE_BOT = ['#D99100', '#0284C7', '#C93B0E', '#CBD5E1', '#BE185D', '#0596
 try { ctx.store.remove(MONO_KEY); } catch (_) {}
 let board, cur, next, px, py, score, gems, over, paused, last, flash, flashUntil, flashRemain, chain, comboText, comboUntil, comboRemain, bestScore = ctx.scores.best();
 const level = () => 1 + Math.floor(gems / 45);
-const activeColors = () => level() < 2 ? 5 : (level() < 4 ? 6 : COLORS.length);
+const activeColors = () => level() < 5 ? 5 : (level() < 10 ? 6 : COLORS.length);
 const rnd = () => Math.floor(Math.random() * activeColors());
 const trio = () => [rnd(), rnd(), rnd()];
 const interval = () => Math.max(280, 1050 - (level() - 1) * 35);
